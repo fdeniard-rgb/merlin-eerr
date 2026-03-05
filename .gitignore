@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data & Documents
+*.pdf
+*.xlsx
+data.json
+*.html (ignore the generated ones, maybe keep index.html?)
+!index.html
+!dashboard/index.html
+
+# Temp & Debug
+*.txt
+*.log
+*.tmp
+debug_*.py
+inspect_*.py
+dump_*.txt
+*.code-workspace
+.antigravity.*
+.vscode/

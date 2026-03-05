@@ -1,0 +1,53 @@
+Sheets: ['Enero 2026']
+
+--- Sheet: Enero 2026 (Shape: (50, 8)) ---
+          Unnamed: 0                 Unnamed: 1 Unnamed: 2    Unnamed: 3  Unnamed: 4 Unnamed: 5 Unnamed: 6   Unnamed: 7
+1   codigo de cuenta          Apellido y Nombre     Sector         BRUTO     NO REM.        SAC    NO REM.          NaN
+2       4.2.1/03/01     DENIARD , FERNANDO LUIS        ADM       6774337    23000.49        NaN        NaN          NaN
+3       4.2.1/03/01   VALLORY CARRIZO, STEPHANI        ADM       2434188    23000.96        NaN        NaN          NaN
+4       4.2.1/03/01           COLOMBO , JULIETA        ADM    2004857.55    23000.24        NaN        NaN          NaN
+5                NaN                        NaN        NaN   11213382.55    69001.69          0          0          NaN
+6                NaN                        NaN        NaN           NaN         NaN        NaN        NaN  11282384.24
+7        4.2.1/04/01  PORTELA, MARCELO ALEJANDR        COM    3457295.09    23000.03        NaN        NaN          NaN
+8        4.2.1/04/01  LAMAZARES , SABRINA NOEMI        COM       6642636    23000.44        NaN        NaN          NaN
+9        4.2.1/04/01         DENIARD, JUAN CRUZ        COM       1651265    23000.05        NaN        NaN          NaN
+10       4.2.1/04/01            LAPUENTE, SOFIA        COM    2820230.77    23000.45        NaN        NaN          NaN
+11       4.2.1/04/01               CAPPA, PAULA        COM       4408545    23000.88        NaN        NaN          NaN
+12       4.2.1/04/01     NOZIGLIA, NAHUEL OSCAR        COM       3300000    23000.32        NaN        NaN          NaN
+13               NaN                        NaN        NaN   22279971.86   138002.17          0          0          NaN
+14               NaN                        NaN        NaN           NaN         NaN        NaN        NaN  22417974.03
+15       4.2.1/02/01    VAZQUEZ, ANDREA CECILIA        DES       3916406    23000.92        NaN        NaN          NaN
+16       4.2.1/02/01    DI SANTI, PEDRO MARCELO        DES       5062370    23000.46        NaN        NaN          NaN
+17       4.2.1/02/01  PARADAS MENDEZ, MARIA EUG        DES       3742843    23000.57        NaN        NaN          NaN
+18       4.2.1/02/01   BUSTOS , FABRICIO HERNAN        DES       4116221    23000.44        NaN        NaN          NaN
+19       4.2.1/02/01   MAGGIOTTI, MICAELA BELEN        DES       3749290    23000.96        NaN        NaN          NaN
+20       4.2.1/02/01      VILCHEZ,  LINA MARISA        DES       2677977    23000.09        NaN        NaN          NaN
+21       4.2.1/02/01    SANDRONE, LUIS MAURICIO        DES       3343399     23000.3        NaN        NaN          NaN
+22       4.2.1/02/01  TORRES GARCIA, ADRIAN ALE        DES       4277962     23000.5        NaN        NaN          NaN
+23       4.2.1/02/01  MIYAZATO, LETICIA ALEJAND        DES       2495204    23000.68        NaN        NaN          NaN
+24       4.2.1/02/01     AZULA, FACUNDO NICOLAS        DES    3303754.14    23000.06        NaN        NaN          NaN
+25       4.2.1/02/01         ALVARELLOS, MATIAS        DES       3162921    23000.57        NaN        NaN          NaN
+26       4.2.1/02/01  TOMAS EDUARDO, GOLDENHORN        DES       3162921    23000.57        NaN        NaN          NaN
+27       4.2.1/02/01       RUIZ TROCCOLI, JORGE        DES       3480696    23000.82        NaN        NaN          NaN
+28       4.2.1/02/01            BLANCO, FACUNDO        DES    3077922.48    23000.33        NaN        NaN          NaN
+29       4.2.1/02/01       OROZCO MOLINA, PAOLA        DES       1797425    23000.25        NaN        NaN          NaN
+30       4.2.1/02/01     CARRERA, JULIETA BELEN        DES       1860785    23000.45        NaN        NaN          NaN
+31       4.2.1/02/01      BARBIERI, MAURO ARIEL        DES    4117529.41    23000.26        NaN        NaN          NaN
+32       4.2.1/02/01         CHOCOLONEA, RAMIRO        DES    1919882.87    23000.23        NaN        NaN          NaN
+33       4.2.1/02/01  GONZALEZ PEÑALOZA , THAMA        DES       3371348    23000.16        NaN        NaN          NaN
+34       4.2.1/02/01         CENTENO, ALEXANDRA        DES       5625139    23000.03        NaN        NaN          NaN
+35       4.2.1/02/01   LOPEZ MOLINA , BRAULIMAR        DES       2022261    23000.37        NaN        NaN          NaN
+36       4.2.1/02/01   DEVICH, SEBASTIAN JAVIER        DES       2730000     1661000        NaN        NaN          NaN
+37       4.2.1/02/01  VILLARREAL, DAIANA ALEJAN        DES       2898000       23000        NaN        NaN          NaN
+38       4.2.1/02/01  CAFFARINI, HECTOR NICOLAS        DES       5468400    23000.23        NaN        NaN          NaN
+39               NaN                        NaN        NaN    81380656.9  2190009.25          0          0          NaN
+40               NaN                        NaN        NaN           NaN         NaN        NaN        NaN  83570666.15
+41       4.2.1/01/01  GONCALVES DE ABREU, ELVIS        SOP       4939792    23000.57        NaN        NaN          NaN
+42       4.2.1/01/01  GARRIDO ROA, STEFANI YEZI        SOP       4114666     23000.5        NaN        NaN          NaN
+43       4.2.1/01/01  GONZALEZ MARTINEZ, VICTOR        SOP       1878213    23000.33        NaN        NaN          NaN
+44       4.2.1/01/01  JAZBEC, MAXIMILIANO NAHUE        SOP       1970630     23000.1        NaN        NaN          NaN
+45       4.2.1/01/01         IGLESIAS, FEDERICO        SOP       4011418     23000.5        NaN        NaN          NaN
+46       4.2.1/01/01   GALARZA , MATIAS LEANDRO        SOP       2030542    23000.14        NaN        NaN          NaN
+47       4.2.1/01/01  HIDALGO MARTINEZ, ISMAR D        SOP       1784233    23000.61        NaN        NaN          NaN
+48               NaN                        NaN        NaN      20729494   161002.75          0          0          NaN
+49               NaN                        NaN        NaN  135603505.31  2558015.86          0          0  20890496.75
