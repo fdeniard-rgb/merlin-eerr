@@ -68,16 +68,16 @@ def extract_pdf(path):
             # Match Section Totals (4.1.1/00/00, 4.1.2/00/00, 4.2.1/00/00)
             for code, k in KEYS.items():
                 if code in line:
-                    # Value is typically at the end of the line
-                    words = line.strip().split()
-                    if words:
-                        val = parse_num(words[-1])
-                        if k == 'ingresos_ord' or k == 'ingresos_ext':
-                            d['ingresos'] += abs(val)
-                        elif k == 'gastos':
-                            d['gastos'] = abs(val)
-                        elif k in AREA_MAP:
-                            d['areas'][AREA_MAP[k]] = abs(val)
+                    idx = line.find(code)
+                    parts = line[:idx].strip().split()
+                    if not parts: continue
+                    val = parse_num(parts[-1])
+                    if k == 'ingresos_ord' or k == 'ingresos_ext':
+                        d['ingresos'] += abs(val)
+                    elif k == 'gastos':
+                        d['gastos'] = abs(val)
+                    elif k in AREA_MAP:
+                        d['areas'][AREA_MAP[k]] = abs(val)
 
             # Match Detail line items (e.g. 4.1.2/04/00)
             m_regex = re.search(r'(4\.[12]\.[12]\d?)/(\d{1,2})/(\d{1,2})', line)
@@ -96,22 +96,17 @@ def extract_pdf(path):
                     sec = sec_part; is_detail = True
                 
                 if is_detail:
-                    words = line.strip().split()
-                    if len(words) >= 2:
-                        val2 = parse_num(words[-1])
+                    idx2 = line.find(code_full)
+                    left = line[:idx2].strip().split()
+                    if left:
+                        val2 = parse_num(left[-1])
+                        if prefix.startswith('4.1'): val2 = abs(val2)
+                        name2 = ' '.join(left[:-1]).strip()
+                        if 'Servicios Prestados' in name2 or 'ORDINARIOS' in name2 or 'EXTRAORDINARIOS' in name2: 
+                            continue
                         if val2 != 0:
-                            if prefix.startswith('4.1'): val2 = abs(val2)
-                            # Name is between the code and the value
-                            # Find where the code is
-                            txt = line.strip()
-                            # Sometimes code is like "4.1.2/04/00 - Description"
-                            # We want to extract "Description"
-                            name_part = txt.replace(code_full, "").replace(words[-1], "").strip()
-                            name_part = name_part.lstrip("-").strip()
-                            
-                            if not any(x in name_part.upper() for x in ['ORDINARIOS', 'EXTRAORDINARIOS', 'SERVICIOS PRESTADOS']):
-                                if sec not in d['det']: d['det'][sec] = {}
-                                d['det'][sec][code_full] = {'name': name_part, 'val': val2}
+                            if sec not in d['det']: d['det'][sec] = {}
+                            d['det'][sec][code_full] = {'name': name2, 'val': val2}
 
         d['res'] = d['ingresos'] - d['gastos']
         return d
