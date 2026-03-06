@@ -370,12 +370,12 @@
       </div>
       <div style="width:1px;height:24px;background:var(--merlin-border)"></div>
       <div style="display:flex;align-items:center;gap:8px">
-        <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-range">Período:</span>
-        <select id="sel-cuat" onchange="applyCuatrimestre()" class="bg-white border rounded px-2 py-1 text-xs">
+        <select id="sel-trim" onchange="applyTrimestre()" class="bg-white border rounded px-2 py-1 text-xs text-slate-700 font-medium">
           <option value="">(Mensual)</option>
-          <option value="0">1er Cuatrimestre (Ene-Abr)</option>
-          <option value="1">2do Cuatrimestre (May-Ago)</option>
-          <option value="2">3er Cuatrimestre (Sep-Dic)</option>
+          <option value="0">1er Trimestre (Ene-Mar)</option>
+          <option value="1">2do Trimestre (Abr-Jun)</option>
+          <option value="2">3er Trimestre (Jul-Sep)</option>
+          <option value="3">4to Trimestre (Oct-Dic)</option>
         </select>
         <span style="font-size:12px; margin-left:8px;">Meses:</span>
         <select id="sel-from" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
@@ -390,13 +390,16 @@
       </div>
     </div>
 
-    <div id="section-rates" class="card" style="margin-bottom:24px; display:none; padding:12px 20px;">
-      <div class="section-title" id="lbl-rates-title" style="font-size:11px; margin-bottom:10px;">TIPO DE CAMBIO
-        UTILIZADO (BNA)</div>
-      <div style="overflow-x:auto;">
-        <table class="w-full text-[10px]" style="border-collapse: collapse;">
-          <tr id="rate-row-months" class="bg-slate-50 border-b"></tr>
-          <tr id="rate-row-values" class="font-bold text-slate-700"></tr>
+    <div id="section-rates" class="card" style="margin-bottom:24px; display:none; padding:20px;">
+      <div class="section-title" id="lbl-rates-title" style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">TIPO DE CAMBIO UTILIZADO (BNA)</div>
+      <div style="overflow-x:auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+        <table class="w-full text-xs" style="border-collapse: collapse;">
+          <thead>
+            <tr id="rate-row-months"></tr>
+          </thead>
+          <tbody>
+            <tr id="rate-row-values" class="bg-white hover:bg-slate-50 transition-colors"></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -551,8 +554,8 @@
       rWrap.style.display = 'block';
       const rates = DATA.rates[fState.year] || [];
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('rate-row-months').innerHTML = mNames.map(m => `<td class="p-1 px-2 border-r text-slate-500">${m}</td>`).join('');
-      document.getElementById('rate-row-values').innerHTML = rates.map(r => `<td class="p-1 px-2 border-r text-blue-600">${r.toLocaleString()}</td>`).join('');
+      document.getElementById('rate-row-months').innerHTML = mNames.map(m => `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${m}</th>`).join('');
+      document.getElementById('rate-row-values').innerHTML = rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2})}</td>`).join('');
     }
 
     function switchTab(id) {
@@ -581,11 +584,12 @@
       `;
     }
 
-    function applyCuatrimestre() {
-      const v = document.getElementById('sel-cuat').value;
-      if (v === "0") { fState.from = 0; fState.to = 3; }
-      else if (v === "1") { fState.from = 4; fState.to = 7; }
-      else if (v === "2") { fState.from = 8; fState.to = 11; }
+    function applyTrimestre() {
+      const v = document.getElementById('sel-trim').value;
+      if (v === "0") { fState.from = 0; fState.to = 2; }
+      else if (v === "1") { fState.from = 3; fState.to = 5; }
+      else if (v === "2") { fState.from = 6; fState.to = 8; }
+      else if (v === "3") { fState.from = 9; fState.to = 11; }
 
       document.getElementById('sel-from').value = fState.from;
       document.getElementById('sel-to').value = fState.to;
@@ -594,7 +598,7 @@
     }
 
     function applyMonthFilter() {
-      document.getElementById('sel-cuat').value = "";
+      document.getElementById('sel-trim').value = "";
       fState.from = parseInt(document.getElementById('sel-from').value);
       fState.to = parseInt(document.getElementById('sel-to').value);
       if (fState.from > fState.to) { fState.to = fState.from; document.getElementById('sel-to').value = fState.from; }
