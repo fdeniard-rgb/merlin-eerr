@@ -38,11 +38,18 @@
     }
 
     .card {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
-      border: 1px solid var(--merlin-border);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(226, 232, 240, 0.8);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
+      padding: 16px;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
     }
 
     .tab-btn {
@@ -99,19 +106,21 @@
     }
 
     .kpi-title {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--merlin-text-muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 2px;
+      margin-bottom: 8px;
+      text-align: center;
     }
 
     .kpi-value {
       font-family: 'Montserrat';
-      font-size: 18px;
+      font-size: 24px;
       font-weight: 800;
-      color: var(--merlin-text);
+      color: var(--merlin-dark-blue);
+      text-align: center;
     }
 
     /* Responsive grid additions */
@@ -299,8 +308,7 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap" id="main-tabs">
-        <button class="tab-btn active" data-tab="global" onclick="switchTab('global')">🌍 Global</button>
-        <button class="tab-btn" data-tab="arg2025" onclick="switchTab('arg2025')">🇦🇷 ARG 2025</button>
+        <button class="tab-btn active" data-tab="arg2025" onclick="switchTab('arg2025')">🇦🇷 ARG 2025</button>
         <button class="tab-btn" data-tab="arg2026" onclick="switchTab('arg2026')">🇦🇷 ARG 2026</button>
         <button class="tab-btn" data-tab="mx2026" onclick="switchTab('mx2026')">🇲🇽 MX 2026</button>
         <button class="tab-btn" data-tab="eeuu2026" onclick="switchTab('eeuu2026')">🇺🇸 EEUU 2026</button>
@@ -357,13 +365,19 @@
         id="lbl-filters">FILTROS</span>
       <div style="display:flex;align-items:center;gap:8px">
         <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-year">Año:</span>
-        <button id="yr-2025" onclick="setYear(2025)" class="btn-secondary">2025</button>
-        <button id="yr-2026" onclick="setYear(2026)" class="btn-secondary active">2026</button>
-        <button id="yr-all" onclick="setYear(0)" class="btn-secondary">Global</button>
+        <button id="yr-2025" onclick="setYear(2025)" class="btn-secondary active">2025</button>
+        <button id="yr-2026" onclick="setYear(2026)" class="btn-secondary">2026</button>
       </div>
       <div style="width:1px;height:24px;background:var(--merlin-border)"></div>
       <div style="display:flex;align-items:center;gap:8px">
         <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-range">Período:</span>
+        <select id="sel-cuat" onchange="applyCuatrimestre()" class="bg-white border rounded px-2 py-1 text-xs">
+          <option value="">(Mensual)</option>
+          <option value="0">1er Cuatrimestre (Ene-Abr)</option>
+          <option value="1">2do Cuatrimestre (May-Ago)</option>
+          <option value="2">3er Cuatrimestre (Sep-Dic)</option>
+        </select>
+        <span style="font-size:12px; margin-left:8px;">Meses:</span>
         <select id="sel-from" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
         <span style="font-size:12px">→</span>
         <select id="sel-to" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
@@ -387,36 +401,7 @@
       </div>
     </div>
 
-    <div id="tab-global" class="tab-panel active">
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-title" id="kpi-ing-global">Ingresos</div>
-          <div class="kpi-value" id="global-ing">--</div>
-        </div>
-        <div class="card">
-          <div class="kpi-title" id="kpi-gas-global">Gastos</div>
-          <div class="kpi-value" id="global-gas" style="color:var(--merlin-coral)">--</div>
-        </div>
-        <div class="card">
-          <div class="kpi-title" id="kpi-res-global">Resultado</div>
-          <div class="kpi-value" id="global-res">--</div>
-        </div>
-        <div class="card">
-          <div class="kpi-title" id="kpi-mar-global">Margen Global</div>
-          <div class="kpi-value" id="global-mar">--</div>
-        </div>
-      </div>
-      <div class="chart-grid">
-        <div class="card">
-          <div class="section-title" id="tit-bar-global">Ingresos vs Gastos por Mercado</div>
-          <div style="position:relative;height:300px"><canvas id="g-bar"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="section-title" id="tit-donut-global">Distribución de Ingresos</div>
-          <div style="position:relative;height:300px"><canvas id="g-donut"></canvas></div>
-        </div>
-      </div>
-    </div>
+
 
     <div id="tab-arg2025" class="tab-panel"></div>
     <div id="tab-arg2026" class="tab-panel"></div>
@@ -470,7 +455,7 @@
 
     const COLORS = { merlinBlue: '#247AC9', merlinCoral: '#FF9388', merlinCyan: '#4DB2E3', merlinDark: '#1A3A6E' };
     let DATA = {}; let charts = {};
-    let fState = { from: 0, to: 11, year: 2026, currency: 'USD', lang: 'es' };
+    let fState = { from: 0, to: 11, year: 2025, currency: 'USD', lang: 'es' };
 
     Chart.defaults.color = '#64748B'; Chart.defaults.font.family = 'Inter'; Chart.defaults.font.size = 11;
 
@@ -555,7 +540,7 @@
 
     function initDashboard() {
       const activeBtn = document.querySelector('.tab-btn.active');
-      const id = activeBtn ? activeBtn.getAttribute('data-tab') : 'global';
+      const id = activeBtn ? activeBtn.getAttribute('data-tab') : 'arg2025';
       switchTab(id);
       renderRatesTable();
     }
@@ -575,8 +560,8 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id)?.classList.add('active');
       const btn = document.querySelector(`[data-tab="${id}"]`); if (btn) btn.classList.add('active');
-      if (id !== 'global') setupCountryPanel(id);
-      if (id === 'global') buildGlobal(); else buildCountry(id);
+      setupCountryPanel(id);
+      buildCountry(id);
     }
 
     function setupCountryPanel(id) {
@@ -596,7 +581,20 @@
       `;
     }
 
+    function applyCuatrimestre() {
+      const v = document.getElementById('sel-cuat').value;
+      if (v === "0") { fState.from = 0; fState.to = 3; }
+      else if (v === "1") { fState.from = 4; fState.to = 7; }
+      else if (v === "2") { fState.from = 8; fState.to = 11; }
+
+      document.getElementById('sel-from').value = fState.from;
+      document.getElementById('sel-to').value = fState.to;
+
+      if (v !== "") initDashboard();
+    }
+
     function applyMonthFilter() {
+      document.getElementById('sel-cuat').value = "";
       fState.from = parseInt(document.getElementById('sel-from').value);
       fState.to = parseInt(document.getElementById('sel-to').value);
       if (fState.from > fState.to) { fState.to = fState.from; document.getElementById('sel-to').value = fState.from; }
@@ -605,41 +603,14 @@
 
     function setYear(yr) {
       fState.year = yr;
-      document.querySelectorAll('#lbl-year + button').forEach(b => b.classList.remove('active'));
-      document.getElementById('yr-' + (yr === 0 ? 'all' : yr))?.classList.add('active');
-      if (yr === 2025) switchTab('arg2025'); else if (yr === 2026) switchTab('arg2026'); else switchTab('global');
+      document.querySelectorAll('#lbl-year + button, #lbl-year + button + button').forEach(b => b.classList.remove('active'));
+      document.getElementById('yr-' + yr)?.classList.add('active');
+      if (yr === 2025) switchTab('arg2025'); else if (yr === 2026) switchTab('arg2026');
     }
 
     function getVal(arr_usd, arr_ars, mIdx) {
       if (fState.currency === 'ARS' && arr_ars) return arr_ars[mIdx] || 0;
       return arr_usd[mIdx] || 0;
-    }
-
-    function buildGlobal() {
-      const mRange = []; for (let i = fState.from; i <= fState.to; i++) mRange.push(i);
-      const keys = ['arg2025', 'arg2026', 'mx2026', 'eeuu2026'].filter(k => (fState.year === 0 || (fState.year === 2025 && k === 'arg2025') || (fState.year === 2026 && k !== 'arg2025')));
-      let tI = 0, tG = 0; const bI = [], bG = [], bL = [];
-      keys.forEach(k => {
-        const d = DATA[k];
-        const ing = mRange.reduce((a, i) => a + getVal(d.ingresos.real, d.ingresos.real_ars, i) || getVal(d.ingresos.ppto, null, i), 0);
-        const gas = mRange.reduce((a, i) => a + getVal(d.gastos.real, d.gastos.real_ars, i) || getVal(d.gastos.ppto, null, i), 0);
-        tI += ing; tG += gas; bI.push(ing); bG.push(gas); bL.push(d.label);
-      });
-      document.getElementById('global-ing').innerHTML = fmt(tI);
-      document.getElementById('global-gas').innerHTML = fmt(tG);
-      const net = tI - tG;
-      document.getElementById('global-res').innerHTML = fmt(net);
-      document.getElementById('global-mar').textContent = (tI > 0 ? (net / tI * 100).toFixed(1) : 0) + '%';
-      document.getElementById('section-detail').style.display = 'none';
-      renderGlobalCharts(bL, bI, bG);
-    }
-
-    function renderGlobalCharts(labels, dI, dG) {
-      if (charts.gBar) charts.gBar.destroy(); if (charts.gDonut) charts.gDonut.destroy();
-      const ctxB = document.getElementById('g-bar').getContext('2d');
-      charts.gBar = new Chart(ctxB, { type: 'bar', data: { labels, datasets: [{ label: t('ingresos'), data: dI, backgroundColor: COLORS.merlinBlue, borderRadius: 5 }, { label: t('gastos'), data: dG, backgroundColor: COLORS.merlinCoral, borderRadius: 5 }] }, options: { responsive: true, maintainAspectRatio: false } });
-      const ctxD = document.getElementById('g-donut').getContext('2d');
-      charts.gDonut = new Chart(ctxD, { type: 'doughnut', data: { labels, datasets: [{ data: dI, backgroundColor: [COLORS.merlinDark, COLORS.merlinBlue, '#4DB2E3', '#FF9388'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%' } });
     }
 
     function buildCountry(id) {
@@ -657,19 +628,38 @@
       document.getElementById(id + '-gas').innerHTML = fmt(tG);
       document.getElementById(id + '-res').innerHTML = fmt(tR);
       document.getElementById(id + '-mar').textContent = (tI > 0 ? (tR / tI * 100).toFixed(1) : 0) + '%';
-      renderCountryCharts(id, mLabels, iR, gR, iP, gP, d.areas);
+
+      // Calculate dynamic areas based on selected months
+      let chartAreasData = d.areas.ppto;
+      let titleDonut = t('gas_dist');
+      if (id === 'arg2025' && d.details) {
+        let ar = [0, 0, 0, 0, 0]; // Implem, I&D, Admin, Comerc, Impuestos
+        const secMap = ['01', '02', '03', '04', '07'];
+        secMap.forEach((sec, idx) => {
+          const items = d.details[sec] || {};
+          mRange.forEach(m => {
+            Object.values(items).forEach(it => {
+              ar[idx] += (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
+            });
+          });
+        });
+        chartAreasData = ar;
+        titleDonut = "Distribución Gastos (Real)";
+      }
+
+      renderCountryCharts(id, mLabels, iR, gR, iP, gP, chartAreasData, titleDonut, d.areas.labels);
       renderDetailTable(id, mRange);
     }
 
-    function renderCountryCharts(id, labels, ir, gr, ip, gp, areas) {
+    function renderCountryCharts(id, labels, ir, gr, ip, gp, pieData, titleDonut, pieLabels) {
       if (charts[id + 'Bar']) charts[id + 'Bar'].destroy(); if (charts[id + 'Donut']) charts[id + 'Donut'].destroy();
       const ds = [];
       if (ir.some(v => v > 0)) ds.push({ label: t('real') + ' ' + t('ingresos'), data: ir, backgroundColor: COLORS.merlinBlue, borderRadius: 4 });
-      ds.push({ label: t('ppto') + ' ' + t('ingresos'), data: ip, backgroundColor: 'rgba(36,122,201,0.2)', borderRadius: 4 });
+      if (ip.some(v => v > 0)) ds.push({ label: t('ppto') + ' ' + t('ingresos'), data: ip, backgroundColor: 'rgba(36,122,201,0.2)', borderRadius: 4 });
       if (gr.some(v => v > 0)) ds.push({ label: t('real') + ' ' + t('gastos'), data: gr, backgroundColor: COLORS.merlinCoral, borderRadius: 4 });
-      ds.push({ label: t('ppto') + ' ' + t('gastos'), data: gp, backgroundColor: 'rgba(255,147,136,0.2)', borderRadius: 4 });
+      if (gp.some(v => v > 0)) ds.push({ label: t('ppto') + ' ' + t('gastos'), data: gp, backgroundColor: 'rgba(255,147,136,0.2)', borderRadius: 4 });
       charts[id + 'Bar'] = new Chart(document.getElementById(id + '-bar'), { type: 'bar', data: { labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false } });
-      charts[id + 'Donut'] = new Chart(document.getElementById(id + '-donut'), { type: 'doughnut', data: { labels: areas.labels, datasets: [{ data: areas.ppto, backgroundColor: [COLORS.merlinDark, COLORS.merlinBlue, '#4DB2E3', '#FF9388', '#cbd5e1'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%' } });
+      charts[id + 'Donut'] = new Chart(document.getElementById(id + '-donut'), { type: 'doughnut', data: { labels: pieLabels, datasets: [{ data: pieData, backgroundColor: [COLORS.merlinDark, COLORS.merlinBlue, '#4DB2E3', '#FF9388', '#cbd5e1'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { title: { display: true, text: titleDonut } } } });
     }
 
     let openSecs = new Set(['00_1', '01', '02', '03', '04', '07']);
@@ -687,6 +677,7 @@
         { id: '02', name: t('gastos').toUpperCase() + ' - I&D', isInc: false },
         { id: '03', name: t('gastos').toUpperCase() + ' - ADMINISTRACIÓN', isInc: false },
         { id: '04', name: t('gastos').toUpperCase() + ' - COMERCIALIZACIÓN', isInc: false },
+        { id: '05', name: t('gastos').toUpperCase() + ' - FINANCIEROS', isInc: false },
         { id: '07', name: t('gastos').toUpperCase() + ' - IMPUESTOS', isInc: false }
       ];
       let tIRange = mRange.reduce((a, m) => a + getVal(d.ingresos.real, d.ingresos.real_ars, m), 0) || 1;
@@ -735,8 +726,10 @@
     function getFilteredMonths() { const a = []; for (let i = fState.from; i <= fState.to; i++) a.push(i); return a; }
 
     function showAccountDetails(code, name, mIdx = null) {
-      if (code.endsWith('/01/01')) { showSalaryDetails(code, name, mIdx); return; }
-      const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert("No ledger data.");
+      const fstCode = code.split('/')[2];
+      // Assume accounts ending in /01 are sueldos
+      if (fstCode === '01') { showSalaryDetails(code, name, mIdx); return; }
+      const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert("No hay datos en el Mayor general.");
       document.getElementById('modal-title').textContent = name;
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
       document.getElementById('modal-subtitle').textContent = code + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
@@ -754,18 +747,23 @@
 
     function showSalaryDetails(code, name, mIdx = null) {
       const dets = DATA.salary_details; if (!dets) return alert("No salary data.");
+      const yr = fState.year > 0 ? fState.year : 2026;
+      const yrDets = dets[yr]; if (!yrDets) return alert("No salary data for year.");
+
       document.getElementById('modal-title').textContent = name;
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('modal-subtitle').textContent = code + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
+      document.getElementById('modal-subtitle').textContent = code + " (Sueldos) " + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
       const body = document.getElementById('modal-tbody'); body.innerHTML = ''; let t = 0;
       const range = mIdx !== null ? [mIdx] : getFilteredMonths();
+
       range.forEach(m => {
-        (dets[m] || []).forEach(s => {
-          if (s.area_code === code || s.area === name) {
-            let v = s.neto; if (fState.currency === 'USD') { const r = DATA.rates[fState.year || 2026][m]; v = r ? v / r : v; }
-            t += v; body.innerHTML += `<tr><td class="p-2 border-b">${mNames[m]}</td><td class="p-2 border-b">--</td><td class="p-2 border-b">${s.name}</td><td class="p-2 border-b text-right">${fmt(v)}</td></tr>`;
-          }
-        });
+        const accDets = yrDets[m] ? yrDets[m][code] : null;
+        if (accDets) {
+          accDets.forEach(s => {
+            let v = s.val; if (fState.currency === 'USD') { const r = DATA.rates[yr][m]; v = r ? v / r : v; }
+            t += v; body.innerHTML += `<tr><td class="p-2 border-b">01/${String(m + 1).padStart(2, '0')}/${yr}</td><td class="p-2 border-b">-</td><td class="p-2 border-b">${s.name}</td><td class="p-2 border-b text-right">${fmt(v)}</td></tr>`;
+          });
+        }
       });
       document.getElementById('modal-total-sum').innerHTML = fmt(t);
       document.getElementById('modal-details').classList.remove('hidden');
