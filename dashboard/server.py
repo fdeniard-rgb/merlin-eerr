@@ -50,15 +50,16 @@ KEYS = {
     '4.2.1/02/00': 'I&D',
     '4.2.1/03/00': 'Admin',
     '4.2.1/04/00': 'Comerc',
+    '4.2.1/05/00': 'Finan',
     '4.2.1/07/00': 'Impst',
 }
-AREA_MAP = {'Impl':0, 'I&D':1, 'Admin':2, 'Comerc':3, 'Impst':4}
+AREA_MAP = {'Impl':0, 'I&D':1, 'Admin':2, 'Comerc':3, 'Finan':4, 'Impst':5}
 
 def extract_pdf(path):
     """Parse a monthly P&L PDF and return structured data in ARS."""
     import PyPDF2
     d = {'ingresos': 0.0, 'gastos': 0.0, 'res': 0.0,
-         'areas': [0.0]*5, 'det': {}}
+         'areas': [0.0]*6, 'det': {}}
     if not os.path.exists(path):
         return None
     try:
@@ -124,7 +125,7 @@ def parse_ppto_excel(path):
     import openpyxl
     result = {
         'ingresos': [0.0]*12, 'gastos': [0.0]*12, 'resultado': [0.0]*12,
-        'areas': [0.0]*5, 'rates_2026': [RATE_2026_FALLBACK]*12,
+        'areas': [0.0]*6, 'rates_2026': [RATE_2026_FALLBACK]*12,
         'mx2026': {'ingresos':[0.0]*12, 'gastos':[0.0]*12},
         'eeuu2026': {'ingresos':[0.0]*12, 'gastos':[0.0]*12}
     }
@@ -143,8 +144,9 @@ def parse_ppto_excel(path):
                 result['gastos'][m] = abs(safe_float(ws.cell(row=9, column=ppto_cols[m]).value))
                 result['resultado'][m] = result['ingresos'][m] - result['gastos'][m]
             
-            area_rows = [10, 18, 25, 42, 55] ; tot_ppto_col = 57
+            area_rows = [10, 18, 25, 42, 0, 55] ; tot_ppto_col = 57 # 0 is placeholder for Finan
             for i, row in enumerate(area_rows):
+                if row == 0: continue
                 result['areas'][i] = abs(safe_float(ws.cell(row=row, column=tot_ppto_col).value))
 
         if 'MX 2026' in wb.sheetnames:
@@ -217,7 +219,7 @@ def build_data():
             'gastos': {'real_ars': gas_r, 'real': gas_r_usd, 'ppto': gas_p},
             'resultado': {'real': [i-g for i,g in zip(ing_r_usd, gas_r_usd)], 'ppto': [i-g for i,g in zip(ing_p, gas_p)]},
             'details': details,
-            'areas': {'labels': ['Implementación','I&D','Administración','Comercialización','Impuestos'], 'ppto': areas or [0]*5, 'real': [0]*5},
+            'areas': {'labels': ['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'], 'ppto': areas or [0]*6, 'real': [0]*6},
             'totals': {'ing_real': sum(ing_r_usd), 'gas_real': sum(gas_r_usd), 'res_real': sum(ing_r_usd)-sum(gas_r_usd), 'ing_ppto': sum(ing_p), 'gas_ppto': sum(gas_p), 'res_ppto': sum(ing_p)-sum(gas_p)}
         }
 

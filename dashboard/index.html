@@ -308,9 +308,9 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap" id="main-tabs">
-        <button class="tab-btn active" data-tab="arg2025" onclick="switchTab('arg2025')">🇦🇷 ARG 2025</button>
-        <button class="tab-btn" data-tab="arg2026" onclick="switchTab('arg2026')">🇦🇷 ARG 2026</button>
-        <button class="tab-btn" data-tab="mx2026" onclick="switchTab('mx2026')">🇲🇽 MX 2026</button>
+        <button class="tab-btn active" data-tab="arg2025" onclick="switchTab('arg2025')">🇦🇷 Argentina 2025</button>
+        <button class="tab-btn" data-tab="arg2026" onclick="switchTab('arg2026')">🇦🇷 Argentina 2026</button>
+        <button class="tab-btn" data-tab="mx2026" onclick="switchTab('mx2026')">🇲🇽 México 2026</button>
         <button class="tab-btn" data-tab="eeuu2026" onclick="switchTab('eeuu2026')">🇺🇸 EEUU 2026</button>
       </div>
       <div style="display:flex;align-items:center;gap:12px">
@@ -370,7 +370,8 @@
       </div>
       <div style="width:1px;height:24px;background:var(--merlin-border)"></div>
       <div style="display:flex;align-items:center;gap:8px">
-        <select id="sel-trim" onchange="applyTrimestre()" class="bg-white border rounded px-2 py-1 text-xs text-slate-700 font-medium">
+        <select id="sel-trim" onchange="applyTrimestre()"
+          class="bg-white border rounded px-2 py-1 text-xs text-slate-700 font-medium">
           <option value="">(Mensual)</option>
           <option value="0">1er Trimestre (Ene-Mar)</option>
           <option value="1">2do Trimestre (Abr-Jun)</option>
@@ -391,7 +392,9 @@
     </div>
 
     <div id="section-rates" class="card" style="margin-bottom:24px; display:none; padding:20px;">
-      <div class="section-title" id="lbl-rates-title" style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">TIPO DE CAMBIO UTILIZADO (BNA)</div>
+      <div class="section-title" id="lbl-rates-title"
+        style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">TIPO DE CAMBIO
+        UTILIZADO (BNA)</div>
       <div style="overflow-x:auto; border: 1px solid #e2e8f0; border-radius: 8px;">
         <table class="w-full text-xs" style="border-collapse: collapse;">
           <thead>
@@ -555,7 +558,7 @@
       const rates = DATA.rates[fState.year] || [];
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
       document.getElementById('rate-row-months').innerHTML = mNames.map(m => `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${m}</th>`).join('');
-      document.getElementById('rate-row-values').innerHTML = rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2})}</td>`).join('');
+      document.getElementById('rate-row-values').innerHTML = rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</td>`).join('');
     }
 
     function switchTab(id) {
