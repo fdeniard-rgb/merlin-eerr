@@ -224,10 +224,10 @@ def build_data():
         }
 
     data = {
-        'arg2025': build_country_entry('ARG 2025', '🇦🇷', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
-        'arg2026': build_country_entry('ARG 2026', '🇦🇷', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26, ppto['areas']),
-        'mx2026': build_country_entry('MX 2026', '🇲🇽', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
-        'eeuu2026': build_country_entry('EEUU 2026', '🇺🇸', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
+        'arg2025': build_country_entry('Argentina 2025', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
+        'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26, ppto['areas']),
+        'mx2026': build_country_entry('México 2026', '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
+        'eeuu2026': build_country_entry('EEUU 2026', '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
         'rates': {'2025': RATES_2025, '2026': r26}
     }
 
