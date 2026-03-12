@@ -21,3 +21,31 @@ dump_*.txt
 *.code-workspace
 .antigravity.*
 .vscode/
+
+
+# --- DATOS SENSIBLES (CRÍTICO) ---
+# Ignorar todos los archivos de Excel para evitar subir datos reales de P&L
+*.xlsx
+*.xls
+*.csv
+*.ods
+
+# --- ANTIGRAVITY / AGENTES ---
+# Ignorar carpetas de trayectorias y estados temporales de Antigravity
+.antigravity/
+.gemini/
+*.log
+agent_state.json
+
+# --- ENTORNO Y CONFIGURACIÓN ---
+# Ignorar variables de entorno que contengan llaves de API o tokens
+.env
+.env.local
+.env.*.local
+
+# --- ARCHIVOS DE SISTEMA Y CACHÉ ---
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+build/

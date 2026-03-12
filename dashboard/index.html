@@ -359,10 +359,10 @@
         <table class="w-full text-left text-xs border-collapse">
           <thead class="sticky top-0 bg-white shadow-sm">
             <tr class="bg-slate-100 text-slate-600 font-bold">
-              <th class="p-3 border-b" id="th-date">Fecha</th>
-              <th class="p-3 border-b" id="th-asiento">Asiento</th>
-              <th class="p-3 border-b" id="th-concept">Concepto</th>
-              <th class="p-3 border-b text-right" id="th-amount">Monto</th>
+              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-date" onclick="sortModal('date')">Fecha ↕</th>
+              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-asiento" onclick="sortModal('asiento')">Asiento ↕</th>
+              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-concept" onclick="sortModal('concept')">Concepto ↕</th>
+              <th class="p-3 border-b text-right cursor-pointer hover:bg-slate-200" id="th-amount" onclick="sortModal('val')">Monto ↕</th>
             </tr>
           </thead>
           <tbody id="modal-tbody"></tbody>
@@ -486,6 +486,8 @@
     const COLORS = { merlinBlue: '#247AC9', merlinCoral: '#FF9388', merlinCyan: '#4DB2E3', merlinDark: '#1A3A6E' };
     let DATA = {}; let charts = {};
     let fState = { from: 0, to: 11, year: 2025, currency: 'USD', lang: 'es' };
+    let currentModalData = [];
+    let currentSort = { key: 'val', dir: -1 };
 
     Chart.defaults.color = '#64748B'; Chart.defaults.font.family = 'Inter'; Chart.defaults.font.size = 11;
 
@@ -586,6 +588,13 @@
     }
 
     function switchTab(id) {
+      const yrMatch = id.match(/202\d/);
+      if (yrMatch) {
+        fState.year = parseInt(yrMatch[0]);
+        document.querySelectorAll('#yr-2025, #yr-2026').forEach(b => b.classList.remove('active'));
+        document.getElementById('yr-' + fState.year)?.classList.add('active');
+        renderRatesTable();
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id)?.classList.add('active');
@@ -812,43 +821,69 @@
       // Assume accounts ending in /01 are sueldos
       if (fstCode === '01') { showSalaryDetails(code, name, mIdx); return; }
       const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert("No hay datos en el Mayor general.");
-      document.getElementById('modal-title').textContent = name;
+      
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
+      document.getElementById('modal-title').textContent = name;
       document.getElementById('modal-subtitle').textContent = code + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
-      const body = document.getElementById('modal-tbody'); body.innerHTML = ''; let t = 0;
+      
+      currentModalData = [];
       const range = mIdx !== null ? [mIdx] : getFilteredMonths();
       range.forEach(m => {
         (mayor[m] || []).forEach(tx => {
           let v = tx.val; if (fState.currency === 'USD') { const r = DATA.rates[2025][m]; v = r ? v / r : v; }
-          t += v; body.innerHTML += `<tr><td class="p-2 border-b">${tx.date}</td><td class="p-2 border-b">${tx.asiento}</td><td class="p-2 border-b">${tx.concept}</td><td class="p-2 border-b text-right">${fmt(v)}</td></tr>`;
+          currentModalData.push({ date: tx.date, asiento: tx.asiento, concept: tx.concept, val: v });
         });
       });
-      document.getElementById('modal-total-sum').innerHTML = fmt(t);
+      sortModal('val', -1);
       document.getElementById('modal-details').classList.remove('hidden');
     }
-
+    
     function showSalaryDetails(code, name, mIdx = null) {
       const dets = DATA.salary_details; if (!dets) return alert("No salary data.");
       const yr = fState.year > 0 ? fState.year : 2026;
-      const yrDets = dets[yr]; if (!yrDets) return alert("No salary data for year.");
+      const yrDets = dets[yr]; if (!yrDets) return alert("No salary data for year " + yr);
 
-      document.getElementById('modal-title').textContent = name;
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
+      document.getElementById('modal-title').textContent = name;
       document.getElementById('modal-subtitle').textContent = code + " (Sueldos) " + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
-      const body = document.getElementById('modal-tbody'); body.innerHTML = ''; let t = 0;
+      
+      currentModalData = [];
       const range = mIdx !== null ? [mIdx] : getFilteredMonths();
-
       range.forEach(m => {
         const accDets = yrDets[m] ? yrDets[m][code] : null;
         if (accDets) {
           accDets.forEach(s => {
             let v = s.val; if (fState.currency === 'USD') { const r = DATA.rates[yr][m]; v = r ? v / r : v; }
-            t += v; body.innerHTML += `<tr><td class="p-2 border-b">01/${String(m + 1).padStart(2, '0')}/${yr}</td><td class="p-2 border-b">-</td><td class="p-2 border-b">${s.name}</td><td class="p-2 border-b text-right">${fmt(v)}</td></tr>`;
+            currentModalData.push({ date: `01/${String(m + 1).padStart(2, '0')}/${yr}`, asiento: '-', concept: s.name, val: v });
           });
         }
       });
-      document.getElementById('modal-total-sum').innerHTML = fmt(t);
+      sortModal('val', -1);
       document.getElementById('modal-details').classList.remove('hidden');
+    }
+
+    function sortModal(key, forceDir = null) {
+        if (forceDir !== null) { currentSort.key = key; currentSort.dir = forceDir; }
+        else if (currentSort.key === key) currentSort.dir *= -1;
+        else { currentSort.key = key; currentSort.dir = 1; }
+        
+        currentModalData.sort((a, b) => {
+            let va = a[key], vb = b[key];
+            if (key === 'val') return (va - vb) * currentSort.dir;
+            return String(va).localeCompare(String(vb)) * currentSort.dir;
+        });
+        renderModalBody();
+    }
+
+    function renderModalBody() {
+        const body = document.getElementById('modal-tbody');
+        body.innerHTML = '';
+        let total = 0;
+        currentModalData.forEach(tx => {
+            total += tx.val;
+            body.innerHTML += `<tr><td class="p-2 border-b">${tx.date}</td><td class="p-2 border-b">${tx.asiento}</td><td class="p-2 border-b">${tx.concept}</td><td class="p-2 border-b text-right">${fmt(tx.val)}</td></tr>`;
+        });
+        document.getElementById('modal-total-sum').innerHTML = fmt(total);
     }
     function closeModal() { document.getElementById('modal-details').classList.add('hidden'); }
 

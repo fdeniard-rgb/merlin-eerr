@@ -77,18 +77,23 @@ def parse_salary_excel(path):
             df = pd.read_excel(path, sheet_name=sheet_name, header=None)
             header_row_idx = -1
             for i, row in df.iterrows():
-                if any(str(v).lower().strip() == 'codigo de cuenta' for v in row.values):
+                vals = [str(v).lower().strip() for v in row.values]
+                if 'codigo de cuenta' in vals or 'apellido y nombre' in vals:
                     header_row_idx = i
                     break
             
             if header_row_idx == -1: 
-                # Try searching for partial match or in first row columns if we had header=0
-                # But with header=None, it should be in row.values if it's there at all.
                 continue
             
             df.columns = df.iloc[header_row_idx]
             df = df.iloc[header_row_idx+1:].reset_index(drop=True)
             df.columns = [str(c).strip().lower() for c in df.columns]
+            
+            # If the first column is nan or missing a name, assume it's the account code
+            if df.columns[0] == 'nan' or df.columns[0] == '':
+                cols = list(df.columns)
+                cols[0] = 'codigo de cuenta'
+                df.columns = cols
             
             if y not in data: data[y] = {}
             if m_idx not in data[y]: data[y][m_idx] = {}
