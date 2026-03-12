@@ -228,7 +228,57 @@ def build_data():
         'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26, ppto['areas']),
         'mx2026': build_country_entry('México 2026', '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
         'eeuu2026': build_country_entry('EEUU 2026', '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
-        'rates': {'2025': RATES_2025, '2026': r26}
+        'rates': {'2025': RATES_2025, '2026': r26},
+        'insights': []
+    }
+
+    # --- Insight Generation ---
+    def generate_insights(c_id):
+        ins = []
+        d = data[c_id]
+        ing = d['ingresos']['real']
+        gas = d['gastos']['real']
+        valid_m = [i for i, v in enumerate(gas) if v > 0]
+        if not valid_m: return []
+        
+        last_m = valid_m[-1]
+        if last_m > 0:
+            prev_m = last_m - 1
+            mom_gas = (gas[last_m] - gas[prev_m]) / gas[prev_m] if gas[prev_m] > 0 else 0
+            color = "red" if mom_gas > 0.1 else ("yellow" if mom_gas >= 0 else "green")
+            trend = "incremento" if mom_gas >= 0 else "reducción"
+            m_name = MONTHS_SHORT[last_m]
+            ins.append({
+                'text': f"Variación de Gastos MoM ({m_name}): {trend} del {abs(mom_gas)*100:.1f}%",
+                'type': color,
+                'detail': f"Comparado con {MONTHS_SHORT[prev_m]}"
+            })
+
+        # Area with highest budget deviation
+        areas_real = d['areas']['real'] # Note: real is [0]*6 in currently server.py, need to fix
+        areas_ppto = d['areas']['ppto']
+        # Calculate real areas from details if available
+        if d['details']:
+            real_areas = [0.0]*6
+            area_to_idx = {'01':0, '02':1, '03':2, '04':3, '05':4, '07':5}
+            for sec, codes in d['details'].items():
+                if sec in area_to_idx:
+                    idx = area_to_idx[sec]
+                    for code, info in codes.items():
+                        real_areas[idx] += sum(info['vals'])
+            d['areas']['real_ytd'] = real_areas
+
+        top_ing_m = valid_m[ing.index(max([ing[i] for i in valid_m]))]
+        ins.append({
+            'text': f"Mes de máximos ingresos: {MONTHS_LONG[top_ing_m]} ({max(ing):,.0f} USD)",
+            'type': "blue"
+        })
+        
+        return ins
+
+    data['insights'] = {
+        'arg2025': generate_insights('arg2025'),
+        'arg2026': generate_insights('arg2026')
     }
 
     try:

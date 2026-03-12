@@ -22,6 +22,9 @@
       --merlin-text: #1E293B;
       --merlin-text-muted: #64748B;
       --merlin-border: #E2E8F0;
+      --m-red: #ef4444;
+      --m-yellow: #f59e0b;
+      --m-green: #10b981;
     }
 
     body {
@@ -441,6 +444,11 @@
         </table>
       </div>
     </div>
+
+    <footer style="margin-top: 40px; padding: 20px; text-align: center; border-top: 1px solid var(--merlin-border); color: var(--merlin-text-muted); font-size: 12px;">
+      <p style="font-weight: 700; color: var(--merlin-dark-blue);">Developed by Fernando Deniard</p>
+      <p>© 2026 Merlin Data Quality | Auditoría Inteligente v2.0</p>
+    </footer>
   </main>
 
   <script>
@@ -600,6 +608,18 @@
           <div class="card"><div class="section-title" style="font-size:13px">${t('monthly_perf')}</div><div style="position:relative;height:300px"><canvas id="${id}-bar"></canvas></div></div>
           <div class="card"><div class="section-title" style="font-size:13px">${t('gas_dist')}</div><div style="position:relative;height:300px"><canvas id="${id}-donut"></canvas></div></div>
         </div>
+        <div id="${id}-insights-panel" class="card" style="background:linear-gradient(to right, #f8fafc, #ffffff); border-left: 4px solid var(--merlin-blue);">
+          <div class="section-title" style="font-size:13px"><span style="margin-right:8px">🧠</span>Insights de Auditoría Inteligente</div>
+          <div id="${id}-insights-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+        <div class="card" style="margin-top:16px; padding:12px;">
+          <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
+            <span>LEYENDA MoM:</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-red)"></span> Incremento > 10%</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-yellow)"></span> Incremento 0-10%</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-green)"></span> Reducción < 0%</span>
+          </div>
+        </div>
       `;
     }
 
@@ -671,7 +691,27 @@
       }
 
       renderCountryCharts(id, mLabels, iR, gR, iP, gP, chartAreasData, titleDonut, d.areas.labels);
+      renderInsights(id);
       renderDetailTable(id, mRange);
+    }
+
+    function renderInsights(id) {
+        const list = document.getElementById(id + '-insights-list');
+        if (!list || !DATA.insights || !DATA.insights[id]) return;
+        list.innerHTML = '';
+        DATA.insights[id].forEach(ins => {
+            const color = ins.type === 'red' ? 'rgba(239,68,68,0.1)' : (ins.type === 'yellow' ? 'rgba(245,158,11,0.1)' : (ins.type === 'green' ? 'rgba(16,185,129,0.1)' : 'rgba(36,122,201,0.1)'));
+            const bColor = ins.type === 'red' ? '#ef4444' : (ins.type === 'yellow' ? '#f59e0b' : (ins.type === 'green' ? '#10b981' : '#247ac9'));
+            list.innerHTML += `
+                <div class="p-3 rounded-lg border flex items-start gap-3" style="background:${color}; border-color:${bColor}44">
+                    <div class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${bColor}"></div>
+                    <div>
+                        <div class="text-sm font-bold text-slate-800">${ins.text}</div>
+                        ${ins.detail ? `<div class="text-[11px] text-slate-500 font-medium">${ins.detail}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        });
     }
 
     function renderCountryCharts(id, labels, ir, gr, ip, gp, pieData, titleDonut, pieLabels) {
@@ -717,7 +757,26 @@
         });
         const trH = document.createElement('tr'); trH.className = 'row-header';
         const p = (sTot / tIRange * 100).toFixed(1);
-        trH.innerHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small></td>` + cSums.map(v => `<td class="text-right">${fmt(v)}</td>`).join('') + `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
+        
+        // MoM Traffic Light Logic for Expenses
+        let momIndicator = '';
+        if (!s.isInc) {
+            const lastM = mRange[mRange.length-1];
+            if (lastM > 0) {
+                const curV = cSums[mRange.length-1];
+                const prevV = (fState.currency === 'ARS') ? 
+                    Object.values(items).reduce((a,it)=>a+(it.vals_ars[lastM-1]||0),0) : 
+                    Object.values(items).reduce((a,it)=>a+(it.vals[lastM-1]||0),0);
+                
+                if (prevV > 0) {
+                    const diff = (curV - prevV) / prevV;
+                    const circleColor = diff > 0.1 ? 'var(--m-red)' : (diff >= 0 ? 'var(--m-yellow)' : 'var(--m-green)');
+                    momIndicator = `<span class="w-2 h-2 rounded-full inline-block ml-2" style="background:${circleColor}; vertical-align:middle" title="MoM: ${(diff*100).toFixed(1)}%"></span>`;
+                }
+            }
+        }
+
+        trH.innerHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small>${momIndicator}</td>` + cSums.map(v => `<td class="text-right">${fmt(v)}</td>`).join('') + `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
         body.appendChild(trH);
         if (isOpen) {
           Object.entries(items).forEach(([code, it]) => {
