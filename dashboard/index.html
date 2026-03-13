@@ -170,6 +170,37 @@
         width: 100%;
         text-align: center;
       }
+
+      .filter-card {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+      }
+
+      .filter-card > div {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start !important;
+        width: 100%;
+      }
+
+      .filter-group-row {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+
+      .filter-divider {
+        display: none !important;
+      }
+
+      .section-title {
+        font-size: 14px !important;
+      }
+
+      .det-table {
+        font-size: 9px;
+      }
     }
 
     .section-title {
@@ -368,42 +399,42 @@
           <tbody id="modal-tbody"></tbody>
         </table>
       </div>
-      <div class="p-4 border-t bg-gray-50 flex justify-between items-center">
-        <span class="text-sm font-extrabold text-slate-800"><span id="lbl-sum-total">Suma Total</span>: <span
+      <div class="p-4 border-t bg-gray-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <span class="text-sm font-extrabold text-slate-800 text-center sm:text-left w-full sm:w-auto"><span id="lbl-sum-total">Suma Total</span>: <span
             id="modal-total-sum" class="text-emerald-700">0,00</span></span>
         <button onclick="closeModal()"
-          class="bg-slate-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-slate-700 transition-colors">Cerrar</button>
+          class="bg-slate-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-slate-700 transition-colors w-full sm:w-auto">Cerrar</button>
       </div>
     </div>
   </div>
 
   <main style="max-width:1600px;margin:20px auto;padding:0 20px 48px">
-    <div class="card"
+    <div class="card filter-card"
       style="margin-bottom:24px;padding:12px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
       <span style="font-family:'Montserrat';font-size:13px;font-weight:700;color:var(--merlin-blue)"
         id="lbl-filters">FILTROS</span>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
         <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-year">Año:</span>
         <button id="yr-2025" onclick="setYear(2025)" class="btn-secondary active">2025</button>
         <button id="yr-2026" onclick="setYear(2026)" class="btn-secondary">2026</button>
       </div>
-      <div style="width:1px;height:24px;background:var(--merlin-border)"></div>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
+      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
         <select id="sel-trim" onchange="applyTrimestre()"
           class="bg-white border rounded px-2 py-1 text-xs text-slate-700 font-medium">
           <option value="">(Mensual)</option>
-          <option value="0">1er Trimestre (Ene-Mar)</option>
-          <option value="1">2do Trimestre (Abr-Jun)</option>
-          <option value="2">3er Trimestre (Jul-Sep)</option>
-          <option value="3">4to Trimestre (Oct-Dic)</option>
+          <option value="0">1er Trim (Ene-Mar)</option>
+          <option value="1">2do Trim (Abr-Jun)</option>
+          <option value="2">3er Trim (Jul-Sep)</option>
+          <option value="3">4to Trim (Oct-Dic)</option>
         </select>
-        <span style="font-size:12px; margin-left:8px;">Meses:</span>
+        <span style="font-size:12px; margin-left:8px;" class="hidden sm:inline">Meses:</span>
         <select id="sel-from" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
         <span style="font-size:12px">→</span>
         <select id="sel-to" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
       </div>
-      <div style="width:1px;height:24px;background:var(--merlin-border)"></div>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
+      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
         <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-currency">Moneda:</span>
         <button id="cur-usd" onclick="setCurrency('USD')" class="btn-secondary active">USD</button>
         <button id="cur-ars" onclick="setCurrency('ARS')" class="btn-secondary">ARS</button>
@@ -622,11 +653,11 @@
           <div id="${id}-insights-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
         <div class="card" style="margin-top:16px; padding:12px;">
-          <div class="flex items-center gap-4 text-xs font-bold text-slate-500">
+          <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-xs font-bold text-slate-500">
             <span>LEYENDA MoM:</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-red)"></span> Incremento > 10%</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-yellow)"></span> Incremento 0-10%</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--m-green)"></span> Reducción < 0%</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-red)"></span> Incremento > 10%</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-yellow)"></span> Incremento 0-10%</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-green)"></span> Reducción < 0%</span>
           </div>
         </div>
       `;
