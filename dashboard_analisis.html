@@ -162,6 +162,11 @@ select{font-family:'Inter';font-size:12px;padding:6px;border-radius:6px;border:1
   <div id="rate-container" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
 </div>
 
+<div class="card" style="padding:20px; margin-top: 20px;">
+  <div class="s-title" style="font-size:16px; margin-bottom:12px;">Inflación Mensual Argentina (IPC Nacional - INDEC)</div>
+  <div id="inflation-container" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+</div>
+
 <!-- DETAILED TABLE -->
 <div class="card" style="padding:30px;">
   <div id="sec-table-title" class="s-title" style="font-size:24px; text-align:center; margin-top:10px; margin-bottom:30px;" data-i18n="sec_table">Reporte Detallado de Gastos por Área (Grid Mensual)</div>
@@ -211,6 +216,11 @@ try {
 const RATES = {
     '2025': [1073.5, 1084.25, 1093.5, 1190, 1195, 1215, 1380, 1360, 1400, 1475, 1475, 1480],
     '2026': new Array(12).fill(1465.0)
+};
+
+const INFLATION = {
+    '2025': [2.2, 2.4, 3.7, 2.8, 1.5, 1.6, 1.9, 1.9, 2.1, 2.3, 2.5, 2.8],
+    '2026': [2.9, 2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 };
 
 let cur = 'usd';
@@ -386,6 +396,7 @@ function initSels() {
   sf.innerHTML = opts; st.innerHTML = opts;
   sf.selectedIndex = 0; st.selectedIndex = st.options.length - 1;
   renderRates();
+  renderInflation();
 }
 
 function renderRates() {
@@ -408,6 +419,30 @@ function renderRates() {
     });
   }
   document.getElementById('rate-container').innerHTML = html;
+}
+
+function renderInflation() {
+  let html = "";
+  const tr = I18N[lang];
+  if (yrMode === '2025' || yrMode === 'all') {
+    INFLATION['2025'].forEach((v, i) => {
+      const valStr = v > 0 ? v.toFixed(1) + '%' : '-';
+      html += `<div style="background:#fefce8;border:1px solid #fef08a;padding:8px 12px;border-radius:6px;font-size:12px;text-align:center;">
+                <div style="color:#854d0e;font-weight:600;margin-bottom:4px;">2025 ${tr.months[i]}</div>
+                <div style="color:#713f12;font-weight:700;">${valStr}</div>
+               </div>`;
+    });
+  }
+  if (yrMode === '2026' || yrMode === 'all') {
+    INFLATION['2026'].forEach((v, i) => {
+      const valStr = v > 0 ? v.toFixed(1) + '%' : (i === 2 ? '<i>14/04</i>' : '-');
+      html += `<div style="background:#fefce8;border:1px solid #fef08a;padding:8px 12px;border-radius:6px;font-size:12px;text-align:center;">
+                <div style="color:#854d0e;font-weight:600;margin-bottom:4px;">2026 ${tr.months[i]}</div>
+                <div style="color:#713f12;font-weight:700;">${valStr}</div>
+               </div>`;
+    });
+  }
+  document.getElementById('inflation-container').innerHTML = html;
 }
 
 function setCur(c) {

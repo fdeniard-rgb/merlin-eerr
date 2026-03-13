@@ -453,12 +453,12 @@
           </div>
           <div class="mt-2 flex items-center bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-merlin-blue/20 transition-all">
             <span class="text-slate-400 mr-2">🔍</span>
-            <input type="text" id="modal-search" placeholder="Filtrar por concepto o asiento..." 
+            <input type="text" id="modal-search" placeholder="Filter..." 
                    class="w-full text-sm outline-none bg-transparent"
                    oninput="renderModalBody()">
           </div>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold hidden md:block">&times;</button>
+        <button onclick="closeModal()" id="btn-modal-close-x" class="text-slate-400 hover:text-slate-600 text-2xl font-bold hidden md:block">&times;</button>
       </div>
       <div class="p-0 overflow-auto flex-1">
         <table class="w-full text-left text-xs border-collapse">
@@ -476,7 +476,7 @@
       <div class="p-4 border-t bg-gray-50 flex flex-col sm:flex-row justify-between items-center gap-4">
         <span class="text-sm font-extrabold text-slate-800 text-center sm:text-left w-full sm:w-auto"><span id="lbl-sum-total">Suma Total</span>: <span
             id="modal-total-sum" class="text-emerald-700">0,00</span></span>
-        <button onclick="closeModal()"
+        <button onclick="closeModal()" id="btn-modal-close"
           class="bg-slate-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-slate-700 transition-colors w-full sm:w-auto">Cerrar</button>
       </div>
     </div>
@@ -515,8 +515,7 @@
 
     <div id="section-rates" class="card" style="margin-bottom:24px; display:none; padding:20px;">
       <div class="section-title" id="lbl-rates-title"
-        style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">TIPO DE CAMBIO
-        UTILIZADO (BNA)</div>
+        style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">INDICADORES ECONÓMICOS (ARGENTINA)</div>
       <div style="overflow-x:auto; border: 1px solid #e2e8f0; border-radius: 8px;">
         <table class="w-full text-xs" style="border-collapse: collapse;">
           <thead>
@@ -524,6 +523,7 @@
           </thead>
           <tbody>
             <tr id="rate-row-values" class="bg-white hover:bg-slate-50 transition-colors"></tr>
+            <tr id="rate-row-ipc" class="bg-slate-50/30 hover:bg-slate-50 transition-colors"></tr>
           </tbody>
         </table>
       </div>
@@ -553,13 +553,13 @@
 
     <footer style="margin-top: 40px; padding: 20px; text-align: center; border-top: 1px solid var(--merlin-border); color: var(--merlin-text-muted); font-size: 12px;">
       <p style="font-weight: 700; color: var(--merlin-dark-blue);">Developed by Fernando Deniard</p>
-      <p>© 2026 Merlin Data Quality | Auditoría Inteligente v2.0</p>
+      <p id="footer-v">© 2026 Merlin Data Quality | Auditoría Inteligente v2.0</p>
     </footer>
   </main>
 
   <script>
     const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const TRANSLATIONS = {
       es: {
         ingresos: 'Ingresos', gastos: 'Gastos', resultado: 'Resultado', margen: 'Margen',
@@ -572,7 +572,23 @@
         gas_dist: 'Distribución de los Egresos', det_records: 'Desglose Detallado de Resultados',
         account_details: 'Detalles de la Cuenta', sum_total: 'Suma Total', date: 'Fecha',
         asiento: 'Asiento', desc: 'Concepto', amount: 'Monto', filters: 'FILTROS', period: 'Período',
-        detail: 'Detalles', close: 'Cerrar', updated: 'Actualizado ✔', updating: 'Actualizando...', update_fail: 'Error ✖'
+        detail: 'Detalles', close: 'Cerrar', updated: 'Actualizado ✔', updating: 'Actualizando...', update_fail: 'Error ✖',
+        cat_label: 'Categoría',
+        sec_ord: 'ORDINARIOS', sec_ext: 'EXTRAORDINARIOS',
+        sec_impl: 'IMPLEMENTACIÓN', sec_id: 'I&D', sec_admin: 'ADMINISTRACIÓN',
+        sec_comerc: 'COMERCIALIZACIÓN', sec_fin: 'FINANCIEROS', sec_imp: 'IMPUESTOS',
+        total_inc: 'TOTAL INGRESOS', total_exp: 'TOTAL EGRESOS',
+        mom_legend: 'LEYENDA MoM:', mom_high: 'Incremento > 10%', mom_mid: 'Incremento 0-10%', mom_low: 'Reducción < 0%',
+        insights_title: 'Insights de Auditoría Inteligente',
+        econ_indicators: 'INDICADORES ECONÓMICOS (ARGENTINA)',
+        tc_label: 'TC (BNA)', ipc_label: 'IPC (INDEC)', month_col: 'Mes',
+        salary_modal_title: 'Detalle de Sueldos',
+        no_data: 'Sin datos disponibles',
+        cat: 'Categoría', amt: 'Monto', prc: '%', Sueldos: 'Sueldos',
+        'Implementación': 'Implementación', 'Administración': 'Administración', 'Comercialización': 'Comercialización', 'Financieros': 'Financieros', 'Impuestos': 'Impuestos',
+        msg_no_mayor: 'No hay datos en el Mayor general.', msg_no_salary: 'No hay datos de sueldos.',
+        variation_of: 'Variación de', trend_inc: 'incremento', trend_red: 'reducción', compared_with: 'Comparado con', max_income_month: 'Mes de máximos ingresos',
+        search_placeholder: 'Filtrar por concepto o asiento...', fy_title: 'Todo el año', audit_v: 'Auditoría Inteligente'
       },
       en: {
         ingresos: 'Income', gastos: 'Expenses', resultado: 'Result', margen: 'Margin',
@@ -582,14 +598,35 @@
         concept: 'Concept / Account', total: 'Total', exchange_rate: 'EXCHANGE RATE USED (BNA)',
         global_mar: 'Global Margin', ing_vs_gas: 'Income vs Expenses by Market',
         ing_dist: 'Income Distribution', monthly_perf: 'Monthly Performance (Actual vs Budget)',
-        gas_dist: 'Expense Distribution (Budget)', det_records: 'Detailed Results Breakdown',
+        gas_dist: 'Expense Distribution', det_records: 'Detailed Results Breakdown',
         account_details: 'Account Details', sum_total: 'Total Sum', date: 'Date',
         asiento: 'Entry', desc: 'Concept', amount: 'Amount', filters: 'FILTERS', period: 'Period',
-        detail: 'Details', close: 'Close', updated: 'Updated ✔', updating: 'Updating...', update_fail: 'Error ✖'
+        detail: 'Details', close: 'Close', updated: 'Updated ✔', updating: 'Updating...', update_fail: 'Error ✖',
+        cat_label: 'Category',
+        sec_ord: 'ORDINARY', sec_ext: 'EXTRAORDINARY',
+        sec_impl: 'IMPLEMENTATION', sec_id: 'R&D', sec_admin: 'ADMINISTRATION',
+        sec_comerc: 'SALES & MARKETING', sec_fin: 'FINANCIAL', sec_imp: 'TAXES',
+        total_inc: 'TOTAL INCOME', total_exp: 'TOTAL EXPENSES',
+        mom_legend: 'MoM LEGEND:', mom_high: 'Increase > 10%', mom_mid: 'Increase 0-10%', mom_low: 'Decrease < 0%',
+        insights_title: 'Intelligent Audit Insights',
+        econ_indicators: 'ECONOMIC INDICATORS (ARGENTINA)',
+        tc_label: 'FX Rate (BNA)', ipc_label: 'CPI (INDEC)', month_col: 'Month',
+        salary_modal_title: 'Salary Breakdown',
+        no_data: 'No data available',
+        cat: 'Category', amt: 'Amount', prc: '%', Sueldos: 'Salaries',
+        'Implementación': 'Implementation', 'Administración': 'Administration', 'Comercialización': 'Sales & Marketing', 'Financials': 'Financials', 'Taxes': 'Taxes',
+        'Financieros': 'Financials', 'Impuestos': 'Taxes',
+        msg_no_mayor: 'No data in General Ledger.', msg_no_salary: 'No salary data.',
+        variation_of: 'Variation of', trend_inc: 'increase', trend_red: 'reduction', compared_with: 'Compared to', max_income_month: 'Month with highest income',
+        search_placeholder: 'Filter by concept or entry...', fy_title: 'Full Year', audit_v: 'Intelligent Audit'
       }
     };
 
     const COLORS = { merlinBlue: '#247AC9', merlinCoral: '#FF9388', merlinCyan: '#4DB2E3', merlinDark: '#1A3A6E' };
+    const IPC_DATA = {
+      2025: [2.2, 2.4, 3.7, 2.8, 1.5, 1.6, 1.9, 1.9, 2.1, 2.3, 2.5, 2.8],
+      2026: [2.9, 2.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    };
     let DATA = {}; let charts = {};
     let fState = { from: 0, to: 11, year: 2025, currency: 'USD', lang: 'es' };
     let currentModalData = [];
@@ -610,6 +647,24 @@
       const cls = isNegative ? 'negative' : '';
       const sym = (c === 'USD' ? 'USD ' : '$ ');
       return `<span class="${cls}">${(isNegative ? '-' : '')}${sym}${valStr}</span>`;
+    }
+
+    function ta(name) {
+        if (fState.lang === 'es' || !name) return name;
+        if (TRANSLATIONS['en'][name]) return TRANSLATIONS['en'][name];
+        const maps = {
+            'Sueldos y Jornales': 'Salaries & Wages', 'Cargas Sociales': 'Payroll Taxes',
+            'Honorarios': 'Fees', 'Mantenimiento': 'Maintenance', 'Seguros': 'Insurance',
+            'Alquiler': 'Rent', 'Servicios': 'Utilities', 'Abonos y Suscripciones': 'Fees & Subscriptions',
+            'Suministros': 'Supplies', 'Viaticos': 'Travel Expenses', 'Limpieza': 'Cleaning',
+            'Impuestos': 'Taxes', 'Papeleria': 'Stationery', 'Seguridad': 'Security',
+            'Venta de Licencias': 'License Sales', 'Ingresos Extra': 'Extra Income'
+        };
+        let n = name;
+        for (const [k, v] of Object.entries(maps)) {
+            n = n.replace(new RegExp(k, 'gi'), v);
+        }
+        return n.replace(/-Implem\./gi, ' - Impl.').replace(/-Comerc\./gi, ' - Sales').replace(/-Admin/gi, ' - Admin');
     }
 
     async function loadData() {
@@ -656,6 +711,13 @@
       document.getElementById('th-concept').textContent = t('desc');
       document.getElementById('th-amount').textContent = t('amount');
       document.getElementById('lbl-sum-total').textContent = t('sum_total');
+      document.getElementById('btn-modal-close').textContent = t('close');
+      document.getElementById('modal-search').placeholder = t('search_placeholder');
+      document.getElementById('q-all').title = t('fy_title');
+      document.getElementById('footer-v').textContent = `© 2026 Merlin Data Quality | ${t('audit_v')} v2.0`;
+      
+      const detailTitle = document.getElementById('detail-title');
+      if (detailTitle) detailTitle.textContent = t('det_records');
 
       renderMonthButtons();
     }
@@ -729,10 +791,23 @@
       const rWrap = document.getElementById('section-rates');
       if (fState.year === 0) { rWrap.style.display = 'none'; return; }
       rWrap.style.display = 'block';
+      document.getElementById('lbl-rates-title').textContent = t('econ_indicators');
       const rates = DATA.rates[fState.year] || [];
+      const ipc = IPC_DATA[fState.year] || [];
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('rate-row-months').innerHTML = mNames.map(m => `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${m}</th>`).join('');
-      document.getElementById('rate-row-values').innerHTML = rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</td>`).join('');
+      
+      document.getElementById('rate-row-months').innerHTML = `<th class="py-3 px-4 border-b border-slate-200 text-left text-[10px] font-bold text-slate-400 uppercase bg-slate-50">${t('month_col')}</th>` + 
+        mNames.map(m => `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${m}</th>`).join('');
+      
+      document.getElementById('rate-row-values').innerHTML = `<td class="py-3 px-4 border-b border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('tc_label')}</td>` + 
+        rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</td>`).join('');
+      
+      document.getElementById('rate-row-ipc').innerHTML = `<td class="py-3 px-4 border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('ipc_label')}</td>` + 
+        ipc.map((v, i) => {
+          let valStr = v > 0 ? v.toFixed(1) + '%' : '-';
+          if (fState.year === 2026 && i === 2) valStr = '<span class="text-[10px] text-slate-400 italic">14/04</span>';
+          return `<td class="py-3 px-2 border-slate-200 text-center text-amber-600 font-bold text-xs">${valStr}</td>`;
+        }).join('');
     }
 
     function switchTab(id) {
@@ -775,15 +850,15 @@
           </div>
         </div>
         <div id="${id}-insights-panel" class="card" style="background:linear-gradient(to right, #f8fafc, #ffffff); border-left: 4px solid var(--merlin-blue);">
-          <div class="section-title" style="font-size:13px"><span style="margin-right:8px">🧠</span>Insights de Auditoría Inteligente</div>
+          <div class="section-title" style="font-size:13px"><span style="margin-right:8px">🧠</span>${t('insights_title')}</div>
           <div id="${id}-insights-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
         <div class="card" style="margin-top:16px; padding:12px;">
           <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-xs font-bold text-slate-500">
-            <span>LEYENDA MoM:</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-red)"></span> Incremento > 10%</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-yellow)"></span> Incremento 0-10%</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-green)"></span> Reducción < 0%</span>
+            <span>${t('mom_legend')}</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-red)"></span> ${t('mom_high')}</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-yellow)"></span> ${t('mom_mid')}</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-green)"></span> ${t('mom_low')}</span>
           </div>
         </div>
       `;
@@ -874,12 +949,26 @@
         DATA.insights[id].forEach(ins => {
             const color = ins.type === 'red' ? 'rgba(239,68,68,0.1)' : (ins.type === 'yellow' ? 'rgba(245,158,11,0.1)' : (ins.type === 'green' ? 'rgba(16,185,129,0.1)' : 'rgba(36,122,201,0.1)'));
             const bColor = ins.type === 'red' ? '#ef4444' : (ins.type === 'yellow' ? '#f59e0b' : (ins.type === 'green' ? '#10b981' : '#247ac9'));
+            let text = ins.text;
+            let detail = ins.detail || '';
+            if (fState.lang === 'en') {
+                text = text.replace('Variación de Gastos MoM', t('variation_of') + ' Expenses MoM');
+                text = text.replace('incremento', t('trend_inc')).replace('reducción', t('trend_red'));
+                text = text.replace('Mes de máximos ingresos', t('max_income_month'));
+                detail = detail.replace('Comparado con', t('compared_with'));
+                // Month names translation
+                MONTHS_LONG.forEach((m, i) => { text = text.replace(m, MONTHS_EN[i]); });
+                MONTHS_SHORT.forEach((m, i) => { 
+                    text = text.replace(`(${m})`, `(${MONTHS_EN[i]})`); 
+                    detail = detail.replace(m, MONTHS_EN[i]);
+                });
+            }
             list.innerHTML += `
                 <div class="p-3 rounded-lg border flex items-start gap-3" style="background:${color}; border-color:${bColor}44">
                     <div class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${bColor}"></div>
                     <div>
-                        <div class="text-sm font-bold text-slate-800">${ins.text}</div>
-                        ${ins.detail ? `<div class="text-[11px] text-slate-500 font-medium">${ins.detail}</div>` : ''}
+                        <div class="text-sm font-bold text-slate-800">${text}</div>
+                        ${detail ? `<div class="text-[11px] text-slate-500 font-medium">${detail}</div>` : ''}
                     </div>
                 </div>
             `;
@@ -892,15 +981,16 @@
       const total = data.reduce((a, b) => a + (b || 0), 0);
       const colors = ['#1A3A6E', '#247AC9', '#4DB2E3', '#FF9388', '#cbd5e1', '#64748b'];
       let html = `<table class="w-full text-xs" style="table-layout: fixed;">
-        <thead><tr class="text-slate-500 border-b border-slate-200 uppercase text-[10px] tracking-tight"><th class="text-left font-bold pb-2 w-[45%]">Categoría</th><th class="text-right font-bold pb-2 w-[35%]">Monto</th><th class="text-right font-bold pb-2 w-[20%]">%</th></tr></thead>
+        <thead><tr class="text-slate-500 border-b border-slate-200 uppercase text-[10px] tracking-tight"><th class="text-left font-bold pb-2 w-[45%]">${t('cat')}</th><th class="text-right font-bold pb-2 w-[35%]">${t('amt')}</th><th class="text-right font-bold pb-2 w-[20%]">${t('prc')}</th></tr></thead>
         <tbody class="divide-y divide-slate-100">`;
       labels.forEach((l, i) => {
         const val = data[i] || 0; 
+        const label = ta(l);
         const p = (total > 0 && !isNaN(val)) ? (val / total * 100).toFixed(1) : "0.0";
         html += `<tr class="hover:bg-white transition-colors group">
           <td class="py-3 flex items-center gap-2 overflow-hidden">
             <span class="w-3 h-3 rounded-sm shrink-0" style="background:${colors[i % colors.length]}"></span>
-            <span class="font-bold text-slate-700 truncate text-[11px]" title="${l}">${l}</span>
+            <span class="font-bold text-slate-700 truncate text-[11px]" title="${label}">${label}</span>
           </td>
           <td class="text-right whitespace-nowrap font-bold text-slate-800 text-[11px] tabular-nums">${fmt(val)}</td>
           <td class="text-right font-black text-slate-500 group-hover:text-merlin-blue transition-colors text-[11px] tabular-nums">${p}%</td>
@@ -923,7 +1013,7 @@
           type: 'doughnut',
           plugins: [ChartDataLabels],
           data: {
-              labels: pieLabels,
+              labels: pieLabels.map(l => ta(l)),
               datasets: [{
                   data: pieData,
                   backgroundColor: ['#1A3A6E', '#247AC9', '#4DB2E3', '#FF9388', '#cbd5e1', '#64748b']
@@ -977,14 +1067,14 @@
       document.getElementById('det-head').innerHTML = `<th style="text-align:left">${t('concept')}</th>` + mRange.map(i => `<th>${mNames[i]}</th>`).join('') + `<th>${t('total')}</th>`;
       const body = document.getElementById('det-body'); body.innerHTML = '';
       const secs = [
-        { id: '00_1', name: t('ingresos').toUpperCase() + ' ORDINARIOS', isInc: true },
-        { id: '00_2', name: t('ingresos').toUpperCase() + ' EXTRAORDINARIOS', isInc: true },
-        { id: '01', name: t('gastos').toUpperCase() + ' - IMPLEMENTACIÓN', isInc: false },
-        { id: '02', name: t('gastos').toUpperCase() + ' - I&D', isInc: false },
-        { id: '03', name: t('gastos').toUpperCase() + ' - ADMINISTRACIÓN', isInc: false },
-        { id: '04', name: t('gastos').toUpperCase() + ' - COMERCIALIZACIÓN', isInc: false },
-        { id: '05', name: t('gastos').toUpperCase() + ' - FINANCIEROS', isInc: false },
-        { id: '07', name: t('gastos').toUpperCase() + ' - IMPUESTOS', isInc: false }
+        { id: '00_1', name: t('ingresos').toUpperCase() + ' ' + t('sec_ord'), isInc: true },
+        { id: '00_2', name: t('ingresos').toUpperCase() + ' ' + t('sec_ext'), isInc: true },
+        { id: '01', name: t('gastos').toUpperCase() + ' - ' + t('sec_impl'), isInc: false },
+        { id: '02', name: t('gastos').toUpperCase() + ' - ' + t('sec_id'), isInc: false },
+        { id: '03', name: t('gastos').toUpperCase() + ' - ' + t('sec_admin'), isInc: false },
+        { id: '04', name: t('gastos').toUpperCase() + ' - ' + t('sec_comerc'), isInc: false },
+        { id: '05', name: t('gastos').toUpperCase() + ' - ' + t('sec_fin'), isInc: false },
+        { id: '07', name: t('gastos').toUpperCase() + ' - ' + t('sec_imp'), isInc: false }
       ];
       let tIRange = mRange.reduce((a, m) => a + getVal(d.ingresos.real, d.ingresos.real_ars, m), 0) || 1;
       const mTot = mRange.map(() => ({ i: 0, g: 0 }));
@@ -1035,36 +1125,37 @@
           Object.entries(items).forEach(([code, it]) => {
             const tr = document.createElement('tr'); tr.className = 'row-item';
             let itTot = 0;
-            let h = `<td style="padding-left:30px">${it.name} <small class="text-slate-400">(${code})</small></td>`;
+            let itName = ta(it.name);
+            let h = `<td style="padding-left:30px">${itName} <small class="text-slate-400">(${code})</small></td>`;
             mRange.forEach(m => {
               const v = (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
               const prevV = (m > 0) ? (fState.currency === 'ARS' ? it.vals_ars[m-1] : it.vals[m-1]) : null;
               const cls = getMomClass(v, prevV, s.isInc);
-              h += `<td class="text-right cell-val ${cls}" onclick="showAccountDetails('${code}','${it.name}',${m})">${fmt(v)}</td>`;
+              h += `<td class="text-right cell-val ${cls}" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}',${m})">${fmt(v)}</td>`;
               itTot += v;
             });
-            h += `<td class="text-right font-bold cell-val" onclick="showAccountDetails('${code}','${it.name}')">${fmt(itTot)}</td>`;
+            h += `<td class="text-right font-bold cell-val" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}')">${fmt(itTot)}</td>`;
             tr.innerHTML = h; body.appendChild(tr);
           });
         }
 
-        // Add "TOTAL INGRESOS" after all income sections
+        // Add "TOTAL INCOME" after all income sections
         if (sIdx === 1) { // 00_2 is the last income section
             const trTI = document.createElement('tr'); trTI.className = 'row-total';
             trTI.style.background = '#e2e8f0';
             trTI.classList.add('text-[11px]');
-            let tiH = `<td class="font-bold uppercase">TOTAL INGRESOS</td>`, tTI = 0;
+            let tiH = `<td class="font-bold uppercase">${t('total_inc')}</td>`, tTI = 0;
             mTot.forEach(m => { tTI += m.i; tiH += `<td class="text-right font-bold">${fmt(m.i)}</td>`; });
             trTI.innerHTML = tiH + `<td class="text-right font-bold">${fmt(tTI)}</td>`;
             body.appendChild(trTI);
         }
       });
 
-      // Add "TOTAL EGRESOS" after all expense sections
+      // Add "TOTAL EXPENSES" after all expense sections
       const trTG = document.createElement('tr'); trTG.className = 'row-total';
       trTG.style.background = '#e2e8f0';
       trTG.classList.add('text-[11px]');
-      let tgH = `<td class="font-bold uppercase">TOTAL EGRESOS</td>`, tTG = 0;
+      let tgH = `<td class="font-bold uppercase">${t('total_exp')}</td>`, tTG = 0;
       mTot.forEach(m => { tTG += m.g; tgH += `<td class="text-right font-bold">${fmt(m.g)}</td>`; });
       trTG.innerHTML = tgH + `<td class="text-right font-bold">${fmt(tTG)}</td>`;
       body.appendChild(trTG);
@@ -1102,10 +1193,10 @@
       const fstCode = code.split('/')[2];
       // Assume accounts ending in /01 are sueldos
       if (fstCode === '01') { showSalaryDetails(code, name, mIdx); return; }
-      const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert("No hay datos en el Mayor general.");
+      const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert(t('msg_no_mayor'));
       
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('modal-title').textContent = name;
+      document.getElementById('modal-title').textContent = ta(name);
       document.getElementById('modal-subtitle').textContent = code + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
       
       currentModalData = [];
@@ -1122,13 +1213,13 @@
     }
     
     function showSalaryDetails(code, name, mIdx = null) {
-      const dets = DATA.salary_details; if (!dets) return alert("No salary data.");
+      const dets = DATA.salary_details; if (!dets) return alert(t('msg_no_salary'));
       const yr = fState.year > 0 ? fState.year : 2026;
-      const yrDets = dets[yr]; if (!yrDets) return alert("No salary data for year " + yr);
+      const yrDets = dets[yr]; if (!yrDets) return alert(t('msg_no_salary') + " " + yr);
 
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('modal-title').textContent = name;
-      document.getElementById('modal-subtitle').textContent = code + " (Sueldos) " + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
+      document.getElementById('modal-title').textContent = ta(name);
+      document.getElementById('modal-subtitle').textContent = code + " (" + t('Sueldos') + ") " + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
       
       currentModalData = [];
       const range = mIdx !== null ? [mIdx] : getFilteredMonths();
@@ -1153,7 +1244,7 @@
         
         // Update UI Indicators
         const keys = { 'date': 'th-date', 'asiento': 'th-asiento', 'concept': 'th-concept', 'val': 'th-amount' };
-        const labels = { 'date': 'Fecha', 'asiento': 'Asiento', 'concept': 'Concepto', 'val': 'Monto' };
+        const labels = { 'date': t('date'), 'asiento': t('asiento'), 'concept': t('desc'), 'val': t('amount') };
         Object.entries(keys).forEach(([k, id]) => {
           const el = document.getElementById(id);
           if (el) el.innerHTML = labels[k] + (currentSort.key === k ? (currentSort.dir === 1 ? ' ↑' : ' ↓') : ' ↕');

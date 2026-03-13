@@ -13,6 +13,10 @@ MONTHS_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov
 RATES_2025 = [1073.5, 1084.25, 1093.5, 1190, 1195, 1215, 1380, 1360, 1400, 1475, 1475, 1480]
 RATE_2026_01 = 1465.0
 
+# Inflación IPC Argentina (Datos oficiales INDEC)
+IPC_2025 = [2.2, 2.4, 3.7, 2.8, 1.5, 1.6, 1.9, 1.9, 2.1, 2.3, 2.5, 2.8]
+IPC_2026 = [2.9, 2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
 ALL_ACCOUNT_NAMES = {}
 
 def parse_mayores(path):
@@ -848,8 +852,16 @@ select{{font-family:'Inter';font-size:12px;padding:6px;border-radius:6px;border:
 
 <!-- EXCHANGE RATES -->
 <div class="card" style="padding:20px;">
-  <div class="s-title" style="font-size:16px; margin-bottom:12px;" data-i18n="sec_rates">Tipo de Cambio (BNA Vendedor - Cierre de Mes)</div>
-  <div id="rate-container" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+  <div class="s-title" style="font-size:16px; margin-bottom:12px;">Indicadores Económicos (Argentina)</div>
+  <div style="overflow-x:auto; border: 1px solid #e2e8f0; border-radius: 8px;">
+    <table style="width:100%; border-collapse: collapse; font-size: 11px;">
+      <thead><tr id="rate-row-months" style="background:#f8fafc; border-bottom:1px solid #e2e8f0;"></tr></thead>
+      <tbody>
+        <tr id="rate-row-values"></tr>
+        <tr id="rate-row-ipc" style="background:#fefce8/30;"></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <!-- DETAILED TABLE -->
@@ -901,6 +913,11 @@ try {{
 const RATES = {{
     '2025': {RATES_2025},
     '2026': new Array(12).fill({RATE_2026_01})
+}};
+
+const INFLATION = {{
+    '2025': {IPC_2025},
+    '2026': {IPC_2026}
 }};
 
 let cur = 'usd';
@@ -1074,28 +1091,28 @@ function initSels() {{
   sf.innerHTML = opts; st.innerHTML = opts;
   sf.selectedIndex = 0; st.selectedIndex = st.options.length - 1;
   renderRates();
+  renderInflation();
 }}
 
 function renderRates() {{
-  let html = "";
   const tr = I18N[lang];
-  if (yrMode === '2025' || yrMode === 'all') {{
-    RATES['2025'].forEach((r, i) => {{
-      html += `<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 12px;border-radius:6px;font-size:12px;text-align:center;">
-                <div style="color:var(--m-mut);font-weight:600;margin-bottom:4px;">2025 ${{tr.months[i]}}</div>
-                <div style="color:var(--m-dark);font-weight:700;">$ ${{r.toLocaleString('es-AR', {{minimumFractionDigits: 2, maximumFractionDigits: 2}})}}</div>
-               </div>`;
-    }});
-  }}
-  if (yrMode === '2026' || yrMode === 'all') {{
-    RATES['2026'].forEach((r, i) => {{
-      html += `<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 12px;border-radius:6px;font-size:12px;text-align:center;">
-                <div style="color:var(--m-mut);font-weight:600;margin-bottom:4px;">2026 ${{tr.months[i]}}</div>
-                <div style="color:var(--m-dark);font-weight:700;">$ ${{r.toLocaleString('es-AR', {{minimumFractionDigits: 2, maximumFractionDigits: 2}})}}</div>
-               </div>`;
-    }});
-  }}
-  document.getElementById('rate-container').innerHTML = html;
+  const mNames = tr.months;
+  const rates = RATES[yrMode] || [];
+  
+  document.getElementById('rate-row-months').innerHTML = `<th style="padding:10px; text-align:left; color:#94a3b8; text-transform:uppercase; font-size:9px;">Mes</th>` + 
+    mNames.map(m => `<th style="padding:10px; text-align:center; font-weight:800; color:#475569;">${{m.substring(0,3).toUpperCase()}}</th>`).join('');
+    
+  document.getElementById('rate-row-values').innerHTML = `<td style="padding:10px; font-weight:700; color:#64748b; background:#f8fafc;">TC (BNA)</td>` + 
+    rates.map(r => `<td style="padding:10px; text-align:center; color:var(--m-blue); font-weight:700;">${{r.toLocaleString('es-AR', {{minimumFractionDigits: 2}})}}</td>`).join('');
+}}
+
+function renderInflation() {{
+  const ipc = INFLATION[yrMode] || [];
+  document.getElementById('rate-row-ipc').innerHTML = `<td style="padding:10px; font-weight:700; color:#854d0e; background:#fefce8;">IPC (INDEC)</td>` + 
+    ipc.map((v, i) => {{
+      const valStr = v > 0 ? v.toFixed(1) + '%' : (yrMode === '2026' && i === 2 ? '<span style="font-size:9px; color:#a1a1aa; font-style:italic;">14/04</span>' : '-');
+      return `<td style="padding:10px; text-align:center; color:#a16207; font-weight:700;">${{valStr}}</td>`;
+    }}).join('');
 }}
 
 function setCur(c) {{
