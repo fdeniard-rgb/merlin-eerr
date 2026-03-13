@@ -108,6 +108,58 @@
       border-color: var(--merlin-blue);
     }
 
+    .q-btn {
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--merlin-border);
+      background: white;
+      color: var(--merlin-text-muted);
+      transition: all 0.2s;
+    }
+
+    .q-btn:hover {
+      background: #f1f5f9;
+      color: var(--merlin-blue);
+    }
+
+    .q-btn.active {
+      background: var(--merlin-dark-blue);
+      color: white;
+      border-color: var(--merlin-dark-blue);
+    }
+
+    .m-btn {
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--merlin-border);
+      background: white;
+      color: var(--merlin-text-muted);
+      transition: all 0.2s;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .m-btn:hover {
+      background: #f1f5f9;
+      color: var(--merlin-blue);
+    }
+
+    .m-btn.active {
+      background: var(--merlin-blue);
+      color: white;
+      border-color: var(--merlin-blue);
+    }
+    
+    .m-btn.range {
+      background: rgba(36, 122, 201, 0.1);
+      border-color: var(--merlin-blue);
+      color: var(--merlin-blue);
+    }
+
     .kpi-title {
       font-size: 11px;
       font-weight: 700;
@@ -419,19 +471,17 @@
         <button id="yr-2026" onclick="setYear(2026)" class="btn-secondary">2026</button>
       </div>
       <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
-      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
-        <select id="sel-trim" onchange="applyTrimestre()"
-          class="bg-white border rounded px-2 py-1 text-xs text-slate-700 font-medium">
-          <option value="">(Mensual)</option>
-          <option value="0">1er Trim (Ene-Mar)</option>
-          <option value="1">2do Trim (Abr-Jun)</option>
-          <option value="2">3er Trim (Jul-Sep)</option>
-          <option value="3">4to Trim (Oct-Dic)</option>
-        </select>
-        <span style="font-size:12px; margin-left:8px;" class="hidden sm:inline">Meses:</span>
-        <select id="sel-from" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
-        <span style="font-size:12px">→</span>
-        <select id="sel-to" onchange="applyMonthFilter()" class="bg-white border rounded px-2 py-1 text-xs"></select>
+      <div class="filter-group-row" style="display:flex;align-items:center;gap:12px; flex: 1">
+        <div style="display:flex;gap:4px; border-right: 1px solid var(--merlin-border); padding-right: 12px; margin-right: 4px;">
+          <button onclick="setFullYear()" class="q-btn" id="q-all" title="Todo el año">FY</button>
+          <button onclick="setTrimestre(0)" class="q-btn" id="q-0">Q1</button>
+          <button onclick="setTrimestre(1)" class="q-btn" id="q-1">Q2</button>
+          <button onclick="setTrimestre(2)" class="q-btn" id="q-2">Q3</button>
+          <button onclick="setTrimestre(3)" class="q-btn" id="q-3">Q4</button>
+        </div>
+        <div id="month-buttons-container" style="display:flex; gap:3px; flex-wrap:wrap">
+          <!-- Months will be injected here -->
+        </div>
       </div>
       <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
       <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
@@ -466,8 +516,8 @@
 
     <div id="section-detail" class="card" style="display:none; margin-top:20px; padding:20px;">
       <div class="section-title" id="detail-title" style="font-size:14px">Desglose Detallado de Resultados</div>
-      <div style="overflow-x:auto;">
-        <table class="det-table" id="det-table">
+      <div class="overflow-x-auto">
+        <table class="det-table" id="det-table" style="min-width: 800px;">
           <thead>
             <tr id="det-head"></tr>
           </thead>
@@ -574,31 +624,73 @@
     function updateLanguageUI() {
       document.getElementById('lbl-filters').textContent = t('filters');
       document.getElementById('lbl-year').textContent = t('year');
-      document.getElementById('lbl-range').textContent = t('period');
       document.getElementById('lbl-currency').textContent = t('currency');
       document.getElementById('btn-refresh-text').textContent = t('update_btn');
-      document.getElementById('kpi-ing-global').textContent = t('ingresos');
-      document.getElementById('kpi-gas-global').textContent = t('gastos');
-      document.getElementById('kpi-res-global').textContent = t('resultado');
-      document.getElementById('kpi-mar-global').textContent = t('global_mar');
-      document.getElementById('tit-bar-global').textContent = t('ing_vs_gas');
-      document.getElementById('tit-donut-global').textContent = t('ing_dist');
-      document.getElementById('lbl-rates-title').textContent = t('exchange_rate');
       document.getElementById('th-date').textContent = t('date');
       document.getElementById('th-asiento').textContent = t('asiento');
       document.getElementById('th-concept').textContent = t('desc');
       document.getElementById('th-amount').textContent = t('amount');
       document.getElementById('lbl-sum-total').textContent = t('sum_total');
 
-      const f = document.getElementById('sel-from'), to = document.getElementById('sel-to');
-      const curF = f.value || 0, curT = to.value || 11;
-      f.innerHTML = ''; to.innerHTML = '';
+      renderMonthButtons();
+    }
+
+    function renderMonthButtons() {
+      const container = document.getElementById('month-buttons-container');
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      mNames.forEach((m, i) => {
-        f.innerHTML += `<option value="${i}">${m}</option>`;
-        to.innerHTML += `<option value="${i}">${m}</option>`;
+      container.innerHTML = mNames.map((m, i) => `
+        <button onclick="handleMonthClick(event, ${i})" class="m-btn" id="m-${i}">${m}</button>
+      `).join('');
+      updateSelectionUI();
+    }
+
+    function handleMonthClick(event, m) {
+      if (event.shiftKey) {
+        // Range selection
+        if (m < fState.from) { fState.from = m; }
+        else { fState.to = m; }
+      } else {
+        // Single selection
+        fState.from = m;
+        fState.to = m;
+      }
+      updateSelectionUI();
+      initDashboard();
+    }
+
+    function setFullYear() {
+      fState.from = 0;
+      fState.to = 11;
+      updateSelectionUI();
+      initDashboard();
+    }
+
+    function setTrimestre(q) {
+      if (q === 0) { fState.from = 0; fState.to = 2; }
+      else if (q === 1) { fState.from = 3; fState.to = 5; }
+      else if (q === 2) { fState.from = 6; fState.to = 8; }
+      else if (q === 3) { fState.from = 9; fState.to = 11; }
+
+      updateSelectionUI();
+      initDashboard();
+    }
+
+    function updateSelectionUI() {
+      // Update Q buttons and FY button
+      document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+      if (fState.from === 0 && fState.to === 11) document.getElementById('q-all')?.classList.add('active');
+      else if (fState.from === 0 && fState.to === 2) document.getElementById('q-0')?.classList.add('active');
+      else if (fState.from === 3 && fState.to === 5) document.getElementById('q-1')?.classList.add('active');
+      else if (fState.from === 6 && fState.to === 8) document.getElementById('q-2')?.classList.add('active');
+      else if (fState.from === 9 && fState.to === 11) document.getElementById('q-3')?.classList.add('active');
+
+      // Update Month buttons
+      document.querySelectorAll('.m-btn').forEach(b => {
+        const idx = parseInt(b.id.split('-')[1]);
+        b.classList.remove('active', 'range');
+        if (idx === fState.from || idx === fState.to) b.classList.add('active');
+        else if (idx > fState.from && idx < fState.to) b.classList.add('range');
       });
-      f.value = curF; to.value = curT;
     }
 
     function initDashboard() {
@@ -663,25 +755,31 @@
       `;
     }
 
-    function applyTrimestre() {
-      const v = document.getElementById('sel-trim').value;
-      if (v === "0") { fState.from = 0; fState.to = 2; }
-      else if (v === "1") { fState.from = 3; fState.to = 5; }
-      else if (v === "2") { fState.from = 6; fState.to = 8; }
-      else if (v === "3") { fState.from = 9; fState.to = 11; }
+    function setTrimestre(q) {
+      if (q === 0) { fState.from = 0; fState.to = 2; }
+      else if (q === 1) { fState.from = 3; fState.to = 5; }
+      else if (q === 2) { fState.from = 6; fState.to = 8; }
+      else if (q === 3) { fState.from = 9; fState.to = 11; }
 
-      document.getElementById('sel-from').value = fState.from;
-      document.getElementById('sel-to').value = fState.to;
-
-      if (v !== "") initDashboard();
+      updateSelectionUI();
+      initDashboard();
     }
 
-    function applyMonthFilter() {
-      document.getElementById('sel-trim').value = "";
-      fState.from = parseInt(document.getElementById('sel-from').value);
-      fState.to = parseInt(document.getElementById('sel-to').value);
-      if (fState.from > fState.to) { fState.to = fState.from; document.getElementById('sel-to').value = fState.from; }
-      initDashboard();
+    function updateSelectionUI() {
+      // Update Q buttons
+      document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+      if (fState.from === 0 && fState.to === 2) document.getElementById('q-0')?.classList.add('active');
+      else if (fState.from === 3 && fState.to === 5) document.getElementById('q-1')?.classList.add('active');
+      else if (fState.from === 6 && fState.to === 8) document.getElementById('q-2')?.classList.add('active');
+      else if (fState.from === 9 && fState.to === 11) document.getElementById('q-3')?.classList.add('active');
+
+      // Update Month buttons
+      document.querySelectorAll('.m-btn').forEach(b => {
+        const idx = parseInt(b.id.split('-')[1]);
+        b.classList.remove('active', 'range');
+        if (idx === fState.from || idx === fState.to) b.classList.add('active');
+        else if (idx > fState.from && idx < fState.to) b.classList.add('range');
+      });
     }
 
     function setYear(yr) {
@@ -765,7 +863,7 @@
       charts[id + 'Donut'] = new Chart(document.getElementById(id + '-donut'), { type: 'doughnut', data: { labels: pieLabels, datasets: [{ data: pieData, backgroundColor: [COLORS.merlinDark, COLORS.merlinBlue, '#4DB2E3', '#FF9388', '#cbd5e1'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { title: { display: true, text: titleDonut } } } });
     }
 
-    let openSecs = new Set(['00_1', '01', '02', '03', '04', '07']);
+    let openSecs = new Set();
     function renderDetailTable(cid, mRange) {
       const d = DATA[cid]; if (!d.details) { document.getElementById('section-detail').style.display = 'none'; return; }
       document.getElementById('section-detail').style.display = 'block';
@@ -785,7 +883,8 @@
       ];
       let tIRange = mRange.reduce((a, m) => a + getVal(d.ingresos.real, d.ingresos.real_ars, m), 0) || 1;
       const mTot = mRange.map(() => ({ i: 0, g: 0 }));
-      secs.forEach(s => {
+      
+      secs.forEach((s, sIdx) => {
         const items = d.details[s.id] || {}; const isOpen = openSecs.has(s.id);
         let sTot = 0; const cSums = mRange.map(m => {
           let sum = 0; Object.values(items).forEach(it => {
@@ -795,10 +894,10 @@
           if (s.isInc) mTot[mRange.indexOf(m)].i += sum; else mTot[mRange.indexOf(m)].g += sum;
           sTot += sum; return sum;
         });
+
         const trH = document.createElement('tr'); trH.className = 'row-header';
         const p = (sTot / tIRange * 100).toFixed(1);
         
-        // MoM Traffic Light Logic for Expenses
         let momIndicator = '';
         if (!s.isInc) {
             const lastM = mRange[mRange.length-1];
@@ -807,7 +906,6 @@
                 const prevV = (fState.currency === 'ARS') ? 
                     Object.values(items).reduce((a,it)=>a+(it.vals_ars[lastM-1]||0),0) : 
                     Object.values(items).reduce((a,it)=>a+(it.vals[lastM-1]||0),0);
-                
                 if (prevV > 0) {
                     const diff = (curV - prevV) / prevV;
                     const circleColor = diff > 0.1 ? 'var(--m-red)' : (diff >= 0 ? 'var(--m-yellow)' : 'var(--m-green)');
@@ -818,6 +916,7 @@
 
         trH.innerHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small>${momIndicator}</td>` + cSums.map(v => `<td class="text-right">${fmt(v)}</td>`).join('') + `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
         body.appendChild(trH);
+
         if (isOpen) {
           Object.entries(items).forEach(([code, it]) => {
             const tr = document.createElement('tr'); tr.className = 'row-item';
@@ -832,7 +931,26 @@
             tr.innerHTML = h; body.appendChild(tr);
           });
         }
+
+        // Add "TOTAL INGRESOS" after all income sections
+        if (sIdx === 1) { // 00_2 is the last income section
+            const trTI = document.createElement('tr'); trTI.className = 'row-total';
+            trTI.style.background = 'rgba(36, 122, 201, 0.05)';
+            let tiH = `<td class="font-bold">TOTAL INGRESOS</td>`, tTI = 0;
+            mTot.forEach(m => { tTI += m.i; tiH += `<td class="text-right font-bold">${fmt(m.i)}</td>`; });
+            trTI.innerHTML = tiH + `<td class="text-right font-bold">${fmt(tTI)}</td>`;
+            body.appendChild(trTI);
+        }
       });
+
+      // Add "TOTAL GASTOS" after all expense sections
+      const trTG = document.createElement('tr'); trTG.className = 'row-total';
+      trTG.style.background = 'rgba(255, 147, 136, 0.05)';
+      let tgH = `<td class="font-bold">TOTAL GASTOS</td>`, tTG = 0;
+      mTot.forEach(m => { tTG += m.g; tgH += `<td class="text-right font-bold">${fmt(m.g)}</td>`; });
+      trTG.innerHTML = tgH + `<td class="text-right font-bold">${fmt(tTG)}</td>`;
+      body.appendChild(trTG);
+
       const trR = document.createElement('tr'); trR.className = 'row-total';
       let rH = `<td>${t('net_result')}</td>`, tPR = 0;
       mTot.forEach(m => { const r = m.i - m.g; tPR += r; rH += `<td class="text-right">${fmt(r)}</td>`; });
