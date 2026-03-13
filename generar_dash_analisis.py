@@ -99,18 +99,28 @@ def parse_salary_excel(path):
             if m_idx not in data[y]: data[y][m_idx] = {}
             
             for _, row in df.iterrows():
-                acc = str(row.get('codigo de cuenta', '')).strip()
-                name = str(row.get('apellido y nombre', '')).strip()
-                bruto = row.get('bruto', 0)
-                no_rem = row.get('no rem.', 0)
-                if isinstance(no_rem, pd.Series): no_rem = no_rem.iloc[0]
+                acc = ''
+                if 'codigo de cuenta' in row:
+                    v = row['codigo de cuenta']
+                    if isinstance(v, pd.Series): acc = str(v.iloc[0]).strip()
+                    else: acc = str(v).strip()
                 
+                name = ''
+                if 'apellido y nombre' in row:
+                    v = row['apellido y nombre']
+                    if isinstance(v, pd.Series): name = str(v.iloc[0]).strip()
+                    else: name = str(v).strip()
+
                 if re.match(r'\d\.\d\.\d/\d{2}/\d{2}', acc) and name and name.lower() != 'nan':
                     total = 0
-                    try: total += float(bruto) if pd.notnull(bruto) else 0
-                    except: pass
-                    try: total += float(no_rem) if pd.notnull(no_rem) else 0
-                    except: pass
+                    # Sum all compensation columns, handling potential duplicate names
+                    for col_name, val in zip(df.columns, row.values):
+                        c_str = str(col_name).strip().lower()
+                        if c_str in ['bruto', 'no rem.', 'bono', 'sac', 'vacaciones', 'premios']:
+                            try:
+                                total += float(val) if pd.notnull(val) else 0
+                            except:
+                                pass
                     
                     if acc not in data[y][m_idx]: data[y][m_idx][acc] = []
                     data[y][m_idx][acc].append({'name': name, 'val': total})
