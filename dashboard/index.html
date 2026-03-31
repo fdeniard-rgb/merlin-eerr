@@ -415,16 +415,6 @@
             style="display:inline-block; margin-bottom:2px; margin-right:4px; vertical-align:middle; border-radius:2px;"
             alt="">Argentina 2026
         </button>
-        <button class="tab-btn" data-tab="mx2026" onclick="switchTab('mx2026')">
-          <img src="https://flagcdn.com/w20/mx.png" width="16"
-            style="display:inline-block; margin-bottom:2px; margin-right:4px; vertical-align:middle; border-radius:2px;"
-            alt="">México 2026
-        </button>
-        <button class="tab-btn" data-tab="eeuu2026" onclick="switchTab('eeuu2026')">
-          <img src="https://flagcdn.com/w20/us.png" width="16"
-            style="display:inline-block; margin-bottom:2px; margin-right:4px; vertical-align:middle; border-radius:2px;"
-            alt="">EEUU 2026
-        </button>
       </div>
       <div style="display:flex;align-items:center;gap:12px">
         <div style="display:flex;gap:4px">
@@ -533,8 +523,6 @@
 
     <div id="tab-arg2025" class="tab-panel"></div>
     <div id="tab-arg2026" class="tab-panel"></div>
-    <div id="tab-mx2026" class="tab-panel"></div>
-    <div id="tab-eeuu2026" class="tab-panel"></div>
 
     <div id="section-detail" class="card" style="display:none; margin-top:20px; padding:20px;">
       <div class="section-title" id="detail-title" style="font-size:14px">Desglose Detallado de Resultados</div>
@@ -582,7 +570,7 @@
         insights_title: 'Insights de Auditoría Inteligente',
         econ_indicators: 'INDICADORES ECONÓMICOS (ARGENTINA)',
         tc_label: 'TC (BNA)', ipc_label: 'IPC (INDEC)', month_col: 'Mes',
-        salary_modal_title: 'Detalle de Sueldos',
+        salary_modal_title: 'Detalle de Sueldos', acum_sel: 'ACUM. (SEL)',
         no_data: 'Sin datos disponibles',
         cat: 'Categoría', amt: 'Monto', prc: '%', Sueldos: 'Sueldos',
         'Implementación': 'Implementación', 'Administración': 'Administración', 'Comercialización': 'Comercialización', 'Financieros': 'Financieros', 'Impuestos': 'Impuestos',
@@ -611,7 +599,7 @@
         insights_title: 'Intelligent Audit Insights',
         econ_indicators: 'ECONOMIC INDICATORS (ARGENTINA)',
         tc_label: 'FX Rate (BNA)', ipc_label: 'CPI (INDEC)', month_col: 'Month',
-        salary_modal_title: 'Salary Breakdown',
+        salary_modal_title: 'Salary Breakdown', acum_sel: 'CUMUL. (SEL)',
         no_data: 'No data available',
         cat: 'Category', amt: 'Amount', prc: '%', Sueldos: 'Salaries',
         'Implementación': 'Implementation', 'Administración': 'Administration', 'Comercialización': 'Sales & Marketing', 'Financials': 'Financials', 'Taxes': 'Taxes',
@@ -665,6 +653,16 @@
             n = n.replace(new RegExp(k, 'gi'), v);
         }
         return n.replace(/-Implem\./gi, ' - Impl.').replace(/-Comerc\./gi, ' - Sales').replace(/-Admin/gi, ' - Admin');
+    }
+
+    function getPptoVal(code, m) {
+      if (!DATA.ppto_2026 || !DATA.ppto_2026[code]) return 0;
+      const pVal = DATA.ppto_2026[code][m] || 0;
+      if (fState.currency === 'ARS') {
+        const rate = DATA.rates && DATA.rates[2026] ? (DATA.rates[2026][m] || 1) : 1;
+        return pVal * rate;
+      }
+      return pVal;
     }
 
     async function loadData() {
@@ -796,24 +794,49 @@
       const ipc = IPC_DATA[fState.year] || [];
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
       
-      document.getElementById('rate-row-months').innerHTML = `<th class="py-3 px-4 border-b border-slate-200 text-left text-[10px] font-bold text-slate-400 uppercase bg-slate-50">${t('month_col')}</th>` + 
-        mNames.map(m => `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${m}</th>`).join('');
-      
-      document.getElementById('rate-row-values').innerHTML = `<td class="py-3 px-4 border-b border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('tc_label')}</td>` + 
-        rates.map(r => `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</td>`).join('');
-      
-      document.getElementById('rate-row-ipc').innerHTML = `<td class="py-3 px-4 border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('ipc_label')}</td>` + 
-        ipc.map((v, i) => {
-          let valStr = v > 0 ? v.toFixed(1) + '%' : '-';
-          if (fState.year === 2026 && i === 2) valStr = '<span class="text-[10px] text-slate-400 italic">14/04</span>';
-          return `<td class="py-3 px-2 border-slate-200 text-center text-amber-600 font-bold text-xs">${valStr}</td>`;
-        }).join('');
+      let mHtml = `<th class="py-3 px-4 border-b border-slate-200 text-left text-[10px] font-bold text-slate-400 uppercase bg-slate-50">${t('month_col')}</th>`;
+      let tHtml = `<td class="py-3 px-4 border-b border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('tc_label')}</td>`;
+      let iHtml = `<td class="py-3 px-4 border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('ipc_label')}</td>`;
+
+      let ipcAcum = 1;
+      let hasIpc = false;
+
+      for (let i = 0; i < 12; i++) {
+        mHtml += `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${mNames[i]}</th>`;
+        
+        const r = rates[i] || 0;
+        tHtml += `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r > 0 ? r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : '-'}</td>`;
+        
+        const v = ipc[i] || 0;
+        let valStr = v > 0 ? v.toFixed(1) + '%' : '-';
+        if (fState.year === 2026 && i === 2) valStr = '<span class="text-[10px] text-slate-400 italic">14/04</span>';
+        iHtml += `<td class="py-3 px-2 border-slate-200 text-center text-amber-600 font-bold text-xs">${valStr}</td>`;
+        
+        if (i >= fState.from && i <= fState.to && v > 0) {
+           ipcAcum *= (1 + v/100);
+           hasIpc = true;
+        }
+      }
+
+      mHtml += `<th class="py-3 px-4 border-b border-slate-200 text-center text-[11px] font-extrabold text-amber-700 uppercase tracking-widest bg-amber-50">${t('acum_sel')}</th>`;
+      tHtml += `<td class="py-3 px-4 border-b border-slate-200 text-center text-slate-400 font-bold text-xs bg-amber-50/20">-</td>`;
+      const acumStr = hasIpc ? ((ipcAcum - 1) * 100).toFixed(1) + '%' : '-';
+      iHtml += `<td class="py-3 px-4 border-slate-200 text-center text-amber-700 font-extrabold text-xs bg-amber-50/20">${acumStr}</td>`;
+
+      document.getElementById('rate-row-months').innerHTML = mHtml;
+      document.getElementById('rate-row-values').innerHTML = tHtml;
+      document.getElementById('rate-row-ipc').innerHTML = iHtml;
     }
 
     function switchTab(id) {
       const yrMatch = id.match(/202\d/);
       if (yrMatch) {
         fState.year = parseInt(yrMatch[0]);
+        // Show only the button for the active tab's year
+        const yr2025Btn = document.getElementById('yr-2025');
+        const yr2026Btn = document.getElementById('yr-2026');
+        if (yr2025Btn) yr2025Btn.style.display = fState.year === 2025 ? '' : 'none';
+        if (yr2026Btn) yr2026Btn.style.display = fState.year === 2026 ? '' : 'none';
         document.querySelectorAll('#yr-2025, #yr-2026').forEach(b => b.classList.remove('active'));
         document.getElementById('yr-' + fState.year)?.classList.add('active');
         renderRatesTable();
@@ -838,7 +861,7 @@
         </div>
         <div class="chart-grid">
           <div class="card flex flex-col min-h-[400px]">
-            <div class="section-title" style="font-size:13px">${t('monthly_perf')}</div>
+            <div class="section-title" style="font-size:13px">${id === 'arg2025' ? t('ingresos') + ' / ' + t('gastos') + ' (Real)' : t('monthly_perf')}</div>
             <div style="position:relative; flex: 1"><canvas id="${id}-bar"></canvas></div>
           </div>
           <div class="card flex flex-col min-h-[400px]">
@@ -909,8 +932,8 @@
       const mLabels = mRange.map(i => mNames[i]);
       const iR = mRange.map(i => getVal(d.ingresos.real, d.ingresos.real_ars, i));
       const gR = mRange.map(i => getVal(d.gastos.real, d.gastos.real_ars, i));
-      const iP = mRange.map(i => getVal(d.ingresos.ppto, null, i));
-      const gP = mRange.map(i => getVal(d.gastos.ppto, null, i));
+      const iP = id === 'arg2025' ? mRange.map(() => 0) : mRange.map(i => getVal(d.ingresos.ppto, null, i));
+      const gP = id === 'arg2025' ? mRange.map(() => 0) : mRange.map(i => getVal(d.gastos.ppto, null, i));
       const tI = iR.reduce((a, b) => a + b, 0) || iP.reduce((a, b) => a + b, 0);
       const tG = gR.reduce((a, b) => a + b, 0) || gP.reduce((a, b) => a + b, 0);
       const tR = tI - tG;
@@ -1064,7 +1087,18 @@
       document.getElementById('section-detail').style.display = 'block';
       document.getElementById('detail-title').textContent = t('det_records');
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('det-head').innerHTML = `<th style="text-align:left">${t('concept')}</th>` + mRange.map(i => `<th>${mNames[i]}</th>`).join('') + `<th>${t('total')}</th>`;
+      const hasPpto = cid === 'arg2026';
+
+      // Build header: for 2026, each month gets a Real + Ppto subcolumn
+      let headHtml = `<th style="text-align:left">${t('concept')}</th>`;
+      mRange.forEach(i => {
+        headHtml += `<th class="text-center">${mNames[i]}<div style="font-size:8px;font-weight:400;opacity:0.5;text-transform:none">Real</div></th>`;
+        if (hasPpto) headHtml += `<th class="text-center" style="color:#64748b;font-weight:500"><div style="font-size:8px;opacity:0.7">Ppto</div></th>`;
+      });
+      headHtml += `<th>${t('total')}</th>`;
+      if (hasPpto) headHtml += `<th style="color:#64748b;font-style:italic;font-size:10px">Ppto Total</th><th style="font-size:10px">Var%</th>`;
+      document.getElementById('det-head').innerHTML = headHtml;
+
       const body = document.getElementById('det-body'); body.innerHTML = '';
       const secs = [
         { id: '00_1', name: t('ingresos').toUpperCase() + ' ' + t('sec_ord'), isInc: true },
@@ -1077,114 +1111,188 @@
         { id: '07', name: t('gastos').toUpperCase() + ' - ' + t('sec_imp'), isInc: false }
       ];
       let tIRange = mRange.reduce((a, m) => a + getVal(d.ingresos.real, d.ingresos.real_ars, m), 0) || 1;
-      const mTot = mRange.map(() => ({ i: 0, g: 0 }));
-      
+      const mTot = mRange.map(() => ({ i: 0, g: 0, ip: 0, gp: 0 }));
+
       secs.forEach((s, sIdx) => {
         const items = d.details[s.id] || {}; const isOpen = openSecs.has(s.id);
-        let sTot = 0; const cSums = mRange.map(m => {
+        let sTot = 0; let sPptoTot = 0;
+        const cSums = mRange.map(m => {
           let sum = 0; Object.values(items).forEach(it => {
-            const v = (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
-            sum += v;
+            sum += (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
           });
           if (s.isInc) mTot[mRange.indexOf(m)].i += sum; else mTot[mRange.indexOf(m)].g += sum;
           sTot += sum; return sum;
         });
+        const cPptoSums = mRange.map(m => {
+          if (!hasPpto) return 0;
+          let psum = 0;
+          Object.keys(items).forEach(code => { psum += getPptoVal(code, m); });
+          sPptoTot += psum;
+          if (s.isInc) mTot[mRange.indexOf(m)].ip += psum; else mTot[mRange.indexOf(m)].gp += psum;
+          return psum;
+        });
 
         const trH = document.createElement('tr'); trH.className = 'row-header';
         const p = (sTot / tIRange * 100).toFixed(1);
-        
         let momIndicator = '';
         if (!s.isInc) {
-            const lastM = mRange[mRange.length-1];
-            if (lastM > 0) {
-                const curV = cSums[mRange.length-1];
-                const prevV = (fState.currency === 'ARS') ? 
-                    Object.values(items).reduce((a,it)=>a+(it.vals_ars[lastM-1]||0),0) : 
-                    Object.values(items).reduce((a,it)=>a+(it.vals[lastM-1]||0),0);
-                if (prevV > 0) {
-                    const diff = (curV - prevV) / prevV;
-                    const circleColor = diff > 0.1 ? 'var(--m-red)' : (diff >= 0 ? 'var(--m-yellow)' : 'var(--m-green)');
-                    momIndicator = `<span class="w-2 h-2 rounded-full inline-block ml-2" style="background:${circleColor}; vertical-align:middle" title="MoM: ${(diff*100).toFixed(1)}%"></span>`;
-                }
+          const lastM = mRange[mRange.length-1];
+          if (lastM > 0) {
+            const curV = cSums[mRange.length-1];
+            const prevV = (fState.currency === 'ARS') ?
+              Object.values(items).reduce((a,it)=>a+(it.vals_ars[lastM-1]||0),0) :
+              Object.values(items).reduce((a,it)=>a+(it.vals[lastM-1]||0),0);
+            if (prevV > 0) {
+              const diff = (curV - prevV) / prevV;
+              const cc = diff > 0.1 ? 'var(--m-red)' : (diff >= 0 ? 'var(--m-yellow)' : 'var(--m-green)');
+              momIndicator = `<span class="w-2 h-2 rounded-full inline-block ml-2" style="background:${cc};vertical-align:middle" title="MoM: ${(diff*100).toFixed(1)}%"></span>`;
             }
+          }
         }
 
-        trH.innerHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small></td>` + cSums.map((v, i) => {
-            const m = mRange[i];
-            const prevV = (m > 0) ? (
-              (fState.currency === 'ARS') ? 
-                Object.values(items).reduce((a,it)=>a+(it.vals_ars[m-1]||0),0) : 
-                Object.values(items).reduce((a,it)=>a+(it.vals[m-1]||0),0)
-            ) : null;
-            const cls = getMomClass(v, prevV, s.isInc);
-            return `<td class="text-right ${cls}">${fmt(v)}</td>`;
-        }).join('') + `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
+        let trHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small>${momIndicator}</td>`;
+        cSums.forEach((v, i) => {
+          const m = mRange[i];
+          const prevV = (m > 0) ? ((fState.currency === 'ARS') ?
+            Object.values(items).reduce((a,it)=>a+(it.vals_ars[m-1]||0),0) :
+            Object.values(items).reduce((a,it)=>a+(it.vals[m-1]||0),0)) : null;
+          trHTML += `<td class="text-right ${getMomClass(v, prevV, s.isInc)}">${fmt(v)}</td>`;
+          if (hasPpto) {
+            const pv = cPptoSums[i];
+            const varPct = pv > 0 ? (v - pv) / pv : 0;
+            const isFav = s.isInc ? (v >= pv) : (v <= pv);
+            const pClass = pv > 0 ? (isFav ? 'text-emerald-600' : (Math.abs(varPct) > 0.05 ? 'text-rose-600' : 'text-amber-500')) : 'text-slate-400';
+            trHTML += `<td class="text-right ${pClass}" style="opacity:0.8;font-style:italic">${pv > 0 ? fmt(pv) : '-'}</td>`;
+          }
+        });
+        trHTML += `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
+        if (hasPpto) {
+          const varPct = sPptoTot > 0 ? (sTot - sPptoTot) / sPptoTot * 100 : 0;
+          const isFav = s.isInc ? (sTot >= sPptoTot) : (sTot <= sPptoTot);
+          const varClass = sPptoTot > 0 ? (isFav ? 'text-emerald-600 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-600 font-bold' : 'text-amber-500 font-bold')) : '';
+          trHTML += `<td class="text-right" style="opacity:0.8;font-style:italic">${sPptoTot > 0 ? fmt(sPptoTot) : '-'}</td>`;
+          trHTML += `<td class="text-right ${varClass}">${sPptoTot > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
+        }
+        trH.innerHTML = trHTML;
         body.appendChild(trH);
 
         if (isOpen) {
           Object.entries(items).forEach(([code, it]) => {
             const tr = document.createElement('tr'); tr.className = 'row-item';
-            let itTot = 0;
-            let itName = ta(it.name);
-            let h = `<td style="padding-left:30px">${itName} <small class="text-slate-400">(${code})</small></td>`;
+            let itTot = 0; let itPptoTot = 0;
+            let h = `<td style="padding-left:30px">${ta(it.name)} <small class="text-slate-400">(${code})</small></td>`;
             mRange.forEach(m => {
               const v = (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
               const prevV = (m > 0) ? (fState.currency === 'ARS' ? it.vals_ars[m-1] : it.vals[m-1]) : null;
-              const cls = getMomClass(v, prevV, s.isInc);
-              h += `<td class="text-right cell-val ${cls}" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}',${m})">${fmt(v)}</td>`;
+              h += `<td class="text-right cell-val ${getMomClass(v, prevV, s.isInc)}" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}',${m})">${fmt(v)}</td>`;
               itTot += v;
+              if (hasPpto) {
+                const pv = getPptoVal(code, m);
+                itPptoTot += pv;
+                const varPct = pv > 0 ? (v - pv) / pv : 0;
+                const isFav = s.isInc ? (v >= pv) : (v <= pv);
+                const pClass = pv > 0 ? (isFav ? 'text-emerald-600' : (Math.abs(varPct) > 0.05 ? 'text-rose-600' : 'text-amber-500')) : 'text-slate-400';
+                h += `<td class="text-right ${pClass}" style="opacity:0.8;font-style:italic">${pv > 0 ? fmt(pv) : '-'}</td>`;
+              }
             });
-            h += `<td class="text-right font-bold cell-val" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}')">${fmt(itTot)}</td>`;
+            h += `<td class="text-right font-bold cell-val" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}')"><b>${fmt(itTot)}</b></td>`;
+            if (hasPpto) {
+              const varPct = itPptoTot > 0 ? (itTot - itPptoTot) / itPptoTot * 100 : 0;
+              const isFav = s.isInc ? (itTot >= itPptoTot) : (itTot <= itPptoTot);
+              const varClass = itPptoTot > 0 ? (isFav ? 'text-emerald-600 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-600 font-bold' : 'text-amber-500 font-bold')) : '';
+              h += `<td class="text-right" style="opacity:0.8;font-style:italic">${itPptoTot > 0 ? fmt(itPptoTot) : '-'}</td>`;
+              h += `<td class="text-right ${varClass}">${itPptoTot > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
+            }
             tr.innerHTML = h; body.appendChild(tr);
           });
         }
 
-        // Add "TOTAL INCOME" after all income sections
-        if (sIdx === 1) { // 00_2 is the last income section
-            const trTI = document.createElement('tr'); trTI.className = 'row-total';
-            trTI.style.background = '#e2e8f0';
-            trTI.classList.add('text-[11px]');
-            let tiH = `<td class="font-bold uppercase">${t('total_inc')}</td>`, tTI = 0;
-            mTot.forEach(m => { tTI += m.i; tiH += `<td class="text-right font-bold">${fmt(m.i)}</td>`; });
-            trTI.innerHTML = tiH + `<td class="text-right font-bold">${fmt(tTI)}</td>`;
-            body.appendChild(trTI);
+        if (sIdx === 1) {
+          const trTI = document.createElement('tr'); trTI.className = 'row-total text-[11px] bg-slate-200';
+          let tiH = `<td class="font-bold uppercase">${t('total_inc')}</td>`, tTI = 0, tTIP = 0;
+          mTot.forEach(m => { 
+            tTI += m.i; tTIP += m.ip; 
+            tiH += `<td class="text-right font-bold">${fmt(m.i)}</td>`; 
+            if (hasPpto) tiH += `<td class="text-right italic font-bold text-slate-500">${fmt(m.ip)}</td>`; 
+          });
+          tiH += `<td class="text-right font-bold">${fmt(tTI)}</td>`;
+          if (hasPpto) {
+            const varPct = tTIP > 0 ? ((tTI - tTIP) / tTIP * 100) : 0;
+            const isFav = tTI >= tTIP;
+            const varClass = tTIP > 0 ? (isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold')) : '';
+            tiH += `<td class="text-right italic font-bold text-slate-700">${fmt(tTIP)}</td><td class="text-right ${varClass}">${tTIP > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
+          }
+          trTI.innerHTML = tiH; body.appendChild(trTI);
         }
       });
 
-      // Add "TOTAL EXPENSES" after all expense sections
-      const trTG = document.createElement('tr'); trTG.className = 'row-total';
-      trTG.style.background = '#e2e8f0';
-      trTG.classList.add('text-[11px]');
-      let tgH = `<td class="font-bold uppercase">${t('total_exp')}</td>`, tTG = 0;
-      mTot.forEach(m => { tTG += m.g; tgH += `<td class="text-right font-bold">${fmt(m.g)}</td>`; });
-      trTG.innerHTML = tgH + `<td class="text-right font-bold">${fmt(tTG)}</td>`;
-      body.appendChild(trTG);
+      const trTG = document.createElement('tr'); trTG.className = 'row-total text-[11px] bg-slate-200';
+      let tgH = `<td class="font-bold uppercase">${t('total_exp')}</td>`, tTG = 0, tTGP = 0;
+      mTot.forEach(m => { 
+        tTG += m.g; tTGP += m.gp; 
+        tgH += `<td class="text-right font-bold">${fmt(m.g)}</td>`; 
+        if (hasPpto) tgH += `<td class="text-right italic font-bold text-slate-500">${fmt(m.gp)}</td>`; 
+      });
+      tgH += `<td class="text-right font-bold">${fmt(tTG)}</td>`;
+      if (hasPpto) {
+        const varPct = tTGP > 0 ? ((tTG - tTGP) / tTGP * 100) : 0;
+        const isFav = tTG <= tTGP;
+        const varClass = tTGP > 0 ? (isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold')) : '';
+        tgH += `<td class="text-right italic font-bold text-slate-700">${fmt(tTGP)}</td><td class="text-right ${varClass}">${tTGP > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
+      }
+      trTG.innerHTML = tgH; body.appendChild(trTG);
 
-      const trR = document.createElement('tr'); trR.className = 'row-total';
-      trR.style.background = '#e2e8f0';
-      trR.classList.add('text-[11px]');
-      let rH = `<td class="font-bold uppercase">${t('net_result')}</td>`, tPR = 0;
-      mTot.forEach(m => { const r = m.i - m.g; tPR += r; rH += `<td class="text-right font-bold">${fmt(r)}</td>`; });
-      trR.innerHTML = rH + `<td class="text-right font-bold">${fmt(tPR)}</td>`; body.appendChild(trR);
+      const trR = document.createElement('tr'); trR.className = 'row-total text-[11px] bg-slate-200';
+      let rH = `<td class="font-bold uppercase">${t('net_result')}</td>`, tPR = 0, tPRP = 0;
+      mTot.forEach(m => { 
+        const r = m.i - m.g; const rp = m.ip - m.gp;
+        tPR += r; tPRP += rp; 
+        rH += `<td class="text-right font-bold ${r >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmt(r)}</td>`; 
+        if (hasPpto) rH += `<td class="text-right italic font-bold text-slate-600">${fmt(rp)}</td>`; 
+      });
+      rH += `<td class="text-right font-bold ${tPR >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmt(tPR)}</td>`;
+      if (hasPpto) {
+        let varClass = ''; let rpStr = '-';
+        if (tPRP !== 0) {
+            const varPct = tPRP !== 0 ? ((tPR - tPRP) / Math.abs(tPRP) * 100) : 0;
+            const isFav = tPR >= tPRP;
+            varClass = isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold');
+            rpStr = (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%';
+        }
+        rH += `<td class="text-right italic font-bold text-slate-700">${fmt(tPRP)}</td><td class="text-right ${varClass}">${rpStr}</td>`;
+      }
+      trR.innerHTML = rH; body.appendChild(trR);
 
-      const trM = document.createElement('tr'); trM.className = 'row-total';
-      trM.style.background = '#e2e8f0';
-      trM.classList.add('text-[11px]');
+      const trM = document.createElement('tr'); trM.className = 'row-total text-[11px] bg-slate-200';
       let mH = `<td class="font-bold uppercase">${t('margin_perc')}</td>`;
-      mTot.forEach(m => { const p = m.i > 0 ? (m.i - m.g) / m.i * 100 : 0; mH += `<td class="text-right font-bold ${p >= 0 ? 'positive' : 'negative'}">${p.toFixed(1)}%</td>`; });
-      const tP = tIRange > 0 ? (tPR / tIRange * 100) : 0;
-      trM.innerHTML = mH + `<td class="text-right font-bold ${tP >= 0 ? 'positive' : 'negative'}">${tP.toFixed(1)}%</td>`; body.appendChild(trM);
-      
+      mTot.forEach(m => { 
+        const p = m.i > 0 ? ((m.i - m.g) / m.i * 100) : 0; 
+        mH += `<td class="text-right font-bold ${p >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${p.toFixed(1)}%</td>`; 
+        if (hasPpto) {
+            const pp = m.ip > 0 ? ((m.ip - m.gp) / m.ip * 100) : 0;
+            mH += `<td class="text-right italic font-bold text-slate-600">${pp.toFixed(1)}%</td>`;
+        }
+      });
+      const tP = tPR > 0 && tIRange > 0 ? (tPR / tIRange * 100) : 0;
+      mH += `<td class="text-right font-bold ${tP >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${tP.toFixed(1)}%</td>`;
+      if (hasPpto) {
+          let tTIP_tot = mTot.reduce((a, m) => a + m.ip, 0);
+          let tPRP_tot = mTot.reduce((a, m) => a + (m.ip - m.gp), 0);
+          const tpPpto = tTIP_tot > 0 ? (tPRP_tot / tTIP_tot * 100) : 0;
+          mH += `<td class="text-right italic font-bold text-slate-700">${tpPpto.toFixed(1)}%</td><td></td>`;
+      }
+      trM.innerHTML = mH; body.appendChild(trM);
+
       setTimeout(() => {
         const topScroll = document.getElementById('top-scroll');
-        const tableScroll = document.getElementById('table-scroll');
         const table = document.getElementById('det-table');
-        if (topScroll && tableScroll && table) {
-            topScroll.style.display = 'block';
-            document.getElementById('top-scroll-content').style.width = table.offsetWidth + 'px';
+        if (topScroll && table) {
+          topScroll.style.display = 'block';
+          document.getElementById('top-scroll-content').style.width = table.offsetWidth + 'px';
         }
       }, 50);
     }
+
 
     function toggleSec(id, cid) { if (openSecs.has(id)) openSecs.delete(id); else openSecs.add(id); renderDetailTable(cid, getFilteredMonths()); }
     function getFilteredMonths() { const a = []; for (let i = fState.from; i <= fState.to; i++) a.push(i); return a; }
@@ -1193,7 +1301,11 @@
       const fstCode = code.split('/')[2];
       // Assume accounts ending in /01 are sueldos
       if (fstCode === '01') { showSalaryDetails(code, name, mIdx); return; }
-      const mayor = DATA.mayores_2025 ? DATA.mayores_2025[code] : null; if (!mayor) return alert(t('msg_no_mayor'));
+      
+      const yr = fState.year > 0 ? fState.year : 2026;
+      const mayorList = yr === 2025 ? DATA.mayores_2025 : DATA.mayores_2026;
+      const mayor = mayorList ? mayorList[code] : null; 
+      if (!mayor) return alert(t('msg_no_mayor') + " " + yr);
       
       const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
       document.getElementById('modal-title').textContent = ta(name);
@@ -1203,7 +1315,7 @@
       const range = mIdx !== null ? [mIdx] : getFilteredMonths();
       range.forEach(m => {
         (mayor[m] || []).forEach(tx => {
-          let v = tx.val; if (fState.currency === 'USD') { const r = DATA.rates[2025][m]; v = r ? v / r : v; }
+          let v = tx.val; if (fState.currency === 'USD') { const r = DATA.rates[yr][m]; v = r ? v / r : v; }
           currentModalData.push({ date: tx.date, asiento: tx.asiento, concept: tx.concept, val: v });
         });
       });

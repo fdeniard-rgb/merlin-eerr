@@ -12,7 +12,7 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 BASE  = Path(__file__).parent          # dashboard/
-PDF_DIR = BASE.parent                  # Tableros Financieros/
+PDF_DIR = BASE.parent / 'datos'        # Tableros Financieros/datos/
 DATA_JSON = BASE / 'data.json'
 
 MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
@@ -144,6 +144,13 @@ def parse_ppto_excel(path):
                 result['gastos'][m] = abs(safe_float(ws.cell(row=9, column=ppto_cols[m]).value))
                 result['resultado'][m] = result['ingresos'][m] - result['gastos'][m]
             
+            result['det'] = {}
+            for row in range(10, 85):
+                code = ws.cell(row=row, column=1).value
+                if code and isinstance(code, str) and '/' in code:
+                    result['det'][code.strip()] = [abs(safe_float(ws.cell(row=row, column=c).value)) for c in ppto_cols]
+
+            
             area_rows = [10, 18, 25, 42, 0, 55] ; tot_ppto_col = 57 # 0 is placeholder for Finan
             for i, row in enumerate(area_rows):
                 if row == 0: continue
@@ -224,7 +231,9 @@ def build_data():
         }
 
     data = {
+        'ppto_2026': ppto.get('det', {}),
         'arg2025': build_country_entry('Argentina 2025', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
+
         'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26, ppto['areas']),
         'mx2026': build_country_entry('México 2026', '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
         'eeuu2026': build_country_entry('EEUU 2026', '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
@@ -285,6 +294,7 @@ def build_data():
         sys.path.append(str(PDF_DIR))
         import generar_dash_analisis
         data['mayores_2025'] = getattr(generar_dash_analisis, 'MAYORES_2025', {})
+        data['mayores_2026'] = getattr(generar_dash_analisis, 'MAYORES_2026', {})
         data['salary_details'] = getattr(generar_dash_analisis, 'SALARY_DETAILS', {})
     except: pass
 

@@ -5,6 +5,7 @@ import re
 import pandas as pd
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATOS_DIR = os.path.join(BASE_DIR, 'datos')
 OUT_HTML = os.path.join(BASE_DIR, 'dashboard_analisis.html')
 
 MONTHS = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE']
@@ -57,7 +58,8 @@ def parse_mayores(path):
     except: pass
     return data
 
-MAYORES_2025 = parse_mayores(os.path.join(BASE_DIR, 'Mayores Enero-Diciembre 2025.pdf'))
+MAYORES_2025 = parse_mayores(os.path.join(DATOS_DIR, 'Mayores Enero-Diciembre 2025.pdf'))
+MAYORES_2026 = parse_mayores(os.path.join(DATOS_DIR, 'Mayores Febrero 2026.pdf'))
 
 def parse_salary_excel(path):
     data = {} # {year: {month_idx: {acc: details}}}
@@ -133,7 +135,7 @@ def parse_salary_excel(path):
         print(f"Error parsing Excel: {e}")
     return data
 
-SALARY_DETAILS = parse_salary_excel(os.path.join(BASE_DIR, 'Detalle Sueldos.xlsx'))
+SALARY_DETAILS = parse_salary_excel(os.path.join(DATOS_DIR, 'Detalle Sueldos.xlsx'))
 
 def parse_ppto_excel(path):
     all_budget = {} # { account_code: [month0_val, month1_val, ... month11_val] }
@@ -186,7 +188,7 @@ def parse_ppto_excel(path):
         print(f"Error parsing PPTO: {e}")
     return all_budget
 
-PPTO_2026 = parse_ppto_excel(os.path.join(BASE_DIR, 'PPTO.xlsx'))
+PPTO_2026 = parse_ppto_excel(os.path.join(DATOS_DIR, 'PPTO.xlsx'))
 
 def parse_num(s):
     if not s or str(s) == 'nan': return 0.0
@@ -576,7 +578,7 @@ data_ars_2025 = {'ingresos': [], 'gastos': [], 'res': [], 'areas': [], 'det': []
 data_usd_2025 = {'ingresos': [], 'gastos': [], 'res': [], 'areas': [], 'det': []}
 
 for i, m in enumerate(MONTHS):
-    path = os.path.join(BASE_DIR, f'{i+1}_{m}.pdf')
+    path = os.path.join(DATOS_DIR, f'{i+1}_{m}.pdf')
     d = extract_pdf(path)
     if not d:
         d = {'ingresos': 0.0, 'gastos': 0.0, 'res': 0.0, 'areas_ppto': [0,0,0,0,0], 'det': {}}
@@ -600,7 +602,7 @@ data_usd_2026 = {'ingresos': [], 'gastos': [], 'res': [], 'areas': [], 'det': []
 
 for i in range(12):
     m_num = str(i+1).zfill(2)
-    path = os.path.join(BASE_DIR, f'{m_num}-2026.pdf')
+    path = os.path.join(DATOS_DIR, f'{m_num}-2026.pdf')
     d = extract_pdf(path)
     if not d:
         d = {'ingresos': 0.0, 'gastos': 0.0, 'res': 0.0, 'areas_ppto': [0,0,0,0,0], 'det': {}}
