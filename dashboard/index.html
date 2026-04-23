@@ -146,16 +146,26 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 .num-zero{color:#d1d5db}
 
 /* Audit sidebar */
-.audit-item{display:flex;align-items:flex-start;gap:5px;padding:3px 10px;cursor:pointer;transition:background .1s}
-.audit-item:hover{background:#f9fafb}
-.audit-item-on{background:#eff6ff}
-.audit-item-on:hover{background:#dbeafe!important}
-.audit-name{font-size:10px;color:#374151;font-weight:400;line-height:1.3}
+.sb-audit-hdr{padding:10px 14px 4px;font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.audit-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:9px;font-weight:700;background:#2563eb;color:#fff;line-height:1}
+.audit-search-wrap{padding:4px 10px 5px;position:relative}
+.audit-search-wrap svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);pointer-events:none}
+#audit-search{width:100%;padding:5px 7px 5px 24px;font-size:10.5px;border:1px solid #e5e7eb;border-radius:5px;outline:none;font-family:inherit;color:#374151;background:#f9fafb;transition:all .12s}
+#audit-search:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.08)}
+.audit-actions{padding:0 10px 5px;display:flex;align-items:center;justify-content:space-between;min-height:22px}
+.btn-audit-clear{padding:2px 9px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #fecdd3;background:#fff5f5;color:#dc2626;transition:all .12s;line-height:1.5}
+.btn-audit-clear:hover{background:#fee2e2;border-color:#fca5a5}
+#audit-res-count{font-size:9px;color:#9ca3af}
+.audit-list-wrap{max-height:220px;overflow-y:auto;border-top:1px solid #f3f4f6}
+.audit-empty{padding:12px 10px;font-size:10px;color:#9ca3af;text-align:center;font-style:italic}
+.audit-item{display:flex;align-items:flex-start;gap:6px;padding:5px 10px;cursor:pointer;transition:all .12s;border-left:2px solid transparent}
+.audit-item:hover{background:#f8fafc;border-left-color:#bfdbfe}
+.audit-item-on{background:#eff6ff;border-left-color:#2563eb}
+.audit-item-on:hover{background:#dbeafe!important;border-left-color:#1d4ed8!important}
+.audit-name{font-size:10.5px;color:#374151;font-weight:400;line-height:1.3;display:block}
 .audit-item-on .audit-name{font-weight:600;color:#1e3a5f}
-.audit-code{font-size:9px;color:#9ca3af}
-.btn-audit{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#f9fafb;color:#6b7280;transition:all .12s}
-.btn-audit:hover{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
-/* Audit highlight in P&L table */
+.audit-code{font-size:9px;color:#9ca3af;display:block;margin-top:1px}
+/* Audit row highlight in P&L table */
 .audit-hl td{background:#fef9c3!important}
 .audit-hl td.tc{background:#fef9c3!important;box-shadow:inset 3px 0 0 #f59e0b}
 
@@ -209,17 +219,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')">🇺🇸 EEUU</div>
     <div class="sb-section" style="margin-top:12px">Indicadores</div>
     <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
-    <div class="sb-section" style="margin-top:12px">Auditoría</div>
-    <div style="padding:4px 10px 2px">
-      <input id="audit-search" placeholder="Buscar cuenta..." oninput="buildAuditList(this.value)"
-        style="width:100%;padding:4px 7px;font-size:10px;border:1px solid #e5e7eb;border-radius:4px;outline:none;font-family:inherit;color:#374151"
-        onfocus="this.style.borderColor='#2563eb'" onblur="this.style.borderColor='#e5e7eb'">
+    <div class="sb-audit-hdr">Auditoría <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
+    <div class="audit-search-wrap">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="audit-search" placeholder="Buscar por nombre o código..." oninput="buildAuditList(this.value)">
     </div>
-    <div style="padding:2px 10px 4px;display:flex;align-items:center;gap:4px">
-      <button class="btn-audit" onclick="clearAudit()">✕ Limpiar</button>
-      <span id="audit-count" style="font-size:9px;color:#9ca3af;margin-left:2px"></span>
+    <div class="audit-actions">
+      <button id="audit-clear-btn" class="btn-audit-clear" onclick="clearAudit()" style="display:none">✕ Limpiar selección</button>
+      <span id="audit-res-count"></span>
     </div>
-    <div id="audit-list" style="padding:0;max-height:200px;overflow-y:auto"></div>
+    <div id="audit-list" class="audit-list-wrap"></div>
   </nav>
 
   <div class="main">
@@ -1423,23 +1432,27 @@ function buildAuditList(q){
   const d=DATA[dataId];
   const container=document.getElementById('audit-list');
   if(!container) return;
-  if(!d){container.innerHTML='';return;}
+  if(!d){container.innerHTML='<div class="audit-empty">Cargando datos...</div>';return;}
   const details=d.details||{};
   const all=[];
   for(const sec of [...INC_SECS,...GAS_SECS]){
     for(const [code,info] of Object.entries(details[sec]||{})){
       if(!q||code.toLowerCase().includes(q)||info.name.toLowerCase().includes(q))
-        all.push({code,name:info.name});
+        all.push({code,name:info.name,sec});
     }
   }
   all.sort((a,b)=>a.code.localeCompare(b.code));
-  const cnt=document.getElementById('audit-count');
-  if(cnt) cnt.textContent=_auditSel.size?'('+_auditSel.size+' sel.)':'';
+  const cnt=document.getElementById('audit-res-count');
+  if(cnt) cnt.textContent=q?(all.length+' resultado'+(all.length===1?'':'s')):'';
+  if(!all.length){
+    container.innerHTML='<div class="audit-empty">Sin resultados</div>';
+    return;
+  }
   container.innerHTML=all.map(({code,name})=>{
     const on=_auditSel.has(code);
     return `<label class="audit-item${on?' audit-item-on':''}">
       <input type="checkbox" ${on?'checked':''} onchange="toggleAudit('${code}')" style="flex-shrink:0;accent-color:#2563eb;margin-top:2px">
-      <span><span class="audit-name">${name}</span><br><span class="audit-code">${code}</span></span>
+      <span><span class="audit-name">${name}</span><span class="audit-code">${code}</span></span>
     </label>`;
   }).join('');
 }
@@ -1452,9 +1465,29 @@ function toggleAudit(code){
 }
 
 function applyAuditFilter(){
+  const hasSel=_auditSel.size>0;
+  // Update badge and clear button
+  const badge=document.getElementById('audit-badge');
+  const clearBtn=document.getElementById('audit-clear-btn');
+  if(badge){badge.textContent=_auditSel.size;badge.style.display=hasSel?'inline-flex':'none';}
+  if(clearBtn) clearBtn.style.display=hasSel?'':'none';
+
   document.querySelectorAll('.row-acc').forEach(tr=>{
-    if(_auditSel.size&&_auditSel.has(tr.dataset.code)) tr.classList.add('audit-hl');
-    else tr.classList.remove('audit-hl');
+    if(!hasSel){
+      // Restore normal group-collapse display
+      tr.style.display=grpState[tr.dataset.grp]?'none':'';
+      tr.classList.remove('audit-hl');
+    } else {
+      const sel=_auditSel.has(tr.dataset.code);
+      tr.style.display=sel?'':'none';
+      tr.classList.toggle('audit-hl',sel);
+      // Auto-expand the group so the row is reachable
+      if(sel&&grpState[tr.dataset.grp]){
+        grpState[tr.dataset.grp]=false;
+        const tog=document.getElementById('tog-'+tr.dataset.grp);
+        if(tog) tog.textContent='▼';
+      }
+    }
   });
 }
 
