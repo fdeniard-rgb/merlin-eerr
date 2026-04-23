@@ -230,6 +230,20 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 .num-ppto{color:#166534}
 .num-zero{color:#d1d5db}
 
+/* Audit sidebar */
+.audit-item{display:flex;align-items:flex-start;gap:5px;padding:3px 10px;cursor:pointer;transition:background .1s}
+.audit-item:hover{background:#f9fafb}
+.audit-item-on{background:#eff6ff}
+.audit-item-on:hover{background:#dbeafe!important}
+.audit-name{font-size:10px;color:#374151;font-weight:400;line-height:1.3}
+.audit-item-on .audit-name{font-weight:600;color:#1e3a5f}
+.audit-code{font-size:9px;color:#9ca3af}
+.btn-audit{padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#f9fafb;color:#6b7280;transition:all .12s}
+.btn-audit:hover{background:#eff6ff;color:#2563eb;border-color:#bfdbfe}
+/* Audit highlight in P&L table */
+.audit-hl td{background:#fef9c3!important}
+.audit-hl td.tc{background:#fef9c3!important;box-shadow:inset 3px 0 0 #f59e0b}
+
 /* Indentation */
 .ind0{padding-left:12px!important}
 .ind1{padding-left:20px!important}
@@ -280,6 +294,17 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')">🇺🇸 EEUU</div>
     <div class="sb-section" style="margin-top:12px">Indicadores</div>
     <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
+    <div class="sb-section" style="margin-top:12px">Auditoría</div>
+    <div style="padding:4px 10px 2px">
+      <input id="audit-search" placeholder="Buscar cuenta..." oninput="buildAuditList(this.value)"
+        style="width:100%;padding:4px 7px;font-size:10px;border:1px solid #e5e7eb;border-radius:4px;outline:none;font-family:inherit;color:#374151"
+        onfocus="this.style.borderColor='#2563eb'" onblur="this.style.borderColor='#e5e7eb'">
+    </div>
+    <div style="padding:2px 10px 4px;display:flex;align-items:center;gap:4px">
+      <button class="btn-audit" onclick="clearAudit()">✕ Limpiar</button>
+      <span id="audit-count" style="font-size:9px;color:#9ca3af;margin-left:2px"></span>
+    </div>
+    <div id="audit-list" style="padding:0;max-height:200px;overflow-y:auto"></div>
   </nav>
 
   <div class="main">
@@ -557,7 +582,7 @@ function buildPL(dataId, hasPpto, hasYoy){
       const p=hasPpto?pptoCodes(code,yearKey):0;
       const y=hasYoy?yoyVal(code,sec):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
         <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
         ${mCells(info)}
         ${totCell(tot)}
@@ -592,6 +617,8 @@ function buildPL(dataId, hasPpto, hasYoy){
   </tr>`;
 
   // ══ GASTOS ══
+  // FCI account is income stored in expenses — flip its display sign
+  const FLIP_EXP=new Set(['4.2.1/05/11']);
   rows += divRowData('▸ GASTOS OPERATIVOS', gas.monthly, gas.total, gas.ppto, gas.yoy, true);
 
   for(const sec of GAS_SECS){
@@ -608,12 +635,15 @@ function buildPL(dataId, hasPpto, hasYoy){
       const p=hasPpto?pptoCodes(code,yearKey):0;
       const y=hasYoy?yoyVal(code,sec):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
+      const flip=FLIP_EXP.has(code);
+      const dInfo=flip?{vals:info.vals?.map(v=>-v),vals_ars:info.vals_ars?.map(v=>-v)}:info;
+      const dTot=flip?-tot:tot;
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
         <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
-        ${mCells(info)}
-        ${totCell(tot)}
-        ${pptoVarCells(tot,p,true)}
-        ${yoyCells(tot,y)}
+        ${mCells(dInfo)}
+        ${totCell(dTot)}
+        ${pptoVarCells(dTot,p,!flip)}
+        ${yoyCells(dTot,y)}
       </tr>`);
     }
 
@@ -663,6 +693,9 @@ function buildPL(dataId, hasPpto, hasYoy){
   </tr>`;
 
   tbody.innerHTML=rows;
+  _currentMsList=msList;
+  buildAuditList();
+  applyAuditFilter();
 
   // ── Sync top scrollbar ──
   const _wrap=document.getElementById(dataId+'-view-pl');
@@ -936,8 +969,15 @@ async function refreshData(){
 window.addEventListener('DOMContentLoaded',loadData);
 
 // ── Transaction detail modal ──────────────────────────────────────────────────
-let _txnsCache=null, _txnMi=null, _txnSort={col:null,dir:1}, _txnQ='';
-const fmtN = v => '$ ' + Math.round(v||0).toLocaleString('es-AR');
+let _currentMsList=[];
+let _txnsCache=null, _txnMi=null, _txnSort={col:null,dir:1}, _txnQ='', _txnYearKey='2025';
+function _fmtTxn(v){
+  if(curCur==='usd'){
+    const rate=(DATA.rates?.[_txnYearKey]?.[_txnMi])||(_txnYearKey==='2025'?1073.5:1500);
+    return fmtUSD((v||0)/rate,false);
+  }
+  return '$ '+Math.round(v||0).toLocaleString('es-AR');
+}
 
 function _txnRenderTable(){
   const wrap = document.getElementById('txns-table-wrap');
@@ -960,17 +1000,20 @@ function _txnRenderTable(){
     });
   }
 
+  const cur=curCur==='usd'?'USD':'ARS';
+  const colLabel={name:'Empleado',bruto:'Bruto',no_rem:'No Rem.',sac:'SAC',vac:'Vacaciones',total:'Total '+cur,date:'Fecha',ref:'Ref.',desc:'Descripción',amount:'Importe '+cur};
   const thStyle = (col,align='left',nowrap=false)=>{
     const active=_txnSort.col===col;
     const icon = active ? (_txnSort.dir===1?'↑':'↓') : '<span style="opacity:.3">↕</span>';
-    return `<th onclick="_txnSortBy('${col}')" style="text-align:${align};padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:${active?'#1e3a5f':'#64748b'};background:${active?'#e8f0fe':'#f1f5f9'};border-bottom:2px solid ${active?'#2563eb':'#e2e8f0'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='${active?'#e8f0fe':'#f1f5f9'}'">`+
+    return `<th onclick="_txnSortBy('${col}')" style="text-align:${align};padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;position:relative;color:${active?'#1e3a5f':'#64748b'};background:${active?'#e8f0fe':'#f1f5f9'};border-bottom:2px solid ${active?'#2563eb':'#e2e8f0'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='${active?'#e8f0fe':'#f1f5f9'}'">`+
            (align==='right' ? icon+' ' : '') +
-           (col==='name'?'Empleado':col==='bruto'?'Bruto':col==='no_rem'?'No Rem.':col==='sac'?'SAC':col==='vac'?'Vacaciones':col==='total'?'Total ARS':col==='date'?'Fecha':col==='ref'?'Ref.':col==='desc'?'Descripción':'Importe ARS') +
+           colLabel[col] +
            (align==='left' ? ' '+icon : '') +
+           `<span class="col-resizer" onmousedown="_startResize(event,this.closest('th'))" style="position:absolute;right:0;top:0;height:100%;width:5px;cursor:col-resize;background:transparent;z-index:2" onmouseover="this.style.background='rgba(37,99,235,.25)'" onmouseout="this.style.background='transparent'"></span>`+
            '</th>';
   };
 
-  let html='<table style="width:100%;border-collapse:collapse;font-size:12.5px">';
+  let html='<table id="txns-tbl" style="width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed">';
 
   if(isSalary){
     html+=`<thead><tr>${thStyle('name','left')}${thStyle('bruto','right',true)}${thStyle('no_rem','right',true)}${thStyle('sac','right',true)}${thStyle('vac','right',true)}${thStyle('total','right',true)}</tr></thead><tbody>`;
@@ -979,21 +1022,21 @@ function _txnRenderTable(){
       tB+=e.bruto;tN+=e.no_rem;tS+=e.sac;tV+=e.vac;tT+=e.total;
       html+=`<tr style="background:${i%2?'#fafbfc':'#fff'};transition:background .1s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='${i%2?'#fafbfc':'#fff'}'">
         <td style="padding:8px 10px;color:#1e293b;border-bottom:1px solid #f1f5f9;font-weight:500">${e.name}</td>
-        <td style="padding:8px 10px;text-align:right;color:#374151;border-bottom:1px solid #f1f5f9">${fmtN(e.bruto)}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.no_rem?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.no_rem?fmtN(e.no_rem):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.sac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.sac?fmtN(e.sac):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.vac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.vac?fmtN(e.vac):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9">${fmtN(e.total)}</td>
+        <td style="padding:8px 10px;text-align:right;color:#374151;border-bottom:1px solid #f1f5f9">${_fmtTxn(e.bruto)}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.no_rem?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.no_rem?_fmtTxn(e.no_rem):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.sac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.sac?_fmtTxn(e.sac):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.vac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.vac?_fmtTxn(e.vac):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9">${_fmtTxn(e.total)}</td>
       </tr>`;
     });
     if(!rows.length) html+=`<tr><td colspan="6" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
     html+=`<tr style="background:#1e3a5f">
       <td style="padding:9px 10px;font-weight:700;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px">TOTAL (${rows.length} empleados)</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#fff">${fmtN(tB)}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tN?'#fff':'#64748b'}">${tN?fmtN(tN):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tS?'#fff':'#64748b'}">${tS?fmtN(tS):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tV?'#fff':'#64748b'}">${tV?fmtN(tV):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd">${fmtN(tT)}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#fff">${_fmtTxn(tB)}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tN?'#fff':'#64748b'}">${tN?_fmtTxn(tN):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tS?'#fff':'#64748b'}">${tS?_fmtTxn(tS):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tV?'#fff':'#64748b'}">${tV?_fmtTxn(tV):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd">${_fmtTxn(tT)}</td>
     </tr></tbody>`;
   } else {
     html+=`<thead><tr>${thStyle('date','left',true)}${thStyle('ref','left',true)}${thStyle('desc','left')}${thStyle('amount','right',true)}</tr></thead><tbody>`;
@@ -1004,13 +1047,13 @@ function _txnRenderTable(){
         <td style="padding:8px 10px;color:#64748b;white-space:nowrap;border-bottom:1px solid #f1f5f9;font-size:11.5px">${e.date}</td>
         <td style="padding:8px 10px;color:#94a3b8;white-space:nowrap;border-bottom:1px solid #f1f5f9;font-size:11.5px">${e.ref}</td>
         <td style="padding:8px 10px;color:#1e293b;border-bottom:1px solid #f1f5f9;font-weight:500">${e.desc}</td>
-        <td style="padding:8px 10px;text-align:right;font-weight:600;color:#0f172a;border-bottom:1px solid #f1f5f9;white-space:nowrap">${fmtN(e.amount)}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600;color:#0f172a;border-bottom:1px solid #f1f5f9;white-space:nowrap">${_fmtTxn(e.amount)}</td>
       </tr>`;
     });
     if(!rows.length) html+=`<tr><td colspan="4" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
     html+=`<tr style="background:#1e3a5f">
       <td colspan="3" style="padding:9px 10px;font-weight:700;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px">TOTAL (${rows.length} movimientos)</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd;white-space:nowrap">${fmtN(tot)}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd;white-space:nowrap">${_fmtTxn(tot)}</td>
     </tr></tbody>`;
   }
   html+='</table>';
@@ -1045,12 +1088,23 @@ function renderTxnMonth(mi){
       </div>
       <div id="txns-count" style="font-size:11px;color:#94a3b8"></div>
     </div>
-    <div id="txns-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden"></div>`;
+    <div id="txns-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px"></div>`;
   _txnQ='';
   _txnRenderTable();
 }
 
+function _startResize(e, th){
+  e.preventDefault(); e.stopPropagation();
+  const startX=e.pageX, startW=th.offsetWidth;
+  th.style.width=startW+'px';
+  const move=e=>{ th.style.width=Math.max(40,startW+e.pageX-startX)+'px'; };
+  const up=()=>{ document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up); };
+  document.addEventListener('mousemove',move);
+  document.addEventListener('mouseup',up);
+}
+
 async function showTxns(code, name, yearKey){
+  _txnYearKey=yearKey;
   const modal=document.getElementById('txns-modal');
   document.getElementById('txns-title').textContent=name;
   document.getElementById('txns-sub').textContent=code+' · '+yearKey;
@@ -1062,7 +1116,8 @@ async function showTxns(code, name, yearKey){
     const resp=await fetch(`/txns?year=${yearKey}&account=${encodeURIComponent(code)}&from=${fState.from}&to=${fState.to}`);
     _txnsCache=await resp.json();
     if(!_txnsCache.ok){document.getElementById('txns-body').innerHTML='<div style="color:#dc2626;padding:20px">Error al cargar los datos</div>';return;}
-    const months=Object.keys(_txnsCache.data).map(Number).sort((a,b)=>a-b);
+    const visSet=new Set(_currentMsList.length?_currentMsList:ms());
+    const months=Object.keys(_txnsCache.data).map(Number).filter(m=>visSet.has(m)).sort((a,b)=>a-b);
     if(!months.length){document.getElementById('txns-body').innerHTML='<div style="color:#94a3b8;padding:48px;text-align:center">Sin movimientos en el período</div>';return;}
     document.getElementById('txns-tabs').innerHTML=months.map(mi=>
       `<button class="txn-tab" data-mi="${mi}" onclick="renderTxnMonth(${mi})"
@@ -1076,6 +1131,58 @@ async function showTxns(code, name, yearKey){
 }
 function closeTxns(){document.getElementById('txns-modal').style.display='none';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTxns();});
+
+// ── Audit filter ───────────────────────────────────────────────────────────────
+const _auditSel=new Set();
+
+function buildAuditList(q){
+  q=(typeof q==='string'?q:(document.getElementById('audit-search')?.value||'')).trim().toLowerCase();
+  const dataId=activeTab==='yr2025'?'arg2025':activeSub;
+  const d=DATA[dataId];
+  const container=document.getElementById('audit-list');
+  if(!container) return;
+  if(!d){container.innerHTML='';return;}
+  const details=d.details||{};
+  const all=[];
+  for(const sec of [...INC_SECS,...GAS_SECS]){
+    for(const [code,info] of Object.entries(details[sec]||{})){
+      if(!q||code.toLowerCase().includes(q)||info.name.toLowerCase().includes(q))
+        all.push({code,name:info.name});
+    }
+  }
+  all.sort((a,b)=>a.code.localeCompare(b.code));
+  const cnt=document.getElementById('audit-count');
+  if(cnt) cnt.textContent=_auditSel.size?'('+_auditSel.size+' sel.)':'';
+  container.innerHTML=all.map(({code,name})=>{
+    const on=_auditSel.has(code);
+    return `<label class="audit-item${on?' audit-item-on':''}">
+      <input type="checkbox" ${on?'checked':''} onchange="toggleAudit('${code}')" style="flex-shrink:0;accent-color:#2563eb;margin-top:2px">
+      <span><span class="audit-name">${name}</span><br><span class="audit-code">${code}</span></span>
+    </label>`;
+  }).join('');
+}
+
+function toggleAudit(code){
+  if(_auditSel.has(code)) _auditSel.delete(code);
+  else _auditSel.add(code);
+  buildAuditList();
+  applyAuditFilter();
+}
+
+function applyAuditFilter(){
+  document.querySelectorAll('.row-acc').forEach(tr=>{
+    if(_auditSel.size&&_auditSel.has(tr.dataset.code)) tr.classList.add('audit-hl');
+    else tr.classList.remove('audit-hl');
+  });
+}
+
+function clearAudit(){
+  _auditSel.clear();
+  const s=document.getElementById('audit-search');
+  if(s) s.value='';
+  buildAuditList();
+  applyAuditFilter();
+}
 </script>
 
 <!-- Transaction detail modal -->
