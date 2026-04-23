@@ -91,6 +91,7 @@ html = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Merlin | Estado de Resultados</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -731,6 +732,25 @@ function buildPL(dataId, hasPpto, hasYoy){
 }
 
 // ── Charts ────────────────────────────────────────────────────────────────────
+// Center-text plugin: draws total in the donut hole
+const _centerTextPlugin={
+  id:'_centerText',
+  beforeDraw(chart){
+    const {ctx,chartArea,data}=chart;
+    if(!chartArea||chart.config.type!=='doughnut') return;
+    const cx=(chartArea.left+chartArea.right)/2;
+    const cy=(chartArea.top+chartArea.bottom)/2;
+    const tot=data.datasets[0].data.reduce((a,b)=>a+b,0);
+    ctx.save();
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='600 9px Inter,sans-serif'; ctx.fillStyle='#94a3b8';
+    ctx.fillText('TOTAL GASTOS',cx,cy-9);
+    ctx.font='bold 13px Inter,sans-serif'; ctx.fillStyle='#0f172a';
+    ctx.fillText(fmt(tot,false),cx,cy+8);
+    ctx.restore();
+  }
+};
+
 const tOpts=()=>({
   backgroundColor:'#fff',titleColor:'#111827',bodyColor:'#374151',
   borderColor:'#e5e7eb',borderWidth:1,padding:10,cornerRadius:6,
@@ -784,11 +804,59 @@ function buildCharts(dataId){
       const arr=isARS?info.vals_ars:info.vals;
       return a+msList.reduce((b,m)=>b+(arr?.[m]||0),0);
     },0));
-    charts[dataId+'-donut']=new Chart(cd,{type:'doughnut',
-      data:{labels:AREA_LABELS,datasets:[{data:arR,backgroundColor:AREA_COLORS,borderWidth:2,borderColor:'#fff',hoverOffset:4}]},
-      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
-        plugins:{legend:{position:'right',labels:{font:{size:10},padding:8,boxWidth:12}},
-          tooltip:{...tOpts(),callbacks:{label:c=>c.label+': '+fmt(c.parsed)}}}}});
+    const donutTotal=arR.reduce((a,b)=>a+b,0);
+    const _cdl=typeof ChartDataLabels!=='undefined'?ChartDataLabels:null;
+    charts[dataId+'-donut']=new Chart(cd,{
+      type:'doughnut',
+      plugins:_cdl?[_cdl,_centerTextPlugin]:[_centerTextPlugin],
+      data:{
+        labels:AREA_LABELS,
+        datasets:[{
+          data:arR,
+          backgroundColor:['#3b82f6','#22c55e','#06b6d4','#f97316','#ef4444','#8b5cf6'],
+          borderWidth:3,borderColor:'#fff',hoverOffset:8,hoverBorderWidth:3
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,cutout:'62%',
+        animation:{animateRotate:true,animateScale:true},
+        plugins:{
+          legend:{
+            position:'right',
+            labels:{font:{size:11,family:'Inter,sans-serif'},padding:12,boxWidth:12,boxHeight:12,color:'#374151',
+              generateLabels(chart){
+                return chart.data.labels.map((lbl,i)=>{
+                  const v=chart.data.datasets[0].data[i];
+                  const pct=donutTotal>0?(v/donutTotal*100).toFixed(1):'0';
+                  return {text:lbl+' '+pct+'%',fillStyle:chart.data.datasets[0].backgroundColor[i],
+                    hidden:false,index:i,strokeStyle:'#fff',lineWidth:2};
+                });
+              }
+            }
+          },
+          tooltip:{
+            backgroundColor:'#fff',titleColor:'#111827',bodyColor:'#374151',
+            borderColor:'#e5e7eb',borderWidth:1,padding:10,cornerRadius:6,
+            callbacks:{label:c=>{
+              const pct=donutTotal>0?(c.parsed/donutTotal*100).toFixed(1):'0';
+              return ' '+c.label+': '+fmt(c.parsed)+' ('+pct+'%)';
+            }}
+          },
+          datalabels:_cdl?{
+            color:'#fff',
+            font:{size:10,weight:'bold',family:'Inter,sans-serif'},
+            textShadowBlur:4,textShadowColor:'rgba(0,0,0,.35)',
+            anchor:'center',align:'center',
+            formatter:(value)=>{
+              if(!donutTotal) return '';
+              const pct=value/donutTotal*100;
+              return pct<5?'':pct.toFixed(1)+'%';
+            },
+            display:'auto'
+          }:false
+        }
+      }
+    });
   }
   const cl=document.getElementById(dataId+'-line')?.getContext('2d');
   if(cl){
