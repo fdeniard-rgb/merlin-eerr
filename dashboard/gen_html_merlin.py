@@ -111,12 +111,12 @@ html,body{height:100%;background:#fff;color:#111827;font-family:'Inter',sans-ser
 .body{display:flex;flex:1;overflow:hidden}
 
 /* SIDEBAR */
-.sidebar{width:188px;flex-shrink:0;background:#fff;border-right:1px solid #e5e7eb;padding:12px 0;overflow-y:auto}
-.sb-section{padding:12px 14px 4px;font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:1px;text-transform:uppercase}
-.sb-year{padding:6px 14px;font-size:11px;font-weight:700;color:#374151}
-.nav-item{display:block;padding:7px 14px 7px 22px;font-size:13px;font-weight:500;color:#6b7280;cursor:pointer;border-left:2px solid transparent;transition:all .12s}
-.nav-item:hover{color:#111827;background:#f9fafb}
-.nav-item.active{color:#2563eb;border-left-color:#2563eb;background:#eff6ff;font-weight:600}
+.sidebar{width:228px;flex-shrink:0;background:#f1f5f9;border-right:1px solid #e2e8f0;padding:10px 0 16px;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+.sb-section{padding:18px 14px 6px;font-size:10px;font-weight:800;color:#2563eb;letter-spacing:1.4px;text-transform:uppercase}
+.sb-year{margin:4px 10px 2px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#1e3a5f;background:linear-gradient(90deg,#dbeafe,#eff6ff);border-radius:8px;display:flex;align-items:center;gap:6px;border:1px solid #bfdbfe}
+.nav-item{display:flex;align-items:center;gap:7px;margin:2px 8px;padding:8px 11px;font-size:13.5px;font-weight:500;color:#475569;cursor:pointer;border-radius:8px;border-left:none;transition:all .13s}
+.nav-item:hover{color:#1e293b;background:#e2eaf5;transform:translateX(1px)}
+.nav-item.active{color:#1d4ed8;background:linear-gradient(90deg,#dbeafe,#eff6ff);font-weight:700;box-shadow:0 1px 4px rgba(37,99,235,.15)}
 
 /* MAIN */
 .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
@@ -232,25 +232,25 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 .num-zero{color:#d1d5db}
 
 /* Audit sidebar */
-.sb-audit-hdr{padding:10px 14px 4px;font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
-.audit-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:9px;font-weight:700;background:#2563eb;color:#fff;line-height:1}
+.sb-audit-hdr{padding:18px 14px 6px;font-size:10px;font-weight:800;color:#2563eb;letter-spacing:1.4px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.audit-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:9px;font-size:9px;font-weight:700;background:#2563eb;color:#fff;line-height:1}
 .audit-search-wrap{padding:4px 10px 5px;position:relative}
 .audit-search-wrap svg{position:absolute;left:17px;top:50%;transform:translateY(-50%);pointer-events:none}
-#audit-search{width:100%;padding:5px 7px 5px 24px;font-size:10.5px;border:1px solid #e5e7eb;border-radius:5px;outline:none;font-family:inherit;color:#374151;background:#f9fafb;transition:all .12s}
-#audit-search:focus{border-color:#2563eb;background:#fff;box-shadow:0 0 0 2px rgba(37,99,235,.08)}
+#audit-search{width:100%;padding:6px 8px 6px 25px;font-size:11px;border:1px solid #cbd5e1;border-radius:7px;outline:none;font-family:inherit;color:#374151;background:#fff;transition:all .12s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#audit-search:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.1)}
 .audit-actions{padding:0 10px 5px;display:flex;align-items:center;justify-content:space-between;min-height:22px}
-.btn-audit-clear{padding:2px 9px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid #fecdd3;background:#fff5f5;color:#dc2626;transition:all .12s;line-height:1.5}
+.btn-audit-clear{padding:3px 10px;border-radius:6px;font-size:10.5px;font-weight:600;cursor:pointer;border:1px solid #fecdd3;background:#fff5f5;color:#dc2626;transition:all .12s;line-height:1.5}
 .btn-audit-clear:hover{background:#fee2e2;border-color:#fca5a5}
-#audit-res-count{font-size:9px;color:#9ca3af}
-.audit-list-wrap{max-height:220px;overflow-y:auto;border-top:1px solid #f3f4f6}
-.audit-empty{padding:12px 10px;font-size:10px;color:#9ca3af;text-align:center;font-style:italic}
-.audit-item{display:flex;align-items:flex-start;gap:6px;padding:5px 10px;cursor:pointer;transition:all .12s;border-left:2px solid transparent}
-.audit-item:hover{background:#f8fafc;border-left-color:#bfdbfe}
-.audit-item-on{background:#eff6ff;border-left-color:#2563eb}
-.audit-item-on:hover{background:#dbeafe!important;border-left-color:#1d4ed8!important}
-.audit-name{font-size:10.5px;color:#374151;font-weight:400;line-height:1.3;display:block}
+#audit-res-count{font-size:9.5px;color:#94a3b8}
+.audit-list-wrap{max-height:220px;overflow-y:auto;border-top:1px solid #e2e8f0;margin-top:2px}
+.audit-empty{padding:14px 10px;font-size:10.5px;color:#94a3b8;text-align:center;font-style:italic}
+.audit-item{display:flex;align-items:flex-start;gap:7px;margin:2px 8px;padding:6px 10px;cursor:pointer;transition:all .12s;border-radius:7px;border-left:none}
+.audit-item:hover{background:#e2eaf5}
+.audit-item-on{background:linear-gradient(90deg,#dbeafe,#eff6ff);box-shadow:0 1px 3px rgba(37,99,235,.12)}
+.audit-item-on:hover{background:#dbeafe!important}
+.audit-name{font-size:11px;color:#374151;font-weight:400;line-height:1.3;display:block}
 .audit-item-on .audit-name{font-weight:600;color:#1e3a5f}
-.audit-code{font-size:9px;color:#9ca3af;display:block;margin-top:1px}
+.audit-code{font-size:9.5px;color:#94a3b8;display:block;margin-top:2px}
 /* Audit row highlight in P&L table */
 .audit-hl td{background:#fef9c3!important}
 .audit-hl td.tc{background:#fef9c3!important;box-shadow:inset 3px 0 0 #f59e0b}
@@ -299,11 +299,12 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div class="sb-section">Reportes</div>
     <div class="sb-year">📅 2025</div>
     <div class="nav-item active" data-tab="yr2025" onclick="goTab('yr2025')">🇦🇷 Argentina</div>
-    <div class="sb-year" style="margin-top:8px">📅 2026</div>
+    <div class="sb-year" style="margin-top:6px">📅 2026</div>
     <div class="nav-item" data-tab="yr2026-arg"  onclick="goTab('yr2026');goSub('arg2026')">🇦🇷 Argentina</div>
     <div class="nav-item" data-tab="yr2026-mx"   onclick="goTab('yr2026');goSub('mx2026')">🇲🇽 México</div>
     <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')">🇺🇸 EEUU</div>
-    <div class="sb-section" style="margin-top:12px">Indicadores</div>
+    <div style="margin:10px 12px 0;border-top:1px solid #e2e8f0"></div>
+    <div class="sb-section">Indicadores</div>
     <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
     <div class="sb-audit-hdr">Auditoría <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
     <div class="audit-search-wrap">
