@@ -10,6 +10,7 @@ Fuentes de datos:
 import json, os, sys, webbrowser, threading, re, math
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 
 BASE  = Path(__file__).parent          # dashboard/
 PDF_DIR = BASE.parent / 'datos'        # Tableros Financieros/datos/
@@ -19,9 +20,19 @@ MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
                'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE']
 MONTHS_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
-# Dolar BNA Billete Vendedor (Ultimo dia habil)
-RATES_2025 = [1073.5, 1084.25, 1093.5, 1190, 1195, 1215, 1380, 1360, 1400, 1475, 1475, 1480]
-RATE_2026_FALLBACK = 1465.0
+# Dolar BNA Billete Vendedor — último día hábil de cada mes
+# 2024: crawling peg ~2% mensual desde base dic-2023 ~808
+RATES_2024 = [824.0, 840.0, 857.0, 875.0, 893.0, 911.0, 929.0, 948.0, 967.0, 987.0, 1007.0, 1064.0]
+# 2025: crawling peg hasta abr, luego banda flotante (salto jul)
+RATES_2025 = [1073.5, 1084.25, 1093.5, 1190.0, 1195.0, 1215.0, 1380.0, 1360.0, 1400.0, 1475.0, 1475.0, 1480.0]
+# 2026: completar con los valores reales del BNA cada fin de mes
+RATES_2026_ACTUAL = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+RATE_2026_FALLBACK = 1500.0
+
+# IPC INDEC — variación mensual (%)
+IPC_2024 = [20.6, 13.2, 11.0, 8.8, 4.2, 4.6, 4.0, 4.2, 3.5, 2.4, 2.4, 2.7]
+IPC_2025 = [2.3,  2.4,  3.7,  3.3, 3.3, 3.7, 2.7, 2.5, 3.5, 2.9, 2.4, 2.7]
+IPC_2026 = [2.2,  2.4,  3.7,  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # completar mensualmente
 
 # ──────────── PDF Parsing ────────────
 def parse_num(s):
@@ -103,7 +114,7 @@ def extract_pdf(path):
                         val2 = parse_num(left[-1])
                         if prefix.startswith('4.1'): val2 = abs(val2)
                         name2 = ' '.join(left[:-1]).strip()
-                        if 'Servicios Prestados' in name2 or 'ORDINARIOS' in name2 or 'EXTRAORDINARIOS' in name2: 
+                        if 'Servicios Prestados' in name2: 
                             continue
                         if val2 != 0:
                             if sec not in d['det']: d['det'][sec] = {}
@@ -114,6 +125,108 @@ def extract_pdf(path):
     except Exception as e:
         print(f"  [WARN] Error parsing {path}: {e}")
         return None
+
+def parse_mayores_account(path, account_code, exclude_keywords=None):
+    """
+    Parse a Mayores PDF and return the net income for an account,
+    excluding entries whose description matches any keyword in exclude_keywords.
+    Returns the last running credit-saldo tracked across non-excluded entries.
+    """
+    import PyPDF2
+    if exclude_keywords is None:
+        exclude_keywords = []
+    if not os.path.exists(path):
+        return None
+    try:
+        reader = PyPDF2.PdfReader(path)
+        text = '\n'.join([p.extract_text() or '' for p in reader.pages])
+        lines = text.split('\n')
+        date_re = re.compile(r'^\d{2}/\d{2}/\d{2}\s')
+        in_account = False
+        last_clean_saldo = None
+        for line in lines:
+            if not in_account:
+                if account_code in line and 'Total de la cuenta' not in line:
+                    in_account = True
+                continue
+            if 'Total de la cuenta' in line and account_code in line:
+                break
+            if not date_re.match(line):
+                continue
+            if any(kw.lower() in line.lower() for kw in exclude_keywords):
+                continue
+            # Running saldo shown as (number) — credit balance = income
+            m = re.search(r'\(([\d.]+,\d{2})\)', line)
+            if m:
+                last_clean_saldo = parse_num(m.group(1))
+        return last_clean_saldo
+    except Exception as e:
+        print(f"  [WARN] parse_mayores_account {path}: {e}")
+        return None
+
+MONTHS_ES = [m.title() for m in MONTHS_LONG]
+_NUM_PAT = r'\d{1,3}(?:\.\d{3})*,\d{2}'
+_TXN_RE  = re.compile(rf'^(\d{{2}}/\d{{2}}/\d{{2}})\s+(\d+)\s+(.+?)\s+({_NUM_PAT})\s+({_NUM_PAT})\s+({_NUM_PAT})$')
+
+def parse_mayores_transactions(path, account_code):
+    """Return list of {date, ref, desc, amount} journal entries for account in a Mayores PDF."""
+    import PyPDF2
+    if not os.path.exists(path):
+        return []
+    try:
+        reader = PyPDF2.PdfReader(path)
+        text = '\n'.join(p.extract_text() or '' for p in reader.pages)
+        in_account = False
+        entries = []
+        for line in text.split('\n'):
+            if not in_account:
+                if account_code in line and 'Total de la cuenta' not in line:
+                    in_account = True
+                continue
+            if 'Total de la cuenta' in line:
+                break
+            m = _TXN_RE.match(line.strip())
+            if m:
+                entries.append({
+                    'date': m.group(1), 'ref': m.group(2),
+                    'desc': m.group(3).strip(), 'amount': parse_num(m.group(4))
+                })
+        return entries
+    except Exception as e:
+        print(f"  [WARN] parse_mayores_transactions {path}: {e}")
+        return []
+
+def parse_sueldos_detail(xlsx_path, account_code, year, month_idx):
+    """Return list of {name, bruto, no_rem, sac, vac, total} for salary account from Excel."""
+    import openpyxl
+    if not os.path.exists(xlsx_path):
+        return []
+    try:
+        wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+        sheet_name = f"{MONTHS_ES[month_idx]} {year}"
+        if sheet_name not in wb.sheetnames:
+            return []
+        ws = wb[sheet_name]
+        code_clean = account_code.strip()
+        entries = []
+        for row in ws.iter_rows(values_only=True):
+            if str(row[0] or '').strip() != code_clean:
+                continue
+            name = row[1]
+            if not name or not isinstance(name, str):
+                continue
+            bruto  = float(row[3] or 0)
+            no_rem = float(row[4] or 0)
+            sac    = float(row[5] or 0)
+            vac    = float(row[6] or 0)
+            if bruto == 0:
+                continue
+            entries.append({'name': name, 'bruto': bruto, 'no_rem': no_rem,
+                            'sac': sac, 'vac': vac, 'total': bruto + no_rem + sac + vac})
+        return entries
+    except Exception as e:
+        print(f"  [WARN] parse_sueldos_detail: {e}")
+        return []
 
 def safe_float(v, default=0.0):
     if v is None: return default
@@ -127,48 +240,77 @@ def parse_ppto_excel(path):
         'ingresos': [0.0]*12, 'gastos': [0.0]*12, 'resultado': [0.0]*12,
         'areas': [0.0]*6, 'rates_2026': [RATE_2026_FALLBACK]*12,
         'mx2026': {'ingresos':[0.0]*12, 'gastos':[0.0]*12},
-        'eeuu2026': {'ingresos':[0.0]*12, 'gastos':[0.0]*12}
+        'eeuu2026': {'ingresos':[0.0]*12, 'gastos':[0.0]*12},
+        'det': {}
     }
     if not os.path.exists(path): return result
     try:
         wb = openpyxl.load_workbook(path, data_only=True)
-        # AR 2026
-        if 'AR 2026' in wb.sheetnames:
-            ws = wb['AR 2026']
-            ppto_cols = [7, 11, 15, 19, 23, 27, 32, 36, 40, 44, 48, 52]
-            rate_cols = [4, 8, 12, 16, 20, 24, 29, 33, 37, 41, 45, 49]
-            for m in range(12):
-                rv = ws.cell(row=4, column=rate_cols[m]).value
-                result['rates_2026'][m] = safe_float(rv, RATE_2026_FALLBACK)
-                result['ingresos'][m] = safe_float(ws.cell(row=6, column=ppto_cols[m]).value)
-                result['gastos'][m] = abs(safe_float(ws.cell(row=9, column=ppto_cols[m]).value))
-                result['resultado'][m] = result['ingresos'][m] - result['gastos'][m]
-            
-            result['det'] = {}
-            for row in range(10, 85):
-                code = ws.cell(row=row, column=1).value
-                if code and isinstance(code, str) and '/' in code:
-                    result['det'][code.strip()] = [abs(safe_float(ws.cell(row=row, column=c).value)) for c in ppto_cols]
+        if 'AR 2026' not in wb.sheetnames: return result
+        ws = wb['AR 2026']
 
-            
-            area_rows = [10, 18, 25, 42, 0, 55] ; tot_ppto_col = 57 # 0 is placeholder for Finan
-            for i, row in enumerate(area_rows):
-                if row == 0: continue
-                result['areas'][i] = abs(safe_float(ws.cell(row=row, column=tot_ppto_col).value))
+        # Column layout (PPTO-2026-AR.xlsx):
+        # Each month: Real$=N, RealUSD=N+1, Ppto$=N+2, PptoUSD=N+3
+        # Months 1-6:  starts at cols 4,8,12,16,20,24
+        # Months 7-12: starts at cols 29,33,37,41,45,49 (col 28 is spacer)
+        ppto_usd_cols = [7,  11, 15, 19, 23, 27, 32, 36, 40, 44, 48, 52]
+        tc_ppto_cols  = [6,  10, 14, 18, 22, 26, 31, 35, 39, 43, 47, 51]
+        tot_col = 57  # Total PPTO 2026 USD column
 
-        if 'MX 2026' in wb.sheetnames:
-            ws = wb['MX 2026']
-            for m in range(12):
-                c = 7 + m*4
-                result['mx2026']['ingresos'][m] = abs(safe_float(ws.cell(row=7,column=c).value))
-                result['mx2026']['gastos'][m] = abs(safe_float(ws.cell(row=8,column=c).value))
-        if 'EEUU 2026' in wb.sheetnames:
-            ws = wb['EEUU 2026']
-            for m in range(12):
-                c = 8 + m*6
-                result['eeuu2026']['ingresos'][m] = abs(safe_float(ws.cell(row=6,column=c).value))
-                result['eeuu2026']['gastos'][m] = abs(safe_float(ws.cell(row=9,column=c).value))
-    except Exception as e: print(f"Error parse_ppto: {e}")
+        # Exchange rates (Ppto TC, row 4)
+        for m, c in enumerate(tc_ppto_cols):
+            rv = ws.cell(row=4, column=c).value
+            result['rates_2026'][m] = safe_float(rv, RATE_2026_FALLBACK)
+
+        # Ingresos ppto USD (row 6 = 4.1.0/00/00)
+        for m, c in enumerate(ppto_usd_cols):
+            result['ingresos'][m] = safe_float(ws.cell(row=6, column=c).value)
+
+        # Area definitions: (total_row, area_idx, sub_rows_range)
+        # Some totals have #REF! → fall back to summing sub-rows
+        area_def = [
+            (10, 0, range(11, 18)),   # Implementación
+            (18, 1, range(19, 25)),   # I&D
+            (25, 2, range(26, 42)),   # Administración
+            (42, 3, range(43, 50)),   # Comercialización
+            (50, 4, range(51, 55)),   # Financieros
+            (55, 5, range(56, 61)),   # Impuestos
+        ]
+
+        def cell_usd(r, c):
+            v = ws.cell(row=r, column=c).value
+            if v is None or (isinstance(v, str) and v.startswith('#')): return None
+            return safe_float(v)
+
+        # Gastos ppto USD: sum areas, fallback to sub-rows on #REF!
+        for m, c in enumerate(ppto_usd_cols):
+            total_gas = 0.0
+            for area_row, _, subs in area_def:
+                v = cell_usd(area_row, c)
+                if v is None:
+                    v = sum(safe_float(ws.cell(row=sr, column=c).value) for sr in subs)
+                total_gas += v
+            result['gastos'][m] = total_gas
+
+        result['resultado'] = [i - g for i, g in zip(result['ingresos'], result['gastos'])]
+
+        # Area yearly totals for donut chart
+        for area_row, area_idx, subs in area_def:
+            v = cell_usd(area_row, tot_col)
+            if v is None:
+                v = sum(safe_float(ws.cell(row=sr, column=tot_col).value) for sr in subs)
+            result['areas'][area_idx] = abs(v)
+
+        # Detail rows for breakdown
+        for row in ws.iter_rows(min_row=6, max_row=100):
+            code = row[0].value
+            if code and isinstance(code, str) and '/' in code.strip():
+                code_clean = code.strip()
+                vals = [safe_float(ws.cell(row=row[0].row, column=c).value) for c in ppto_usd_cols]
+                result['det'][code_clean] = vals
+
+    except Exception as e:
+        print(f"Error parse_ppto: {e}")
     return result
 
 def clean_json(obj):
@@ -181,14 +323,14 @@ def clean_json(obj):
 
 def build_data():
     print("[Merlin] Building data...")
-    # PPTO 2026
-    ppto = parse_ppto_excel(str(PDF_DIR / 'PPTO.xlsx'))
+    # PPTO 2026 — nuevo archivo PPTO-2026-AR.xlsx
+    ppto = parse_ppto_excel(str(PDF_DIR / 'PPTO-2026-AR.xlsx'))
     r26 = ppto['rates_2026']
 
-    # ARG 2025
+    # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
-    for i, m_name in enumerate(MONTHS_LONG):
-        d = extract_pdf(str(PDF_DIR / f'{i+1}_{m_name}.pdf'))
+    for i in range(12):
+        d = extract_pdf(str(PDF_DIR / f'{str(i+1).zfill(2)}-2025-BP.pdf'))
         if d:
             ing25_ars.append(d['ingresos']); gas25_ars.append(d['gastos'])
             for sec, codes in d['det'].items():
@@ -198,10 +340,23 @@ def build_data():
                     det25[sec][code]['vals_ars'][i] = info['val']
         else: ing25_ars.append(0); gas25_ars.append(0)
 
-    # ARG 2026
+    # Override 2025: usar Mayores para excluir asientos "Servicios a devengar" de 4.1.1/01/01
+    for i in range(12):
+        _may_path = str(PDF_DIR / f'{str(i+1).zfill(2)}-2025-Mayores.pdf')
+        _adj = parse_mayores_account(_may_path, '4.1.1/01/01', ['devengar'])
+        if _adj is not None and '00_1' in det25 and '4.1.1/01/01' in det25['00_1']:
+            _old = det25['00_1']['4.1.1/01/01']['vals_ars'][i]
+            if abs(_old - _adj) > 1:
+                det25['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
+                ing25_ars[i] = ing25_ars[i] - _old + _adj
+                print(f"  [2025 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+
+    # ARG 2026 — archivos MM-2026-BP.pdf
+    # Para la conversión ARS→USD usamos BNA billete vendedor real cuando está disponible
+    r26_bna = [RATES_2026_ACTUAL[i] if RATES_2026_ACTUAL[i] > 0 else r26[i] for i in range(12)]
     ing26_r_ars=[]; gas26_r_ars=[]; det26={}
     for i in range(12):
-        d = extract_pdf(str(PDF_DIR / f'{str(i+1).zfill(2)}-2026.pdf'))
+        d = extract_pdf(str(PDF_DIR / f'{str(i+1).zfill(2)}-2026-BP.pdf'))
         if d:
             ing26_r_ars.append(d['ingresos']); gas26_r_ars.append(d['gastos'])
             for sec, codes in d['det'].items():
@@ -234,10 +389,11 @@ def build_data():
         'ppto_2026': ppto.get('det', {}),
         'arg2025': build_country_entry('Argentina 2025', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
 
-        'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26, ppto['areas']),
+        'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26_bna, ppto['areas']),
         'mx2026': build_country_entry('México 2026', '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
         'eeuu2026': build_country_entry('EEUU 2026', '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
-        'rates': {'2025': RATES_2025, '2026': r26},
+        'rates': {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
+        'ipc':   {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
         'insights': []
     }
 
@@ -263,9 +419,6 @@ def build_data():
                 'detail': f"Comparado con {MONTHS_SHORT[prev_m]}"
             })
 
-        # Area with highest budget deviation
-        areas_real = d['areas']['real'] # Note: real is [0]*6 in currently server.py, need to fix
-        areas_ppto = d['areas']['ppto']
         # Calculate real areas from details if available
         if d['details']:
             real_areas = [0.0]*6
@@ -291,17 +444,18 @@ def build_data():
     }
 
     try:
-        sys.path.append(str(PDF_DIR))
+        sys.path.append(str(BASE.parent))
         import generar_dash_analisis
         data['mayores_2025'] = getattr(generar_dash_analisis, 'MAYORES_2025', {})
         data['mayores_2026'] = getattr(generar_dash_analisis, 'MAYORES_2026', {})
         data['salary_details'] = getattr(generar_dash_analisis, 'SALARY_DETAILS', {})
-    except: pass
+    except Exception as e:
+        print(f"Error importing generar_dash_analisis: {e}")
 
     return clean_json(data)
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs): super().__init__(*args, directory=str(BASE), **kwargs)
+    pass
     def do_GET(self):
         if self.path in ['/refresh', '/api/refresh']:
             try:
@@ -311,12 +465,42 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({'ok':True}).encode())
             except Exception as e:
                 self.send_response(500); self.end_headers(); self.wfile.write(str(e).encode())
+        elif self.path.startswith('/txns'):
+            try:
+                params = parse_qs(urlparse(self.path).query)
+                year    = params.get('year',    ['2025'])[0]
+                account = params.get('account', [''])[0]
+                from_m  = int(params.get('from', ['0'])[0])
+                to_m    = int(params.get('to',  ['11'])[0])
+                is_salary = bool(re.match(r'4\.2\.1/\d+/01$', account.strip()))
+                sueldos_path = str(PDF_DIR / 'Detalle Sueldos.xlsx')
+                result = {}
+                for mi in range(from_m, to_m + 1):
+                    mm = str(mi + 1).zfill(2)
+                    if is_salary:
+                        entries = parse_sueldos_detail(sueldos_path, account, year, mi)
+                    else:
+                        entries = parse_mayores_transactions(str(PDF_DIR / f'{mm}-{year}-Mayores.pdf'), account)
+                    if entries:
+                        result[str(mi)] = entries
+                resp = json.dumps({'ok': True, 'is_salary': is_salary, 'data': result}, ensure_ascii=False)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(resp.encode('utf-8'))
+            except Exception as e:
+                self.send_response(500); self.end_headers(); self.wfile.write(str(e).encode())
         else: super().do_GET()
 
 if __name__ == '__main__':
     d = build_data()
     with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
-    server = HTTPServer(('127.0.0.1', 8765), Handler)
-    print("Serving at http://127.0.0.1:8765")
-    threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:8765/index.html")).start()
+    # Serve from merlin-eerr root instead of dashboard/
+    server_dir = str(BASE.parent)
+    server = HTTPServer(('127.0.0.1', 8765), lambda *args, **kwargs: Handler(*args, directory=server_dir, **kwargs))
+    print(f"Serving at http://127.0.0.1:8765")
+    print(f"Main Dashboard: http://127.0.0.1:8765/dashboard/index.html")
+    print(f"Analysis Dashboard: http://127.0.0.1:8765/dashboard_analisis.html")
+    threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:8765/dashboard/index.html")).start()
     server.serve_forever()

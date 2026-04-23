@@ -20,46 +20,51 @@ IPC_2026 = [2.9, 2.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 ALL_ACCOUNT_NAMES = {}
 
-def parse_mayores(path):
+def parse_mayores(paths):
+    if isinstance(paths, str): paths = [paths]
     data = {}
-    if not os.path.exists(path): return data
-    try:
-        reader = PyPDF2.PdfReader(path)
-        current_code = None
-        re_account = re.compile(r'(\d\.\d\.\d/\d{2}/\d{2})')
-        re_trans = re.compile(r'^(\d{2}/\d{2}/\d{2})\s+([\d.]+)\s+(.*)')
-        for page in reader.pages:
-            lines = page.extract_text().split('\n')
-            for line in lines:
-                line = line.strip()
-                if not line: continue
-                m_acc = re_account.search(line)
-                if m_acc:
-                    if "Total de la cuenta" in line: current_code = None
-                    else:
-                        current_code = m_acc.group(1)
-                        if current_code not in data: data[current_code] = {}
-                    continue
-                if current_code:
-                    m_tr = re_trans.match(line)
-                    if m_tr:
-                        date_str, asiento, rest = m_tr.groups()
-                        val_matches = list(re.finditer(r'(-?[\d.]*,\d{2})', rest))
-                        if val_matches:
-                            concept = rest[:val_matches[0].start()].strip()
-                            vals = [float(m.group(0).replace('.','').replace(',','.')) for m in val_matches]
-                            _, m_str, _ = date_str.split('/')
-                            m_idx = int(m_str) - 1
-                            if m_idx not in data[current_code]: data[current_code][m_idx] = []
-                            data[current_code][m_idx].append({
-                                'date': date_str, 'asiento': asiento, 'concept': concept,
-                                'val': vals[0] if vals[0] != 0 else (vals[1] if len(vals)>1 else 0)
-                            })
-    except: pass
+    for path in paths:
+        if not os.path.exists(path): continue
+        try:
+            reader = PyPDF2.PdfReader(path)
+            current_code = None
+            re_account = re.compile(r'(\d\.\d\.\d/\d{2}/\d{2})')
+            re_trans = re.compile(r'^(\d{2}/\d{2}/\d{2})\s+([\d.]+)\s+(.*)')
+            for page in reader.pages:
+                lines = page.extract_text().split('\n')
+                for line in lines:
+                    line = line.strip()
+                    if not line: continue
+                    m_acc = re_account.search(line)
+                    if m_acc:
+                        if "Total de la cuenta" in line: current_code = None
+                        else:
+                            current_code = m_acc.group(1)
+                            if current_code not in data: data[current_code] = {}
+                        continue
+                    if current_code:
+                        m_tr = re_trans.match(line)
+                        if m_tr:
+                            date_str, asiento, rest = m_tr.groups()
+                            val_matches = list(re.finditer(r'(-?[\d.]*,\d{2})', rest))
+                            if val_matches:
+                                concept = rest[:val_matches[0].start()].strip()
+                                vals = [float(m.group(0).replace('.','').replace(',','.')) for m in val_matches]
+                                _, m_str, _ = date_str.split('/')
+                                m_idx = int(m_str) - 1
+                                if m_idx not in data[current_code]: data[current_code][m_idx] = []
+                                data[current_code][m_idx].append({
+                                    'date': date_str, 'asiento': asiento, 'concept': concept,
+                                    'val': vals[0] if vals[0] != 0 else (vals[1] if len(vals)>1 else 0)
+                                })
+        except: pass
     return data
 
 MAYORES_2025 = parse_mayores(os.path.join(DATOS_DIR, 'Mayores Enero-Diciembre 2025.pdf'))
-MAYORES_2026 = parse_mayores(os.path.join(DATOS_DIR, 'Mayores Febrero 2026.pdf'))
+MAYORES_2026 = parse_mayores([
+    os.path.join(DATOS_DIR, 'Mayores Enero 2026.pdf'),
+    os.path.join(DATOS_DIR, 'Mayores Febrero 2026.pdf')
+])
 
 def parse_salary_excel(path):
     data = {} # {year: {month_idx: {acc: details}}}
@@ -705,40 +710,176 @@ html = f"""<!DOCTYPE html>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
+/* ANTIGRAVITY UI SYSTEM FOR MERLIN EERR (ANALYSIS) */
 :root {{
-  --m-blue: #247AC9;
-  --m-dark: #1a3a6e;
-  --m-cyan: #4DB2E3;
-  --m-coral: #FF9388;
-  --m-bg: #f8fafc;
-  --m-card: #ffffff;
-  --m-brd: #e2e8f0;
-  --m-txt: #1e293b;
-  --m-mut: #64748b;
+  --m-blue: #3475fb;
+  --m-dark: #0B0E14;
+  --m-bg: #0B0E14;
+  --m-glass: rgba(11, 14, 20, 0.7);
+  --m-glass-hover: rgba(11, 14, 20, 0.85);
+  --m-brd: rgba(255, 255, 255, 0.2);
+  --m-txt: #e2e8f0;
+  --m-txt-bright: #ffffff;
+  --m-mut: #94a3b8;
+  --m-coral: #ff2a5f;
+  --m-cyan: #28DFFD;
 }}
-*{{box-sizing:border-box;margin:0;padding:0}}
-body{{font-family:'Inter',sans-serif;background:var(--m-bg);color:var(--m-txt);min-height:100vh}}
-h1,h2,h3,.f-mont{{font-family:'Montserrat',sans-serif}}
-.header-bg{{background:linear-gradient(135deg, #3562A6, var(--m-blue));box-shadow:0 4px 6px -1px rgba(0,0,0,0.1)}}
-.card{{background:var(--m-card);border:1px solid var(--m-brd);border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.02);margin-bottom:24px}}
-.kpi-title{{font-size:11px;color:var(--m-mut);font-weight:700;text-transform:uppercase;letter-spacing:1px;min-height:28px}}
-.kpi-value{{font-family:'Montserrat';font-size:26px;font-weight:800;color:var(--m-dark);margin:4px 0}}
-.s-title{{font-family:'Montserrat';font-size:18px;font-weight:700;color:var(--m-dark);margin-bottom:16px}}
-.btn{{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;border:1px solid transparent}}
-.btn-off{{background:rgba(36,122,201,0.05);color:var(--m-blue);border:1px solid rgba(36,122,201,0.1)}}
-.btn-on{{background:var(--m-blue);color:#fff}}
-.btn-off:hover{{background:rgba(36,122,201,0.1)}}
-select{{font-family:'Inter';font-size:12px;padding:6px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;outline:none}}
-.det-table{{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}}
-.det-table th{{padding:10px;border-bottom:2px solid var(--m-blue);color:var(--m-dark);font-family:'Montserrat';font-size:11px;text-align:right}}
-.det-table td{{padding:10px;border-bottom:1px solid #f1f5f9;text-align:right}}
-.det-table th:first-child, .det-table td:first-child{{text-align:left}}
-.row-header{{font-weight:700;background:#f8fafc;color:var(--m-dark);font-size:13px;cursor:pointer;user-select:none}}
-.row-header:hover{{background:#f1f5f9}}
-.arrow-icon{{display:inline-block;margin-right:8px;font-size:10px;width:12px;text-align:center}}
-.row-item{{color:#475569}}
-.row-item:hover{{background:#fdfdfd}}
-.row-total{{font-weight:800;background:#f1f7ff;color:var(--m-blue);border-top:2px solid var(--m-blue);font-size:14px}}
+.light-theme {{
+  --m-bg: #ffffff;
+  --m-dark: #f1f5f9;
+  --m-glass: rgba(255, 255, 255, 0.95);
+  --m-glass-hover: rgba(255, 255, 255, 1);
+  --m-brd: rgba(0, 0, 0, 0.22);
+  --m-txt: #0f172a;
+  --m-txt-bright: #000000;
+  --m-mut: #475569;
+  --m-blue: #2563eb;
+  --m-coral: #b91c1c;
+}}
+* {{ box-sizing: border-box; margin: 0; padding: 0; }}
+body {{
+  font-family: 'Inter', sans-serif;
+  background-color: var(--m-bg);
+  background-image: 
+    radial-gradient(circle at 0% 0%, rgba(52, 117, 251, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(52, 117, 251, 0.05) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--m-txt);
+  min-height: 100vh;
+}}
+h1, h2, h3, .f-mont {{ font-family: 'Montserrat', sans-serif; color: var(--m-txt-bright); }}
+
+/* Scrollbar */
+::-webkit-scrollbar {{ width: 8px; height: 8px; }}
+::-webkit-scrollbar-track {{ background: rgba(0, 0, 0, 0.2); }}
+::-webkit-scrollbar-thumb {{ background: rgba(255, 255, 255, 0.1); border-radius: 4px; }}
+::-webkit-scrollbar-thumb:hover {{ background: var(--m-blue); }}
+
+.header-bg {{
+  background: rgba(11, 14, 20, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--m-brd);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}}
+
+.card {{
+  background: var(--m-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--m-brd);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  margin-bottom: 24px;
+}}
+.card:hover {{
+  transform: translateY(-2px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 20px rgba(52, 117, 251, 0.15);
+  border-color: rgba(52, 117, 251, 0.4);
+  background: var(--m-glass-hover);
+}}
+
+.kpi-title {{ font-size: 11px; color: var(--m-mut); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; min-height: 28px; }}
+.kpi-value {{ font-family: 'Montserrat'; font-size: 26px; font-weight: 800; color: var(--m-txt-bright); margin: 4px 0; }}
+.s-title {{ font-family: 'Montserrat'; font-size: 18px; font-weight: 800; color: var(--m-txt-bright); margin-bottom: 16px; letter-spacing: -0.02em; }}
+
+.btn {{
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  font-family: 'Montserrat';
+}}
+.btn-off {{
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--m-mut);
+  border: 1px solid var(--m-brd);
+}}
+.btn-off:hover {{ background: rgba(255, 255, 255, 0.1); color: #fff; }}
+.btn-on {{
+  background: linear-gradient(135deg, var(--m-blue) 0%, #1e5cef 100%);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(52, 117, 251, 0.3);
+}}
+
+select {{
+  font-family: 'Inter';
+  font-size: 12px;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--m-brd);
+  background: var(--m-dark);
+  color: #fff;
+  outline: none;
+}}
+.light-theme select {{
+  background: #ffffff;
+}}
+
+/* Animations */
+.fade-in {{
+  animation: fade-in-from-bottom 400ms ease-out forwards;
+}}
+.stagger-1 {{ animation-delay: 50ms; }}
+.stagger-2 {{ animation-delay: 100ms; }}
+.stagger-3 {{ animation-delay: 150ms; }}
+.stagger-4 {{ animation-delay: 200ms; }}
+
+@keyframes fade-in-from-bottom {{
+  from {{ opacity: 0; transform: translateY(8px); }}
+  to   {{ opacity: 1; transform: translateY(0); }}
+}}
+
+/* Detailed Table */
+.det-table {{ width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }}
+.det-table th {{
+  padding: 12px;
+  border-bottom: 2px solid var(--m-blue);
+  color: var(--m-mut);
+  font-family: 'Montserrat';
+  font-size: 11px;
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(0, 0, 0, 0.2);
+}}
+.det-table td {{ padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: right; color: var(--m-txt); }}
+.det-table th:first-child, .det-table td:first-child {{ text-align: left; }}
+
+.row-header {{
+  font-weight: 700;
+  background: rgba(52, 117, 251, 0.05);
+  color: var(--m-txt-bright);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}}
+.row-header:hover {{ background: rgba(52, 117, 251, 0.1); }}
+
+.arrow-icon {{ display: inline-block; margin-right: 8px; font-size: 10px; width: 12px; text-align: center; color: var(--m-blue); }}
+.row-item {{ color: var(--m-txt); transition: background 0.2s; }}
+.row-item:hover {{ background: rgba(255, 255, 255, 0.02); }}
+
+.row-total {{
+  font-weight: 800;
+  background: rgba(52, 117, 251, 0.1);
+  color: var(--m-cyan);
+  border-top: 2px solid var(--m-blue);
+  font-size: 14px;
+}}
+/* Modal override for dark mode */
+#modal-details .bg-white {{ background-color: var(--m-dark) !important; color: var(--m-txt) !important; border: 1px solid var(--m-brd); }}
+#modal-details .bg-gray-50 {{ background-color: rgba(255, 255, 255, 0.05) !important; color: var(--m-txt-bright) !important; }}
+#modal-details .text-slate-800 {{ color: var(--m-txt-bright) !important; }}
+#modal-details .text-slate-500 {{ color: var(--m-mut) !important; }}
+#modal-details .bg-slate-100 {{ background-color: rgba(255, 255, 255, 0.1) !important; color: var(--m-mut) !important; }}
+#modal-details .bg-white.shadow-sm {{ background-color: var(--m-dark) !important; }}
+#modal-tbody td {{ border-bottom-color: rgba(255, 255, 255, 0.05); }}
 </style>
 </head>
 <body>
@@ -781,7 +922,14 @@ select{{font-family:'Inter';font-size:12px;padding:6px;border-radius:6px;border:
       merlin<span style="font-weight:400;font-size:16px;margin-left:6px;opacity:0.9">data quality</span>
     </div>
     <div style="color:#fff; font-family:'Montserrat'; font-weight:600;" data-i18n="title">📊 Reporte Detallado Mensual (PDFs)</div>
-    <div style="display:flex; gap:12px; align-items:center;">
+    <div style="display:flex; gap:16px; align-items:center;">
+       <button onclick="toggleTheme()" class="btn-off" style="border-radius:50%; width:36px; height:36px; padding:0; display:flex; align-items:center; justify-content:center;" title="Cambiar Tema">
+         💡
+       </button>
+       <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+         <label for="bg-color-det" style="font-size:10px; color:rgba(255,255,255,0.7); font-weight:bold; letter-spacing:0.5px;">FONDO</label>
+         <input type="color" id="bg-color-det" value="#0B0E14" oninput="document.documentElement.style.setProperty('--m-bg', this.value)" style="width:28px; height:28px; padding:0; border:1px solid rgba(255,255,255,0.2); border-radius:4px; cursor:pointer; background:transparent;" title="Elegir color de fondo">
+       </div>
        <div style="background:rgba(255,255,255,0.1); padding:4px; border-radius:10px; display:flex; gap:4px;">
           <button id="view-real" onclick="setView('real')" class="px-4 py-1.5 rounded-lg font-bold transition-all bg-white text-blue-700 shadow-sm">REAL</button>
           <button id="view-ppto" onclick="setView('ppto')" class="px-4 py-1.5 rounded-lg font-bold transition-all text-white/80 hover:text-white">PPTO</button>
@@ -1576,6 +1724,19 @@ window.toggleGroup = function(sec) {{
   const table = document.getElementById('table-det');
   if (table && filler) filler.style.width = table.offsetWidth + "px";
 }};
+
+function toggleTheme() {{
+  const root = document.documentElement;
+  root.classList.toggle('light-theme');
+  const isLight = root.classList.contains('light-theme');
+  localStorage.setItem('merlin-eerr-theme', isLight ? 'light' : 'dark');
+  Chart.defaults.color = isLight ? '#475569' : '#94a3b8';
+  upd(); // Rebuild charts with new colors
+}}
+
+if (localStorage.getItem('merlin-eerr-theme') === 'light') {{
+  document.documentElement.classList.add('light-theme');
+}}
 
 initSels();
 upd();

@@ -1,1411 +1,1312 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Merlin Data Quality | Financial Dashboard 16:9</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --merlin-blue: #247AC9;
-      --merlin-dark-blue: #1A3A6E;
-      --merlin-cyan: #4DB2E3;
-      --merlin-coral: #FF9388;
-      --merlin-bg: #F8FAFC;
-      --merlin-text: #1E293B;
-      --merlin-text-muted: #64748B;
-      --merlin-border: #E2E8F0;
-      --m-red: #ef4444;
-      --m-yellow: #f59e0b;
-      --m-green: #10b981;
-    }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Merlin | Estado de Resultados</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#fff;color:#111827;font-family:'Inter',sans-serif;overflow:hidden}
+.shell{display:flex;flex-direction:column;height:100%}
 
-    body {
-      background-color: var(--merlin-bg);
-      color: var(--merlin-text);
-      font-family: 'Inter', sans-serif;
-      margin: 0;
-      overflow-x: hidden;
-    }
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px;border-bottom:none;background:linear-gradient(135deg,#2a52d4 0%,#4169e8 60%,#5a7ef0 100%);flex-shrink:0;box-shadow:0 2px 12px rgba(42,82,212,.4)}
+.logo{display:flex;align-items:center;gap:16px}
+.logo img{height:42px;width:auto;display:block;filter:brightness(0) invert(1);drop-shadow:0 1px 4px rgba(0,0,0,.2)}
+.logo-sep{width:1px;height:28px;background:rgba(255,255,255,.35)}
+.logo-sub{font-size:14px;font-weight:700;color:#fff;letter-spacing:.2px;text-shadow:0 1px 3px rgba(0,0,0,.15)}
+.btn-refresh{background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:12px;padding:6px 16px;border-radius:7px;border:1px solid rgba(255,255,255,.4);cursor:pointer;transition:all .15s;backdrop-filter:blur(4px)}
+.btn-refresh:hover{background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.7)}
 
-    .header-bg {
-      background: linear-gradient(135deg, var(--merlin-dark-blue) 0%, var(--merlin-blue) 100%);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    }
+/* BODY */
+.body{display:flex;flex:1;overflow:hidden}
 
-    .card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      padding: 16px;
-    }
+/* SIDEBAR */
+.sidebar{width:188px;flex-shrink:0;background:#fff;border-right:1px solid #e5e7eb;padding:12px 0;overflow-y:auto}
+.sb-section{padding:12px 14px 4px;font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:1px;text-transform:uppercase}
+.sb-year{padding:6px 14px;font-size:11px;font-weight:700;color:#374151}
+.nav-item{display:block;padding:7px 14px 7px 22px;font-size:13px;font-weight:500;color:#6b7280;cursor:pointer;border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{color:#111827;background:#f9fafb}
+.nav-item.active{color:#2563eb;border-left-color:#2563eb;background:#eff6ff;font-weight:600}
 
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
-    }
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 
-    .tab-btn {
-      padding: 10px 20px;
-      font-weight: 700;
-      font-size: 14px;
-      border-radius: 8px;
-      transition: all 0.2s;
-      color: rgba(255, 255, 255, 0.7);
-      font-family: 'Montserrat';
-    }
+/* FILTER BAR */
+.fbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 18px;border-bottom:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.flabel{font-size:12px;font-weight:800;color:#2563eb;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.fgroup{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.fglabel{font-size:13px;font-weight:700;color:#374151;white-space:nowrap}
+.fdiv{width:1px;height:20px;background:#e5e7eb;flex-shrink:0}
+.btn-f{padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;transition:all .12s;white-space:nowrap}
+.btn-f:hover{color:#111827;background:#f9fafb}
+.btn-f.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 1px 4px rgba(37,99,235,.25)}
+select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#111827;outline:none;cursor:pointer}
 
-    .tab-btn:hover {
-      color: white;
-      background: rgba(255, 255, 255, 0.1);
-    }
+/* PAGE BODY */
+.page-body{flex:1;overflow-y:auto;padding:0}
 
-    .tab-btn.active {
-      background: white;
-      color: var(--merlin-blue);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
+/* P&L LAYOUT */
+.pl-layout{display:flex;flex-direction:column;min-height:100%}
 
-    .btn-primary {
-      background: var(--merlin-cyan);
-      color: white;
-      font-weight: 700;
-      padding: 10px 24px;
-      border-radius: 8px;
-      transition: all 0.2s;
-      font-size: 14px;
-    }
+/* KPI BAR */
+.kpi-bar{display:flex;gap:10px;padding:10px 16px;border-bottom:1px solid #e5e7eb;background:#f8fafc;flex-shrink:0}
+.kpi-card{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 8px rgba(0,0,0,.03);position:relative;overflow:hidden;transition:box-shadow .15s,transform .1s}
+.kpi-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1);transform:translateY(-1px)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-c-ing::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.kpi-c-gas::before{background:linear-gradient(90deg,#dc2626,#f87171)}
+.kpi-c-res::before{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.kpi-c-mar::before{background:linear-gradient(90deg,#0891b2,#38bdf8)}
+.kpi-c-exec::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.kpi-c-yoy::before{background:linear-gradient(90deg,#7c3aed,#c084fc)}
+.kpi-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.kpi-val{font-size:16px;font-weight:800;color:#0f172a;line-height:1.2;word-break:break-all}
+.kpi-val.blue{color:#2563eb}
+.kpi-val.red{color:#dc2626}
+.kpi-val.npos{color:#16a34a}
+.kpi-val.nneg{color:#dc2626}
+.kpi-sub{font-size:10px;color:#94a3b8;margin-top:4px;font-weight:500}
 
-    .btn-primary:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
+/* P&L WRAP */
+.pl-wrap{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.pl-title-row{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #e5e7eb;flex-shrink:0;background:#fff}
+.pl-title{font-size:13px;font-weight:700;color:#111827}
+.btn-view{padding:4px 12px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;transition:all .12s}
+.btn-view:hover{background:#f9fafb;color:#111827}
+.btn-view.active{background:#2563eb;color:#fff;border-color:#2563eb}
 
-    .btn-secondary {
-      background: white;
-      color: var(--merlin-text);
-      font-weight: 600;
-      padding: 6px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--merlin-border);
-      font-size: 12px;
-      transition: all 0.2s;
-    }
+/* P&L TABLE */
+.pl-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:12px}
 
-    .btn-secondary.active {
-      background: var(--merlin-blue);
-      color: white;
-      border-color: var(--merlin-blue);
-    }
+/* Sticky header */
+.pl-table thead{position:sticky;top:0;z-index:20;background:#fff}
+.pl-table thead tr{border-bottom:2px solid #1e3a5f}
+.pl-table th{padding:6px 10px;text-align:right;font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;background:#f9fafb;border-bottom:2px solid #1e3a5f}
+.pl-table th.th-concept{text-align:left;min-width:220px;max-width:280px;background:#f9fafb}
+.pl-table th.th-month{min-width:82px;color:#6b7280}
+.pl-table th.th-total{min-width:110px;background:#eff6ff;color:#1e3a5f}
+.pl-table th.th-ppto{min-width:110px;background:#f0fdf4;color:#166534}
+.pl-table th.th-var{min-width:90px;background:#fefce8;color:#854d0e}
+.pl-table th.th-yoy{min-width:90px;background:#fdf4ff;color:#6b21a8}
 
-    .q-btn {
-      padding: 6px 14px;
-      font-size: 11px;
-      font-weight: 700;
-      border-radius: 6px;
-      border: 1px solid var(--merlin-border);
-      background: white;
-      color: var(--merlin-text-muted);
-      transition: all 0.2s;
-    }
+/* Sticky first column */
+.pl-table td.tc, .pl-table th.th-concept{
+  position:sticky;left:0;z-index:5;
+}
+.pl-table th.th-concept{z-index:15}
 
-    .q-btn:hover {
-      background: #f1f5f9;
-      color: var(--merlin-blue);
-    }
+/* Body cells */
+.pl-table tbody td{padding:4px 10px;text-align:right;white-space:nowrap;font-size:12px;border-bottom:1px solid #f3f4f6}
+.pl-table tbody td.tc{text-align:left;background:#fff}
+.pl-table tbody tr:hover td{background:rgba(37,99,235,.025)!important}
+.pl-table tbody tr:hover td.tc{background:rgba(37,99,235,.025)!important}
 
-    .q-btn.active {
-      background: var(--merlin-dark-blue);
-      color: white;
-      border-color: var(--merlin-dark-blue);
-    }
+/* Row types */
+.row-div td{background:#1e3a5f!important;color:#fff!important;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 10px!important;border:none!important}
+.row-div td.tc{background:#1e3a5f!important}
 
-    .m-btn {
-      padding: 4px 10px;
-      font-size: 10px;
-      font-weight: 600;
-      border-radius: 4px;
-      border: 1px solid var(--merlin-border);
-      background: white;
-      color: var(--merlin-text-muted);
-      transition: all 0.2s;
-      min-width: 38px;
-      text-align: center;
-    }
+.row-area{cursor:pointer;user-select:none}
+.row-area:hover td{background:#dbeafe!important}
+.row-area td{background:#f0f4ff!important;color:#1e3a5f;font-size:11px;font-weight:700;padding:4px 10px!important;border-top:1px solid #dbeafe!important;border-bottom:none!important}
+.row-area td.tc{background:#f0f4ff!important}
+.grp-toggle{font-size:9px;margin-right:6px;display:inline-block;width:10px;text-align:center;transition:transform .15s;color:#2563eb}
+/* Prevent hover from making dark-row text invisible — needs higher specificity than tbody tr:hover td.tc */
+.pl-table tbody .row-div td,.pl-table tbody .row-div td.tc,
+.pl-table tbody .row-div:hover td,.pl-table tbody .row-div:hover td.tc{background:#1e3a5f!important;color:#fff!important}
 
-    .m-btn:hover {
-      background: #f1f5f9;
-      color: var(--merlin-blue);
-    }
+.row-acc{cursor:pointer}
+.row-acc td{background:#fff;color:#374151}
 
-    .m-btn.active {
-      background: var(--merlin-blue);
-      color: white;
-      border-color: var(--merlin-blue);
-    }
-    
-    .m-btn.range {
-      background: rgba(36, 122, 201, 0.1);
-      border-color: var(--merlin-blue);
-      color: var(--merlin-blue);
-    }
+.row-sub td{background:#f9fafb!important;font-weight:700;border-top:1px solid #e5e7eb!important;border-bottom:1px solid #e5e7eb!important}
+.row-sub td.tc{background:#f9fafb!important}
 
-    .kpi-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--merlin-text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-      text-align: center;
-    }
+.row-tot td{background:#eff6ff!important;font-weight:800;font-size:12.5px;border-top:2px solid #2563eb!important;border-bottom:2px solid #2563eb!important;color:#1e3a5f}
+.row-tot td.tc{background:#eff6ff!important}
 
-    .kpi-value {
-      font-family: 'Montserrat';
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--merlin-dark-blue);
-      text-align: center;
-    }
+.row-res td{background:#f0fdf4!important;font-weight:800;font-size:13.5px;border-top:3px solid #16a34a!important;border-bottom:1px solid #bbf7d0!important;color:#15803d}
+.row-res td.tc{background:#f0fdf4!important}
+.row-res.deficit td{background:#fef2f2!important;border-top-color:#dc2626!important;border-bottom-color:#fecdd3!important;color:#b91c1c}
+.row-res.deficit td.tc{background:#fef2f2!important}
 
-    /* Responsive grid additions */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
+.row-mar td{background:#f1f5f9!important;color:#475569;font-size:11.5px;font-weight:600;border-top:1px solid #e2e8f0!important}
+.row-mar td.tc{background:#f1f5f9!important}
 
-    .chart-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
+/* Number styling */
+.vpos{color:#16a34a!important;font-weight:600}
+.vneg{color:#dc2626!important;font-weight:600}
+.npos{color:#16a34a!important}
+.nneg{color:#dc2626!important}
+.muted{color:#9ca3af}
+.num-total{font-weight:700}
+.num-ppto{color:#166534}
+.num-zero{color:#d1d5db}
 
-    @media (max-width: 1100px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .chart-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+/* Indentation */
+.ind0{padding-left:12px!important}
+.ind1{padding-left:20px!important}
+.ind2{padding-left:32px!important}
 
-    @media (max-width: 768px) {
-      .header-bg {
-        padding: 10px 15px;
-      }
+/* Chart cards */
+.chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
+.chart-title{font-size:12px;font-weight:700;color:#374151;margin-bottom:12px}
 
-      header>div {
-        flex-direction: column;
-        align-items: flex-start !important;
-      }
+/* Indicator tables */
+.ind-card-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:10px;line-height:1.4}
+.ind-table{width:100%;border-collapse:collapse;font-size:12px}
+.ind-table thead th{padding:6px 10px;text-align:right;font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.4px;background:#f9fafb;border-bottom:2px solid #1e3a5f;white-space:nowrap}
+.ind-table thead th:first-child{text-align:left}
+.ind-table tbody td{padding:5px 10px;text-align:right;border-bottom:1px solid #f3f4f6;white-space:nowrap;font-size:12px}
+.ind-table tbody td:first-child{text-align:left;font-weight:500;color:#374151}
+.ind-table tbody tr:hover td{background:#f9fafb}
+.ind-table tbody tr.row-tot-ind td{font-weight:700;background:#eff6ff;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb;color:#1e3a5f}
+.ind-footer{font-size:10px;color:#9ca3af;margin-top:6px;font-style:italic}
 
-      #main-tabs {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-      }
-
-      .btn-primary {
-        width: 100%;
-        text-align: center;
-      }
-
-      .filter-card {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 12px !important;
-      }
-
-      .filter-card > div {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start !important;
-        width: 100%;
-      }
-
-      .filter-group-row {
-        flex-direction: row !important;
-        flex-wrap: wrap;
-        width: 100%;
-      }
-
-      .filter-divider {
-        display: none !important;
-      }
-
-      .section-title {
-        font-size: 14px !important;
-      }
-
-      .det-table {
-        font-size: 9px;
-      }
-    }
-
-    .section-title {
-      font-family: 'Montserrat';
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--merlin-dark-blue);
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Professional Table Styles */
-    .det-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 10px;
-      /* Reduced font size */
-    }
-
-    .det-table th {
-      position: sticky;
-      top: 0;
-      background: white;
-      padding: 8px 6px;
-      text-align: center;
-      font-weight: 700;
-      border-bottom: 2px solid #94a3b8;
-      /* Stronger separation */
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #334155;
-      z-index: 10;
-    }
-
-    .det-table td {
-      padding: 8px 6px;
-      border-bottom: 1.5px solid #e2e8f0;
-      /* More legible row lines */
-      transition: background 0.1s;
-      white-space: nowrap;
-      /* Prevent 2 rows */
-    }
-
-    .det-table tr.row-header {
-      cursor: pointer;
-      background: #f8fafc;
-      font-weight: 700;
-    }
-
-    .det-table tr.row-header:hover {
-      background: #f1f5f9;
-    }
-
-    .det-table tr.row-item:hover {
-      background: #fcfcfc;
-    }
-
-    .det-table .arrow-icon {
-      margin-right: 8px;
-      font-size: 10px;
-      color: #94a3b8;
-      transition: transform 0.2s;
-      display: inline-block;
-    }
-
-    .det-table .text-right {
-      text-align: right;
-    }
-
-    .det-table .cell-val {
-      cursor: pointer;
-      color: var(--merlin-blue);
-      font-weight: 500;
-    }
-
-    .det-table .cell-val:hover {
-      text-decoration: underline;
-      color: var(--merlin-dark-blue);
-    }
-
-    .det-table tr.row-total {
-      background: #f1f5f9;
-      font-weight: 800;
-      border-top: 2px solid #cbd5e1;
-    }
-
-    .det-table tr.row-total td {
-      color: var(--merlin-dark-blue);
-      font-family: 'Montserrat';
-      font-size: 14px;
-    }
-
-    .negative {
-      color: var(--merlin-coral) !important;
-    }
-
-    .positive {
-      color: #10b981 !important;
-    }
-
-    .modal-backdrop {
-      background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(2px);
-    }
-    #modal-search:focus {
-      background: rgba(255, 255, 255, 1);
-    }
-    .sortable-th {
-      user-select: none;
-      transition: background-color 0.2s;
-    }
-    .sortable-th:active {
-      background-color: #cbd5e1;
-    }
-  </style>
+/* Scrollbars */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+</style>
 </head>
-
 <body>
-  <header class="header-bg sticky top-0 z-50 px-6 py-4">
-    <div
-      style="max-width:1600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:16px">
-        <div style="font-family:'Montserrat';font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.5px">
-          merlin<span style="font-weight:400;font-size:16px;margin-left:6px;opacity:0.9">data quality</span>
-        </div>
+<div class="shell">
+
+<header class="header">
+  <div class="logo">
+    <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality">
+    <div class="logo-sep"></div>
+    <span class="logo-sub">Estado de Resultados</span>
+  </div>
+  <button class="btn-refresh" onclick="refreshData()"><span id="btn-ref">↻ Actualizar</span></button>
+</header>
+
+<div class="body">
+  <nav class="sidebar">
+    <div class="sb-section">Reportes</div>
+    <div class="sb-year">📅 2025</div>
+    <div class="nav-item active" data-tab="yr2025" onclick="goTab('yr2025')">🇦🇷 Argentina</div>
+    <div class="sb-year" style="margin-top:8px">📅 2026</div>
+    <div class="nav-item" data-tab="yr2026-arg"  onclick="goTab('yr2026');goSub('arg2026')">🇦🇷 Argentina</div>
+    <div class="nav-item" data-tab="yr2026-mx"   onclick="goTab('yr2026');goSub('mx2026')">🇲🇽 México</div>
+    <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')">🇺🇸 EEUU</div>
+    <div class="sb-section" style="margin-top:12px">Indicadores</div>
+    <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
+  </nav>
+
+  <div class="main">
+    <div class="fbar">
+      <span class="flabel">Filtros</span>
+      <div class="fgroup">
+        <span class="fglabel">Año:</span>
+        <button id="yb-yr2025" class="btn-f active" onclick="goTab('yr2025')">2025</button>
+        <button id="yb-yr2026" class="btn-f"        onclick="goTab('yr2026')">2026</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap" id="main-tabs">
-        <button class="tab-btn active" data-tab="arg2025" onclick="switchTab('arg2025')">
-          <img src="https://flagcdn.com/w20/ar.png" width="16"
-            style="display:inline-block; margin-bottom:2px; margin-right:4px; vertical-align:middle; border-radius:2px;"
-            alt="">Argentina 2025
-        </button>
-        <button class="tab-btn" data-tab="arg2026" onclick="switchTab('arg2026')">
-          <img src="https://flagcdn.com/w20/ar.png" width="16"
-            style="display:inline-block; margin-bottom:2px; margin-right:4px; vertical-align:middle; border-radius:2px;"
-            alt="">Argentina 2026
-        </button>
+      <div class="fdiv"></div>
+      <div class="fgroup">
+        <span class="fglabel">Período:</span>
+        <select id="sel-from" onchange="applyFilter()">
+          <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+          <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+          <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+          <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+        </select>
+        <span style="color:#9ca3af;font-size:12px">→</span>
+        <select id="sel-to" onchange="applyFilter()">
+          <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+          <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+          <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+          <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11" selected>Diciembre</option>
+        </select>
       </div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <div style="display:flex;gap:4px">
-          <button onclick="setLang('es')" class="btn-secondary px-2 border active" id="lang-es"
-            style="background:rgba(255,255,255,0.2);color:white;border:none">ES</button>
-          <button onclick="setLang('en')" class="btn-secondary px-2 border" id="lang-en"
-            style="background:transparent;color:rgba(255,255,255,0.6);border:none">EN</button>
-        </div>
-        <button class="btn-primary" onclick="refreshData()" id="btn-refresh">
-          <span id="btn-refresh-text">Actualizar Datos</span>
-        </button>
+      <div class="fdiv"></div>
+      <div class="fgroup" style="gap:3px">
+        <button onclick="setRange(0,11)" class="btn-f">Anual</button>
+        <button onclick="setRange(0,2)"  class="btn-f">Q1</button>
+        <button onclick="setRange(3,5)"  class="btn-f">Q2</button>
+        <button onclick="setRange(6,8)"  class="btn-f">Q3</button>
+        <button onclick="setRange(9,11)" class="btn-f">Q4</button>
+      </div>
+      <div class="fdiv" id="sub-div" style="display:none"></div>
+      <div class="fgroup" id="sub-btns" style="display:none;gap:3px">
+        <button class="btn-f active" data-sub="arg2026"  onclick="goSub('arg2026')">🇦🇷 Argentina</button>
+        <button class="btn-f"        data-sub="mx2026"   onclick="goSub('mx2026')">🇲🇽 México</button>
+        <button class="btn-f"        data-sub="eeuu2026" onclick="goSub('eeuu2026')">🇺🇸 EEUU</button>
+      </div>
+      <div class="fdiv"></div>
+      <div class="fgroup">
+        <span class="fglabel">Moneda:</span>
+        <button id="cb-usd" class="btn-f active" onclick="setCur('usd')">USD</button>
+        <button id="cb-ars" class="btn-f"        onclick="setCur('ars')">ARS</button>
       </div>
     </div>
-  </header>
 
-  <div id="modal-details" class="fixed inset-0 bg-black/50 hidden z-[100] flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50">
-        <div class="flex-1 w-full">
-          <div class="flex justify-between items-center mb-2 md:mb-0">
-            <div>
-              <h3 id="modal-title" class="font-bold text-lg text-slate-800 leading-tight">Detalles</h3>
-              <p id="modal-subtitle" class="text-xs text-slate-500"></p>
-            </div>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold md:hidden">&times;</button>
-          </div>
-          <div class="mt-2 flex items-center bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-merlin-blue/20 transition-all">
-            <span class="text-slate-400 mr-2">🔍</span>
-            <input type="text" id="modal-search" placeholder="Filter..." 
-                   class="w-full text-sm outline-none bg-transparent"
-                   oninput="renderModalBody()">
-          </div>
-        </div>
-        <button onclick="closeModal()" id="btn-modal-close-x" class="text-slate-400 hover:text-slate-600 text-2xl font-bold hidden md:block">&times;</button>
-      </div>
-      <div class="p-0 overflow-auto flex-1">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead class="sticky top-0 bg-white shadow-sm">
-            <tr class="bg-slate-100 text-slate-600 font-bold">
-              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-date" onclick="sortModal('date')">Fecha ↕</th>
-              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-asiento" onclick="sortModal('asiento')">Asiento ↕</th>
-              <th class="p-3 border-b cursor-pointer hover:bg-slate-200" id="th-concept" onclick="sortModal('concept')">Concepto ↕</th>
-              <th class="p-3 border-b text-right cursor-pointer hover:bg-slate-200" id="th-amount" onclick="sortModal('val')">Monto ↕</th>
-            </tr>
-          </thead>
-          <tbody id="modal-tbody"></tbody>
-        </table>
-      </div>
-      <div class="p-4 border-t bg-gray-50 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <span class="text-sm font-extrabold text-slate-800 text-center sm:text-left w-full sm:w-auto"><span id="lbl-sum-total">Suma Total</span>: <span
-            id="modal-total-sum" class="text-emerald-700">0,00</span></span>
-        <button onclick="closeModal()" id="btn-modal-close"
-          class="bg-slate-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-slate-700 transition-colors w-full sm:w-auto">Cerrar</button>
-      </div>
+    <div class="page-body">
+      <div id="tab-yr2025">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-val blue" id="arg2025-kpi-ing">--</div>
+      <div class="kpi-sub" id="arg2025-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label">Gastos</div>
+      <div class="kpi-val red" id="arg2025-kpi-gas">--</div>
+      <div class="kpi-sub" id="arg2025-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-val" id="arg2025-kpi-res">--</div>
+      <div class="kpi-sub" id="arg2025-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-val" id="arg2025-kpi-mar">--</div>
+      <div class="kpi-sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-val" id="arg2025-kpi-exec">--</div>
+      <div class="kpi-sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-val" id="arg2025-kpi-yoy">--</div>
+      <div class="kpi-sub">vs </div>
     </div>
   </div>
 
-  <main style="max-width:1600px;margin:20px auto;padding:0 20px 48px">
-    <div class="card filter-card"
-      style="margin-bottom:24px;padding:12px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
-      <span style="font-family:'Montserrat';font-size:13px;font-weight:700;color:var(--merlin-blue)"
-        id="lbl-filters">FILTROS</span>
-      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
-        <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-year">Año:</span>
-        <button id="yr-2025" onclick="setYear(2025)" class="btn-secondary active">2025</button>
-        <button id="yr-2026" onclick="setYear(2026)" class="btn-secondary">2026</button>
-      </div>
-      <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
-      <div class="filter-group-row" style="display:flex;align-items:center;gap:12px; flex: 1">
-        <div style="display:flex;gap:4px; border-right: 1px solid var(--merlin-border); padding-right: 12px; margin-right: 4px;">
-          <button onclick="setFullYear()" class="q-btn" id="q-all" title="Todo el año">FY</button>
-          <button onclick="setTrimestre(0)" class="q-btn" id="q-0">Q1</button>
-          <button onclick="setTrimestre(1)" class="q-btn" id="q-1">Q2</button>
-          <button onclick="setTrimestre(2)" class="q-btn" id="q-2">Q3</button>
-          <button onclick="setTrimestre(3)" class="q-btn" id="q-3">Q4</button>
-        </div>
-        <div id="month-buttons-container" style="display:flex; gap:3px; flex-wrap:wrap">
-          <!-- Months will be injected here -->
-        </div>
-      </div>
-      <div class="filter-divider" style="width:1px;height:24px;background:var(--merlin-border)"></div>
-      <div class="filter-group-row" style="display:flex;align-items:center;gap:8px">
-        <span style="font-size:12px;font-weight:600;color:var(--merlin-text-muted)" id="lbl-currency">Moneda:</span>
-        <button id="cur-usd" onclick="setCurrency('USD')" class="btn-secondary active">USD</button>
-        <button id="cur-ars" onclick="setCurrency('ARS')" class="btn-secondary">ARS</button>
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇦🇷 Argentina 2025 — Real</span>
+      <div style="display:flex;gap:6px" id="arg2025-view-btns">
+        <button class="btn-view active" onclick="setPLView('arg2025','pl')">Estado de Resultados</button>
+        <button class="btn-view" onclick="setPLView('arg2025','charts')">Gráficos</button>
       </div>
     </div>
 
-    <div id="section-rates" class="card" style="margin-bottom:24px; display:none; padding:20px;">
-      <div class="section-title" id="lbl-rates-title"
-        style="font-size:13px; font-weight: 800; color: var(--merlin-dark-blue); margin-bottom:16px;">INDICADORES ECONÓMICOS (ARGENTINA)</div>
-      <div style="overflow-x:auto; border: 1px solid #e2e8f0; border-radius: 8px;">
-        <table class="w-full text-xs" style="border-collapse: collapse;">
-          <thead>
-            <tr id="rate-row-months"></tr>
-          </thead>
-          <tbody>
-            <tr id="rate-row-values" class="bg-white hover:bg-slate-50 transition-colors"></tr>
-            <tr id="rate-row-ipc" class="bg-slate-50/30 hover:bg-slate-50 transition-colors"></tr>
-          </tbody>
-        </table>
+    <div id="arg2025-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+      <div id="arg2025-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="arg2025-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="arg2025-table">
+        <thead id="arg2025-thead"></thead>
+        <tbody id="arg2025-pl-body"></tbody>
+      </table>
+    </div>
+
+    <div id="arg2025-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="arg2025-bar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="arg2025-donut"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="arg2025-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+      <div id="tab-yr2026" style="display:none">
+        <div id="sub-arg2026">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-val blue" id="arg2026-kpi-ing">--</div>
+      <div class="kpi-sub" id="arg2026-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label">Gastos</div>
+      <div class="kpi-val red" id="arg2026-kpi-gas">--</div>
+      <div class="kpi-sub" id="arg2026-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-val" id="arg2026-kpi-res">--</div>
+      <div class="kpi-sub" id="arg2026-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-val" id="arg2026-kpi-mar">--</div>
+      <div class="kpi-sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" >
+      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-val" id="arg2026-kpi-exec">--</div>
+      <div class="kpi-sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" >
+      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-val" id="arg2026-kpi-yoy">--</div>
+      <div class="kpi-sub">vs 2025</div>
+    </div>
+  </div>
+
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇦🇷 Argentina 2026 — Real vs Presupuesto</span>
+      <div style="display:flex;gap:6px" id="arg2026-view-btns">
+        <button class="btn-view active" onclick="setPLView('arg2026','pl')">Estado de Resultados</button>
+        <button class="btn-view" onclick="setPLView('arg2026','charts')">Gráficos</button>
       </div>
     </div>
 
+    <div id="arg2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+      <div id="arg2026-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="arg2026-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="arg2026-table">
+        <thead id="arg2026-thead"></thead>
+        <tbody id="arg2026-pl-body"></tbody>
+      </table>
+    </div>
 
-
-    <div id="tab-arg2025" class="tab-panel"></div>
-    <div id="tab-arg2026" class="tab-panel"></div>
-
-    <div id="section-detail" class="card" style="display:none; margin-top:20px; padding:20px;">
-      <div class="section-title" id="detail-title" style="font-size:14px">Desglose Detallado de Resultados</div>
-      <div id="top-scroll" class="overflow-x-auto" style="height: 12px; margin-bottom: 4px; border-radius: 4px; display: none;">
-        <div id="top-scroll-content" style="height: 1px;"></div>
+    <div id="arg2026-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="arg2026-bar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="arg2026-donut"></canvas></div>
+        </div>
       </div>
-      <div class="overflow-x-auto" id="table-scroll">
-        <table class="det-table" id="det-table" style="min-width: 800px;">
-          <thead>
-            <tr id="det-head"></tr>
-          </thead>
-          <tbody id="det-body"></tbody>
-        </table>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="arg2026-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+        <div id="sub-mx2026"   style="display:none">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-val blue" id="mx2026-kpi-ing">--</div>
+      <div class="kpi-sub" id="mx2026-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label">Gastos</div>
+      <div class="kpi-val red" id="mx2026-kpi-gas">--</div>
+      <div class="kpi-sub" id="mx2026-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-val" id="mx2026-kpi-res">--</div>
+      <div class="kpi-sub" id="mx2026-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-val" id="mx2026-kpi-mar">--</div>
+      <div class="kpi-sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-val" id="mx2026-kpi-exec">--</div>
+      <div class="kpi-sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-val" id="mx2026-kpi-yoy">--</div>
+      <div class="kpi-sub">vs </div>
+    </div>
+  </div>
+
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇲🇽 México 2026 — Presupuesto</span>
+      <div style="display:flex;gap:6px" id="mx2026-view-btns">
+        <button class="btn-view active" onclick="setPLView('mx2026','pl')">Estado de Resultados</button>
+        <button class="btn-view" onclick="setPLView('mx2026','charts')">Gráficos</button>
       </div>
     </div>
 
-    <footer style="margin-top: 40px; padding: 20px; text-align: center; border-top: 1px solid var(--merlin-border); color: var(--merlin-text-muted); font-size: 12px;">
-      <p style="font-weight: 700; color: var(--merlin-dark-blue);">Developed by Fernando Deniard</p>
-      <p id="footer-v">© 2026 Merlin Data Quality | Auditoría Inteligente v2.0</p>
-    </footer>
-  </main>
+    <div id="mx2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+      <div id="mx2026-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="mx2026-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="mx2026-table">
+        <thead id="mx2026-thead"></thead>
+        <tbody id="mx2026-pl-body"></tbody>
+      </table>
+    </div>
 
-  <script>
-    const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const TRANSLATIONS = {
-      es: {
-        ingresos: 'Ingresos', gastos: 'Gastos', resultado: 'Resultado', margen: 'Margen',
-        global_title: 'Dashboard Financiero Global', update_btn: 'Actualizar Datos',
-        month_from: 'Desde:', month_to: 'Hasta:', year: 'Año:', currency: 'Moneda:', lang: 'Idioma:',
-        real: 'Real', ppto: 'Ppto', net_result: 'RESULTADO DEL PERIODO', margin_perc: 'MARGEN SOBRE INGRESOS',
-        concept: 'Concepto / Cuenta', total: 'Total', exchange_rate: 'TIPO DE CAMBIO UTILIZADO (BNA)',
-        global_mar: 'Margen Global', ing_vs_gas: 'Ingresos vs Gastos por Mercado',
-        ing_dist: 'Distribución de Ingresos', monthly_perf: 'Comportamiento Mensual (Real vs Ppto)',
-        gas_dist: 'Distribución de los Egresos', det_records: 'Desglose Detallado de Resultados',
-        account_details: 'Detalles de la Cuenta', sum_total: 'Suma Total', date: 'Fecha',
-        asiento: 'Asiento', desc: 'Concepto', amount: 'Monto', filters: 'FILTROS', period: 'Período',
-        detail: 'Detalles', close: 'Cerrar', updated: 'Actualizado ✔', updating: 'Actualizando...', update_fail: 'Error ✖',
-        cat_label: 'Categoría',
-        sec_ord: 'ORDINARIOS', sec_ext: 'EXTRAORDINARIOS',
-        sec_impl: 'IMPLEMENTACIÓN', sec_id: 'I&D', sec_admin: 'ADMINISTRACIÓN',
-        sec_comerc: 'COMERCIALIZACIÓN', sec_fin: 'FINANCIEROS', sec_imp: 'IMPUESTOS',
-        total_inc: 'TOTAL INGRESOS', total_exp: 'TOTAL EGRESOS',
-        mom_legend: 'LEYENDA MoM:', mom_high: 'Incremento > 10%', mom_mid: 'Incremento 0-10%', mom_low: 'Reducción < 0%',
-        insights_title: 'Insights de Auditoría Inteligente',
-        econ_indicators: 'INDICADORES ECONÓMICOS (ARGENTINA)',
-        tc_label: 'TC (BNA)', ipc_label: 'IPC (INDEC)', month_col: 'Mes',
-        salary_modal_title: 'Detalle de Sueldos', acum_sel: 'ACUM. (SEL)',
-        no_data: 'Sin datos disponibles',
-        cat: 'Categoría', amt: 'Monto', prc: '%', Sueldos: 'Sueldos',
-        'Implementación': 'Implementación', 'Administración': 'Administración', 'Comercialización': 'Comercialización', 'Financieros': 'Financieros', 'Impuestos': 'Impuestos',
-        msg_no_mayor: 'No hay datos en el Mayor general.', msg_no_salary: 'No hay datos de sueldos.',
-        variation_of: 'Variación de', trend_inc: 'incremento', trend_red: 'reducción', compared_with: 'Comparado con', max_income_month: 'Mes de máximos ingresos',
-        search_placeholder: 'Filtrar por concepto o asiento...', fy_title: 'Todo el año', audit_v: 'Auditoría Inteligente'
-      },
-      en: {
-        ingresos: 'Income', gastos: 'Expenses', resultado: 'Result', margen: 'Margin',
-        global_title: 'Global Financial Dashboard', update_btn: 'Update Data',
-        month_from: 'From:', month_to: 'To:', year: 'Year:', currency: 'Currency:', lang: 'Language:',
-        real: 'Actual', ppto: 'Budget', net_result: 'PERIOD RESULT', margin_perc: 'MARGIN ON INCOME',
-        concept: 'Concept / Account', total: 'Total', exchange_rate: 'EXCHANGE RATE USED (BNA)',
-        global_mar: 'Global Margin', ing_vs_gas: 'Income vs Expenses by Market',
-        ing_dist: 'Income Distribution', monthly_perf: 'Monthly Performance (Actual vs Budget)',
-        gas_dist: 'Expense Distribution', det_records: 'Detailed Results Breakdown',
-        account_details: 'Account Details', sum_total: 'Total Sum', date: 'Date',
-        asiento: 'Entry', desc: 'Concept', amount: 'Amount', filters: 'FILTERS', period: 'Period',
-        detail: 'Details', close: 'Close', updated: 'Updated ✔', updating: 'Updating...', update_fail: 'Error ✖',
-        cat_label: 'Category',
-        sec_ord: 'ORDINARY', sec_ext: 'EXTRAORDINARY',
-        sec_impl: 'IMPLEMENTATION', sec_id: 'R&D', sec_admin: 'ADMINISTRATION',
-        sec_comerc: 'SALES & MARKETING', sec_fin: 'FINANCIAL', sec_imp: 'TAXES',
-        total_inc: 'TOTAL INCOME', total_exp: 'TOTAL EXPENSES',
-        mom_legend: 'MoM LEGEND:', mom_high: 'Increase > 10%', mom_mid: 'Increase 0-10%', mom_low: 'Decrease < 0%',
-        insights_title: 'Intelligent Audit Insights',
-        econ_indicators: 'ECONOMIC INDICATORS (ARGENTINA)',
-        tc_label: 'FX Rate (BNA)', ipc_label: 'CPI (INDEC)', month_col: 'Month',
-        salary_modal_title: 'Salary Breakdown', acum_sel: 'CUMUL. (SEL)',
-        no_data: 'No data available',
-        cat: 'Category', amt: 'Amount', prc: '%', Sueldos: 'Salaries',
-        'Implementación': 'Implementation', 'Administración': 'Administration', 'Comercialización': 'Sales & Marketing', 'Financials': 'Financials', 'Taxes': 'Taxes',
-        'Financieros': 'Financials', 'Impuestos': 'Taxes',
-        msg_no_mayor: 'No data in General Ledger.', msg_no_salary: 'No salary data.',
-        variation_of: 'Variation of', trend_inc: 'increase', trend_red: 'reduction', compared_with: 'Compared to', max_income_month: 'Month with highest income',
-        search_placeholder: 'Filter by concept or entry...', fy_title: 'Full Year', audit_v: 'Intelligent Audit'
-      }
-    };
-
-    const COLORS = { merlinBlue: '#247AC9', merlinCoral: '#FF9388', merlinCyan: '#4DB2E3', merlinDark: '#1A3A6E' };
-    const IPC_DATA = {
-      2025: [2.2, 2.4, 3.7, 2.8, 1.5, 1.6, 1.9, 1.9, 2.1, 2.3, 2.5, 2.8],
-      2026: [2.9, 2.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    };
-    let DATA = {}; let charts = {};
-    let fState = { from: 0, to: 11, year: 2025, currency: 'USD', lang: 'es' };
-    let currentModalData = [];
-    let currentSort = { key: 'val', dir: -1 };
-
-    Chart.defaults.color = '#64748B'; Chart.defaults.font.family = 'Inter'; Chart.defaults.font.size = 11;
-
-    function t(key) { return TRANSLATIONS[fState.lang][key] || key; }
-
-    function fmt(v, cur = null) {
-      if (v === null || isNaN(v)) return '--';
-      const c = cur || fState.currency;
-      const isNegative = v < 0;
-      const valStr = Math.abs(v).toLocaleString(fState.lang === 'es' ? 'es-AR' : 'en-US', {
-        maximumFractionDigits: 0,
-        minimumFractionDigits: 0
-      });
-      const cls = isNegative ? 'negative' : '';
-      const sym = (c === 'USD' ? 'USD ' : '$ ');
-      return `<span class="${cls}">${(isNegative ? '-' : '')}${sym}${valStr}</span>`;
-    }
-
-    function ta(name) {
-        if (fState.lang === 'es' || !name) return name;
-        if (TRANSLATIONS['en'][name]) return TRANSLATIONS['en'][name];
-        const maps = {
-            'Sueldos y Jornales': 'Salaries & Wages', 'Cargas Sociales': 'Payroll Taxes',
-            'Honorarios': 'Fees', 'Mantenimiento': 'Maintenance', 'Seguros': 'Insurance',
-            'Alquiler': 'Rent', 'Servicios': 'Utilities', 'Abonos y Suscripciones': 'Fees & Subscriptions',
-            'Suministros': 'Supplies', 'Viaticos': 'Travel Expenses', 'Limpieza': 'Cleaning',
-            'Impuestos': 'Taxes', 'Papeleria': 'Stationery', 'Seguridad': 'Security',
-            'Venta de Licencias': 'License Sales', 'Ingresos Extra': 'Extra Income'
-        };
-        let n = name;
-        for (const [k, v] of Object.entries(maps)) {
-            n = n.replace(new RegExp(k, 'gi'), v);
-        }
-        return n.replace(/-Implem\./gi, ' - Impl.').replace(/-Comerc\./gi, ' - Sales').replace(/-Admin/gi, ' - Admin');
-    }
-
-    function getPptoVal(code, m) {
-      if (!DATA.ppto_2026 || !DATA.ppto_2026[code]) return 0;
-      const pVal = DATA.ppto_2026[code][m] || 0;
-      if (fState.currency === 'ARS') {
-        const rate = DATA.rates && DATA.rates[2026] ? (DATA.rates[2026][m] || 1) : 1;
-        return pVal * rate;
-      }
-      return pVal;
-    }
-
-    async function loadData() {
-      try {
-        const res = await fetch('/data.json?t=' + Date.now());
-        DATA = await res.json();
-        updateLanguageUI();
-        initDashboard();
-      } catch (e) { console.error(e); }
-    }
-
-    async function refreshData() {
-      const btn = document.getElementById('btn-refresh-text');
-      btn.textContent = t('updating');
-      const res = await fetch('/api/refresh', { method: 'POST' });
-      if (res.ok) { await loadData(); btn.textContent = t('updated'); setTimeout(() => btn.textContent = t('update_btn'), 2000); }
-      else { btn.textContent = t('update_fail'); setTimeout(() => btn.textContent = t('update_btn'), 2000); }
-    }
-
-    function setLang(lang) {
-      fState.lang = lang;
-      document.getElementById('lang-es').style.background = lang === 'es' ? 'rgba(255,255,255,0.2)' : 'transparent';
-      document.getElementById('lang-es').style.color = lang === 'es' ? 'white' : 'rgba(255,255,255,0.6)';
-      document.getElementById('lang-en').style.background = lang === 'en' ? 'rgba(255,255,255,0.2)' : 'transparent';
-      document.getElementById('lang-en').style.color = lang === 'en' ? 'white' : 'rgba(255,255,255,0.6)';
-      updateLanguageUI();
-      initDashboard();
-    }
-
-    function setCurrency(cur) {
-      fState.currency = cur;
-      document.getElementById('cur-usd').classList.toggle('active', cur === 'USD');
-      document.getElementById('cur-ars').classList.toggle('active', cur === 'ARS');
-      initDashboard();
-    }
-
-    function updateLanguageUI() {
-      document.getElementById('lbl-filters').textContent = t('filters');
-      document.getElementById('lbl-year').textContent = t('year');
-      document.getElementById('lbl-currency').textContent = t('currency');
-      document.getElementById('btn-refresh-text').textContent = t('update_btn');
-      document.getElementById('th-date').textContent = t('date');
-      document.getElementById('th-asiento').textContent = t('asiento');
-      document.getElementById('th-concept').textContent = t('desc');
-      document.getElementById('th-amount').textContent = t('amount');
-      document.getElementById('lbl-sum-total').textContent = t('sum_total');
-      document.getElementById('btn-modal-close').textContent = t('close');
-      document.getElementById('modal-search').placeholder = t('search_placeholder');
-      document.getElementById('q-all').title = t('fy_title');
-      document.getElementById('footer-v').textContent = `© 2026 Merlin Data Quality | ${t('audit_v')} v2.0`;
-      
-      const detailTitle = document.getElementById('detail-title');
-      if (detailTitle) detailTitle.textContent = t('det_records');
-
-      renderMonthButtons();
-    }
-
-    function renderMonthButtons() {
-      const container = document.getElementById('month-buttons-container');
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      container.innerHTML = mNames.map((m, i) => `
-        <button onclick="handleMonthClick(event, ${i})" class="m-btn" id="m-${i}">${m}</button>
-      `).join('');
-      updateSelectionUI();
-    }
-
-    function handleMonthClick(event, m) {
-      if (event.shiftKey) {
-        // Range selection
-        if (m < fState.from) { fState.from = m; }
-        else { fState.to = m; }
-      } else {
-        // Single selection
-        fState.from = m;
-        fState.to = m;
-      }
-      updateSelectionUI();
-      initDashboard();
-    }
-
-    function setFullYear() {
-      fState.from = 0;
-      fState.to = 11;
-      updateSelectionUI();
-      initDashboard();
-    }
-
-    function setTrimestre(q) {
-      if (q === 0) { fState.from = 0; fState.to = 2; }
-      else if (q === 1) { fState.from = 3; fState.to = 5; }
-      else if (q === 2) { fState.from = 6; fState.to = 8; }
-      else if (q === 3) { fState.from = 9; fState.to = 11; }
-
-      updateSelectionUI();
-      initDashboard();
-    }
-
-    function updateSelectionUI() {
-      // Update Q buttons and FY button
-      document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
-      if (fState.from === 0 && fState.to === 11) document.getElementById('q-all')?.classList.add('active');
-      else if (fState.from === 0 && fState.to === 2) document.getElementById('q-0')?.classList.add('active');
-      else if (fState.from === 3 && fState.to === 5) document.getElementById('q-1')?.classList.add('active');
-      else if (fState.from === 6 && fState.to === 8) document.getElementById('q-2')?.classList.add('active');
-      else if (fState.from === 9 && fState.to === 11) document.getElementById('q-3')?.classList.add('active');
-
-      // Update Month buttons
-      document.querySelectorAll('.m-btn').forEach(b => {
-        const idx = parseInt(b.id.split('-')[1]);
-        b.classList.remove('active', 'range');
-        if (idx === fState.from || idx === fState.to) b.classList.add('active');
-        else if (idx > fState.from && idx < fState.to) b.classList.add('range');
-      });
-    }
-
-    function initDashboard() {
-      const activeBtn = document.querySelector('.tab-btn.active');
-      const id = activeBtn ? activeBtn.getAttribute('data-tab') : 'arg2025';
-      switchTab(id);
-      renderRatesTable();
-    }
-
-    function renderRatesTable() {
-      const rWrap = document.getElementById('section-rates');
-      if (fState.year === 0) { rWrap.style.display = 'none'; return; }
-      rWrap.style.display = 'block';
-      document.getElementById('lbl-rates-title').textContent = t('econ_indicators');
-      const rates = DATA.rates[fState.year] || [];
-      const ipc = IPC_DATA[fState.year] || [];
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      
-      let mHtml = `<th class="py-3 px-4 border-b border-slate-200 text-left text-[10px] font-bold text-slate-400 uppercase bg-slate-50">${t('month_col')}</th>`;
-      let tHtml = `<td class="py-3 px-4 border-b border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('tc_label')}</td>`;
-      let iHtml = `<td class="py-3 px-4 border-slate-200 text-left font-bold text-slate-500 bg-slate-50/50">${t('ipc_label')}</td>`;
-
-      let ipcAcum = 1;
-      let hasIpc = false;
-
-      for (let i = 0; i < 12; i++) {
-        mHtml += `<th class="py-3 px-2 border-b border-slate-200 text-center text-[11px] font-extrabold text-slate-700 uppercase tracking-widest bg-slate-50">${mNames[i]}</th>`;
-        
-        const r = rates[i] || 0;
-        tHtml += `<td class="py-3 px-2 border-b border-slate-200 text-center text-blue-600 font-bold text-xs">${r > 0 ? r.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : '-'}</td>`;
-        
-        const v = ipc[i] || 0;
-        let valStr = v > 0 ? v.toFixed(1) + '%' : '-';
-        if (fState.year === 2026 && i === 2) valStr = '<span class="text-[10px] text-slate-400 italic">14/04</span>';
-        iHtml += `<td class="py-3 px-2 border-slate-200 text-center text-amber-600 font-bold text-xs">${valStr}</td>`;
-        
-        if (i >= fState.from && i <= fState.to && v > 0) {
-           ipcAcum *= (1 + v/100);
-           hasIpc = true;
-        }
-      }
-
-      mHtml += `<th class="py-3 px-4 border-b border-slate-200 text-center text-[11px] font-extrabold text-amber-700 uppercase tracking-widest bg-amber-50">${t('acum_sel')}</th>`;
-      tHtml += `<td class="py-3 px-4 border-b border-slate-200 text-center text-slate-400 font-bold text-xs bg-amber-50/20">-</td>`;
-      const acumStr = hasIpc ? ((ipcAcum - 1) * 100).toFixed(1) + '%' : '-';
-      iHtml += `<td class="py-3 px-4 border-slate-200 text-center text-amber-700 font-extrabold text-xs bg-amber-50/20">${acumStr}</td>`;
-
-      document.getElementById('rate-row-months').innerHTML = mHtml;
-      document.getElementById('rate-row-values').innerHTML = tHtml;
-      document.getElementById('rate-row-ipc').innerHTML = iHtml;
-    }
-
-    function switchTab(id) {
-      const yrMatch = id.match(/202\d/);
-      if (yrMatch) {
-        fState.year = parseInt(yrMatch[0]);
-        // Show only the button for the active tab's year
-        const yr2025Btn = document.getElementById('yr-2025');
-        const yr2026Btn = document.getElementById('yr-2026');
-        if (yr2025Btn) yr2025Btn.style.display = fState.year === 2025 ? '' : 'none';
-        if (yr2026Btn) yr2026Btn.style.display = fState.year === 2026 ? '' : 'none';
-        document.querySelectorAll('#yr-2025, #yr-2026').forEach(b => b.classList.remove('active'));
-        document.getElementById('yr-' + fState.year)?.classList.add('active');
-        renderRatesTable();
-      }
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id)?.classList.add('active');
-      const btn = document.querySelector(`[data-tab="${id}"]`); if (btn) btn.classList.add('active');
-      setupCountryPanel(id);
-      buildCountry(id);
-    }
-
-    function setupCountryPanel(id) {
-      const d = DATA[id]; const panel = document.getElementById('tab-' + id);
-      panel.innerHTML = `
-        <div class="section-title" style="font-size:18px;margin-bottom:16px">${d.flag || ''} ${d.label}</div>
-        <div class="kpi-grid">
-          <div class="card"><div class="kpi-title">${t('ingresos')}</div><div class="kpi-value" id="${id}-ing">--</div></div>
-          <div class="card"><div class="kpi-title">${t('gastos')}</div><div class="kpi-value" id="${id}-gas">--</div></div>
-          <div class="card"><div class="kpi-title">${t('resultado')}</div><div class="kpi-value" id="${id}-res">--</div></div>
-          <div class="card"><div class="kpi-title">${t('margen')}</div><div class="kpi-value" id="${id}-mar">--</div></div>
+    <div id="mx2026-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="mx2026-bar"></canvas></div>
         </div>
-        <div class="chart-grid">
-          <div class="card flex flex-col min-h-[400px]">
-            <div class="section-title" style="font-size:13px">${id === 'arg2025' ? t('ingresos') + ' / ' + t('gastos') + ' (Real)' : t('monthly_perf')}</div>
-            <div style="position:relative; flex: 1"><canvas id="${id}-bar"></canvas></div>
+        <div class="chart-card">
+          <div class="chart-title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="mx2026-donut"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="mx2026-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+        <div id="sub-eeuu2026" style="display:none">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-val blue" id="eeuu2026-kpi-ing">--</div>
+      <div class="kpi-sub" id="eeuu2026-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label">Gastos</div>
+      <div class="kpi-val red" id="eeuu2026-kpi-gas">--</div>
+      <div class="kpi-sub" id="eeuu2026-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-val" id="eeuu2026-kpi-res">--</div>
+      <div class="kpi-sub" id="eeuu2026-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-val" id="eeuu2026-kpi-mar">--</div>
+      <div class="kpi-sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-val" id="eeuu2026-kpi-exec">--</div>
+      <div class="kpi-sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-val" id="eeuu2026-kpi-yoy">--</div>
+      <div class="kpi-sub">vs </div>
+    </div>
+  </div>
+
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇺🇸 EEUU 2026 — Presupuesto</span>
+      <div style="display:flex;gap:6px" id="eeuu2026-view-btns">
+        <button class="btn-view active" onclick="setPLView('eeuu2026','pl')">Estado de Resultados</button>
+        <button class="btn-view" onclick="setPLView('eeuu2026','charts')">Gráficos</button>
+      </div>
+    </div>
+
+    <div id="eeuu2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+      <div id="eeuu2026-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="eeuu2026-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="eeuu2026-table">
+        <thead id="eeuu2026-thead"></thead>
+        <tbody id="eeuu2026-pl-body"></tbody>
+      </table>
+    </div>
+
+    <div id="eeuu2026-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="eeuu2026-bar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="eeuu2026-donut"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="eeuu2026-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+      </div>
+      <div id="tab-indicadores" style="display:none;padding:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1100px">
+
+          <!-- TC BNA -->
+          <div>
+            <div class="ind-card-title">Tipo de Cambio — Dólar BNA Billete Vendedor<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Último día hábil del mes</span></div>
+            <table class="ind-table">
+              <thead><tr>
+                <th>Mes</th>
+                <th>2024</th><th>Var%</th>
+                <th>2025</th><th>Var%</th>
+                <th>2026</th><th>Var%</th>
+              </tr></thead>
+              <tbody id="tc-body"></tbody>
+            </table>
+            <div class="ind-footer" id="tc-footer"></div>
           </div>
-          <div class="card flex flex-col min-h-[400px]">
-            <div class="section-title" style="font-size:13px">${t('gas_dist')}</div>
-            <div class="flex flex-col lg:flex-row items-center gap-8 flex-1">
-                <div style="position:relative; flex: 1; min-width: 280px;" class="h-full"><canvas id="${id}-donut"></canvas></div>
-                <div id="${id}-donut-summary" class="w-full lg:w-72 bg-slate-50 p-5 rounded-2xl border border-slate-200/50 self-stretch flex flex-col justify-center shadow-inner"></div>
-            </div>
+
+          <!-- IPC -->
+          <div>
+            <div class="ind-card-title">IPC — Variación Mensual INDEC<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Índice de Precios al Consumidor</span></div>
+            <table class="ind-table">
+              <thead><tr>
+                <th>Mes</th>
+                <th>2024 %</th>
+                <th>2025 %</th>
+                <th>2026 %</th>
+                <th>Acum. 2025</th>
+                <th>Acum. 2026</th>
+              </tr></thead>
+              <tbody id="ipc-body"></tbody>
+            </table>
+            <div class="ind-footer" id="ipc-footer"></div>
           </div>
+
         </div>
-        <div id="${id}-insights-panel" class="card" style="background:linear-gradient(to right, #f8fafc, #ffffff); border-left: 4px solid var(--merlin-blue);">
-          <div class="section-title" style="font-size:13px"><span style="margin-right:8px">🧠</span>${t('insights_title')}</div>
-          <div id="${id}-insights-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-        <div class="card" style="margin-top:16px; padding:12px;">
-          <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 text-xs font-bold text-slate-500">
-            <span>${t('mom_legend')}</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-red)"></span> ${t('mom_high')}</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-yellow)"></span> ${t('mom_mid')}</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full shrink-0" style="background:var(--m-green)"></span> ${t('mom_low')}</span>
-          </div>
-        </div>
-      `;
-    }
+      </div>
+    </div>
+  </div>
+</div>
 
-    function setTrimestre(q) {
-      if (q === 0) { fState.from = 0; fState.to = 2; }
-      else if (q === 1) { fState.from = 3; fState.to = 5; }
-      else if (q === 2) { fState.from = 6; fState.to = 8; }
-      else if (q === 3) { fState.from = 9; fState.to = 11; }
+<script>
+const MONTHS     = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const INC_SECS   = ['00_1','00_2'];
+const GAS_SECS   = ['01','02','03','04','05','07'];
+const AREA_LABELS= ['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'];
+const AREA_COLORS= ['#2563eb','#16a34a','#0891b2','#d97706','#dc2626','#7c3aed'];
+const SEC_LABEL  = {
+  '00_1':'Ingresos Operativos','00_2':'Otros Ingresos / Resultados',
+  '01':'Implementación','02':'I&D','03':'Administración',
+  '04':'Comercialización','05':'Financieros','07':'Impuestos'
+};
 
-      updateSelectionUI();
-      initDashboard();
-    }
+let DATA={}, charts={};
+let fState={from:0, to:11};
+let activeTab='yr2025', activeSub='arg2026', curCur='usd';
 
-    function updateSelectionUI() {
-      // Update Q buttons
-      document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
-      if (fState.from === 0 && fState.to === 2) document.getElementById('q-0')?.classList.add('active');
-      else if (fState.from === 3 && fState.to === 5) document.getElementById('q-1')?.classList.add('active');
-      else if (fState.from === 6 && fState.to === 8) document.getElementById('q-2')?.classList.add('active');
-      else if (fState.from === 9 && fState.to === 11) document.getElementById('q-3')?.classList.add('active');
+// ── Formatters ────────────────────────────────────────────────────────────────
+function fmtUSD(v,c=true){
+  const a=Math.abs(v),s=v<0?'-':'';
+  if(c&&a>=1e6) return s+'USD '+(a/1e6).toFixed(2)+'M';
+  if(c&&a>=1e3) return s+'USD '+(a/1e3).toFixed(1)+'K';
+  return s+'USD '+Math.round(a).toLocaleString('es-AR');
+}
+function fmtARS(v,c=true){
+  const a=Math.abs(v),s=v<0?'-':'';
+  if(c&&a>=1e9) return s+'$ '+(a/1e9).toFixed(2)+'B';
+  if(c&&a>=1e6) return s+'$ '+(a/1e6).toFixed(1)+'M';
+  if(c&&a>=1e3) return s+'$ '+(a/1e3).toFixed(1)+'K';
+  return s+'$ '+Math.round(a).toLocaleString('es-AR');
+}
+function fmt(v,c=true){ return curCur==='ars'?fmtARS(v,c):fmtUSD(v,c); }
+function pct(v,base){ return base&&Math.abs(base)>1?(v/base*100).toFixed(1)+'%':'-'; }
+function vpct(v,ref){ return ref!==0?((v-ref)/Math.abs(ref)*100):null; }
+function fvp(vp){ return vp!==null?(vp>=0?'+':'')+vp.toFixed(1)+'%':'-'; }
 
-      // Update Month buttons
-      document.querySelectorAll('.m-btn').forEach(b => {
-        const idx = parseInt(b.id.split('-')[1]);
-        b.classList.remove('active', 'range');
-        if (idx === fState.from || idx === fState.to) b.classList.add('active');
-        else if (idx > fState.from && idx < fState.to) b.classList.add('range');
-      });
-    }
+// ── Month helpers ─────────────────────────────────────────────────────────────
+function ms(){ const a=[]; for(let i=fState.from;i<=fState.to;i++) a.push(i); return a; }
+function sumM(arr){ return ms().reduce((a,m)=>a+(arr&&arr[m]?arr[m]:0),0); }
 
-    function setYear(yr) {
-      fState.year = yr;
-      document.querySelectorAll('#lbl-year + button, #lbl-year + button + button').forEach(b => b.classList.remove('active'));
-      document.getElementById('yr-' + yr)?.classList.add('active');
-      if (yr === 2025) switchTab('arg2025'); else if (yr === 2026) switchTab('arg2026');
-    }
+// Get per-account value for one month
+function monthVal(info, m){
+  const arr = curCur==='ars' ? info.vals_ars : info.vals;
+  return arr?.[m]||0;
+}
+// Get per-account total for filtered period
+function accTotal(info){
+  return ms().reduce((a,m)=>a+monthVal(info,m),0);
+}
+// Get ppto total for a code over filtered months
+function pptoCodes(code, yearKey){
+  const arr=DATA.ppto_2026?.[code];
+  if(!arr) return 0;
+  if(curCur==='ars'){
+    const rates=DATA.rates?.[yearKey]||[];
+    return ms().reduce((a,m)=>a+(arr[m]||0)*(rates[m]||1500),0);
+  }
+  return ms().reduce((a,m)=>a+(arr[m]||0),0);
+}
+// Get 2025 reference value for a code
+function yoyVal(code, sec){
+  const info=DATA.arg2025?.details?.[sec]?.[code];
+  if(!info) return 0;
+  return accTotal(info);
+}
 
-    function getVal(arr_usd, arr_ars, mIdx) {
-      if (fState.currency === 'ARS' && arr_ars) return arr_ars[mIdx] || 0;
-      return arr_usd[mIdx] || 0;
-    }
+// ── Currency toggle ───────────────────────────────────────────────────────────
+function setCur(c){
+  curCur=c;
+  ['usd','ars'].forEach(x=>document.getElementById('cb-'+x)?.classList.toggle('active',x===c));
+  render();
+}
 
-    function buildCountry(id) {
-      const d = DATA[id]; const mRange = []; for (let i = fState.from; i <= fState.to; i++) mRange.push(i);
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      const mLabels = mRange.map(i => mNames[i]);
-      const iR = mRange.map(i => getVal(d.ingresos.real, d.ingresos.real_ars, i));
-      const gR = mRange.map(i => getVal(d.gastos.real, d.gastos.real_ars, i));
-      const iP = id === 'arg2025' ? mRange.map(() => 0) : mRange.map(i => getVal(d.ingresos.ppto, null, i));
-      const gP = id === 'arg2025' ? mRange.map(() => 0) : mRange.map(i => getVal(d.gastos.ppto, null, i));
-      const tI = iR.reduce((a, b) => a + b, 0) || iP.reduce((a, b) => a + b, 0);
-      const tG = gR.reduce((a, b) => a + b, 0) || gP.reduce((a, b) => a + b, 0);
-      const tR = tI - tG;
-      document.getElementById(id + '-ing').innerHTML = fmt(tI);
-      document.getElementById(id + '-gas').innerHTML = fmt(tG);
-      document.getElementById(id + '-res').innerHTML = fmt(tR);
-      document.getElementById(id + '-mar').textContent = (tI > 0 ? (tR / tI * 100).toFixed(1) : 0) + '%';
+// ── P&L Builder ───────────────────────────────────────────────────────────────
+function buildPL(dataId, hasPpto, hasYoy){
+  const d=DATA[dataId];
+  const tbody=document.getElementById(dataId+'-pl-body');
+  const thead=document.getElementById(dataId+'-thead');
+  if(!d||!tbody) return;
 
-      // Calculate dynamic areas based on selected months
-      let chartAreasData = d.areas.ppto;
-      let titleDonut = t('gas_dist');
-      if (id === 'arg2025' && d.details) {
-        let ar = [0, 0, 0, 0, 0, 0]; // Implem, I&D, Admin, Comerc, Finan, Impuestos
-        const secMap = ['01', '02', '03', '04', '05', '07'];
-        secMap.forEach((sec, idx) => {
-          const items = d.details[sec] || {};
-          mRange.forEach(m => {
-            Object.values(items).forEach(it => {
-              ar[idx] += (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
-            });
-          });
-        });
-        chartAreasData = ar;
-        titleDonut = t('gas_dist');
-      }
+  const yearKey=dataId.includes('2026')?'2026':'2025';
+  const details=d.details||{};
+  // Only show months that have at least one non-zero value
+  const allSecs=[...INC_SECS,...GAS_SECS];
+  const msList=ms().filter(m=>allSecs.some(s=>Object.values(details[s]||{}).some(info=>monthVal(info,m)!==0)));
+  const NM=msList.length;
 
-      renderCountryCharts(id, mLabels, iR, gR, iP, gP, chartAreasData, titleDonut, d.areas.labels);
-      renderInsights(id);
-      renderDetailTable(id, mRange);
-    }
+  // Column count: Concept | months... | Total | [Ppto | Var%] | [2025 | YOY%]
+  const NCOLS = 1 + NM + 1 + (hasPpto?2:0) + (hasYoy?2:0);
 
-    function renderInsights(id) {
-        const list = document.getElementById(id + '-insights-list');
-        if (!list || !DATA.insights || !DATA.insights[id]) return;
-        list.innerHTML = '';
-        DATA.insights[id].forEach(ins => {
-            const color = ins.type === 'red' ? 'rgba(239,68,68,0.1)' : (ins.type === 'yellow' ? 'rgba(245,158,11,0.1)' : (ins.type === 'green' ? 'rgba(16,185,129,0.1)' : 'rgba(36,122,201,0.1)'));
-            const bColor = ins.type === 'red' ? '#ef4444' : (ins.type === 'yellow' ? '#f59e0b' : (ins.type === 'green' ? '#10b981' : '#247ac9'));
-            let text = ins.text;
-            let detail = ins.detail || '';
-            if (fState.lang === 'en') {
-                text = text.replace('Variación de Gastos MoM', t('variation_of') + ' Expenses MoM');
-                text = text.replace('incremento', t('trend_inc')).replace('reducción', t('trend_red'));
-                text = text.replace('Mes de máximos ingresos', t('max_income_month'));
-                detail = detail.replace('Comparado con', t('compared_with'));
-                // Month names translation
-                MONTHS_LONG.forEach((m, i) => { text = text.replace(m, MONTHS_EN[i]); });
-                MONTHS_SHORT.forEach((m, i) => { 
-                    text = text.replace(`(${m})`, `(${MONTHS_EN[i]})`); 
-                    detail = detail.replace(m, MONTHS_EN[i]);
-                });
-            }
-            list.innerHTML += `
-                <div class="p-3 rounded-lg border flex items-start gap-3" style="background:${color}; border-color:${bColor}44">
-                    <div class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background:${bColor}"></div>
-                    <div>
-                        <div class="text-sm font-bold text-slate-800">${text}</div>
-                        ${detail ? `<div class="text-[11px] text-slate-500 font-medium">${detail}</div>` : ''}
-                    </div>
-                </div>
-            `;
-        });
-    }
+  // ── Thead ──
+  const thMonth = msList.map(m=>`<th class="th-month">${MONTHS[m]}</th>`).join('');
+  const thPpto  = hasPpto ? `<th class="th-ppto">Presupuesto</th><th class="th-var">Variación</th>` : '';
+  const thYoy   = hasYoy  ? `<th class="th-yoy">2025</th><th class="th-yoy">YOY%</th>` : '';
+  thead.innerHTML = `<tr>
+    <th class="th-concept">Cuenta</th>
+    ${thMonth}
+    <th class="th-total">Total</th>
+    ${thPpto}${thYoy}
+  </tr>`;
 
-    function renderDonutSummary(id, labels, data) {
-      const container = document.getElementById(id + '-donut-summary');
-      if (!container) return;
-      const total = data.reduce((a, b) => a + (b || 0), 0);
-      const colors = ['#1A3A6E', '#247AC9', '#4DB2E3', '#FF9388', '#cbd5e1', '#64748b'];
-      let html = `<table class="w-full text-xs" style="table-layout: fixed;">
-        <thead><tr class="text-slate-500 border-b border-slate-200 uppercase text-[10px] tracking-tight"><th class="text-left font-bold pb-2 w-[45%]">${t('cat')}</th><th class="text-right font-bold pb-2 w-[35%]">${t('amt')}</th><th class="text-right font-bold pb-2 w-[20%]">${t('prc')}</th></tr></thead>
-        <tbody class="divide-y divide-slate-100">`;
-      labels.forEach((l, i) => {
-        const val = data[i] || 0; 
-        const label = ta(l);
-        const p = (total > 0 && !isNaN(val)) ? (val / total * 100).toFixed(1) : "0.0";
-        html += `<tr class="hover:bg-white transition-colors group">
-          <td class="py-3 flex items-center gap-2 overflow-hidden">
-            <span class="w-3 h-3 rounded-sm shrink-0" style="background:${colors[i % colors.length]}"></span>
-            <span class="font-bold text-slate-700 truncate text-[11px]" title="${label}">${label}</span>
-          </td>
-          <td class="text-right whitespace-nowrap font-bold text-slate-800 text-[11px] tabular-nums">${fmt(val)}</td>
-          <td class="text-right font-black text-slate-500 group-hover:text-merlin-blue transition-colors text-[11px] tabular-nums">${p}%</td>
-        </tr>`;
-      });
-      html += `</tbody></table>`;
-      container.innerHTML = html;
-    }
+  // ── Row cell helpers ──
+  // Monthly cells (compact)
+  const mCells=(info)=>msList.map(m=>{
+    const v=monthVal(info,m);
+    return `<td class="${v===0?'num-zero':''}">${v===0?'—':fmt(v,true)}</td>`;
+  }).join('');
 
-    function renderCountryCharts(id, labels, ir, gr, ip, gp, pieData, titleDonut, pieLabels) {
-      if (charts[id + 'Bar']) charts[id + 'Bar'].destroy(); if (charts[id + 'Donut']) charts[id + 'Donut'].destroy();
-      const ds = [];
-      if (ir.some(v => v > 0)) ds.push({ label: t('real') + ' ' + t('ingresos'), data: ir, backgroundColor: COLORS.merlinBlue, borderRadius: 4 });
-      if (ip.some(v => v > 0)) ds.push({ label: t('ppto') + ' ' + t('ingresos'), data: ip, backgroundColor: 'rgba(36,122,201,0.2)', borderRadius: 4 });
-      if (gr.some(v => v > 0)) ds.push({ label: t('real') + ' ' + t('gastos'), data: gr, backgroundColor: COLORS.merlinCoral, borderRadius: 4 });
-      if (gp.some(v => v > 0)) ds.push({ label: t('ppto') + ' ' + t('gastos'), data: gp, backgroundColor: 'rgba(255,147,136,0.2)', borderRadius: 4 });
-      charts[id + 'Bar'] = new Chart(document.getElementById(id + '-bar'), { type: 'bar', data: { labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false } });
-      
-      charts[id + 'Donut'] = new Chart(document.getElementById(id + '-donut'), {
-          type: 'doughnut',
-          plugins: [ChartDataLabels],
-          data: {
-              labels: pieLabels.map(l => ta(l)),
-              datasets: [{
-                  data: pieData,
-                  backgroundColor: ['#1A3A6E', '#247AC9', '#4DB2E3', '#FF9388', '#cbd5e1', '#64748b']
-              }]
-          },
-          options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              cutout: '65%',
-              plugins: {
-                  title: { display: false },
-                  legend: { display: false },
-                  datalabels: {
-                      color: '#fff',
-                      textShadowColor: 'rgba(0,0,0,0.5)',
-                      textShadowBlur: 4,
-                      formatter: (val, ctx) => {
-                          const total = ctx.dataset.data.reduce((a, b) => a + (b || 0), 0);
-                          const p = total > 0 ? (val / total * 100).toFixed(0) : 0;
-                          return p > 8 ? p + '%' : '';
-                      },
-                      font: { weight: '800', size: 13, family: 'Montserrat' },
-                      textAlign: 'center'
-                  }
-              }
-          }
-      });
-      renderDonutSummary(id, pieLabels, pieData);
-    }
+  // Monthly cells for a pre-computed array (totals)
+  const mCellsArr=(arr)=>msList.map(m=>{
+    const v=arr[m]||0;
+    return `<td class="${v===0?'num-zero':''} num-total">${v===0?'—':fmt(v,true)}</td>`;
+  }).join('');
 
-    function getMomClass(curV, prevV, isInc) {
-      if (!prevV || prevV <= 0) return '';
-      const diff = (curV - prevV) / prevV;
-      if (isInc) {
-        if (diff > 0) return 'text-emerald-600 font-bold';
-        if (diff < -0.1) return 'text-rose-600 font-bold';
-        return 'text-amber-500 font-bold';
-      } else {
-        if (diff > 0.1) return 'text-rose-600 font-bold';
-        if (diff < 0) return 'text-emerald-600 font-bold';
-        return 'text-amber-500 font-bold';
+  const totCell=(v,cls='num-total')=>`<td class="${cls}">${fmt(v,false)}</td>`;
+  const pptoVarCells=(real,ref,isExp)=>{
+    if(!hasPpto) return '';
+    const v=real-ref, vp=vpct(real,ref);
+    const good=isExp?v<=0:v>=0;
+    const cls=good?'vpos':'vneg';
+    return `<td class="num-ppto">${fmt(ref,false)}</td><td class="${cls}">${(v>=0?'+':'')+fmt(v,false)}</td>`;
+  };
+  const yoyCells=(real,ref)=>{
+    if(!hasYoy) return '';
+    const vp=vpct(real,ref);
+    const cls=vp!==null?(vp>=0?'vpos':'vneg'):'muted';
+    return `<td class="muted">${fmt(ref,false)}</td><td class="${cls}">${fvp(vp)}</td>`;
+  };
+  const divRow=(lbl)=>`<tr class="row-div"><td class="tc ind0" colspan="${NCOLS}">${lbl}</td></tr>`;
+  const divRowData=(lbl,monthly,total,ppto,yoy,isExp=false)=>`<tr class="row-div">
+    <td class="tc ind0">${lbl}</td>
+    ${msList.map(m=>{const v=monthly[m]||0;return `<td>${v===0?'—':fmt(v,true)}</td>`;}).join('')}
+    <td style="font-weight:800;text-align:right">${fmt(total,false)}</td>
+    ${hasPpto?`<td style="text-align:right;opacity:.8">${fmt(ppto,false)}</td><td style="text-align:right;opacity:.9">${(isExp?(total<=ppto?'+':'-'):(total>=ppto?'+':'-'))+fmt(Math.abs(total-ppto),false)}</td>`:''}
+    ${hasYoy?`<td style="text-align:right;opacity:.8">${fmt(yoy,false)}</td><td style="text-align:right;opacity:.9">${fvp(vpct(total,yoy))}</td>`:''}
+  </tr>`;
+  const blankMonths=()=>msList.map(()=>'<td></td>').join('');
+
+  // ── Compute section monthly arrays and totals ──
+  // Returns {monthly: [12], total, ppto, yoy} per section
+  function secData(secs){
+    const monthly=new Array(12).fill(0);
+    let total=0, ppto=0, yoy=0;
+    for(const sec of secs){
+      for(const [code,info] of Object.entries(details[sec]||{})){
+        for(let m=0;m<12;m++) monthly[m]+=monthVal(info,m);
+        total += accTotal(info);
+        if(hasPpto) ppto += pptoCodes(code, yearKey);
+        if(hasYoy)  yoy  += yoyVal(code, sec);
       }
     }
+    return {monthly, total, ppto, yoy};
+  }
 
-    let openSecs = new Set();
-    function renderDetailTable(cid, mRange) {
-      const d = DATA[cid]; if (!d.details) { document.getElementById('section-detail').style.display = 'none'; return; }
-      document.getElementById('section-detail').style.display = 'block';
-      document.getElementById('detail-title').textContent = t('det_records');
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      const hasPpto = cid === 'arg2026';
+  const ing=secData(INC_SECS);
+  const gas=secData(GAS_SECS);
+  const resMonthly=new Array(12).fill(0).map((_,i)=>ing.monthly[i]-gas.monthly[i]);
+  const resTotal=ing.total-gas.total;
+  const resPpto =ing.ppto -gas.ppto;
+  const resYoy  =ing.yoy  -gas.yoy;
+  const margin  =ing.total>0?(resTotal/ing.total*100):0;
 
-      // Build header: for 2026, each month gets a Real + Ppto subcolumn
-      let headHtml = `<th style="text-align:left">${t('concept')}</th>`;
-      mRange.forEach(i => {
-        headHtml += `<th class="text-center">${mNames[i]}<div style="font-size:8px;font-weight:400;opacity:0.5;text-transform:none">Real</div></th>`;
-        if (hasPpto) headHtml += `<th class="text-center" style="color:#64748b;font-weight:500"><div style="font-size:8px;opacity:0.7">Ppto</div></th>`;
-      });
-      headHtml += `<th>${t('total')}</th>`;
-      if (hasPpto) headHtml += `<th style="color:#64748b;font-style:italic;font-size:10px">Ppto Total</th><th style="font-size:10px">Var%</th>`;
-      document.getElementById('det-head').innerHTML = headHtml;
+  let rows='';
 
-      const body = document.getElementById('det-body'); body.innerHTML = '';
-      const secs = [
-        { id: '00_1', name: t('ingresos').toUpperCase() + ' ' + t('sec_ord'), isInc: true },
-        { id: '00_2', name: t('ingresos').toUpperCase() + ' ' + t('sec_ext'), isInc: true },
-        { id: '01', name: t('gastos').toUpperCase() + ' - ' + t('sec_impl'), isInc: false },
-        { id: '02', name: t('gastos').toUpperCase() + ' - ' + t('sec_id'), isInc: false },
-        { id: '03', name: t('gastos').toUpperCase() + ' - ' + t('sec_admin'), isInc: false },
-        { id: '04', name: t('gastos').toUpperCase() + ' - ' + t('sec_comerc'), isInc: false },
-        { id: '05', name: t('gastos').toUpperCase() + ' - ' + t('sec_fin'), isInc: false },
-        { id: '07', name: t('gastos').toUpperCase() + ' - ' + t('sec_imp'), isInc: false }
-      ];
-      let tIRange = mRange.reduce((a, m) => a + getVal(d.ingresos.real, d.ingresos.real_ars, m), 0) || 1;
-      const mTot = mRange.map(() => ({ i: 0, g: 0, ip: 0, gp: 0 }));
+  // ══ INGRESOS ══
+  rows += divRowData('▸ INGRESOS', ing.monthly, ing.total, ing.ppto, ing.yoy, false);
 
-      secs.forEach((s, sIdx) => {
-        const items = d.details[s.id] || {}; const isOpen = openSecs.has(s.id);
-        let sTot = 0; let sPptoTot = 0;
-        const cSums = mRange.map(m => {
-          let sum = 0; Object.values(items).forEach(it => {
-            sum += (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
-          });
-          if (s.isInc) mTot[mRange.indexOf(m)].i += sum; else mTot[mRange.indexOf(m)].g += sum;
-          sTot += sum; return sum;
-        });
-        const cPptoSums = mRange.map(m => {
-          if (!hasPpto) return 0;
-          let psum = 0;
-          Object.keys(items).forEach(code => { psum += getPptoVal(code, m); });
-          sPptoTot += psum;
-          if (s.isInc) mTot[mRange.indexOf(m)].ip += psum; else mTot[mRange.indexOf(m)].gp += psum;
-          return psum;
-        });
+  for(const sec of INC_SECS){
+    const codes=details[sec]||{};
+    if(!Object.keys(codes).length) continue;
 
-        const trH = document.createElement('tr'); trH.className = 'row-header';
-        const p = (sTot / tIRange * 100).toFixed(1);
-        let momIndicator = '';
-        if (!s.isInc) {
-          const lastM = mRange[mRange.length-1];
-          if (lastM > 0) {
-            const curV = cSums[mRange.length-1];
-            const prevV = (fState.currency === 'ARS') ?
-              Object.values(items).reduce((a,it)=>a+(it.vals_ars[lastM-1]||0),0) :
-              Object.values(items).reduce((a,it)=>a+(it.vals[lastM-1]||0),0);
-            if (prevV > 0) {
-              const diff = (curV - prevV) / prevV;
-              const cc = diff > 0.1 ? 'var(--m-red)' : (diff >= 0 ? 'var(--m-yellow)' : 'var(--m-green)');
-              momIndicator = `<span class="w-2 h-2 rounded-full inline-block ml-2" style="background:${cc};vertical-align:middle" title="MoM: ${(diff*100).toFixed(1)}%"></span>`;
-            }
-          }
-        }
+    const secM=new Array(12).fill(0);
+    let secT=0, secP=0, secY=0;
+    const acRows=[];
 
-        let trHTML = `<td onclick="toggleSec('${s.id}','${cid}')"><span class="arrow-icon">${isOpen ? '▼' : '▶'}</span>${s.name} <small class="text-slate-400">(${p}%)</small>${momIndicator}</td>`;
-        cSums.forEach((v, i) => {
-          const m = mRange[i];
-          const prevV = (m > 0) ? ((fState.currency === 'ARS') ?
-            Object.values(items).reduce((a,it)=>a+(it.vals_ars[m-1]||0),0) :
-            Object.values(items).reduce((a,it)=>a+(it.vals[m-1]||0),0)) : null;
-          trHTML += `<td class="text-right ${getMomClass(v, prevV, s.isInc)}">${fmt(v)}</td>`;
-          if (hasPpto) {
-            const pv = cPptoSums[i];
-            const varPct = pv > 0 ? (v - pv) / pv : 0;
-            const isFav = s.isInc ? (v >= pv) : (v <= pv);
-            const pClass = pv > 0 ? (isFav ? 'text-emerald-600' : (Math.abs(varPct) > 0.05 ? 'text-rose-600' : 'text-amber-500')) : 'text-slate-400';
-            trHTML += `<td class="text-right ${pClass}" style="opacity:0.8;font-style:italic">${pv > 0 ? fmt(pv) : '-'}</td>`;
-          }
-        });
-        trHTML += `<td class="text-right"><b>${fmt(sTot)}</b></td>`;
-        if (hasPpto) {
-          const varPct = sPptoTot > 0 ? (sTot - sPptoTot) / sPptoTot * 100 : 0;
-          const isFav = s.isInc ? (sTot >= sPptoTot) : (sTot <= sPptoTot);
-          const varClass = sPptoTot > 0 ? (isFav ? 'text-emerald-600 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-600 font-bold' : 'text-amber-500 font-bold')) : '';
-          trHTML += `<td class="text-right" style="opacity:0.8;font-style:italic">${sPptoTot > 0 ? fmt(sPptoTot) : '-'}</td>`;
-          trHTML += `<td class="text-right ${varClass}">${sPptoTot > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
-        }
-        trH.innerHTML = trHTML;
-        body.appendChild(trH);
+    for(const [code,info] of Object.entries(codes)){
+      for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
+      const tot=accTotal(info);
+      const p=hasPpto?pptoCodes(code,yearKey):0;
+      const y=hasYoy?yoyVal(code,sec):0;
+      secT+=tot; secP+=p; secY+=y;
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+        ${mCells(info)}
+        ${totCell(tot)}
+        ${pptoVarCells(tot,p,false)}
+        ${yoyCells(tot,y)}
+      </tr>`);
+    }
 
-        if (isOpen) {
-          Object.entries(items).forEach(([code, it]) => {
-            const tr = document.createElement('tr'); tr.className = 'row-item';
-            let itTot = 0; let itPptoTot = 0;
-            let h = `<td style="padding-left:30px">${ta(it.name)} <small class="text-slate-400">(${code})</small></td>`;
-            mRange.forEach(m => {
-              const v = (fState.currency === 'ARS' ? it.vals_ars[m] : it.vals[m]) || 0;
-              const prevV = (m > 0) ? (fState.currency === 'ARS' ? it.vals_ars[m-1] : it.vals[m-1]) : null;
-              h += `<td class="text-right cell-val ${getMomClass(v, prevV, s.isInc)}" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}',${m})">${fmt(v)}</td>`;
-              itTot += v;
-              if (hasPpto) {
-                const pv = getPptoVal(code, m);
-                itPptoTot += pv;
-                const varPct = pv > 0 ? (v - pv) / pv : 0;
-                const isFav = s.isInc ? (v >= pv) : (v <= pv);
-                const pClass = pv > 0 ? (isFav ? 'text-emerald-600' : (Math.abs(varPct) > 0.05 ? 'text-rose-600' : 'text-amber-500')) : 'text-slate-400';
-                h += `<td class="text-right ${pClass}" style="opacity:0.8;font-style:italic">${pv > 0 ? fmt(pv) : '-'}</td>`;
-              }
-            });
-            h += `<td class="text-right font-bold cell-val" onclick="showAccountDetails('${code}','${it.name.replace(/'/g,"\\'")}')"><b>${fmt(itTot)}</b></td>`;
-            if (hasPpto) {
-              const varPct = itPptoTot > 0 ? (itTot - itPptoTot) / itPptoTot * 100 : 0;
-              const isFav = s.isInc ? (itTot >= itPptoTot) : (itTot <= itPptoTot);
-              const varClass = itPptoTot > 0 ? (isFav ? 'text-emerald-600 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-600 font-bold' : 'text-amber-500 font-bold')) : '';
-              h += `<td class="text-right" style="opacity:0.8;font-style:italic">${itPptoTot > 0 ? fmt(itPptoTot) : '-'}</td>`;
-              h += `<td class="text-right ${varClass}">${itPptoTot > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
-            }
-            tr.innerHTML = h; body.appendChild(tr);
-          });
-        }
+    const grpKey=dataId+'-'+sec;
+    if(!(grpKey in grpState)) grpState[grpKey]=true;
+    const secCol=grpState[grpKey];
 
-        if (sIdx === 1) {
-          const trTI = document.createElement('tr'); trTI.className = 'row-total text-[11px] bg-slate-200';
-          let tiH = `<td class="font-bold uppercase">${t('total_inc')}</td>`, tTI = 0, tTIP = 0;
-          mTot.forEach(m => { 
-            tTI += m.i; tTIP += m.ip; 
-            tiH += `<td class="text-right font-bold">${fmt(m.i)}</td>`; 
-            if (hasPpto) tiH += `<td class="text-right italic font-bold text-slate-500">${fmt(m.ip)}</td>`; 
-          });
-          tiH += `<td class="text-right font-bold">${fmt(tTI)}</td>`;
-          if (hasPpto) {
-            const varPct = tTIP > 0 ? ((tTI - tTIP) / tTIP * 100) : 0;
-            const isFav = tTI >= tTIP;
-            const varClass = tTIP > 0 ? (isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold')) : '';
-            tiH += `<td class="text-right italic font-bold text-slate-700">${fmt(tTIP)}</td><td class="text-right ${varClass}">${tTIP > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
-          }
-          trTI.innerHTML = tiH; body.appendChild(trTI);
-        }
-      });
+    rows+=`<tr class="row-area" onclick="toggleGroup('${dataId}','${sec}')">
+      <td class="tc ind1">
+        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${SEC_LABEL[sec]}
+      </td>
+      ${mCellsArr(secM)}
+      ${totCell(secT)}
+      ${pptoVarCells(secT,secP,false)}
+      ${yoyCells(secT,secY)}
+    </tr>`;
+    rows+=secCol ? acRows.map(r=>r.replace('class="row-acc"','class="row-acc" style="display:none"')).join('') : acRows.join('');
+  }
 
-      const trTG = document.createElement('tr'); trTG.className = 'row-total text-[11px] bg-slate-200';
-      let tgH = `<td class="font-bold uppercase">${t('total_exp')}</td>`, tTG = 0, tTGP = 0;
-      mTot.forEach(m => { 
-        tTG += m.g; tTGP += m.gp; 
-        tgH += `<td class="text-right font-bold">${fmt(m.g)}</td>`; 
-        if (hasPpto) tgH += `<td class="text-right italic font-bold text-slate-500">${fmt(m.gp)}</td>`; 
-      });
-      tgH += `<td class="text-right font-bold">${fmt(tTG)}</td>`;
-      if (hasPpto) {
-        const varPct = tTGP > 0 ? ((tTG - tTGP) / tTGP * 100) : 0;
-        const isFav = tTG <= tTGP;
-        const varClass = tTGP > 0 ? (isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold')) : '';
-        tgH += `<td class="text-right italic font-bold text-slate-700">${fmt(tTGP)}</td><td class="text-right ${varClass}">${tTGP > 0 ? (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%' : '-'}</td>`;
+  // Total Ingresos
+  rows+=`<tr class="row-tot">
+    <td class="tc ind0">TOTAL INGRESOS</td>
+    ${mCellsArr(ing.monthly)}
+    ${totCell(ing.total)}
+    ${pptoVarCells(ing.total,ing.ppto,false)}
+    ${yoyCells(ing.total,ing.yoy)}
+  </tr>`;
+
+  // ══ GASTOS ══
+  rows += divRowData('▸ GASTOS OPERATIVOS', gas.monthly, gas.total, gas.ppto, gas.yoy, true);
+
+  for(const sec of GAS_SECS){
+    const codes=details[sec]||{};
+    if(!Object.keys(codes).length) continue;
+
+    const secM=new Array(12).fill(0);
+    let secT=0, secP=0, secY=0;
+    const acRows=[];
+
+    for(const [code,info] of Object.entries(codes)){
+      for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
+      const tot=accTotal(info);
+      const p=hasPpto?pptoCodes(code,yearKey):0;
+      const y=hasYoy?yoyVal(code,sec):0;
+      secT+=tot; secP+=p; secY+=y;
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+        ${mCells(info)}
+        ${totCell(tot)}
+        ${pptoVarCells(tot,p,true)}
+        ${yoyCells(tot,y)}
+      </tr>`);
+    }
+
+    // Default collapsed on first load; preserve state on re-render
+    const grpKey=dataId+'-'+sec;
+    if(!(grpKey in grpState)) grpState[grpKey]=true;
+    const secCol=grpState[grpKey];
+
+    rows+=`<tr class="row-area" onclick="toggleGroup('${dataId}','${sec}')">
+      <td class="tc ind1">
+        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${SEC_LABEL[sec]}
+      </td>
+      ${mCellsArr(secM)}
+      ${totCell(secT)}
+      ${pptoVarCells(secT,secP,true)}
+      ${yoyCells(secT,secY)}
+    </tr>`;
+    rows+=secCol ? acRows.map(r=>r.replace('class="row-acc"','class="row-acc" style="display:none"')).join('') : acRows.join('');
+  }
+
+  rows+=`<tr class="row-tot">
+    <td class="tc ind0">TOTAL GASTOS</td>
+    ${mCellsArr(gas.monthly)}
+    ${totCell(gas.total)}
+    ${pptoVarCells(gas.total,gas.ppto,true)}
+    ${yoyCells(gas.total,gas.yoy)}
+  </tr>`;
+
+  // ══ RESULTADO ══
+  const def=resTotal<0;
+  const resMCells=msList.map(m=>{const v=resMonthly[m]||0;return `<td class="${v>=0?'npos':'nneg'} num-total">${fmt(v,true)}</td>`;}).join('');
+  rows+=`<tr class="row-res${def?' deficit':''}">
+    <td class="tc ind0">RESULTADO NETO</td>
+    ${resMCells}
+    <td class="${resTotal>=0?'npos':'nneg'} num-total">${fmt(resTotal,false)}</td>
+    ${hasPpto?`<td class="num-ppto">${fmt(resPpto,false)}</td><td class="${(resTotal-resPpto)>=0?'vpos':'vneg'}">${(resTotal-resPpto>=0?'+':'')+fmt(resTotal-resPpto,false)}</td>`:''}
+    ${hasYoy?`<td class="muted">${fmt(resYoy,false)}</td><td class="${(vpct(resTotal,resYoy)||0)>=0?'vpos':'vneg'}">${fvp(vpct(resTotal,resYoy))}</td>`:''}
+  </tr>`;
+  const marM=msList.map(m=>{const i=ing.monthly[m],r=resMonthly[m];if(!i)return`<td class="muted">—</td>`;const p=r/i*100;return`<td class="${p>=0?'npos':'nneg'}">${p.toFixed(1)}%</td>`;}).join('');
+  const pptMar=ing.ppto>0?((ing.ppto-gas.ppto)/ing.ppto*100):null;
+  rows+=`<tr class="row-mar">
+    <td class="tc ind0">Margen operativo</td>
+    ${marM}
+    <td class="${margin>=0?'npos':'nneg'}">${margin.toFixed(1)}%</td>
+    ${hasPpto?`<td class="${pptMar!==null?(pptMar>=0?'npos':'nneg'):'muted'}">${pptMar!==null?pptMar.toFixed(1)+'%':'-'}</td><td></td>`:''}
+    ${hasYoy?`<td></td><td></td>`:''}
+  </tr>`;
+
+  tbody.innerHTML=rows;
+
+  // ── Sync top scrollbar ──
+  const _wrap=document.getElementById(dataId+'-view-pl');
+  const _top=document.getElementById(dataId+'-top-scroll');
+  const _sizer=document.getElementById(dataId+'-scroll-sizer');
+  if(_wrap&&_top&&_sizer){
+    setTimeout(()=>{ _sizer.style.width=_wrap.scrollWidth+'px'; },0);
+    _top.onscroll=()=>{ _wrap.scrollLeft=_top.scrollLeft; };
+    _wrap.onscroll=()=>{ _top.scrollLeft=_wrap.scrollLeft; _sizer.style.width=_wrap.scrollWidth+'px'; };
+  }
+
+  // ── KPI cards ──
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set(dataId+'-kpi-ing', fmt(ing.total,false));
+  set(dataId+'-kpi-gas', fmt(gas.total,false));
+  set(dataId+'-kpi-res', fmt(resTotal,false));
+  set(dataId+'-kpi-mar', margin.toFixed(1)+'%');
+  const re=document.getElementById(dataId+'-kpi-res');
+  if(re) re.className='kpi-val '+(resTotal>=0?'npos':'nneg');
+  if(hasPpto&&ing.ppto>0){
+    set(dataId+'-kpi-exec', pct(ing.total,ing.ppto));
+    set(dataId+'-kpi-ing-sub','Ppto: '+fmt(ing.ppto,false));
+    set(dataId+'-kpi-gas-sub','Ppto: '+fmt(gas.ppto,false));
+    const vr=resTotal-resPpto;
+    set(dataId+'-kpi-res-sub',(vr>=0?'+':'')+fmt(vr,false)+' vs ppto');
+  }
+  if(hasYoy&&ing.yoy>0){
+    const yp=vpct(ing.total,ing.yoy);
+    set(dataId+'-kpi-yoy', fvp(yp));
+    const ye=document.getElementById(dataId+'-kpi-yoy');
+    if(ye) ye.style.color=(yp>=0)?'#16a34a':'#dc2626';
+  }
+}
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+const tOpts=()=>({
+  backgroundColor:'#fff',titleColor:'#111827',bodyColor:'#374151',
+  borderColor:'#e5e7eb',borderWidth:1,padding:10,cornerRadius:6,
+  callbacks:{label:c=>(c.dataset?.label||c.label)+': '+fmt(c.parsed?.y??c.parsed)}
+});
+function destroyCharts(id){
+  ['bar','donut','line'].forEach(t=>{if(charts[id+'-'+t]){charts[id+'-'+t].destroy();delete charts[id+'-'+t];}});
+}
+function buildCharts(dataId){
+  destroyCharts(dataId);
+  const d=DATA[dataId]; if(!d) return;
+  const yearKey=dataId.includes('2026')?'2026':'2025';
+  const rates=DATA.rates?.[yearKey]||[];
+  const isARS=curCur==='ars';
+  const msList=ms(), lbls=msList.map(i=>MONTHS[i]);
+  const det=d.details||{};
+
+  // Build monthly arrays from details
+  const ingM=new Array(12).fill(0), gasM=new Array(12).fill(0);
+  for(const [sec,codes] of Object.entries(det)){
+    for(const info of Object.values(codes)){
+      const arr=isARS?info.vals_ars:info.vals;
+      for(let m=0;m<12;m++){
+        if(INC_SECS.includes(sec)) ingM[m]+=(arr?.[m]||0);
+        else                        gasM[m]+=(arr?.[m]||0);
       }
-      trTG.innerHTML = tgH; body.appendChild(trTG);
-
-      const trR = document.createElement('tr'); trR.className = 'row-total text-[11px] bg-slate-200';
-      let rH = `<td class="font-bold uppercase">${t('net_result')}</td>`, tPR = 0, tPRP = 0;
-      mTot.forEach(m => { 
-        const r = m.i - m.g; const rp = m.ip - m.gp;
-        tPR += r; tPRP += rp; 
-        rH += `<td class="text-right font-bold ${r >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmt(r)}</td>`; 
-        if (hasPpto) rH += `<td class="text-right italic font-bold text-slate-600">${fmt(rp)}</td>`; 
-      });
-      rH += `<td class="text-right font-bold ${tPR >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${fmt(tPR)}</td>`;
-      if (hasPpto) {
-        let varClass = ''; let rpStr = '-';
-        if (tPRP !== 0) {
-            const varPct = tPRP !== 0 ? ((tPR - tPRP) / Math.abs(tPRP) * 100) : 0;
-            const isFav = tPR >= tPRP;
-            varClass = isFav ? 'text-emerald-700 font-bold' : (Math.abs(varPct) > 5 ? 'text-rose-700 font-bold' : 'text-amber-600 font-bold');
-            rpStr = (varPct > 0 ? '+' : '') + varPct.toFixed(1) + '%';
-        }
-        rH += `<td class="text-right italic font-bold text-slate-700">${fmt(tPRP)}</td><td class="text-right ${varClass}">${rpStr}</td>`;
-      }
-      trR.innerHTML = rH; body.appendChild(trR);
-
-      const trM = document.createElement('tr'); trM.className = 'row-total text-[11px] bg-slate-200';
-      let mH = `<td class="font-bold uppercase">${t('margin_perc')}</td>`;
-      mTot.forEach(m => { 
-        const p = m.i > 0 ? ((m.i - m.g) / m.i * 100) : 0; 
-        mH += `<td class="text-right font-bold ${p >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${p.toFixed(1)}%</td>`; 
-        if (hasPpto) {
-            const pp = m.ip > 0 ? ((m.ip - m.gp) / m.ip * 100) : 0;
-            mH += `<td class="text-right italic font-bold text-slate-600">${pp.toFixed(1)}%</td>`;
-        }
-      });
-      const tP = tPR > 0 && tIRange > 0 ? (tPR / tIRange * 100) : 0;
-      mH += `<td class="text-right font-bold ${tP >= 0 ? 'text-emerald-800' : 'text-rose-700'}">${tP.toFixed(1)}%</td>`;
-      if (hasPpto) {
-          let tTIP_tot = mTot.reduce((a, m) => a + m.ip, 0);
-          let tPRP_tot = mTot.reduce((a, m) => a + (m.ip - m.gp), 0);
-          const tpPpto = tTIP_tot > 0 ? (tPRP_tot / tTIP_tot * 100) : 0;
-          mH += `<td class="text-right italic font-bold text-slate-700">${tpPpto.toFixed(1)}%</td><td></td>`;
-      }
-      trM.innerHTML = mH; body.appendChild(trM);
-
-      setTimeout(() => {
-        const topScroll = document.getElementById('top-scroll');
-        const table = document.getElementById('det-table');
-        if (topScroll && table) {
-          topScroll.style.display = 'block';
-          document.getElementById('top-scroll-content').style.width = table.offsetWidth + 'px';
-        }
-      }, 50);
     }
+  }
+  const ingR=msList.map(i=>ingM[i]), gasR=msList.map(i=>gasM[i]);
+  const ingP=msList.map(i=>isARS?(d.ingresos?.ppto?.[i]||0)*(rates[i]||1500):(d.ingresos?.ppto?.[i]||0));
+  const gasP=msList.map(i=>isARS?(d.gastos?.ppto?.[i]||0)*(rates[i]||1500):(d.gastos?.ppto?.[i]||0));
+  const hasR=ingR.some(v=>v>0);
+  const axO={grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>fmt(v)}};
 
-
-    function toggleSec(id, cid) { if (openSecs.has(id)) openSecs.delete(id); else openSecs.add(id); renderDetailTable(cid, getFilteredMonths()); }
-    function getFilteredMonths() { const a = []; for (let i = fState.from; i <= fState.to; i++) a.push(i); return a; }
-
-    function showAccountDetails(code, name, mIdx = null) {
-      const fstCode = code.split('/')[2];
-      // Assume accounts ending in /01 are sueldos
-      if (fstCode === '01') { showSalaryDetails(code, name, mIdx); return; }
-      
-      const yr = fState.year > 0 ? fState.year : 2026;
-      const mayorList = yr === 2025 ? DATA.mayores_2025 : DATA.mayores_2026;
-      const mayor = mayorList ? mayorList[code] : null; 
-      if (!mayor) return alert(t('msg_no_mayor') + " " + yr);
-      
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('modal-title').textContent = ta(name);
-      document.getElementById('modal-subtitle').textContent = code + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
-      
-      currentModalData = [];
-      const range = mIdx !== null ? [mIdx] : getFilteredMonths();
-      range.forEach(m => {
-        (mayor[m] || []).forEach(tx => {
-          let v = tx.val; if (fState.currency === 'USD') { const r = DATA.rates[yr][m]; v = r ? v / r : v; }
-          currentModalData.push({ date: tx.date, asiento: tx.asiento, concept: tx.concept, val: v });
-        });
-      });
-      document.getElementById('modal-search').value = ''; 
-      sortModal('val', -1);
-      document.getElementById('modal-details').classList.remove('hidden');
+  const cb=document.getElementById(dataId+'-bar')?.getContext('2d');
+  if(cb){
+    const ds=[];
+    if(hasR){ ds.push({label:'Ingresos Real',data:ingR,backgroundColor:'#2563eb',borderRadius:3});
+              ds.push({label:'Gastos Real',data:gasR,backgroundColor:'#dc2626',borderRadius:3}); }
+    if(ingP.some(v=>v>0)){
+      ds.push({label:'Ingresos Ppto',data:ingP,backgroundColor:hasR?'rgba(37,99,235,.2)':'#2563eb',borderRadius:3});
+      ds.push({label:'Gastos Ppto',data:gasP,backgroundColor:hasR?'rgba(220,38,38,.2)':'rgba(220,38,38,.7)',borderRadius:3});
     }
-    
-    function showSalaryDetails(code, name, mIdx = null) {
-      const dets = DATA.salary_details; if (!dets) return alert(t('msg_no_salary'));
-      const yr = fState.year > 0 ? fState.year : 2026;
-      const yrDets = dets[yr]; if (!yrDets) return alert(t('msg_no_salary') + " " + yr);
+    charts[dataId+'-bar']=new Chart(cb,{type:'bar',data:{labels:lbls,datasets:ds},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'},tooltip:tOpts()},
+        scales:{x:{grid:{display:false}},y:axO}}});
+  }
+  const cd=document.getElementById(dataId+'-donut')?.getContext('2d');
+  if(cd){
+    const arR=GAS_SECS.map(sec=>Object.values(det[sec]||{}).reduce((a,info)=>{
+      const arr=isARS?info.vals_ars:info.vals;
+      return a+msList.reduce((b,m)=>b+(arr?.[m]||0),0);
+    },0));
+    charts[dataId+'-donut']=new Chart(cd,{type:'doughnut',
+      data:{labels:AREA_LABELS,datasets:[{data:arR,backgroundColor:AREA_COLORS,borderWidth:2,borderColor:'#fff',hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+        plugins:{legend:{position:'right',labels:{font:{size:10},padding:8,boxWidth:12}},
+          tooltip:{...tOpts(),callbacks:{label:c=>c.label+': '+fmt(c.parsed)}}}}});
+  }
+  const cl=document.getElementById(dataId+'-line')?.getContext('2d');
+  if(cl){
+    const resR=msList.map((_,i)=>ingR[i]-gasR[i]);
+    const resP=msList.map((_,i)=>ingP[i]-gasP[i]);
+    const ds2=[];
+    if(hasR) ds2.push({label:'Resultado Real',data:resR,borderColor:'#2563eb',borderWidth:2,tension:.4,pointRadius:3,fill:false});
+    if(resP.some(v=>v!==0)) ds2.push({label:'Resultado Ppto',data:resP,borderColor:'#0891b2',borderDash:hasR?[4,4]:[],borderWidth:2,tension:.4,pointRadius:3,fill:false});
+    charts[dataId+'-line']=new Chart(cl,{type:'line',data:{labels:lbls,datasets:ds2},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'},tooltip:tOpts()},
+        scales:{x:{grid:{display:false}},y:axO}}});
+  }
+}
 
-      const mNames = fState.lang === 'es' ? MONTHS_ES : MONTHS_EN;
-      document.getElementById('modal-title').textContent = ta(name);
-      document.getElementById('modal-subtitle').textContent = code + " (" + t('Sueldos') + ") " + (mIdx !== null ? ' | ' + mNames[mIdx] : '');
-      
-      currentModalData = [];
-      const range = mIdx !== null ? [mIdx] : getFilteredMonths();
-      range.forEach(m => {
-        const accDets = yrDets[m] ? yrDets[m][code] : null;
-        if (accDets) {
-          accDets.forEach(s => {
-            let v = s.val; if (fState.currency === 'USD') { const r = DATA.rates[yr][m]; v = r ? v / r : v; }
-            currentModalData.push({ date: `01/${String(m + 1).padStart(2, '0')}/${yr}`, asiento: '-', concept: s.name, val: v });
-          });
-        }
-      });
-      document.getElementById('modal-search').value = ''; 
-      sortModal('val', -1);
-      document.getElementById('modal-details').classList.remove('hidden');
-    }
+// ── View toggle ───────────────────────────────────────────────────────────────
+function setPLView(key,mode){
+  document.getElementById(key+'-view-pl').style.display    =mode==='pl'?'':'none';
+  document.getElementById(key+'-top-scroll').style.display =mode==='pl'?'':'none';
+  document.getElementById(key+'-view-charts').style.display=mode==='charts'?'':'none';
+  document.querySelectorAll(`#${key}-view-btns .btn-view`).forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector(`#${key}-view-btns .btn-view:${mode==='pl'?'first':'last'}-child`);
+  if(btn) btn.classList.add('active');
+  if(mode==='charts') buildCharts(activeTab==='yr2025'?'arg2025':activeSub);
+}
 
-    function sortModal(key, forceDir = null) {
-        if (forceDir !== null) { currentSort.key = key; currentSort.dir = forceDir; }
-        else if (currentSort.key === key) currentSort.dir *= -1;
-        else { currentSort.key = key; currentSort.dir = 1; }
-        
-        // Update UI Indicators
-        const keys = { 'date': 'th-date', 'asiento': 'th-asiento', 'concept': 'th-concept', 'val': 'th-amount' };
-        const labels = { 'date': t('date'), 'asiento': t('asiento'), 'concept': t('desc'), 'val': t('amount') };
-        Object.entries(keys).forEach(([k, id]) => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = labels[k] + (currentSort.key === k ? (currentSort.dir === 1 ? ' ↑' : ' ↓') : ' ↕');
-        });
+// ── Indicator grids ───────────────────────────────────────────────────────────
+function buildIndicadores(){
+  const tc  = DATA.rates || {};
+  const ipc = DATA.ipc   || {};
+  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-        currentModalData.sort((a, b) => {
-            let va = a[key], vb = b[key];
-            if (key === 'val') return (va - vb) * currentSort.dir;
-            return String(va).localeCompare(String(vb)) * currentSort.dir;
-        });
-        renderModalBody();
-    }
+  // ── TC table ──
+  const fmtTC = v => v > 0 ? '$ '+v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const fmtVar = (cur, prev) => {
+    if(!prev||!cur||cur===0||prev===0) return '<td class="muted">—</td>';
+    const v = (cur-prev)/prev*100;
+    const cls = v>5?'vneg':v<-5?'vpos':'muted';
+    return `<td class="${cls}">${v>=0?'+':''}${v.toFixed(1)}%</td>`;
+  };
+  const r24=tc['2024']||[], r25=tc['2025']||[], r26=tc['2026']||[];
+  let tcRows='';
+  for(let m=0;m<12;m++){
+    const v24=r24[m]||0, v25=r25[m]||0, v26=r26[m]||0;
+    tcRows+=`<tr>
+      <td>${MONTHS_ES[m]}</td>
+      <td>${fmtTC(v24)}</td>${fmtVar(v24,r24[m-1]||0)}
+      <td>${fmtTC(v25)}</td>${fmtVar(v25,m>0?v25:r24[11]||0)}
+      <td>${v26>0?fmtTC(v26):'—'}</td>${v26>0?fmtVar(v26,m>0?(r26[m-1]||0):v25):'<td class="muted">—</td>'}
+    </tr>`;
+  }
+  // Annual devaluation row
+  const dev24 = r24[11]&&r24[0] ? (r24[11]-r24[0])/r24[0]*100 : null;
+  const dev25 = r25[11]&&r25[0] ? (r25[11]-r25[0])/r25[0]*100 : null;
+  const last26 = r26.filter(v=>v>0).at(-1)||0;
+  const dev26ytd = last26&&r25[11] ? (last26-r25[11])/r25[11]*100 : null;
+  tcRows+=`<tr class="row-tot-ind">
+    <td>Var. anual</td>
+    <td>${r24[11]?fmtTC(r24[11]):'-'}</td><td class="${(dev24||0)>0?'vneg':'vpos'}">${dev24!==null?(dev24>=0?'+':'')+dev24.toFixed(1)+'%':'—'}</td>
+    <td>${r25[11]?fmtTC(r25[11]):'-'}</td><td class="${(dev25||0)>0?'vneg':'vpos'}">${dev25!==null?(dev25>=0?'+':'')+dev25.toFixed(1)+'%':'—'}</td>
+    <td>${last26?fmtTC(last26):'—'}</td><td class="${(dev26ytd||0)>0?'vneg':'vpos'}">${dev26ytd!==null?'YTD '+(dev26ytd>=0?'+':'')+dev26ytd.toFixed(1)+'%':'—'}</td>
+  </tr>`;
+  document.getElementById('tc-body').innerHTML = tcRows;
+  document.getElementById('tc-footer').textContent =
+    'Fuente: Banco Nación Argentina — Dólar billete tipo vendedor, último día hábil del mes.';
 
-    function renderModalBody() {
-        const body = document.getElementById('modal-tbody');
-        const query = document.getElementById('modal-search').value.toLowerCase();
-        body.innerHTML = '';
-        let total = 0;
-        
-        currentModalData.forEach(tx => {
-            const matches = tx.concept.toLowerCase().includes(query) || 
-                          tx.asiento.toLowerCase().includes(query) ||
-                          tx.date.toLowerCase().includes(query);
-            
-            if (matches) {
-              total += tx.val;
-              body.innerHTML += `<tr><td class="p-3 border-b">${tx.date}</td><td class="p-3 border-b">${tx.asiento}</td><td class="p-3 border-b">${tx.concept}</td><td class="p-3 border-b text-right font-medium">${fmt(tx.val)}</td></tr>`;
-            }
-        });
-        document.getElementById('modal-total-sum').innerHTML = fmt(total);
-    }
-    function closeModal() { document.getElementById('modal-details').classList.add('hidden'); }
+  // ── IPC table ──
+  const fmtIPC = v => v > 0 ? v.toFixed(1)+'%' : '—';
+  const ipcCls = v => v>5?'vneg':v>3?'muted':'vpos';
+  const i24=ipc['2024']||[], i25=ipc['2025']||[], i26=ipc['2026']||[];
+  let ipcRows='';
+  let acum25=1, acum26=1;
+  let anual24=1, anual25=1;
+  i24.forEach(v=>{ if(v) anual24*=(1+v/100); });
+  i25.forEach(v=>{ if(v) anual25*=(1+v/100); });
+  for(let m=0;m<12;m++){
+    const v24=i24[m]||0, v25=i25[m]||0, v26=i26[m]||0;
+    if(v25) acum25*=(1+v25/100);
+    if(v26) acum26*=(1+v26/100);
+    const a25str = v25 ? (((acum25-1)*100).toFixed(1)+'%') : '—';
+    const a26str = v26 ? (((acum26-1)*100).toFixed(1)+'%') : '—';
+    ipcRows+=`<tr>
+      <td>${MONTHS_ES[m]}</td>
+      <td class="${ipcCls(v24)}">${fmtIPC(v24)}</td>
+      <td class="${ipcCls(v25)}">${fmtIPC(v25)}</td>
+      <td class="${ipcCls(v26)}">${fmtIPC(v26)}</td>
+      <td class="muted">${a25str}</td>
+      <td class="muted">${a26str}</td>
+    </tr>`;
+  }
+  ipcRows+=`<tr class="row-tot-ind">
+    <td>Anual</td>
+    <td class="vneg">${anual24>1?((anual24-1)*100).toFixed(1)+'%':'—'}</td>
+    <td class="vneg">${anual25>1?((anual25-1)*100).toFixed(1)+'%':'—'}</td>
+    <td colspan="3" class="muted" style="text-align:left;font-style:italic">En curso</td>
+  </tr>`;
+  document.getElementById('ipc-body').innerHTML = ipcRows;
+  document.getElementById('ipc-footer').textContent =
+    'Fuente: INDEC — Índice de Precios al Consumidor (IPC) nacional, variación mensual. 2026 parcial.';
+}
 
-    window.onload = () => {
-        loadData();
-        const topScroll = document.getElementById('top-scroll');
-        const tableScroll = document.getElementById('table-scroll');
-        if (topScroll && tableScroll) {
-            topScroll.addEventListener('scroll', () => tableScroll.scrollLeft = topScroll.scrollLeft);
-            tableScroll.addEventListener('scroll', () => topScroll.scrollLeft = tableScroll.scrollLeft);
-        }
-        window.addEventListener('resize', () => {
-            const table = document.getElementById('det-table');
-            if (table && topScroll.style.display !== 'none') {
-                document.getElementById('top-scroll-content').style.width = table.offsetWidth + 'px';
-            }
-        });
-    };
-  </script>
-</body>
+// ── Navigation ────────────────────────────────────────────────────────────────
+function goTab(id){
+  activeTab=id;
+  document.querySelectorAll('[id^="tab-"]').forEach(p=>p.style.display='none');
+  const p=document.getElementById('tab-'+id); if(p) p.style.display='';
+  ['yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===id));
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector(`[data-tab="${id}"]`)?.classList.add('active');
+  const s26=id==='yr2026';
+  document.getElementById('sub-btns').style.display=s26?'':'none';
+  document.getElementById('sub-div').style.display =s26?'':'none';
+  if(id==='yr2025')      buildPL('arg2025',false,false);
+  else if(id==='yr2026') goSub(activeSub);
+  else if(id==='indicadores') buildIndicadores();
+}
+function goSub(subId){
+  activeSub=subId;
+  document.querySelectorAll('[id^="sub-"]').forEach(p=>p.style.display='none');
+  const p=document.getElementById('sub-'+subId); if(p) p.style.display='';
+  document.querySelectorAll('#sub-btns .btn-f').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`#sub-btns [data-sub="${subId}"]`)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector(`[data-tab="yr2026-${subId.replace('2026','')}"]`)?.classList.add('active');
+  buildPL(subId, subId==='arg2026', subId==='arg2026');
+}
 
-</html>
+// ── Drilldown toggle ─────────────────────────────────────────────────────────
+const grpState={};
+function toggleGroup(dataId, sec){
+  const key=dataId+'-'+sec;
+  grpState[key]=!grpState[key];
+  const collapsed=grpState[key];
+  document.querySelectorAll(`tr[data-grp="${key}"]`).forEach(tr=>{
+    tr.style.display=collapsed?'none':'';
+  });
+  const tog=document.getElementById('tog-'+key);
+  if(tog) tog.textContent=collapsed?'▶':'▼';
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function setRange(f,t){
+  fState.from=f; fState.to=t;
+  document.getElementById('sel-from').value=f;
+  document.getElementById('sel-to').value=t;
+  render();
+}
+function applyFilter(){
+  fState.from=parseInt(document.getElementById('sel-from').value);
+  fState.to  =parseInt(document.getElementById('sel-to').value);
+  if(fState.from>fState.to){ fState.to=fState.from; document.getElementById('sel-to').value=fState.from; }
+  render();
+}
+function render(){
+  if(activeTab==='yr2025') buildPL('arg2025',false,false);
+  else goSub(activeSub);
+}
+
+// ── Data loading ──────────────────────────────────────────────────────────────
+async function loadData(){
+  try{
+    const res=await fetch('data.json?t='+Date.now());
+    if(!res.ok) throw new Error(res.status);
+    DATA=await res.json();
+    render();
+  }catch(e){
+    console.error(e);
+    document.body.innerHTML+='<div style="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:12px 24px;border-radius:8px;z-index:999">Error al cargar datos. Verificá que server.py esté corriendo.</div>';
+  }
+}
+async function refreshData(){
+  const b=document.getElementById('btn-ref');
+  b.textContent='Actualizando...';
+  try{ await fetch('/refresh'); await loadData(); b.textContent='✔ Listo'; }
+  catch{ b.textContent='✖ Error'; }
+  setTimeout(()=>b.textContent='↻ Actualizar',2000);
+}
+
+window.addEventListener('DOMContentLoaded',loadData);
+
+// ── Transaction detail modal ──────────────────────────────────────────────────
+let _txnsCache=null, _txnMi=null, _txnSort={col:null,dir:1}, _txnQ='';
+const fmtN = v => '$ ' + Math.round(v||0).toLocaleString('es-AR');
+
+function _txnRenderTable(){
+  const wrap = document.getElementById('txns-table-wrap');
+  if(!wrap) return;
+  const entries = (_txnsCache.data[String(_txnMi)]||[]).slice();
+  const q = _txnQ.trim().toLowerCase();
+  const isSalary = _txnsCache.is_salary;
+
+  // Filter
+  const rows = q ? entries.filter(e=>
+    isSalary ? e.name.toLowerCase().includes(q)
+             : (e.date+' '+e.ref+' '+e.desc).toLowerCase().includes(q)
+  ) : entries;
+
+  // Sort
+  if(_txnSort.col){
+    rows.sort((a,b)=>{
+      const va=a[_txnSort.col], vb=b[_txnSort.col];
+      return typeof va==='string' ? va.localeCompare(vb)*_txnSort.dir : (va-vb)*_txnSort.dir;
+    });
+  }
+
+  const thStyle = (col,align='left',nowrap=false)=>{
+    const active=_txnSort.col===col;
+    const icon = active ? (_txnSort.dir===1?'↑':'↓') : '<span style="opacity:.3">↕</span>';
+    return `<th onclick="_txnSortBy('${col}')" style="text-align:${align};padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:${active?'#1e3a5f':'#64748b'};background:${active?'#e8f0fe':'#f1f5f9'};border-bottom:2px solid ${active?'#2563eb':'#e2e8f0'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='${active?'#e8f0fe':'#f1f5f9'}'">`+
+           (align==='right' ? icon+' ' : '') +
+           (col==='name'?'Empleado':col==='bruto'?'Bruto':col==='no_rem'?'No Rem.':col==='sac'?'SAC':col==='vac'?'Vacaciones':col==='total'?'Total ARS':col==='date'?'Fecha':col==='ref'?'Ref.':col==='desc'?'Descripción':'Importe ARS') +
+           (align==='left' ? ' '+icon : '') +
+           '</th>';
+  };
+
+  let html='<table style="width:100%;border-collapse:collapse;font-size:12.5px">';
+
+  if(isSalary){
+    html+=`<thead><tr>${thStyle('name','left')}${thStyle('bruto','right',true)}${thStyle('no_rem','right',true)}${thStyle('sac','right',true)}${thStyle('vac','right',true)}${thStyle('total','right',true)}</tr></thead><tbody>`;
+    let tB=0,tN=0,tS=0,tV=0,tT=0;
+    rows.forEach((e,i)=>{
+      tB+=e.bruto;tN+=e.no_rem;tS+=e.sac;tV+=e.vac;tT+=e.total;
+      html+=`<tr style="background:${i%2?'#fafbfc':'#fff'};transition:background .1s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='${i%2?'#fafbfc':'#fff'}'">
+        <td style="padding:8px 10px;color:#1e293b;border-bottom:1px solid #f1f5f9;font-weight:500">${e.name}</td>
+        <td style="padding:8px 10px;text-align:right;color:#374151;border-bottom:1px solid #f1f5f9">${fmtN(e.bruto)}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.no_rem?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.no_rem?fmtN(e.no_rem):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.sac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.sac?fmtN(e.sac):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.vac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.vac?fmtN(e.vac):'—'}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9">${fmtN(e.total)}</td>
+      </tr>`;
+    });
+    if(!rows.length) html+=`<tr><td colspan="6" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
+    html+=`<tr style="background:#1e3a5f">
+      <td style="padding:9px 10px;font-weight:700;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px">TOTAL (${rows.length} empleados)</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#fff">${fmtN(tB)}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tN?'#fff':'#64748b'}">${tN?fmtN(tN):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tS?'#fff':'#64748b'}">${tS?fmtN(tS):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tV?'#fff':'#64748b'}">${tV?fmtN(tV):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd">${fmtN(tT)}</td>
+    </tr></tbody>`;
+  } else {
+    html+=`<thead><tr>${thStyle('date','left',true)}${thStyle('ref','left',true)}${thStyle('desc','left')}${thStyle('amount','right',true)}</tr></thead><tbody>`;
+    let tot=0;
+    rows.forEach((e,i)=>{
+      tot+=e.amount;
+      html+=`<tr style="background:${i%2?'#fafbfc':'#fff'};transition:background .1s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='${i%2?'#fafbfc':'#fff'}'">
+        <td style="padding:8px 10px;color:#64748b;white-space:nowrap;border-bottom:1px solid #f1f5f9;font-size:11.5px">${e.date}</td>
+        <td style="padding:8px 10px;color:#94a3b8;white-space:nowrap;border-bottom:1px solid #f1f5f9;font-size:11.5px">${e.ref}</td>
+        <td style="padding:8px 10px;color:#1e293b;border-bottom:1px solid #f1f5f9;font-weight:500">${e.desc}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:600;color:#0f172a;border-bottom:1px solid #f1f5f9;white-space:nowrap">${fmtN(e.amount)}</td>
+      </tr>`;
+    });
+    if(!rows.length) html+=`<tr><td colspan="4" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
+    html+=`<tr style="background:#1e3a5f">
+      <td colspan="3" style="padding:9px 10px;font-weight:700;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px">TOTAL (${rows.length} movimientos)</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd;white-space:nowrap">${fmtN(tot)}</td>
+    </tr></tbody>`;
+  }
+  html+='</table>';
+  wrap.innerHTML=html;
+}
+
+function _txnSortBy(col){
+  _txnSort = _txnSort.col===col ? {col,dir:_txnSort.dir*-1} : {col,dir:1};
+  _txnRenderTable();
+}
+
+function renderTxnMonth(mi){
+  _txnMi=mi; _txnSort={col:null,dir:1};
+  document.querySelectorAll('.txn-tab').forEach(t=>{
+    const on=Number(t.dataset.mi)===mi;
+    t.style.color=on?'#2563eb':'#6b7280';
+    t.style.borderBottom=on?'2px solid #2563eb':'2px solid transparent';
+    t.style.fontWeight=on?'700':'500';
+    t.style.background=on?'#eff6ff':'';
+  });
+  const entries=_txnsCache.data[String(mi)]||[];
+  const body=document.getElementById('txns-body');
+  if(!entries.length){body.innerHTML='<div style="color:#94a3b8;padding:40px;text-align:center">Sin movimientos</div>';return;}
+  body.innerHTML=`
+    <div style="padding:0 0 12px;display:flex;align-items:center;gap:8px">
+      <div style="position:relative;flex:1;max-width:320px">
+        <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;pointer-events:none">🔍</span>
+        <input id="txns-search" placeholder="Filtrar..." oninput="_txnQ=this.value;_txnRenderTable()"
+          style="width:100%;padding:7px 10px 7px 30px;border:1px solid #e2e8f0;border-radius:7px;font-size:12px;font-family:inherit;color:#0f172a;outline:none;background:#f8fafc"
+          onfocus="this.style.borderColor='#2563eb';this.style.background='#fff'"
+          onblur="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+      </div>
+      <div id="txns-count" style="font-size:11px;color:#94a3b8"></div>
+    </div>
+    <div id="txns-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden"></div>`;
+  _txnQ='';
+  _txnRenderTable();
+}
+
+async function showTxns(code, name, yearKey){
+  const modal=document.getElementById('txns-modal');
+  document.getElementById('txns-title').textContent=name;
+  document.getElementById('txns-sub').textContent=code+' · '+yearKey;
+  document.getElementById('txns-tabs').innerHTML='';
+  document.getElementById('txns-body').innerHTML=
+    '<div style="color:#94a3b8;padding:48px;text-align:center;font-size:13px">Cargando movimientos...</div>';
+  modal.style.display='flex';
+  try{
+    const resp=await fetch(`/txns?year=${yearKey}&account=${encodeURIComponent(code)}&from=${fState.from}&to=${fState.to}`);
+    _txnsCache=await resp.json();
+    if(!_txnsCache.ok){document.getElementById('txns-body').innerHTML='<div style="color:#dc2626;padding:20px">Error al cargar los datos</div>';return;}
+    const months=Object.keys(_txnsCache.data).map(Number).sort((a,b)=>a-b);
+    if(!months.length){document.getElementById('txns-body').innerHTML='<div style="color:#94a3b8;padding:48px;text-align:center">Sin movimientos en el período</div>';return;}
+    document.getElementById('txns-tabs').innerHTML=months.map(mi=>
+      `<button class="txn-tab" data-mi="${mi}" onclick="renderTxnMonth(${mi})"
+        style="background:none;border:none;border-bottom:2px solid transparent;padding:9px 16px;font-size:12.5px;font-weight:500;color:#6b7280;cursor:pointer;white-space:nowrap;transition:all .12s;border-radius:0"
+      >${MONTHS[mi]}</button>`
+    ).join('');
+    renderTxnMonth(months[0]);
+  }catch(err){
+    document.getElementById('txns-body').innerHTML=`<div style="color:#dc2626;padding:20px">Error: ${err.message}</div>`;
+  }
+}
+function closeTxns(){document.getElementById('txns-modal').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTxns();});
+</script>
+
+<!-- Transaction detail modal -->
+<div id="txns-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.6);align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:14px;width:92%;max-width:900px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.32)">
+    <!-- Header -->
+    <div style="padding:16px 20px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%)">
+      <div>
+        <div id="txns-title" style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.2px"></div>
+        <div id="txns-sub" style="font-size:11px;color:#64748b;margin-top:3px;font-weight:500"></div>
+      </div>
+      <button onclick="closeTxns()" style="background:#f1f5f9;border:none;font-size:16px;line-height:1;cursor:pointer;color:#64748b;padding:6px 9px;border-radius:7px;flex-shrink:0;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">&times;</button>
+    </div>
+    <!-- Month tabs -->
+    <div id="txns-tabs" style="display:flex;border-bottom:1px solid #e2e8f0;padding:0 12px;flex-shrink:0;overflow-x:auto;background:#fff"></div>
+    <!-- Body -->
+    <div id="txns-body" style="flex:1;overflow-y:auto;padding:14px 18px;background:#fff"></div>
+  </div>
+</div>
+</body></html>
