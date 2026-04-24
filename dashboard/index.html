@@ -646,15 +646,10 @@ let activeTab='yr2025', activeSub='arg2026', curCur='usd';
 // ── Formatters ────────────────────────────────────────────────────────────────
 function fmtUSD(v,c=true){
   const a=Math.abs(v),s=v<0?'-':'';
-  if(c&&a>=1e6) return s+'USD '+(a/1e6).toFixed(2)+'M';
-  if(c&&a>=1e3) return s+'USD '+(a/1e3).toFixed(1)+'K';
   return s+'USD '+Math.round(a).toLocaleString('es-AR');
 }
 function fmtARS(v,c=true){
   const a=Math.abs(v),s=v<0?'-':'';
-  if(c&&a>=1e9) return s+'$ '+(a/1e9).toFixed(2)+'B';
-  if(c&&a>=1e6) return s+'$ '+(a/1e6).toFixed(1)+'M';
-  if(c&&a>=1e3) return s+'$ '+(a/1e3).toFixed(1)+'K';
   return s+'$ '+Math.round(a).toLocaleString('es-AR');
 }
 function fmt(v,c=true){ return curCur==='ars'?fmtARS(v,c):fmtUSD(v,c); }
