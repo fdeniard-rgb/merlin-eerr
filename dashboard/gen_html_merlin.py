@@ -1176,15 +1176,50 @@ function _startResize(e, th){
   document.addEventListener('mouseup',up);
 }
 
+// ── Modal drag & resize ───────────────────────────────────────────────────────
+let _mdrag={on:false,ox:0,oy:0}, _mrsz={on:false,ox:0,oy:0,w:0,h:0};
+function _txnDragStart(e){
+  if(e.button!==0) return;
+  const box=document.getElementById('txns-box');
+  _mdrag={on:true,ox:e.clientX-box.offsetLeft,oy:e.clientY-box.offsetTop};
+  e.preventDefault();
+}
+function _txnResizeStart(e){
+  if(e.button!==0) return;
+  e.stopPropagation();
+  const box=document.getElementById('txns-box');
+  _mrsz={on:true,ox:e.clientX,oy:e.clientY,w:box.offsetWidth,h:box.offsetHeight};
+  e.preventDefault();
+}
+document.addEventListener('mousemove',e=>{
+  if(_mdrag.on){
+    const box=document.getElementById('txns-box');
+    const maxL=window.innerWidth-box.offsetWidth;
+    box.style.left=Math.max(0,Math.min(maxL,e.clientX-_mdrag.ox))+'px';
+    box.style.top=Math.max(0,Math.min(window.innerHeight-60,e.clientY-_mdrag.oy))+'px';
+  } else if(_mrsz.on){
+    const box=document.getElementById('txns-box');
+    box.style.width=Math.max(440,_mrsz.w+(e.clientX-_mrsz.ox))+'px';
+    box.style.height=Math.max(280,_mrsz.h+(e.clientY-_mrsz.oy))+'px';
+  }
+});
+document.addEventListener('mouseup',()=>{_mdrag.on=false;_mrsz.on=false;});
+
 async function showTxns(code, name, yearKey){
   _txnYearKey=yearKey;
   const modal=document.getElementById('txns-modal');
+  // Center and size the box
+  const box=document.getElementById('txns-box');
+  const vw=window.innerWidth, vh=window.innerHeight;
+  const w=Math.min(940,Math.round(vw*0.9)), h=Math.min(Math.round(vh*0.82),720);
+  box.style.width=w+'px'; box.style.height=h+'px';
+  box.style.left=Math.round((vw-w)/2)+'px'; box.style.top=Math.round((vh-h)/2)+'px';
   document.getElementById('txns-title').textContent=name;
   document.getElementById('txns-sub').textContent=code+' · '+yearKey;
   document.getElementById('txns-tabs').innerHTML='';
   document.getElementById('txns-body').innerHTML=
     '<div style="color:#94a3b8;padding:48px;text-align:center;font-size:13px">Cargando movimientos...</div>';
-  modal.style.display='flex';
+  modal.style.display='block';
   try{
     const resp=await fetch(`/txns?year=${yearKey}&account=${encodeURIComponent(code)}&from=${fState.from}&to=${fState.to}`);
     _txnsCache=await resp.json();
@@ -1282,11 +1317,12 @@ function clearAudit(){
 }
 </script>
 
-<!-- Transaction detail modal -->
-<div id="txns-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.6);align-items:center;justify-content:center">
-  <div style="background:#fff;border-radius:14px;width:92%;max-width:900px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.32)">
-    <!-- Header -->
-    <div style="padding:16px 20px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%)">
+<!-- Transaction detail modal — draggable + resizable -->
+<div id="txns-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55)">
+  <div id="txns-box" style="position:fixed;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.32);min-width:440px;min-height:280px">
+    <!-- Header — drag zone -->
+    <div id="txns-hdr" onmousedown="_txnDragStart(event)"
+      style="padding:14px 18px 12px;border-bottom:1px solid #e2e8f0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);cursor:move;user-select:none">
       <div>
         <div id="txns-title" style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.2px"></div>
         <div id="txns-sub" style="font-size:11px;color:#64748b;margin-top:3px;font-weight:500"></div>
@@ -1296,7 +1332,15 @@ function clearAudit(){
     <!-- Month tabs -->
     <div id="txns-tabs" style="display:flex;border-bottom:1px solid #e2e8f0;padding:0 12px;flex-shrink:0;overflow-x:auto;background:#fff"></div>
     <!-- Body -->
-    <div id="txns-body" style="flex:1;overflow-y:auto;padding:14px 18px;background:#fff"></div>
+    <div id="txns-body" style="flex:1;overflow-y:auto;padding:14px 18px;background:#fff;min-height:0"></div>
+    <!-- Resize handle -->
+    <div onmousedown="_txnResizeStart(event)" title="Arrastrar para redimensionar"
+      style="position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:se-resize;z-index:10;display:flex;align-items:flex-end;justify-content:flex-end;padding:5px;opacity:.3;transition:opacity .15s"
+      onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.3'">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+        <path d="M1 9.5L9.5 1M4.5 9.5L9.5 4.5M8 9.5L9.5 8" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
   </div>
 </div>
 </body></html>
