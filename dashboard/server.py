@@ -166,7 +166,8 @@ def parse_mayores_account(path, account_code, exclude_keywords=None):
 
 MONTHS_ES = [m.title() for m in MONTHS_LONG]
 _NUM_PAT = r'\d{1,3}(?:\.\d{3})*,\d{2}'
-_TXN_RE  = re.compile(rf'^(\d{{2}}/\d{{2}}/\d{{2}})\s+(\d+)\s+(.+?)\s+({_NUM_PAT})\s+({_NUM_PAT})\s+({_NUM_PAT})$')
+# Handles both credit accounts (balance in parens) and debit accounts (plain balance)
+_TXN_RE  = re.compile(rf'^(\d{{2}}/\d{{2}}/\d{{2}})\s+(\S+)\s+(.+?)\s+({_NUM_PAT})\s+\(?{_NUM_PAT}\)?')
 
 def parse_mayores_transactions(path, account_code):
     """Return list of {date, ref, desc, amount} journal entries for account in a Mayores PDF."""
