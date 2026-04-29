@@ -789,8 +789,9 @@ def build_data():
         'mx2026': build_country_entry('México 2026', mx_flag, mx_color, mx26_ing, mx26_gas, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], mx26_det, RATES_MXN_USD_2026),
         'eeuu2025': build_country_entry('EEUU 2025', us_flag, us_color, us25_ing, us25_gas, [0]*12, [0]*12, us25_det, [1.0]*12),
         'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1.0]*12),
-        'rates': {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
-        'ipc':   {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
+        'rates':     {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
+        'rates_mxn': {'2025': RATES_MXN_USD_2025, '2026': RATES_MXN_USD_2026},
+        'ipc':       {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
         'insights': []
     }
 

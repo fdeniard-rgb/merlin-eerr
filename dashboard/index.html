@@ -881,6 +881,20 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
             <div class="ind-footer" id="ipc-footer"></div>
           </div>
 
+          <!-- TC Banxico MXN/USD -->
+          <div style="grid-column:1/-1">
+            <div class="ind-card-title">Tipo de Cambio — Peso Mexicano / Dólar (MXN/USD)<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Tipo de cambio FIX — Banco de México (Banxico)</span></div>
+            <table class="ind-table">
+              <thead><tr>
+                <th>Mes</th>
+                <th>2025</th><th>Var%</th>
+                <th>2026</th><th>Var%</th>
+              </tr></thead>
+              <tbody id="mxn-body"></tbody>
+            </table>
+            <div class="ind-footer" id="mxn-footer"></div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -1982,6 +1996,36 @@ function buildIndicadores(){
   document.getElementById('ipc-body').innerHTML = ipcRows;
   document.getElementById('ipc-footer').textContent =
     'Fuente: INDEC — Índice de Precios al Consumidor (IPC) nacional, variación mensual. 2026 parcial.';
+
+  // ── MXN/USD table ──
+  const mxnRates = DATA.rates_mxn || {};
+  const fmtMXN = v => v > 0 ? v.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' MXN' : '—';
+  const mx25=mxnRates['2025']||[], mx26=mxnRates['2026']||[];
+  let mxnRows='';
+  for(let m=0;m<12;m++){
+    const v25=mx25[m]||0, v26=mx26[m]||0;
+    const var25 = m>0&&mx25[m-1] ? (v25-mx25[m-1])/mx25[m-1]*100 : null;
+    const var26 = m>0&&mx26[m-1] ? (v26-mx26[m-1])/mx26[m-1]*100 : (v26&&v25 ? (v26-v25)/v25*100 : null);
+    const varCls = v => v===null?'muted':v>2?'vneg':v<-2?'vpos':'muted';
+    const varStr = v => v===null?'—':(v>=0?'+':'')+v.toFixed(1)+'%';
+    mxnRows+=`<tr>
+      <td>${MONTHS_ES[m]}</td>
+      <td>${fmtMXN(v25)}</td><td class="${varCls(var25)}">${varStr(var25)}</td>
+      <td>${v26>0?fmtMXN(v26):'—'}</td><td class="${varCls(v26>0?var26:null)}">${v26>0?varStr(var26):'—'}</td>
+    </tr>`;
+  }
+  // Annual row
+  const devMx25 = mx25[11]&&mx25[0] ? (mx25[11]-mx25[0])/mx25[0]*100 : null;
+  const lastMx26 = mx26.filter(v=>v>0).at(-1)||0;
+  const devMx26ytd = lastMx26&&mx25[11] ? (lastMx26-mx25[11])/mx25[11]*100 : null;
+  mxnRows+=`<tr class="row-tot-ind">
+    <td>Var. anual</td>
+    <td>${mx25[11]?fmtMXN(mx25[11]):'-'}</td><td class="${(devMx25||0)>0?'vneg':'vpos'}">${devMx25!==null?(devMx25>=0?'+':'')+devMx25.toFixed(1)+'%':'—'}</td>
+    <td>${lastMx26?fmtMXN(lastMx26):'—'}</td><td class="${(devMx26ytd||0)>0?'vneg':'vpos'}">${devMx26ytd!==null?'YTD '+(devMx26ytd>=0?'+':'')+devMx26ytd.toFixed(1)+'%':'—'}</td>
+  </tr>`;
+  document.getElementById('mxn-body').innerHTML = mxnRows;
+  document.getElementById('mxn-footer').textContent =
+    'Fuente: Banxico — Tipo de cambio FIX, pesos mexicanos por dólar, último día hábil del mes.';
 }
 
 // ── Navigation ────────────────────────────────────────────────────────────────
