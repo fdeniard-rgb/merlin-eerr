@@ -49,3 +49,13 @@ Thumbs.db
 node_modules/
 dist/
 build/
+
+# --- BASE DE DATOS Y CONFIG LOCAL ---
+datos/merlin.db
+datos/config.json
+*.db
+*.sqlite
+
+# --- CLAUDE AI ---
+.claude/
+ANTIGRAVITY_UX_SKILL.md

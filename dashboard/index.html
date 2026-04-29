@@ -18,8 +18,9 @@ html,body{height:100%;background:#fff;color:#111827;font-family:'Inter',sans-ser
 .logo img{height:42px;width:auto;display:block;filter:brightness(0) invert(1);drop-shadow:0 1px 4px rgba(0,0,0,.2)}
 .logo-sep{width:1px;height:28px;background:rgba(255,255,255,.35)}
 .logo-sub{font-size:14px;font-weight:700;color:#fff;letter-spacing:.2px;text-shadow:0 1px 3px rgba(0,0,0,.15)}
-.btn-refresh{background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:12px;padding:6px 16px;border-radius:7px;border:1px solid rgba(255,255,255,.4);cursor:pointer;transition:all .15s;backdrop-filter:blur(4px)}
+.btn-refresh{background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:12px;padding:6px 16px;border-radius:7px;border:1px solid rgba(255,255,255,.4);cursor:pointer;transition:background .4s,border-color .4s;backdrop-filter:blur(4px)}
 .btn-refresh:hover{background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.7)}
+.btn-refresh.ok{background:rgba(34,197,94,.75);border-color:rgba(34,197,94,.9)}
 
 /* BODY */
 .body{display:flex;flex:1;overflow:hidden}
@@ -48,6 +49,23 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 
 /* PAGE BODY */
 .page-body{flex:1;overflow-y:auto;padding:0}
+.page-body::-webkit-scrollbar{width:14px}
+.page-body::-webkit-scrollbar-track{background:#f1f5f9;border-left:1px solid #e2e8f0}
+.page-body::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:3px solid #f1f5f9;min-height:48px}
+.page-body::-webkit-scrollbar-thumb:hover{background:#475569}
+.page-body::-webkit-scrollbar-thumb:active{background:#1e3a5f}
+
+/* Horizontal scrollbars on P&L table and top-scroll mirror */
+[id$="-view-pl"]::-webkit-scrollbar{height:14px}
+[id$="-view-pl"]::-webkit-scrollbar-track{background:#e2e8f0;border-top:1px solid #cbd5e1}
+[id$="-view-pl"]::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;border:3px solid #e2e8f0;min-width:60px}
+[id$="-view-pl"]::-webkit-scrollbar-thumb:hover{background:#1e3a5f}
+[id$="-view-pl"]::-webkit-scrollbar-thumb:active{background:#1d4ed8}
+[id$="-top-scroll"]::-webkit-scrollbar{height:14px}
+[id$="-top-scroll"]::-webkit-scrollbar-track{background:#e2e8f0;border-bottom:1px solid #cbd5e1}
+[id$="-top-scroll"]::-webkit-scrollbar-thumb{background:#475569;border-radius:8px;border:3px solid #e2e8f0;min-width:60px}
+[id$="-top-scroll"]::-webkit-scrollbar-thumb:hover{background:#1e3a5f}
+[id$="-top-scroll"]::-webkit-scrollbar-thumb:active{background:#1d4ed8}
 
 /* P&L LAYOUT */
 .pl-layout{display:flex;flex-direction:column;min-height:100%}
@@ -102,8 +120,10 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 /* Body cells */
 .pl-table tbody td{padding:4px 10px;text-align:right;white-space:nowrap;font-size:12px;border-bottom:1px solid #f3f4f6}
 .pl-table tbody td.tc{text-align:left;background:#fff}
-.pl-table tbody tr:hover td{background:rgba(37,99,235,.025)!important}
-.pl-table tbody tr:hover td.tc{background:rgba(37,99,235,.025)!important}
+.pl-table tbody tr:hover td{background:#f0f5ff!important}
+.pl-table tbody tr:hover td.tc{background:#f0f5ff!important}
+.pl-table tbody .row-acc:hover td{background:#e8f0fe!important}
+.pl-table tbody .row-acc:hover td.tc{background:#e8f0fe!important}
 
 /* Row types */
 .row-div td{background:#1e3a5f!important;color:#fff!important;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 10px!important;border:none!important}
@@ -114,9 +134,17 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 .row-area td{background:#f0f4ff!important;color:#1e3a5f;font-size:11px;font-weight:700;padding:4px 10px!important;border-top:1px solid #dbeafe!important;border-bottom:none!important}
 .row-area td.tc{background:#f0f4ff!important}
 .grp-toggle{font-size:9px;margin-right:6px;display:inline-block;width:10px;text-align:center;transition:transform .15s;color:#2563eb}
-/* Prevent hover from making dark-row text invisible — needs higher specificity than tbody tr:hover td.tc */
+/* Prevent hover from overriding fixed-color row types */
 .pl-table tbody .row-div td,.pl-table tbody .row-div td.tc,
 .pl-table tbody .row-div:hover td,.pl-table tbody .row-div:hover td.tc{background:#1e3a5f!important;color:#fff!important}
+.pl-table tbody .row-sub:hover td{background:#f9fafb!important}
+.pl-table tbody .row-sub:hover td.tc{background:#f9fafb!important}
+.pl-table tbody .row-tot:hover td{background:#eff6ff!important}
+.pl-table tbody .row-tot:hover td.tc{background:#eff6ff!important}
+.pl-table tbody .row-res:hover td{background:#f0fdf4!important}
+.pl-table tbody .row-res.deficit:hover td{background:#fef2f2!important}
+.pl-table tbody .row-mar:hover td{background:#f1f5f9!important}
+.pl-table tbody .row-mar:hover td.tc{background:#f1f5f9!important}
 
 .row-acc{cursor:pointer}
 .row-acc td{background:#fff;color:#374151}
@@ -194,6 +222,58 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+/* ── Consolidado Holding ── */
+.cons-table{width:100%;border-collapse:collapse;font-size:13px}
+.cons-table thead th{background:#1e3a8a;color:#fff;padding:7px 10px;text-align:right;font-weight:700;font-size:12px;white-space:nowrap}
+.cons-table thead th:first-child{text-align:left}
+.cons-table tbody tr td{padding:6px 10px;text-align:right;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.cons-table tbody tr td:first-child{text-align:left}
+.cons-hdr td{font-weight:800;font-size:13.5px;border-top:2px solid}
+.cons-hdr-ing td{background:#dbeafe;color:#1e3a8a;border-top-color:#2563eb}
+.cons-hdr-gas td{background:#fee2e2;color:#991b1b;border-top-color:#dc2626}
+.cons-hdr-res td{background:#f0fdf4;color:#166534;border-top-color:#16a34a}
+.cons-hdr-res.cons-neg td{background:#fef2f2;color:#991b1b;border-top-color:#dc2626}
+.cons-sub td{background:#f8fafc;font-size:12.5px}
+.cons-flag{padding-left:22px!important;font-weight:500}
+.cons-b{font-weight:700}
+.cons-neg{color:#dc2626!important}
+.cons-res{font-weight:700}
+.cons-tot{font-weight:700;background:#f1f5f9!important;border-left:1px solid #cbd5e1!important}
+.cons-pct{font-style:italic;color:#64748b;font-size:11.5px;text-align:center!important}
+.cons-sep td{height:6px;background:#fff;border:none!important}
+.cons-margin td{background:#f8fafc;font-size:12px}
+.cons-kpi{flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cons-kpi-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.cons-kpi-val{font-size:18px;font-weight:800;color:#111827}
+.cons-kpi-ing .cons-kpi-val{color:#1d4ed8}
+.cons-kpi-gas .cons-kpi-val{color:#dc2626}
+.cons-kpi-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+
+/* ── Chat AI Widget ── */
+#chat-fab{position:fixed;bottom:26px;right:26px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(37,99,235,.45);z-index:800;transition:transform .2s,box-shadow .2s;border:none}
+#chat-fab:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(37,99,235,.55)}
+#chat-fab svg{pointer-events:none}
+#chat-panel{position:fixed;bottom:92px;right:26px;width:400px;height:540px;background:#fff;border-radius:18px;box-shadow:0 20px 56px rgba(0,0,0,.2);z-index:800;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.07);display:none}
+#chat-panel.open{display:flex}
+#chat-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.chat-hd-l{display:flex;align-items:center;gap:10px}
+.chat-hd-icon{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
+.chat-hd-name{font-weight:700;font-size:14px;line-height:1.2}
+.chat-hd-ctx{font-size:11px;opacity:.8}
+#chat-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;opacity:.75;line-height:1;padding:0 2px}
+#chat-close:hover{opacity:1}
+#chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.cmsg{max-width:90%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+.cmsg-user{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.cmsg-ai{background:#fff;color:#1e293b;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.cmsg-loading{color:#94a3b8;font-style:italic}
+#chat-ia{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #e2e8f0}
+#chat-inp{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:9px 13px;font-size:13px;outline:none;font-family:inherit;transition:border-color .15s}
+#chat-inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+#chat-go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:none;border-radius:10px;width:42px;font-size:18px;cursor:pointer;transition:opacity .15s;flex-shrink:0}
+#chat-go:hover{opacity:.85}
+#chat-go:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -203,22 +283,29 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
   <div class="logo">
     <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality">
     <div class="logo-sep"></div>
-    <span class="logo-sub">Estado de Resultados</span>
+    <span class="logo-sub" data-i18n="title_pl">Estado de Resultados</span>
   </div>
-  <button class="btn-refresh" onclick="refreshData()"><span id="btn-ref">↻ Actualizar</span></button>
+  <button class="btn-refresh" onclick="refreshData()"><span id="btn-ref" data-i18n="btn_refresh">↻ Actualizar</span></button>
 </header>
 
 <div class="body">
   <nav class="sidebar">
-    <div class="sb-section">Reportes</div>
+    <div class="sb-section" data-i18n="sidebar_reports">Reportes</div>
     <div class="sb-year">📅 2025</div>
-    <div class="nav-item active" data-tab="yr2025" onclick="goTab('yr2025')">🇦🇷 Argentina</div>
+    <div class="nav-item active" data-tab="yr2025-arg"  onclick="goTab('yr2025');goSub25('arg2025')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
+    <div class="nav-item"        data-tab="yr2025-mx"   onclick="goTab('yr2025');goSub25('mx2025')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
+    <div class="nav-item"        data-tab="yr2025-eeuu" onclick="goTab('yr2025');goSub25('eeuu2025')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
     <div class="sb-year" style="margin-top:6px">📅 2026</div>
-    <div class="nav-item" data-tab="yr2026-arg"  onclick="goTab('yr2026');goSub('arg2026')">🇦🇷 Argentina</div>
-    <div class="nav-item" data-tab="yr2026-mx"   onclick="goTab('yr2026');goSub('mx2026')">🇲🇽 México</div>
-    <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')">🇺🇸 EEUU</div>
+    <div class="nav-item" data-tab="yr2026-arg"  onclick="goTab('yr2026');goSub('arg2026')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
+    <div class="nav-item" data-tab="yr2026-mx"   onclick="goTab('yr2026');goSub('mx2026')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
+    <div class="nav-item" data-tab="yr2026-eeuu" onclick="goTab('yr2026');goSub('eeuu2026')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
+    <div style="margin:6px 12px 0;border-top:1px solid #e2e8f0"></div>
+    <div class="sb-section" style="color:#166534">Holding</div>
+    <div class="sb-year" style="background:linear-gradient(90deg,#dcfce7,#f0fdf4);border-color:#86efac;color:#166534">🏢 Consolidado</div>
+    <div class="nav-item" data-tab="consolidado25" onclick="goTab('consolidado25')"><span style="margin-right:4px">🌐</span>2025 — Todos los países</div>
+    <div class="nav-item" data-tab="consolidado26" onclick="goTab('consolidado26')"><span style="margin-right:4px">🌐</span>2026 — Todos los países</div>
     <div style="margin:10px 12px 0;border-top:1px solid #e2e8f0"></div>
-    <div class="sb-section">Indicadores</div>
+    <div class="sb-section" data-i18n="sidebar_indicators">Indicadores</div>
     <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
     <div class="sb-audit-hdr">Auditoría <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
     <div class="audit-search-wrap">
@@ -234,15 +321,15 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 
   <div class="main">
     <div class="fbar">
-      <span class="flabel">Filtros</span>
+      <span class="flabel" data-i18n="label_filters">Filtros</span>
       <div class="fgroup">
-        <span class="fglabel">Año:</span>
+        <span class="fglabel" data-i18n="label_year">Año:</span>
         <button id="yb-yr2025" class="btn-f active" onclick="goTab('yr2025')">2025</button>
         <button id="yb-yr2026" class="btn-f"        onclick="goTab('yr2026')">2026</button>
       </div>
       <div class="fdiv"></div>
       <div class="fgroup">
-        <span class="fglabel">Período:</span>
+        <span class="fglabel" data-i18n="label_period">Período:</span>
         <select id="sel-from" onchange="applyFilter()">
           <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
           <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
@@ -259,59 +346,59 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
       </div>
       <div class="fdiv"></div>
       <div class="fgroup" style="gap:3px">
-        <button onclick="setRange(0,11)" class="btn-f">Anual</button>
+        <button onclick="setRange(0,11)" class="btn-f" data-i18n="q_annual">Anual</button>
         <button onclick="setRange(0,2)"  class="btn-f">Q1</button>
         <button onclick="setRange(3,5)"  class="btn-f">Q2</button>
         <button onclick="setRange(6,8)"  class="btn-f">Q3</button>
         <button onclick="setRange(9,11)" class="btn-f">Q4</button>
       </div>
-      <div class="fdiv" id="sub-div" style="display:none"></div>
-      <div class="fgroup" id="sub-btns" style="display:none;gap:3px">
-        <button class="btn-f active" data-sub="arg2026"  onclick="goSub('arg2026')">🇦🇷 Argentina</button>
-        <button class="btn-f"        data-sub="mx2026"   onclick="goSub('mx2026')">🇲🇽 México</button>
-        <button class="btn-f"        data-sub="eeuu2026" onclick="goSub('eeuu2026')">🇺🇸 EEUU</button>
-      </div>
       <div class="fdiv"></div>
       <div class="fgroup">
-        <span class="fglabel">Moneda:</span>
+        <span class="fglabel" data-i18n="label_currency">Moneda:</span>
         <button id="cb-usd" class="btn-f active" onclick="setCur('usd')">USD</button>
-        <button id="cb-ars" class="btn-f"        onclick="setCur('ars')">ARS</button>
+        <button id="cb-ars" class="btn-f"        onclick="setCur('ars')">PESOS</button>
+      </div>
+      <div class="fdiv"></div>
+      <div class="fgroup" style="gap:3px">
+        <button id="lb-es" class="btn-f active" onclick="setLang('es')">ES</button>
+        <button id="lb-en" class="btn-f"        onclick="setLang('en')">EN</button>
       </div>
     </div>
 
     <div class="page-body">
       <div id="tab-yr2025">
+        <div id="sub-arg2025"  class="yr-sub">
 <div class="pl-layout">
 
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
       <div class="kpi-val blue" id="arg2025-kpi-ing">--</div>
       <div class="kpi-sub" id="arg2025-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label">Gastos</div>
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
       <div class="kpi-val red" id="arg2025-kpi-gas">--</div>
       <div class="kpi-sub" id="arg2025-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
       <div class="kpi-val" id="arg2025-kpi-res">--</div>
       <div class="kpi-sub" id="arg2025-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
       <div class="kpi-val" id="arg2025-kpi-mar">--</div>
-      <div class="kpi-sub">Resultado / Ingresos</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
     </div>
     <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
       <div class="kpi-val" id="arg2025-kpi-exec">--</div>
-      <div class="kpi-sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
       <div class="kpi-val" id="arg2025-kpi-yoy">--</div>
       <div class="kpi-sub">vs </div>
     </div>
@@ -321,13 +408,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
   <div class="pl-wrap">
     <div class="pl-title-row">
       <span class="pl-title">🇦🇷 Argentina 2025 — Real</span>
-      <div style="display:flex;gap:6px" id="arg2025-view-btns">
-        <button class="btn-view active" onclick="setPLView('arg2025','pl')">Estado de Resultados</button>
-        <button class="btn-view" onclick="setPLView('arg2025','charts')">Gráficos</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="arg2025-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('arg2025','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('arg2025','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('arg2025')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
       </div>
     </div>
 
-    <div id="arg2025-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+    <div id="arg2025-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
       <div id="arg2025-scroll-sizer" style="height:1px;width:100%"></div>
     </div>
     <div id="arg2025-view-pl" style="overflow-x:auto">
@@ -340,55 +430,214 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div id="arg2025-view-charts" style="display:none;padding:16px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="chart-card">
-          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
           <div style="position:relative;height:260px"><canvas id="arg2025-bar"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Composición de Gastos</div>
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
           <div style="position:relative;height:260px"><canvas id="arg2025-donut"></canvas></div>
         </div>
       </div>
       <div class="chart-card" style="margin-top:16px">
-        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
         <div style="position:relative;height:220px"><canvas id="arg2025-line"></canvas></div>
       </div>
     </div>
   </div>
 </div>
 </div>
-      <div id="tab-yr2026" style="display:none">
-        <div id="sub-arg2026">
+        <div id="sub-mx2025"   class="yr-sub" style="display:none">
 <div class="pl-layout">
 
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-val blue" id="mx2025-kpi-ing">--</div>
+      <div class="kpi-sub" id="mx2025-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-val red" id="mx2025-kpi-gas">--</div>
+      <div class="kpi-sub" id="mx2025-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-val" id="mx2025-kpi-res">--</div>
+      <div class="kpi-sub" id="mx2025-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-val" id="mx2025-kpi-mar">--</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
+      <div class="kpi-val" id="mx2025-kpi-exec">--</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-val" id="mx2025-kpi-yoy">--</div>
+      <div class="kpi-sub">vs </div>
+    </div>
+  </div>
+
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇲🇽 México 2025 — Real</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="mx2025-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('mx2025','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('mx2025','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('mx2025')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
+      </div>
+    </div>
+
+    <div id="mx2025-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
+      <div id="mx2025-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="mx2025-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="mx2025-table">
+        <thead id="mx2025-thead"></thead>
+        <tbody id="mx2025-pl-body"></tbody>
+      </table>
+    </div>
+
+    <div id="mx2025-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="mx2025-bar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="mx2025-donut"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="mx2025-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+        <div id="sub-eeuu2025" class="yr-sub" style="display:none">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-val blue" id="eeuu2025-kpi-ing">--</div>
+      <div class="kpi-sub" id="eeuu2025-kpi-ing-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-gas">
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-val red" id="eeuu2025-kpi-gas">--</div>
+      <div class="kpi-sub" id="eeuu2025-kpi-gas-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-res">
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-val" id="eeuu2025-kpi-res">--</div>
+      <div class="kpi-sub" id="eeuu2025-kpi-res-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-mar">
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-val" id="eeuu2025-kpi-mar">--</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
+      <div class="kpi-val" id="eeuu2025-kpi-exec">--</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+    </div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-val" id="eeuu2025-kpi-yoy">--</div>
+      <div class="kpi-sub">vs </div>
+    </div>
+  </div>
+
+  <!-- P&L table -->
+  <div class="pl-wrap">
+    <div class="pl-title-row">
+      <span class="pl-title">🇺🇸 EEUU 2025 — Real</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="eeuu2025-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('eeuu2025','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('eeuu2025','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('eeuu2025')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
+      </div>
+    </div>
+
+    <div id="eeuu2025-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
+      <div id="eeuu2025-scroll-sizer" style="height:1px;width:100%"></div>
+    </div>
+    <div id="eeuu2025-view-pl" style="overflow-x:auto">
+      <table class="pl-table" id="eeuu2025-table">
+        <thead id="eeuu2025-thead"></thead>
+        <tbody id="eeuu2025-pl-body"></tbody>
+      </table>
+    </div>
+
+    <div id="eeuu2025-view-charts" style="display:none;padding:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
+          <div style="position:relative;height:260px"><canvas id="eeuu2025-bar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
+          <div style="position:relative;height:260px"><canvas id="eeuu2025-donut"></canvas></div>
+        </div>
+      </div>
+      <div class="chart-card" style="margin-top:16px">
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
+        <div style="position:relative;height:220px"><canvas id="eeuu2025-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+      </div>
+      <div id="tab-yr2026" style="display:none">
+        <div id="sub-arg2026" class="yr-sub">
+<div class="pl-layout">
+
+  <!-- KPI bar -->
+  <div class="kpi-bar">
+    <div class="kpi-card kpi-c-ing">
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
       <div class="kpi-val blue" id="arg2026-kpi-ing">--</div>
       <div class="kpi-sub" id="arg2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label">Gastos</div>
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
       <div class="kpi-val red" id="arg2026-kpi-gas">--</div>
       <div class="kpi-sub" id="arg2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
       <div class="kpi-val" id="arg2026-kpi-res">--</div>
       <div class="kpi-sub" id="arg2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
       <div class="kpi-val" id="arg2026-kpi-mar">--</div>
-      <div class="kpi-sub">Resultado / Ingresos</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
     </div>
     <div class="kpi-card kpi-c-exec" >
-      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
       <div class="kpi-val" id="arg2026-kpi-exec">--</div>
-      <div class="kpi-sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
     </div>
     <div class="kpi-card kpi-c-yoy" >
-      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
       <div class="kpi-val" id="arg2026-kpi-yoy">--</div>
       <div class="kpi-sub">vs 2025</div>
     </div>
@@ -398,13 +647,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
   <div class="pl-wrap">
     <div class="pl-title-row">
       <span class="pl-title">🇦🇷 Argentina 2026 — Real vs Presupuesto</span>
-      <div style="display:flex;gap:6px" id="arg2026-view-btns">
-        <button class="btn-view active" onclick="setPLView('arg2026','pl')">Estado de Resultados</button>
-        <button class="btn-view" onclick="setPLView('arg2026','charts')">Gráficos</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="arg2026-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('arg2026','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('arg2026','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('arg2026')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
       </div>
     </div>
 
-    <div id="arg2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+    <div id="arg2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
       <div id="arg2026-scroll-sizer" style="height:1px;width:100%"></div>
     </div>
     <div id="arg2026-view-pl" style="overflow-x:auto">
@@ -417,54 +669,54 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div id="arg2026-view-charts" style="display:none;padding:16px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="chart-card">
-          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
           <div style="position:relative;height:260px"><canvas id="arg2026-bar"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Composición de Gastos</div>
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
           <div style="position:relative;height:260px"><canvas id="arg2026-donut"></canvas></div>
         </div>
       </div>
       <div class="chart-card" style="margin-top:16px">
-        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
         <div style="position:relative;height:220px"><canvas id="arg2026-line"></canvas></div>
       </div>
     </div>
   </div>
 </div>
 </div>
-        <div id="sub-mx2026"   style="display:none">
+        <div id="sub-mx2026"   class="yr-sub" style="display:none">
 <div class="pl-layout">
 
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
       <div class="kpi-val blue" id="mx2026-kpi-ing">--</div>
       <div class="kpi-sub" id="mx2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label">Gastos</div>
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
       <div class="kpi-val red" id="mx2026-kpi-gas">--</div>
       <div class="kpi-sub" id="mx2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
       <div class="kpi-val" id="mx2026-kpi-res">--</div>
       <div class="kpi-sub" id="mx2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
       <div class="kpi-val" id="mx2026-kpi-mar">--</div>
-      <div class="kpi-sub">Resultado / Ingresos</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
     </div>
     <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
       <div class="kpi-val" id="mx2026-kpi-exec">--</div>
-      <div class="kpi-sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
       <div class="kpi-val" id="mx2026-kpi-yoy">--</div>
       <div class="kpi-sub">vs </div>
     </div>
@@ -474,13 +726,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
   <div class="pl-wrap">
     <div class="pl-title-row">
       <span class="pl-title">🇲🇽 México 2026 — Presupuesto</span>
-      <div style="display:flex;gap:6px" id="mx2026-view-btns">
-        <button class="btn-view active" onclick="setPLView('mx2026','pl')">Estado de Resultados</button>
-        <button class="btn-view" onclick="setPLView('mx2026','charts')">Gráficos</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="mx2026-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('mx2026','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('mx2026','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('mx2026')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
       </div>
     </div>
 
-    <div id="mx2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+    <div id="mx2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
       <div id="mx2026-scroll-sizer" style="height:1px;width:100%"></div>
     </div>
     <div id="mx2026-view-pl" style="overflow-x:auto">
@@ -493,54 +748,54 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div id="mx2026-view-charts" style="display:none;padding:16px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="chart-card">
-          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
           <div style="position:relative;height:260px"><canvas id="mx2026-bar"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Composición de Gastos</div>
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
           <div style="position:relative;height:260px"><canvas id="mx2026-donut"></canvas></div>
         </div>
       </div>
       <div class="chart-card" style="margin-top:16px">
-        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
         <div style="position:relative;height:220px"><canvas id="mx2026-line"></canvas></div>
       </div>
     </div>
   </div>
 </div>
 </div>
-        <div id="sub-eeuu2026" style="display:none">
+        <div id="sub-eeuu2026" class="yr-sub" style="display:none">
 <div class="pl-layout">
 
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label">Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
       <div class="kpi-val blue" id="eeuu2026-kpi-ing">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label">Gastos</div>
+      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
       <div class="kpi-val red" id="eeuu2026-kpi-gas">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label">Resultado Neto</div>
+      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
       <div class="kpi-val" id="eeuu2026-kpi-res">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label">Margen Operativo</div>
+      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
       <div class="kpi-val" id="eeuu2026-kpi-mar">--</div>
-      <div class="kpi-sub">Resultado / Ingresos</div>
+      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
     </div>
     <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label">Ejecución Ppto</div>
+      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
       <div class="kpi-val" id="eeuu2026-kpi-exec">--</div>
-      <div class="kpi-sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label">YOY Ingresos</div>
+      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
       <div class="kpi-val" id="eeuu2026-kpi-yoy">--</div>
       <div class="kpi-sub">vs </div>
     </div>
@@ -550,13 +805,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
   <div class="pl-wrap">
     <div class="pl-title-row">
       <span class="pl-title">🇺🇸 EEUU 2026 — Presupuesto</span>
-      <div style="display:flex;gap:6px" id="eeuu2026-view-btns">
-        <button class="btn-view active" onclick="setPLView('eeuu2026','pl')">Estado de Resultados</button>
-        <button class="btn-view" onclick="setPLView('eeuu2026','charts')">Gráficos</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="display:flex;gap:6px" id="eeuu2026-view-btns">
+          <button class="btn-view active" data-i18n="view_pl" onclick="setPLView('eeuu2026','pl')">Estado de Resultados</button>
+          <button class="btn-view" data-i18n="view_charts" onclick="setPLView('eeuu2026','charts')">Gráficos</button>
+        </div>
+        <button onclick="exportPDF('eeuu2026')" title="Exportar reporte PDF para directores" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
       </div>
     </div>
 
-    <div id="eeuu2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:12px;border-bottom:1px solid #e5e7eb;background:#f9fafb;flex-shrink:0">
+    <div id="eeuu2026-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0">
       <div id="eeuu2026-scroll-sizer" style="height:1px;width:100%"></div>
     </div>
     <div id="eeuu2026-view-pl" style="overflow-x:auto">
@@ -569,16 +827,16 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
     <div id="eeuu2026-view-charts" style="display:none;padding:16px">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="chart-card">
-          <div class="chart-title">Ingresos vs Gastos por Mes</div>
+          <div class="chart-title" data-i18n="chart_bar_title">Ingresos vs Gastos por Mes</div>
           <div style="position:relative;height:260px"><canvas id="eeuu2026-bar"></canvas></div>
         </div>
         <div class="chart-card">
-          <div class="chart-title">Composición de Gastos</div>
+          <div class="chart-title" data-i18n="chart_donut_title">Composición de Gastos</div>
           <div style="position:relative;height:260px"><canvas id="eeuu2026-donut"></canvas></div>
         </div>
       </div>
       <div class="chart-card" style="margin-top:16px">
-        <div class="chart-title">Evolución del Resultado Mensual</div>
+        <div class="chart-title" data-i18n="chart_line_title">Evolución del Resultado Mensual</div>
         <div style="position:relative;height:220px"><canvas id="eeuu2026-line"></canvas></div>
       </div>
     </div>
@@ -586,6 +844,8 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 </div>
 </div>
       </div>
+      <div id="tab-consolidado25" style="display:none"></div>
+      <div id="tab-consolidado26" style="display:none"></div>
       <div id="tab-indicadores" style="display:none;padding:20px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1100px">
 
@@ -628,20 +888,103 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 </div>
 
 <script>
-const MONTHS     = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const INC_SECS   = ['00_1','00_2'];
-const GAS_SECS   = ['01','02','03','04','05','07'];
-const AREA_LABELS= ['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'];
-const AREA_COLORS= ['#2563eb','#16a34a','#0891b2','#d97706','#dc2626','#7c3aed'];
-const SEC_LABEL  = {
-  '00_1':'Ingresos Operativos','00_2':'Otros Ingresos / Resultados',
-  '01':'Implementación','02':'I&D','03':'Administración',
-  '04':'Comercialización','05':'Financieros','07':'Impuestos'
+const LANGS = {
+  es: {
+    months:       ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    months_long:  ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+    kpi_ing:'Ingresos', kpi_gas:'Gastos', kpi_res:'Resultado Neto', kpi_mar:'Margen Operativo',
+    kpi_mar_sub:'Resultado / Ingresos', kpi_exec:'Ejecución Ppto', kpi_exec_sub:'Real vs Presupuesto', kpi_yoy:'YOY Ingresos',
+    label_filters:'Filtros', label_year:'Año:', label_period:'Período:', label_currency:'Moneda:',
+    view_pl:'Estado de Resultados', view_charts:'Gráficos',
+    title_pl:'Estado de Resultados', sidebar_reports:'Reportes', sidebar_indicators:'Indicadores',
+    th_concept:'Cuenta', th_ppto:'Presupuesto', th_var:'Variación',
+    row_ing:'▸ INGRESOS', row_gas:'▸ GASTOS OPERATIVOS',
+    total_ing:'TOTAL INGRESOS', total_gas:'TOTAL GASTOS', resultado:'RESULTADO NETO', margen:'Margen operativo',
+    sec_00_1:'Ingresos Operativos', sec_00_2:'Otros Ingresos / Resultados',
+    sec_01:'Implementación', sec_02:'I&D', sec_03:'Administración',
+    sec_04:'Comercialización', sec_05:'Financieros', sec_07:'Impuestos',
+    sec_p01:'Personal', sec_p02:'Operación', sec_p03:'Costo de Ventas', sec_p05:'Financieros',
+    sec_e01:'Servicios Profesionales', sec_e02:'Gastos Operativos',
+    area_labels:['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'],
+    mx_area_labels:['Personal','Operación','Costo de Ventas','Financieros'],
+    eeuu_area_labels:['Servicios Profesionales','Gastos Operativos'],
+    chart_ing_real:'Ingresos Real', chart_gas_real:'Gastos Real',
+    chart_ing_ppto:'Ingresos Ppto', chart_gas_ppto:'Gastos Ppto',
+    chart_res_real:'Resultado Real', chart_res_ppto:'Resultado Ppto',
+    chart_lic:'Ventas Licencias Cloud', chart_gas_op:'Gastos Operativos',
+    chart_bar_title:'Ingresos vs Gastos por Mes', chart_donut_title:'Composición de Gastos', chart_line_title:'Evolución del Resultado Mensual',
+    btn_refresh:'↻ Actualizar', btn_refreshing:'Actualizando...', btn_done:'✔ Listo', btn_error:'✖ Error',
+    q_annual:'Anual',
+  },
+  en: {
+    months:       ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    months_long:  ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    kpi_ing:'Revenue', kpi_gas:'Expenses', kpi_res:'Net Income', kpi_mar:'Operating Margin',
+    kpi_mar_sub:'Income / Revenue', kpi_exec:'Budget Exec.', kpi_exec_sub:'Actual vs Budget', kpi_yoy:'YOY Revenue',
+    label_filters:'Filters', label_year:'Year:', label_period:'Period:', label_currency:'Currency:',
+    view_pl:'P&L Statement', view_charts:'Charts',
+    title_pl:'P&L Statement', sidebar_reports:'Reports', sidebar_indicators:'Indicators',
+    th_concept:'Account', th_ppto:'Budget', th_var:'Variance',
+    row_ing:'▸ REVENUE', row_gas:'▸ OPERATING EXPENSES',
+    total_ing:'TOTAL REVENUE', total_gas:'TOTAL EXPENSES', resultado:'NET INCOME', margen:'Operating margin',
+    sec_00_1:'Operating Revenue', sec_00_2:'Other Income / Results',
+    sec_01:'Implementation', sec_02:'R&D', sec_03:'Administration',
+    sec_04:'Sales & Marketing', sec_05:'Financial', sec_07:'Taxes',
+    sec_p01:'Payroll', sec_p02:'Operations', sec_p03:'Cost of Sales', sec_p05:'Financial',
+    sec_e01:'Professional Services', sec_e02:'Operating Expenses',
+    area_labels:['Implementation','R&D','Administration','Sales & Mktg','Financial','Taxes'],
+    mx_area_labels:['Payroll','Operations','Cost of Sales','Financial'],
+    eeuu_area_labels:['Professional Services','Operating Expenses'],
+    chart_ing_real:'Actual Revenue', chart_gas_real:'Actual Expenses',
+    chart_ing_ppto:'Budget Revenue', chart_gas_ppto:'Budget Expenses',
+    chart_res_real:'Actual Net Income', chart_res_ppto:'Budget Net Income',
+    chart_lic:'Cloud License Sales', chart_gas_op:'Operating Expenses',
+    chart_bar_title:'Revenue vs Expenses by Month', chart_donut_title:'Expense Breakdown', chart_line_title:'Monthly Net Income Trend',
+    btn_refresh:'↻ Refresh', btn_refreshing:'Updating...', btn_done:'✔ Done', btn_error:'✖ Error',
+    q_annual:'Annual',
+  }
 };
+let curLang = 'es';
+function L(key){ return (LANGS[curLang]||LANGS.es)[key] || key; }
+function Ls(sec){ return L('sec_'+sec); }
+function setLang(lang){
+  curLang=lang;
+  ['es','en'].forEach(l=>document.getElementById('lb-'+l)?.classList.toggle('active',l===curLang));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=L(el.dataset.i18n); });
+  const mos=LANGS[curLang].months_long;
+  ['sel-from','sel-to'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(s) Array.from(s.options).forEach((o,i)=>{ o.text=mos[i]; });
+  });
+  render();
+}
+
+const INC_SECS      = ['00_1','00_2'];
+const GAS_SECS      = ['01','02','03','04','05','07'];
+const MX_GAS_SECS    = ['p01','p02','p03','p05'];
+const EEUU_GAS_SECS  = ['e01','e02'];
+const AREA_COLORS    = ['#2563eb','#16a34a','#0891b2','#d97706','#dc2626','#7c3aed'];
+const MX_AREA_COLORS   = ['#2563eb','#0891b2','#16a34a','#dc2626'];
+const EEUU_AREA_COLORS = ['#2563eb','#0891b2'];
+function gasSecs(id){
+  if(id.startsWith('mx'))   return MX_GAS_SECS;
+  if(id.startsWith('eeuu')) return EEUU_GAS_SECS;
+  return GAS_SECS;
+}
+function areaLbls(id){
+  if(id.startsWith('mx'))   return LANGS[curLang].mx_area_labels;
+  if(id.startsWith('eeuu')) return LANGS[curLang].eeuu_area_labels;
+  return LANGS[curLang].area_labels;
+}
+function areaCols(id){
+  if(id.startsWith('mx'))   return MX_AREA_COLORS;
+  if(id.startsWith('eeuu')) return EEUU_AREA_COLORS;
+  return AREA_COLORS;
+}
 
 let DATA={}, charts={};
 let fState={from:0, to:11};
-let activeTab='yr2025', activeSub='arg2026', curCur='usd';
+let activeTab='yr2025', activeSub='arg2026', activeSub25='arg2025', curCur='usd';
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 function fmtUSD(v,c=true){
@@ -704,7 +1047,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   const yearKey=dataId.includes('2026')?'2026':'2025';
   const details=d.details||{};
   // Only show months that have at least one non-zero value
-  const allSecs=[...INC_SECS,...GAS_SECS];
+  const allSecs=[...INC_SECS,...gasSecs(dataId)];
   const msList=ms().filter(m=>allSecs.some(s=>Object.values(details[s]||{}).some(info=>monthVal(info,m)!==0)));
   const NM=msList.length;
 
@@ -712,11 +1055,11 @@ function buildPL(dataId, hasPpto, hasYoy){
   const NCOLS = 1 + NM + 1 + (hasPpto?2:0) + (hasYoy?2:0);
 
   // ── Thead ──
-  const thMonth = msList.map(m=>`<th class="th-month">${MONTHS[m]}</th>`).join('');
-  const thPpto  = hasPpto ? `<th class="th-ppto">Presupuesto</th><th class="th-var">Variación</th>` : '';
+  const thMonth = msList.map(m=>`<th class="th-month">${LANGS[curLang].months[m]}</th>`).join('');
+  const thPpto  = hasPpto ? `<th class="th-ppto">${L('th_ppto')}</th><th class="th-var">${L('th_var')}</th>` : '';
   const thYoy   = hasYoy  ? `<th class="th-yoy">2025</th><th class="th-yoy">YOY%</th>` : '';
   thead.innerHTML = `<tr>
-    <th class="th-concept">Cuenta</th>
+    <th class="th-concept">${L('th_concept')}</th>
     ${thMonth}
     <th class="th-total">Total</th>
     ${thPpto}${thYoy}
@@ -761,11 +1104,12 @@ function buildPL(dataId, hasPpto, hasYoy){
 
   // ── Compute section monthly arrays and totals ──
   // Returns {monthly: [12], total, ppto, yoy} per section
-  function secData(secs){
+  function secData(secs, excl=new Set()){
     const monthly=new Array(12).fill(0);
     let total=0, ppto=0, yoy=0;
     for(const sec of secs){
       for(const [code,info] of Object.entries(details[sec]||{})){
+        if(excl.has(code)) continue;
         for(let m=0;m<12;m++) monthly[m]+=monthVal(info,m);
         total += accTotal(info);
         if(hasPpto) ppto += pptoCodes(code, yearKey);
@@ -774,9 +1118,22 @@ function buildPL(dataId, hasPpto, hasYoy){
     }
     return {monthly, total, ppto, yoy};
   }
+  // Reclassify Resultados por FCI → Otros Ingresos (stored in expenses, displayed as income)
+  const FCI_CODE='4.2.1/05/11';
+  let fciInfo=null;
+  for(const codes of Object.values(details)){ if(codes[FCI_CODE]){fciInfo=codes[FCI_CODE];break;} }
+  // Reclassify Tenencia de Acciones → Otros Ingresos (move from 00_1 to 00_2, display only)
+  const ACCIONES_CODE='4.1.1/03/02';
+  const accionesInfo=details['00_1']?.[ACCIONES_CODE]||null;
 
   const ing=secData(INC_SECS);
-  const gas=secData(GAS_SECS);
+  const gas=secData(gasSecs(dataId), new Set([FCI_CODE]));
+  // Add FCI (negated) to income totals so TOTAL INGRESOS and RESULTADO are correct
+  if(fciInfo){
+    const fciTot=-accTotal(fciInfo);
+    for(let m=0;m<12;m++) ing.monthly[m]+=-monthVal(fciInfo,m);
+    ing.total+=fciTot;
+  }
   const resMonthly=new Array(12).fill(0).map((_,i)=>ing.monthly[i]-gas.monthly[i]);
   const resTotal=ing.total-gas.total;
   const resPpto =ing.ppto -gas.ppto;
@@ -786,17 +1143,21 @@ function buildPL(dataId, hasPpto, hasYoy){
   let rows='';
 
   // ══ INGRESOS ══
-  rows += divRowData('▸ INGRESOS', ing.monthly, ing.total, ing.ppto, ing.yoy, false);
+  rows += divRowData(L('row_ing'), ing.monthly, ing.total, ing.ppto, ing.yoy, false);
 
   for(const sec of INC_SECS){
     const codes=details[sec]||{};
-    if(!Object.keys(codes).length) continue;
+    const isOtros=sec==='00_2';
+    const hasFci=isOtros&&fciInfo;
+    const hasAcciones=isOtros&&accionesInfo;
+    if(!Object.keys(codes).length&&!hasFci&&!hasAcciones) continue;
 
     const secM=new Array(12).fill(0);
     let secT=0, secP=0, secY=0;
     const acRows=[];
 
     for(const [code,info] of Object.entries(codes)){
+      if(code===ACCIONES_CODE) continue;  // reclassified to Otros Ingresos
       for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
       const tot=accTotal(info);
       const p=hasPpto?pptoCodes(code,yearKey):0;
@@ -810,6 +1171,35 @@ function buildPL(dataId, hasPpto, hasYoy){
         ${yoyCells(tot,y)}
       </tr>`);
     }
+    // Inject Tenencia de Acciones into Otros Ingresos (same sign — it's a real income account)
+    if(hasAcciones){
+      const aTot=accTotal(accionesInfo);
+      const aP=hasPpto?pptoCodes(ACCIONES_CODE,yearKey):0;
+      const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1'):0;
+      for(let m=0;m<12;m++) secM[m]+=monthVal(accionesInfo,m);
+      secT+=aTot; secP+=aP; secY+=aY;
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="showTxns('${ACCIONES_CODE}','${accionesInfo.name.replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${accionesInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
+        ${mCells(accionesInfo)}
+        ${totCell(aTot)}
+        ${pptoVarCells(aTot,aP,false)}
+        ${yoyCells(aTot,aY)}
+      </tr>`);
+    }
+    // Inject FCI into Otros Ingresos (negated — stored as expense, displayed as income)
+    if(hasFci){
+      const fciTot=-accTotal(fciInfo);
+      for(let m=0;m<12;m++) secM[m]+=-monthVal(fciInfo,m);
+      secT+=fciTot;
+      const fciDInfo={vals:fciInfo.vals?.map(v=>-v),vals_ars:fciInfo.vals_ars?.map(v=>-v)};
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${FCI_CODE}" onclick="showTxns('${FCI_CODE}','${fciInfo.name.replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${fciInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${FCI_CODE})</span></td>
+        ${mCells(fciDInfo)}
+        ${totCell(fciTot)}
+        ${pptoVarCells(fciTot,0,false)}
+        ${yoyCells(fciTot,0)}
+      </tr>`);
+    }
 
     const grpKey=dataId+'-'+sec;
     if(!(grpKey in grpState)) grpState[grpKey]=true;
@@ -817,7 +1207,7 @@ function buildPL(dataId, hasPpto, hasYoy){
 
     rows+=`<tr class="row-area" onclick="toggleGroup('${dataId}','${sec}')">
       <td class="tc ind1">
-        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${SEC_LABEL[sec]}
+        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${Ls(sec)}
       </td>
       ${mCellsArr(secM)}
       ${totCell(secT)}
@@ -829,7 +1219,7 @@ function buildPL(dataId, hasPpto, hasYoy){
 
   // Total Ingresos
   rows+=`<tr class="row-tot">
-    <td class="tc ind0">TOTAL INGRESOS</td>
+    <td class="tc ind0">${L('total_ing')}</td>
     ${mCellsArr(ing.monthly)}
     ${totCell(ing.total)}
     ${pptoVarCells(ing.total,ing.ppto,false)}
@@ -837,11 +1227,9 @@ function buildPL(dataId, hasPpto, hasYoy){
   </tr>`;
 
   // ══ GASTOS ══
-  // FCI account is income stored in expenses — flip its display sign
-  const FLIP_EXP=new Set(['4.2.1/05/11']);
-  rows += divRowData('▸ GASTOS OPERATIVOS', gas.monthly, gas.total, gas.ppto, gas.yoy, true);
+  rows += divRowData(L('row_gas'), gas.monthly, gas.total, gas.ppto, gas.yoy, true);
 
-  for(const sec of GAS_SECS){
+  for(const sec of gasSecs(dataId)){
     const codes=details[sec]||{};
     if(!Object.keys(codes).length) continue;
 
@@ -850,20 +1238,18 @@ function buildPL(dataId, hasPpto, hasYoy){
     const acRows=[];
 
     for(const [code,info] of Object.entries(codes)){
+      if(code===FCI_CODE) continue;  // reclassified to Otros Ingresos
       for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
       const tot=accTotal(info);
       const p=hasPpto?pptoCodes(code,yearKey):0;
       const y=hasYoy?yoyVal(code,sec):0;
       secT+=tot; secP+=p; secY+=y;
-      const flip=FLIP_EXP.has(code);
-      const dInfo=flip?{vals:info.vals?.map(v=>-v),vals_ars:info.vals_ars?.map(v=>-v)}:info;
-      const dTot=flip?-tot:tot;
       acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
         <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
-        ${mCells(dInfo)}
-        ${totCell(dTot)}
-        ${pptoVarCells(dTot,p,!flip)}
-        ${yoyCells(dTot,y)}
+        ${mCells(info)}
+        ${totCell(tot)}
+        ${pptoVarCells(tot,p,true)}
+        ${yoyCells(tot,y)}
       </tr>`);
     }
 
@@ -874,7 +1260,7 @@ function buildPL(dataId, hasPpto, hasYoy){
 
     rows+=`<tr class="row-area" onclick="toggleGroup('${dataId}','${sec}')">
       <td class="tc ind1">
-        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${SEC_LABEL[sec]}
+        <span class="grp-toggle" id="tog-${dataId}-${sec}">${secCol?'▶':'▼'}</span>${Ls(sec)}
       </td>
       ${mCellsArr(secM)}
       ${totCell(secT)}
@@ -885,7 +1271,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   }
 
   rows+=`<tr class="row-tot">
-    <td class="tc ind0">TOTAL GASTOS</td>
+    <td class="tc ind0">${L('total_gas')}</td>
     ${mCellsArr(gas.monthly)}
     ${totCell(gas.total)}
     ${pptoVarCells(gas.total,gas.ppto,true)}
@@ -896,7 +1282,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   const def=resTotal<0;
   const resMCells=msList.map(m=>{const v=resMonthly[m]||0;return `<td class="${v>=0?'npos':'nneg'} num-total">${fmt(v,true)}</td>`;}).join('');
   rows+=`<tr class="row-res${def?' deficit':''}">
-    <td class="tc ind0">RESULTADO NETO</td>
+    <td class="tc ind0">${L('resultado')}</td>
     ${resMCells}
     <td class="${resTotal>=0?'npos':'nneg'} num-total">${fmt(resTotal,false)}</td>
     ${hasPpto?`<td class="num-ppto">${fmt(resPpto,false)}</td><td class="${(resTotal-resPpto)>=0?'vpos':'vneg'}">${(resTotal-resPpto>=0?'+':'')+fmt(resTotal-resPpto,false)}</td>`:''}
@@ -905,7 +1291,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   const marM=msList.map(m=>{const i=ing.monthly[m],r=resMonthly[m];if(!i)return`<td class="muted">—</td>`;const p=r/i*100;return`<td class="${p>=0?'npos':'nneg'}">${p.toFixed(1)}%</td>`;}).join('');
   const pptMar=ing.ppto>0?((ing.ppto-gas.ppto)/ing.ppto*100):null;
   rows+=`<tr class="row-mar">
-    <td class="tc ind0">Margen operativo</td>
+    <td class="tc ind0">${L('margen')}</td>
     ${marM}
     <td class="${margin>=0?'npos':'nneg'}">${margin.toFixed(1)}%</td>
     ${hasPpto?`<td class="${pptMar!==null?(pptMar>=0?'npos':'nneg'):'muted'}">${pptMar!==null?pptMar.toFixed(1)+'%':'-'}</td><td></td>`:''}
@@ -963,7 +1349,7 @@ const _centerTextPlugin={
     ctx.save();
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.font='600 9px Inter,sans-serif'; ctx.fillStyle='#94a3b8';
-    ctx.fillText('TOTAL GASTOS',cx,cy-9);
+    ctx.fillText(L('total_gas'),cx,cy-9);
     ctx.font='bold 13px Inter,sans-serif'; ctx.fillStyle='#0f172a';
     ctx.fillText(fmt(tot,false),cx,cy+8);
     ctx.restore();
@@ -984,7 +1370,7 @@ function buildCharts(dataId){
   const yearKey=dataId.includes('2026')?'2026':'2025';
   const rates=DATA.rates?.[yearKey]||[];
   const isARS=curCur==='ars';
-  const msList=ms(), lbls=msList.map(i=>MONTHS[i]);
+  const msList=ms(), lbls=msList.map(i=>LANGS[curLang].months[i]);
   const det=d.details||{};
 
   // Build monthly arrays from details
@@ -1007,11 +1393,11 @@ function buildCharts(dataId){
   const cb=document.getElementById(dataId+'-bar')?.getContext('2d');
   if(cb){
     const ds=[];
-    if(hasR){ ds.push({label:'Ingresos Real',data:ingR,backgroundColor:'#2563eb',borderRadius:3});
-              ds.push({label:'Gastos Real',data:gasR,backgroundColor:'#dc2626',borderRadius:3}); }
+    if(hasR){ ds.push({label:L('chart_ing_real'),data:ingR,backgroundColor:'#2563eb',borderRadius:3});
+              ds.push({label:L('chart_gas_real'),data:gasR,backgroundColor:'#dc2626',borderRadius:3}); }
     if(ingP.some(v=>v>0)){
-      ds.push({label:'Ingresos Ppto',data:ingP,backgroundColor:hasR?'rgba(37,99,235,.2)':'#2563eb',borderRadius:3});
-      ds.push({label:'Gastos Ppto',data:gasP,backgroundColor:hasR?'rgba(220,38,38,.2)':'rgba(220,38,38,.7)',borderRadius:3});
+      ds.push({label:L('chart_ing_ppto'),data:ingP,backgroundColor:hasR?'rgba(37,99,235,.2)':'#2563eb',borderRadius:3});
+      ds.push({label:L('chart_gas_ppto'),data:gasP,backgroundColor:hasR?'rgba(220,38,38,.2)':'rgba(220,38,38,.7)',borderRadius:3});
     }
     charts[dataId+'-bar']=new Chart(cb,{type:'bar',data:{labels:lbls,datasets:ds},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'},tooltip:tOpts()},
@@ -1019,7 +1405,7 @@ function buildCharts(dataId){
   }
   const cd=document.getElementById(dataId+'-donut')?.getContext('2d');
   if(cd){
-    const arR=GAS_SECS.map(sec=>Object.values(det[sec]||{}).reduce((a,info)=>{
+    const arR=gasSecs(dataId).map(sec=>Object.values(det[sec]||{}).reduce((a,info)=>{
       const arr=isARS?info.vals_ars:info.vals;
       return a+msList.reduce((b,m)=>b+(arr?.[m]||0),0);
     },0));
@@ -1029,10 +1415,10 @@ function buildCharts(dataId){
       type:'doughnut',
       plugins:_cdl?[_cdl,_centerTextPlugin]:[_centerTextPlugin],
       data:{
-        labels:AREA_LABELS,
+        labels:areaLbls(dataId),
         datasets:[{
           data:arR,
-          backgroundColor:['#3b82f6','#22c55e','#06b6d4','#f97316','#ef4444','#8b5cf6'],
+          backgroundColor:areaCols(dataId),
           borderWidth:3,borderColor:'#fff',hoverOffset:8,hoverBorderWidth:3
         }]
       },
@@ -1081,9 +1467,21 @@ function buildCharts(dataId){
   if(cl){
     const resR=msList.map((_,i)=>ingR[i]-gasR[i]);
     const resP=msList.map((_,i)=>ingP[i]-gasP[i]);
+    // Ventas de Licencia Cloud: account 4.1.1/01/01
+    let licVals=new Array(12).fill(0);
+    for(const codes of Object.values(det)){
+      if(codes['4.1.1/01/01']){
+        const arr=isARS?codes['4.1.1/01/01'].vals_ars:codes['4.1.1/01/01'].vals;
+        if(arr) licVals=arr;
+        break;
+      }
+    }
+    const licData=msList.map(i=>licVals[i]||0);
     const ds2=[];
-    if(hasR) ds2.push({label:'Resultado Real',data:resR,borderColor:'#2563eb',borderWidth:2,tension:.4,pointRadius:3,fill:false});
-    if(resP.some(v=>v!==0)) ds2.push({label:'Resultado Ppto',data:resP,borderColor:'#0891b2',borderDash:hasR?[4,4]:[],borderWidth:2,tension:.4,pointRadius:3,fill:false});
+    if(hasR) ds2.push({label:L('chart_res_real'),data:resR,borderColor:'#2563eb',borderWidth:2,tension:.4,pointRadius:3,fill:false});
+    if(resP.some(v=>v!==0)) ds2.push({label:L('chart_res_ppto'),data:resP,borderColor:'#0891b2',borderDash:hasR?[4,4]:[],borderWidth:2,tension:.4,pointRadius:3,fill:false});
+    if(licData.some(v=>v!==0)) ds2.push({label:L('chart_lic'),data:licData,borderColor:'#16a34a',borderWidth:2,tension:.4,pointRadius:3,pointBackgroundColor:'#16a34a',fill:false});
+    if(hasR) ds2.push({label:L('chart_gas_op'),data:gasR,borderColor:'#dc2626',borderWidth:2,tension:.4,pointRadius:3,pointBackgroundColor:'#dc2626',fill:false});
     charts[dataId+'-line']=new Chart(cl,{type:'line',data:{labels:lbls,datasets:ds2},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'},tooltip:tOpts()},
         scales:{x:{grid:{display:false}},y:axO}}});
@@ -1098,14 +1496,424 @@ function setPLView(key,mode){
   document.querySelectorAll(`#${key}-view-btns .btn-view`).forEach(b=>b.classList.remove('active'));
   const btn=document.querySelector(`#${key}-view-btns .btn-view:${mode==='pl'?'first':'last'}-child`);
   if(btn) btn.classList.add('active');
-  if(mode==='charts') buildCharts(activeTab==='yr2025'?'arg2025':activeSub);
+  if(mode==='charts') buildCharts(activeTab==='yr2025'?activeSub25:activeSub);
+}
+
+// ── Consolidado Holding ───────────────────────────────────────────────────────
+const ENTITIES = {
+  AR:{name:'Ases Consulting SA',            flag:'ar', full:'Ases Consulting S.A.'},
+  MX:{name:'Data Quality Mexico SAPI de CV',flag:'mx', full:'Data Quality México SAPI de CV'},
+  US:{name:'Data Quality USA LLC',          flag:'us', full:'Data Quality USA LLC'},
+};
+
+function _consCountryData(key){
+  const d=DATA[key];
+  if(!d||!d.details) return {ing:new Array(12).fill(0),gas:new Array(12).fill(0)};
+  const details=d.details;
+  const FCI='4.2.1/05/11';
+  const gsecs=key.startsWith('mx')?MX_GAS_SECS:key.startsWith('eeuu')?EEUU_GAS_SECS:GAS_SECS;
+  function arrUSD(secs,excl=new Set()){
+    const a=new Array(12).fill(0);
+    for(const sec of secs)
+      for(const [code,info] of Object.entries(details[sec]||{}))
+        if(!excl.has(code))
+          for(let m=0;m<12;m++) a[m]+=(info.vals?.[m]||0);
+    return a;
+  }
+  let fciInfo=null;
+  for(const codes of Object.values(details)){ if(codes[FCI]){fciInfo=codes[FCI];break;} }
+  const ing=arrUSD(INC_SECS);
+  if(fciInfo) for(let m=0;m<12;m++) ing[m]-=(fciInfo.vals?.[m]||0);
+  const gas=arrUSD(gsecs, fciInfo?new Set([FCI]):new Set());
+  return {ing,gas};
+}
+
+function buildConsolidado(yr){
+  // yr = '25' or '26'
+  const year='20'+yr;
+  const countries=['AR','MX','US'];
+  const keys={AR:'arg'+year, MX:'mx'+year, US:'eeuu'+year};
+  const mo=LANGS[curLang].months;
+  const moL=LANGS[curLang].months_long;
+  const msList=ms();
+
+  const cdata={};
+  for(const c of countries) cdata[c]=_consCountryData(keys[c]);
+
+  const addArr=(a,b)=>a.map((v,i)=>v+(b[i]||0));
+  const ingTotalArr=countries.reduce((acc,c)=>addArr(acc,cdata[c].ing),new Array(12).fill(0));
+  const gasTotalArr=countries.reduce((acc,c)=>addArr(acc,cdata[c].gas),new Array(12).fill(0));
+  const resTotalArr=ingTotalArr.map((v,m)=>v-gasTotalArr[m]);
+
+  const sp=arr=>msList.reduce((a,m)=>a+(arr[m]||0),0);
+  const ingTot=sp(ingTotalArr), gasTot=sp(gasTotalArr);
+  const resTot=ingTot-gasTot;
+  const margin=ingTot>0?(resTot/ingTot*100):0;
+
+  const fU=v=>{const a=Math.abs(v),s=v<0?'-':'';return s+'USD '+Math.round(a).toLocaleString('es-AR');};
+  const fUC=v=>{if(!v)return '—';const a=Math.abs(v),s=v<0?'-':'';const n=a>=1e6?(a/1e6).toFixed(1)+'M':a>=1000?(a/1000).toFixed(0)+'K':Math.round(a).toString();return s+'$'+n;};
+  const pctOf=(v,t)=>t?((v/t*100).toFixed(1)+'%'):'—';
+  const kpiCol=v=>v>=0?'#16a34a':'#dc2626';
+
+  const thC=msList.map(m=>`<th>${mo[m]}</th>`).join('');
+  const numR=(arr,cls='')=>msList.map(m=>{const v=arr[m]||0;return `<td class="${cls}${v<0?' cons-neg':''}">${fUC(v)}</td>`;}).join('');
+  const totC=(v,cls='')=>`<td class="cons-tot ${cls}${v<0?' cons-neg':''}">${fU(v)}</td>`;
+  const pctR=(num,den)=>msList.map(m=>{const n=num[m]||0,d=den[m]||0;return `<td class="cons-pct">${d?(n/d*100).toFixed(1)+'%':'—'}</td>`;}).join('');
+
+  let rows='';
+  // INGRESOS
+  rows+=`<tr class="cons-hdr cons-hdr-ing"><td colspan="2">TOTAL INGRESOS</td>${numR(ingTotalArr,'cons-b')}${totC(ingTot,'cons-b')}</tr>`;
+  for(const c of countries){
+    const arr=cdata[c].ing,t=sp(arr);
+    rows+=`<tr class="cons-sub"><td class="cons-flag"><img src="https://flagcdn.com/w20/${ENTITIES[c].flag}.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">${ENTITIES[c].name}</td><td class="cons-pct">${pctOf(t,ingTot)}</td>${numR(arr)}${totC(t)}</tr>`;
+  }
+  // GASTOS
+  rows+=`<tr class="cons-sep"><td colspan="${2+msList.length+1}"></td></tr>`;
+  rows+=`<tr class="cons-hdr cons-hdr-gas"><td colspan="2">TOTAL GASTOS OPERATIVOS</td>${numR(gasTotalArr,'cons-b')}${totC(gasTot,'cons-b')}</tr>`;
+  for(const c of countries){
+    const arr=cdata[c].gas,t=sp(arr);
+    rows+=`<tr class="cons-sub"><td class="cons-flag"><img src="https://flagcdn.com/w20/${ENTITIES[c].flag}.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">${ENTITIES[c].name}</td><td class="cons-pct">${pctOf(t,gasTot)}</td>${numR(arr)}${totC(t)}</tr>`;
+  }
+  // RESULTADO
+  rows+=`<tr class="cons-sep"><td colspan="${2+msList.length+1}"></td></tr>`;
+  rows+=`<tr class="cons-hdr cons-hdr-res${resTot<0?' cons-neg':''}"><td colspan="2">RESULTADO NETO</td>${numR(resTotalArr,'cons-b cons-res')}${totC(resTot,'cons-res')}</tr>`;
+  for(const c of countries){
+    const r=cdata[c].ing.map((v,m)=>v-(cdata[c].gas[m]||0)),t=sp(r);
+    rows+=`<tr class="cons-sub"><td class="cons-flag"><img src="https://flagcdn.com/w20/${ENTITIES[c].flag}.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">${ENTITIES[c].name}</td><td class="cons-pct${t<0?' cons-neg':''}">${t>0?'+':''} ${fU(t)}</td>${numR(r,'cons-res')}${totC(t,'cons-res')}</tr>`;
+  }
+  rows+=`<tr class="cons-margin"><td colspan="2" style="font-style:italic;color:#475569;padding-left:22px!important;font-size:12px">Margen operativo</td>${pctR(resTotalArr,ingTotalArr)}<td class="cons-tot cons-pct">${margin.toFixed(1)}%</td></tr>`;
+
+  const periodFrom=moL[fState.from], periodTo=moL[fState.to];
+  const periodLabel=fState.from===0&&fState.to===11?'Año completo':`${periodFrom} – ${periodTo}`;
+
+  const container=document.getElementById('tab-consolidado'+yr);
+  if(!container) return;
+  container.innerHTML=`<div>
+    <div style="display:flex;gap:10px;padding:12px 16px;background:#f8fafc;border-bottom:1px solid #e5e7eb;flex-wrap:wrap">
+      <div class="cons-kpi cons-kpi-ing"><div class="cons-kpi-lbl">Total Ingresos</div><div class="cons-kpi-val">${fU(ingTot)}</div><div class="cons-kpi-sub">${periodLabel} ${year}</div></div>
+      <div class="cons-kpi cons-kpi-gas"><div class="cons-kpi-lbl">Total Gastos</div><div class="cons-kpi-val">${fU(gasTot)}</div><div class="cons-kpi-sub">${periodLabel} ${year}</div></div>
+      <div class="cons-kpi"><div class="cons-kpi-lbl">Resultado Neto</div><div class="cons-kpi-val" style="color:${kpiCol(resTot)}">${fU(resTot)}</div><div class="cons-kpi-sub">${periodLabel} ${year}</div></div>
+      <div class="cons-kpi"><div class="cons-kpi-lbl">Margen Operativo</div><div class="cons-kpi-val" style="color:${kpiCol(margin)}">${margin.toFixed(1)}%</div><div class="cons-kpi-sub">Resultado / Ingresos</div></div>
+      <div class="cons-kpi" style="flex:0.35"><div class="cons-kpi-lbl">Moneda</div><div class="cons-kpi-val" style="color:#2563eb;font-size:22px">USD</div><div class="cons-kpi-sub">Dólares</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#fff">
+      <span style="font-size:15px;font-weight:700;color:#1e293b">🏢 Merlin Data Quality Holding — Consolidado ${year}</span>
+      <button onclick="exportPDFConsolidado('${yr}')" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF Holding</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="cons-table">
+        <thead><tr><th style="text-align:left;min-width:230px">Entidad</th><th style="text-align:center;min-width:60px">% Total</th>${thC}<th style="text-align:right;min-width:120px">Total</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function exportPDFConsolidado(yr){
+  const year='20'+yr;
+  const countries=['AR','MX','US'];
+  const keys={AR:'arg'+year, MX:'mx'+year, US:'eeuu'+year};
+  const mo=LANGS[curLang].months;
+  const moL=LANGS[curLang].months_long;
+  const msList=ms();
+
+  const cdata={};
+  for(const c of countries) cdata[c]=_consCountryData(keys[c]);
+
+  const addArr=(a,b)=>a.map((v,i)=>v+(b[i]||0));
+  const ingTotalArr=countries.reduce((acc,c)=>addArr(acc,cdata[c].ing),new Array(12).fill(0));
+  const gasTotalArr=countries.reduce((acc,c)=>addArr(acc,cdata[c].gas),new Array(12).fill(0));
+  const resTotalArr=ingTotalArr.map((v,m)=>v-gasTotalArr[m]);
+
+  const sp=arr=>msList.reduce((a,m)=>a+(arr[m]||0),0);
+  const ingTot=sp(ingTotalArr), gasTot=sp(gasTotalArr);
+  const resTot=ingTot-gasTot;
+  const margin=ingTot>0?(resTot/ingTot*100):0;
+
+  const fU=v=>{const a=Math.abs(v),s=v<0?'-':'';return s+'USD '+Math.round(a).toLocaleString('es-AR');};
+  const fUC=v=>{if(!v)return '—';const a=Math.abs(v),s=v<0?'-':'';const n=a>=1e6?(a/1e6).toFixed(1)+'M':a>=1000?(a/1000).toFixed(0)+'K':Math.round(a).toString();return s+'$'+n;};
+  const pctOf=(v,t)=>t?((v/t*100).toFixed(1)+'%'):'—';
+  const today=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+  const periodFrom=moL[fState.from], periodTo=moL[fState.to];
+  const periodLabel=fState.from===0&&fState.to===11?'Año completo':`${periodFrom} – ${periodTo}`;
+  const kpiCol=v=>v>=0?'#16a34a':'#dc2626';
+
+  const thC=msList.map(m=>`<th>${mo[m]}</th>`).join('');
+  const numR=(arr,cls='')=>msList.map(m=>{const v=arr[m]||0;return `<td class="${cls}${v<0?' neg':''}">${fUC(v)}</td>`;}).join('');
+  const totC=(v,cls='')=>`<td class="tot ${cls}${v<0?' neg':''}">${fU(v)}</td>`;
+  const pctR=(num,den)=>msList.map(m=>{const n=num[m]||0,d=den[m]||0;return `<td class="pct">${d?(n/d*100).toFixed(1)+'%':'—'}</td>`;}).join('');
+
+  let rows='';
+  rows+=`<tr class="hdr-ing"><td colspan="2">TOTAL INGRESOS</td>${numR(ingTotalArr,'b')}${totC(ingTot,'b')}</tr>`;
+  for(const c of countries){
+    const arr=cdata[c].ing,t=sp(arr);
+    rows+=`<tr class="sub"><td class="ind">${ENTITIES[c].full}</td><td class="pct">${pctOf(t,ingTot)}</td>${numR(arr)}${totC(t)}</tr>`;
+  }
+  rows+=`<tr class="sep"><td colspan="${2+msList.length+1}"></td></tr>`;
+  rows+=`<tr class="hdr-gas"><td colspan="2">TOTAL GASTOS OPERATIVOS</td>${numR(gasTotalArr,'b')}${totC(gasTot,'b')}</tr>`;
+  for(const c of countries){
+    const arr=cdata[c].gas,t=sp(arr);
+    rows+=`<tr class="sub"><td class="ind">${ENTITIES[c].full}</td><td class="pct">${pctOf(t,gasTot)}</td>${numR(arr)}${totC(t)}</tr>`;
+  }
+  rows+=`<tr class="sep"><td colspan="${2+msList.length+1}"></td></tr>`;
+  rows+=`<tr class="hdr-res${resTot<0?' neg':''}"><td colspan="2">RESULTADO NETO</td>${numR(resTotalArr,'b res')}${totC(resTot,'b res')}</tr>`;
+  for(const c of countries){
+    const r=cdata[c].ing.map((v,m)=>v-(cdata[c].gas[m]||0)),t=sp(r);
+    rows+=`<tr class="sub"><td class="ind">${ENTITIES[c].full}</td><td class="pct${t<0?' neg':''}">${fU(t)}</td>${numR(r,'res')}${totC(t,'res')}</tr>`;
+  }
+  rows+=`<tr class="margin"><td colspan="2" style="font-style:italic;color:#475569;padding-left:22px">Margen operativo</td>${pctR(resTotalArr,ingTotalArr)}<td class="tot pct">${margin.toFixed(1)}%</td></tr>`;
+
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Merlin Data Quality Holding — Consolidado ${year}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4 landscape;margin:1.5cm 1.8cm}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:9pt;color:#111827;background:#fff}
+.hdr{background:linear-gradient(135deg,#064e3b,#065f46,#047857);color:#fff;padding:20px 26px 16px;margin-bottom:16px;border-radius:4px;display:flex;justify-content:space-between;align-items:flex-start}
+.hdr h1{font-size:16pt;font-weight:800;margin-bottom:3px}.hdr .sub{font-size:9.5pt;opacity:.85}
+.hdr .meta{font-size:8pt;opacity:.7;margin-top:7px}.hdr .brand{text-align:right;font-size:8pt;opacity:.75}
+.hdr .brand strong{font-size:12pt;font-weight:800;display:block}
+.entities{margin-bottom:14px;display:flex;gap:8px}
+.entity{flex:1;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 12px;background:#f8fafc}
+.entity .elbl{font-size:7pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.entity .eval{font-size:9pt;font-weight:700;color:#1e293b}
+.entity .esub{font-size:7pt;color:#94a3b8}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.kpi{border:1.5px solid #e2e8f0;border-radius:7px;padding:9px 12px;background:#f8fafc}
+.kpi .lbl{font-size:7pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.kpi .val{font-size:13pt;font-weight:800}.kpi .sub{font-size:7pt;color:#94a3b8;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:8pt}
+thead th{background:#064e3b;color:#fff;padding:6px 8px;text-align:right;font-weight:700;font-size:7.5pt;white-space:nowrap}
+thead th:first-child{text-align:left;width:180px}
+tbody tr td{padding:4px 8px;text-align:right;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+tbody tr td:first-child{text-align:left;font-weight:500}
+.hdr-ing td{background:#dbeafe;font-weight:800;font-size:8.5pt;color:#1e3a8a;border-top:2px solid #2563eb}
+.hdr-gas td{background:#fee2e2;font-weight:800;font-size:8.5pt;color:#991b1b;border-top:2px solid #dc2626}
+.hdr-res td{background:#f0fdf4;font-weight:800;font-size:8.5pt;color:#166534;border-top:2.5px solid #16a34a}
+.hdr-res.neg td{background:#fef2f2;color:#991b1b;border-top-color:#dc2626}
+.sub td{background:#f8fafc;font-size:7.5pt}.ind{padding-left:18px!important}
+.b{font-weight:700}.neg{color:#dc2626}.res{font-weight:700}
+.tot{font-weight:700;background:#f1f5f9!important;border-left:1px solid #cbd5e1}
+.pct{font-style:italic;color:#64748b}.sep td{height:4px;background:#fff;border:none}
+.margin td{background:#f8fafc;font-size:7.5pt;font-style:italic;color:#475569}
+.footer{margin-top:12px;font-size:7pt;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:5px;display:flex;justify-content:space-between}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hdr{-webkit-print-color-adjust:exact}}
+</style></head><body>
+<div class="hdr">
+  <div>
+    <div class="sub">Estado de Resultados Consolidado — ${periodLabel} ${year}</div>
+    <h1>Merlin Data Quality Holding</h1>
+    <div class="meta">Moneda: USD (dólares estadounidenses) &nbsp;|&nbsp; Todas las cifras en dólares</div>
+  </div>
+  <div class="brand"><strong>Merlin</strong>Data Quality</div>
+</div>
+<div class="entities">
+  <div class="entity"><div class="elbl">🇦🇷 Argentina</div><div class="eval">Ases Consulting S.A.</div><div class="esub">Buenos Aires, Argentina</div></div>
+  <div class="entity"><div class="elbl">🇲🇽 México</div><div class="eval">Data Quality México SAPI de CV</div><div class="esub">México</div></div>
+  <div class="entity"><div class="elbl">🇺🇸 Estados Unidos</div><div class="eval">Data Quality USA LLC</div><div class="esub">United States</div></div>
+</div>
+<div class="kpi-row">
+  <div class="kpi"><div class="lbl">Total Ingresos</div><div class="val" style="color:#1d4ed8">${fU(ingTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
+  <div class="kpi"><div class="lbl">Total Gastos</div><div class="val" style="color:#dc2626">${fU(gasTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
+  <div class="kpi"><div class="lbl">Resultado Neto</div><div class="val" style="color:${kpiCol(resTot)}">${fU(resTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
+  <div class="kpi"><div class="lbl">Margen Operativo</div><div class="val" style="color:${kpiCol(margin)}">${margin.toFixed(1)}%</div><div class="sub">Resultado / Ingresos</div></div>
+</div>
+<table>
+  <thead><tr><th>Entidad</th><th style="text-align:center">% Total</th>${thC}<th>Total</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+<div class="footer">
+  <span>Merlin Data Quality Holding — Documento confidencial para uso exclusivo de directivos</span>
+  <span>Generado el ${today}</span>
+</div>
+</body></html>`;
+
+  const w=window.open('','_blank','width=1100,height=780');
+  if(w){ w.document.write(html); w.document.close(); setTimeout(()=>w.print(),400); }
+  else alert('Habilitá las ventanas emergentes en el navegador para generar el PDF.');
+}
+
+// ── PDF Export ────────────────────────────────────────────────────────────────
+function exportPDF(key){
+  const d=DATA[key];
+  if(!d||!d.details){ alert('Sin datos cargados para este período.'); return; }
+
+  const yearKey = key.includes('2026')?'2026':'2025';
+  const details = d.details||{};
+  const msList  = ms();
+  const mo      = LANGS[curLang].months;
+  const moLong  = LANGS[curLang].months_long;
+  const FCI_CODE='4.2.1/05/11';
+
+  // Helpers
+  const sum = arr => msList.reduce((a,m)=>a+(arr[m]||0),0);
+  const pctStr = (v,base) => (base&&Math.abs(base)>1) ? ((v/base*100).toFixed(1)+'%') : '-';
+  const fN = v => {
+    const a=Math.abs(v), s=v<0?'-':'';
+    return curCur==='ars' ? s+'$ '+Math.round(a).toLocaleString('es-AR')
+                          : s+'USD '+Math.round(a).toLocaleString('es-AR');
+  };
+  const fC = v => {
+    if(v===0) return '—';
+    const a=Math.abs(v), s=v<0?'-':'';
+    const n = a>=1000000 ? (a/1000000).toFixed(1)+'M' : a>=1000 ? (a/1000).toFixed(0)+'K' : Math.round(a).toString();
+    return curCur==='ars' ? s+'$'+n : s+'$'+n;
+  };
+
+  // Section monthly arrays
+  function secArr(secs, excl=new Set()){
+    const arr=new Array(12).fill(0);
+    for(const sec of secs)
+      for(const [code,info] of Object.entries(details[sec]||{}))
+        if(!excl.has(code))
+          for(let m=0;m<12;m++) arr[m]+=(curCur==='ars'?(info.vals_ars?.[m]||0):(info.vals?.[m]||0));
+    return arr;
+  }
+
+  let fciInfo=null;
+  for(const codes of Object.values(details)){ if(codes[FCI_CODE]){fciInfo=codes[FCI_CODE];break;} }
+
+  const ingArr = secArr(INC_SECS);
+  if(fciInfo) for(let m=0;m<12;m++) ingArr[m]-=(curCur==='ars'?(fciInfo.vals_ars?.[m]||0):(fciInfo.vals?.[m]||0));
+  const gasArr = secArr(gasSecs(key), new Set([FCI_CODE]));
+  const resArr = ingArr.map((v,m)=>v-gasArr[m]);
+  const ingTot=sum(ingArr), gasTot=sum(gasArr), resTot=sum(resArr);
+  const margin=ingTot>0?(resTot/ingTot*100):0;
+
+  // Per-section arrays
+  const gasSecArrs={};
+  for(const sec of gasSecs(key)){
+    gasSecArrs[sec]=secArr([sec], new Set([FCI_CODE]));
+  }
+  const ingSecArrs={};
+  for(const sec of INC_SECS){
+    ingSecArrs[sec]=secArr([sec]);
+  }
+  if(fciInfo && ingSecArrs['00_2'])
+    for(let m=0;m<12;m++) ingSecArrs['00_2'][m]-=(curCur==='ars'?(fciInfo.vals_ars?.[m]||0):(fciInfo.vals?.[m]||0));
+
+  // Labels
+  const tabTitles={arg2025:'Argentina — Estado de Resultados 2025',arg2026:'Argentina — Estado de Resultados 2026',
+    mx2025:'México — Estado de Resultados 2025',mx2026:'México — Estado de Resultados 2026',
+    eeuu2025:'EEUU — Estado de Resultados 2025',eeuu2026:'EEUU — Estado de Resultados 2026'};
+  const flagMap={arg:'🇦🇷',mx:'🇲🇽',eeuu:'🇺🇸'};
+  const countryKey=key.replace(/\d/g,'').replace(/20/g,'');
+  const flag=Object.entries(flagMap).find(([k])=>key.startsWith(k))?.[1]||'';
+  const periodFrom=moLong[fState.from], periodTo=moLong[fState.to];
+  const periodLabel=fState.from===0&&fState.to===11?'Año completo':`${periodFrom} – ${periodTo}`;
+  const curLabel=curCur==='ars'?'ARS':'USD';
+  const today=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'long',year:'numeric'});
+
+  // Table row helpers
+  const thCells=msList.map(m=>`<th>${mo[m]}</th>`).join('');
+  const numCells=(arr,cls='')=>msList.map(m=>{const v=arr[m]||0;return `<td class="${cls}${v<0?' neg':''}">${fC(v)}</td>`;}).join('');
+  const totCell=(v,cls='')=>`<td class="tot${v<0?' neg':''} ${cls}">${fN(v)}</td>`;
+  const pctCells=(numArr,denArr)=>msList.map(m=>{
+    const n=numArr[m]||0,den=denArr[m]||0;
+    const p=den?((n/den)*100):null;
+    return `<td class="pct">${p!==null?(p.toFixed(1)+'%'):'—'}</td>`;
+  }).join('');
+
+  // Rows HTML
+  let rows='';
+  // ── INGRESOS ──
+  rows+=`<tr class="sec-head"><td>TOTAL INGRESOS</td>${numCells(ingArr,'bold')}${totCell(ingTot,'bold')}</tr>`;
+  for(const sec of INC_SECS){
+    const arr=ingSecArrs[sec];
+    const t=sum(arr);
+    if(!t&&msList.every(m=>!(arr[m]||0))) continue;
+    rows+=`<tr class="sub-sec"><td class="ind">↳ ${L('sec_'+sec)}</td>${numCells(arr)}${totCell(t)}</tr>`;
+  }
+  // ── GASTOS ──
+  rows+=`<tr class="sec-sep"><td colspan="${2+msList.length}"></td></tr>`;
+  rows+=`<tr class="sec-head gas"><td>TOTAL GASTOS OPERATIVOS</td>${numCells(gasArr,'bold')}${totCell(gasTot,'bold')}</tr>`;
+  for(const sec of gasSecs(key)){
+    const arr=gasSecArrs[sec];
+    const t=sum(arr);
+    if(!t&&msList.every(m=>!(arr[m]||0))) continue;
+    rows+=`<tr class="sub-sec"><td class="ind">↳ ${L('sec_'+sec)}</td>${numCells(arr)}${totCell(t)}</tr>`;
+  }
+  // ── RESULTADO ──
+  rows+=`<tr class="sec-sep"><td colspan="${2+msList.length}"></td></tr>`;
+  rows+=`<tr class="res-row${resTot<0?' neg':''}"><td>RESULTADO NETO</td>${numCells(resArr,'res')}${totCell(resTot,'res')}</tr>`;
+  rows+=`<tr class="margin-row"><td class="ind">Margen operativo</td>${pctCells(resArr,ingArr)}<td class="pct tot">${margin.toFixed(1)}%</td></tr>`;
+
+  const kpiColor=(v,inv=false)=>v===0?'#475569':((v>0)!==inv)?'#16a34a':'#dc2626';
+  const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>Reporte P&L — ${tabTitles[key]||key}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4 landscape;margin:1.5cm 1.8cm}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:9pt;color:#111827;background:#fff}
+.cover-header{background:linear-gradient(135deg,#1e3a8a,#2563eb,#4f86f7);color:#fff;padding:22px 28px 18px;margin-bottom:20px;border-radius:4px;display:flex;justify-content:space-between;align-items:flex-start}
+.cover-header h1{font-size:17pt;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
+.cover-header .sub{font-size:10pt;opacity:.85;font-weight:500}
+.cover-header .meta{font-size:8pt;opacity:.7;margin-top:8px}
+.brand{font-size:9pt;opacity:.75;text-align:right}
+.brand strong{font-size:12pt;font-weight:800;display:block;letter-spacing:.3px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.kpi{border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 14px;background:#f8fafc}
+.kpi .lbl{font-size:7.5pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.kpi .val{font-size:14pt;font-weight:800}
+.kpi .sub{font-size:7.5pt;color:#94a3b8;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:8pt}
+thead th{background:#1e3a8a;color:#fff;padding:6px 8px;text-align:right;font-weight:700;font-size:7.5pt;white-space:nowrap}
+thead th:first-child{text-align:left;width:200px}
+tbody tr td{padding:4px 8px;text-align:right;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+tbody tr td:first-child{text-align:left;font-weight:500}
+.sec-head td{background:#dbeafe;font-weight:800;font-size:8.5pt;color:#1e3a8a;border-top:2px solid #2563eb;border-bottom:1px solid #93c5fd}
+.sec-head.gas td{background:#fee2e2;color:#991b1b;border-top:2px solid #dc2626;border-bottom:1px solid #fca5a5}
+.sub-sec td{background:#f8fafc;font-size:7.5pt;color:#374151}
+.ind{padding-left:20px!important}
+.bold{font-weight:700}
+.neg{color:#dc2626}
+.tot{font-weight:700;background:#f1f5f9!important;border-left:1px solid #cbd5e1}
+.res-row td{background:#f0fdf4;font-weight:800;font-size:9pt;color:#166534;border-top:2.5px solid #16a34a}
+.res-row.neg td{background:#fef2f2;color:#991b1b;border-top:2.5px solid #dc2626}
+.res-row .neg{color:inherit}
+.margin-row td{background:#f8fafc;font-style:italic;font-size:7.5pt;color:#475569}
+.pct{font-style:italic;color:#64748b}
+.sec-sep td{height:4px;background:#fff;border:none}
+.footer{margin-top:14px;font-size:7pt;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:6px;display:flex;justify-content:space-between}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cover-header{-webkit-print-color-adjust:exact}}
+</style></head><body>
+<div class="cover-header">
+  <div>
+    <div class="sub">${flag} ${tabTitles[key]||key}</div>
+    <h1>Estado de Resultados</h1>
+    <div class="meta">Período: ${periodLabel} &nbsp;|&nbsp; Moneda: ${curLabel} &nbsp;|&nbsp; Valores en ${curCur==='ars'?'pesos argentinos':'dólares estadounidenses'}</div>
+  </div>
+  <div class="brand"><strong>Merlin</strong>Data Quality</div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="lbl">Total Ingresos</div><div class="val" style="color:#1d4ed8">${fN(ingTot)}</div><div class="sub">${periodLabel}</div></div>
+  <div class="kpi"><div class="lbl">Total Gastos</div><div class="val" style="color:#dc2626">${fN(gasTot)}</div><div class="sub">${periodLabel}</div></div>
+  <div class="kpi"><div class="lbl">Resultado Neto</div><div class="val" style="color:${kpiColor(resTot)}">${fN(resTot)}</div><div class="sub">${periodLabel}</div></div>
+  <div class="kpi"><div class="lbl">Margen Operativo</div><div class="val" style="color:${kpiColor(margin)}">${margin.toFixed(1)}%</div><div class="sub">Resultado / Ingresos</div></div>
+</div>
+
+<table>
+  <thead><tr><th>Concepto</th>${thCells}<th>Total</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+
+<div class="footer">
+  <span>Merlin Data Quality — Información confidencial para uso interno</span>
+  <span>Generado el ${today}</span>
+</div>
+</body></html>`;
+
+  const w=window.open('','_blank','width=1100,height=780');
+  if(w){ w.document.write(html); w.document.close(); setTimeout(()=>w.print(),400); }
+  else alert('Habilitá las ventanas emergentes en el navegador para generar el PDF.');
 }
 
 // ── Indicator grids ───────────────────────────────────────────────────────────
 function buildIndicadores(){
   const tc  = DATA.rates || {};
   const ipc = DATA.ipc   || {};
-  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const MONTHS_ES = LANGS[curLang].months_long;
 
   // ── TC table ──
   const fmtTC = v => v > 0 ? '$ '+v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
@@ -1183,23 +1991,33 @@ function goTab(id){
   const p=document.getElementById('tab-'+id); if(p) p.style.display='';
   ['yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===id));
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
-  document.querySelector(`[data-tab="${id}"]`)?.classList.add('active');
-  const s26=id==='yr2026';
-  document.getElementById('sub-btns').style.display=s26?'':'none';
-  document.getElementById('sub-div').style.display =s26?'':'none';
-  if(id==='yr2025')      buildPL('arg2025',false,false);
-  else if(id==='yr2026') goSub(activeSub);
+  const s25=id==='yr2025', s26=id==='yr2026';
+  if(s25)                  goSub25(activeSub25||'arg2025');
+  else if(s26)             goSub(activeSub);
   else if(id==='indicadores') buildIndicadores();
+  else if(id==='consolidado25'||id==='consolidado26'){
+    document.getElementById('cb-ars').style.display='none';
+    document.querySelector('[data-tab="'+id+'"]')?.classList.add('active');
+    buildConsolidado(id.slice(-2));
+  }
 }
 function goSub(subId){
   activeSub=subId;
-  document.querySelectorAll('[id^="sub-"]').forEach(p=>p.style.display='none');
+  document.getElementById('cb-ars').style.display=subId.startsWith('eeuu')?'none':'';
+  document.querySelectorAll('.yr-sub').forEach(p=>p.style.display='none');
   const p=document.getElementById('sub-'+subId); if(p) p.style.display='';
-  document.querySelectorAll('#sub-btns .btn-f').forEach(b=>b.classList.remove('active'));
-  document.querySelector(`#sub-btns [data-sub="${subId}"]`)?.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
   document.querySelector(`[data-tab="yr2026-${subId.replace('2026','')}"]`)?.classList.add('active');
   buildPL(subId, subId==='arg2026', subId==='arg2026');
+}
+function goSub25(subId){
+  activeSub25=subId;
+  document.getElementById('cb-ars').style.display=subId.startsWith('eeuu')?'none':'';
+  document.querySelectorAll('.yr-sub').forEach(p=>p.style.display='none');
+  const p=document.getElementById('sub-'+subId); if(p) p.style.display='';
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector(`[data-tab="yr2025-${subId.replace('2025','')}"]`)?.classList.add('active');
+  buildPL(subId, false, false);
 }
 
 // ── Drilldown toggle ─────────────────────────────────────────────────────────
@@ -1229,7 +2047,11 @@ function applyFilter(){
   render();
 }
 function render(){
-  if(activeTab==='yr2025') buildPL('arg2025',false,false);
+  if(activeTab==='yr2025'){
+    document.getElementById('cb-ars').style.display=activeSub25.startsWith('eeuu')?'none':'';
+    buildPL(activeSub25,false,false);
+  } else if(activeTab==='consolidado25') buildConsolidado('25');
+  else if(activeTab==='consolidado26')   buildConsolidado('26');
   else goSub(activeSub);
 }
 
@@ -1246,11 +2068,25 @@ async function loadData(){
   }
 }
 async function refreshData(){
+  const btn=document.querySelector('.btn-refresh');
   const b=document.getElementById('btn-ref');
-  b.textContent='Actualizando...';
-  try{ await fetch('/refresh'); await loadData(); b.textContent='✔ Listo'; }
-  catch{ b.textContent='✖ Error'; }
-  setTimeout(()=>b.textContent='↻ Actualizar',2000);
+  btn.classList.remove('ok');
+  b.textContent=L('btn_refreshing');
+  let ok=false;
+  try{
+    const r=await fetch('/refresh');
+    if(!r.ok){
+      const txt=await r.text();
+      console.error('Refresh error '+r.status+':',txt);
+      alert('Error al actualizar datos:\n'+txt);
+    } else {
+      await loadData();
+      ok=true;
+    }
+  }catch(e){ console.error(e); alert('Error de conexión: '+e.message); }
+  b.textContent=ok?L('btn_done'):L('btn_error');
+  if(ok) btn.classList.add('ok');
+  setTimeout(()=>{ b.textContent=L('btn_refresh'); btn.classList.remove('ok'); },3000);
 }
 
 window.addEventListener('DOMContentLoaded',loadData);
@@ -1444,14 +2280,38 @@ async function showTxns(code, name, yearKey){
     document.getElementById('txns-tabs').innerHTML=months.map(mi=>
       `<button class="txn-tab" data-mi="${mi}" onclick="renderTxnMonth(${mi})"
         style="background:none;border:none;border-bottom:2px solid transparent;padding:9px 16px;font-size:12.5px;font-weight:500;color:#6b7280;cursor:pointer;white-space:nowrap;transition:all .12s;border-radius:0"
-      >${MONTHS[mi]}</button>`
+      >${LANGS[curLang].months[mi]}</button>`
     ).join('');
     renderTxnMonth(months[0]);
+    // Annual total bar
+    const isSal=_txnsCache.is_salary;
+    let annTot=0, annCnt=0;
+    months.forEach(mi=>{
+      const ents=_txnsCache.data[String(mi)]||[];
+      ents.forEach(e=>{annTot+=isSal?e.total:e.amount;});
+      annCnt+=ents.length;
+    });
+    const bar=document.getElementById('txns-annual-bar');
+    const valEl=document.getElementById('txns-annual-val');
+    const cntEl=document.getElementById('txns-annual-cnt');
+    if(bar){
+      bar.style.display='flex';
+      if(valEl) valEl.textContent=_fmtTxn(annTot);
+      if(cntEl) cntEl.textContent=annCnt+' movimientos';
+    }
   }catch(err){
     document.getElementById('txns-body').innerHTML=`<div style="color:#dc2626;padding:20px">Error: ${err.message}</div>`;
   }
 }
-function closeTxns(){document.getElementById('txns-modal').style.display='none';}
+function closeTxns(){
+  document.getElementById('txns-modal').style.display='none';
+  const bar=document.getElementById('txns-annual-bar');
+  if(bar) bar.style.display='none';
+  const valEl=document.getElementById('txns-annual-val');
+  const cntEl=document.getElementById('txns-annual-cnt');
+  if(valEl) valEl.textContent='';
+  if(cntEl) cntEl.textContent='';
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTxns();});
 
 // ── Audit filter ───────────────────────────────────────────────────────────────
@@ -1459,14 +2319,14 @@ const _auditSel=new Set();
 
 function buildAuditList(q){
   q=(typeof q==='string'?q:(document.getElementById('audit-search')?.value||'')).trim().toLowerCase();
-  const dataId=activeTab==='yr2025'?'arg2025':activeSub;
+  const dataId=activeTab==='yr2025'?activeSub25:activeSub;
   const d=DATA[dataId];
   const container=document.getElementById('audit-list');
   if(!container) return;
   if(!d){container.innerHTML='<div class="audit-empty">Cargando datos...</div>';return;}
   const details=d.details||{};
   const all=[];
-  for(const sec of [...INC_SECS,...GAS_SECS]){
+  for(const sec of [...INC_SECS,...gasSecs(dataId)]){
     for(const [code,info] of Object.entries(details[sec]||{})){
       if(!q||code.toLowerCase().includes(q)||info.name.toLowerCase().includes(q))
         all.push({code,name:info.name,sec});
@@ -1536,10 +2396,15 @@ function clearAudit(){
   <div id="txns-box" style="position:fixed;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.32);min-width:440px;min-height:280px">
     <!-- Header — drag zone -->
     <div id="txns-hdr" onmousedown="_txnDragStart(event)"
-      style="padding:14px 18px 12px;border-bottom:1px solid #e2e8f0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);cursor:move;user-select:none">
-      <div>
-        <div id="txns-title" style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.2px"></div>
+      style="padding:14px 18px 12px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);cursor:move;user-select:none">
+      <div style="min-width:0">
+        <div id="txns-title" style="font-size:15px;font-weight:800;color:#0f172a;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
         <div id="txns-sub" style="font-size:11px;color:#64748b;margin-top:3px;font-weight:500"></div>
+      </div>
+      <div id="txns-annual-bar" style="display:none;flex-direction:column;align-items:flex-end;flex-shrink:0;padding:6px 14px;background:rgba(30,58,95,.07);border-radius:10px;border:1px solid #bfdbfe">
+        <span style="font-size:9.5px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.9px">Total Anual</span>
+        <span id="txns-annual-val" style="font-size:15px;font-weight:800;color:#1e3a5f;line-height:1.3"></span>
+        <span id="txns-annual-cnt" style="font-size:9px;color:#64748b;margin-top:1px"></span>
       </div>
       <button onclick="closeTxns()" style="background:#f1f5f9;border:none;font-size:16px;line-height:1;cursor:pointer;color:#64748b;padding:6px 9px;border-radius:7px;flex-shrink:0;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">&times;</button>
     </div>
@@ -1557,4 +2422,308 @@ function clearAudit(){
     </div>
   </div>
 </div>
+<!-- ── Chat AI Widget ── -->
+<button id="chat-fab" onclick="chatToggle()" title="Preguntarle a la IA sobre los datos">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <path d="M8 10h8M8 14h5" opacity=".6"/>
+  </svg>
+</button>
+
+<div id="chat-panel">
+  <div id="chat-hd">
+    <div class="chat-hd-l">
+      <div class="chat-hd-icon">✨</div>
+      <div>
+        <div class="chat-hd-name">Merlin AI</div>
+        <div class="chat-hd-ctx" id="chat-ctx-label">Analista financiero</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button onclick="chatChangeModel()" title="Cambiar modelo" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer">⚙</button>
+      <button id="chat-close" onclick="chatToggle()">×</button>
+    </div>
+  </div>
+  <div id="chat-msgs"></div>
+  <div id="chat-ia">
+    <input id="chat-inp" type="text" placeholder="Ej: ¿Por qué crecen los gastos en Marzo?" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}">
+    <button id="chat-go" onclick="chatSend()">➤</button>
+  </div>
+</div>
+
+<script>
+// ── Chat AI ────────────────────────────────────────────────────────────────
+const _chat = { open:false, loading:false, welcomed:false };
+
+function _chatCtx(){
+  const tab = (typeof curTab !== 'undefined' ? curTab : 'arg2025') || 'arg2025';
+  const m   = tab.match(/^(arg|mx|eeuu)(\d{4})$/);
+  const cmap = {arg:'AR', mx:'MX', eeuu:'US'};
+  const nmap = {AR:'Argentina', MX:'México', US:'EEUU'};
+  const country = m ? (cmap[m[1]]||'AR') : 'AR';
+  const year    = m ? parseInt(m[2]) : 2025;
+  return {country, year, label:`${nmap[country]||country} ${year}`};
+}
+
+async function chatToggle(){
+  _chat.open = !_chat.open;
+  document.getElementById('chat-panel').classList.toggle('open', _chat.open);
+  if(!_chat.open) return;
+  const ctx = _chatCtx();
+  document.getElementById('chat-ctx-label').textContent = `Contexto: ${ctx.label}`;
+  if(!_chat.welcomed){
+    _chat.welcomed = true;
+    try{
+      const r = await fetch('/api/config');
+      const st = await r.json();
+      if(!st.configured){ _chatShowSetup(st); return; }
+    } catch(e){ /* continúa igual */ }
+    _chatWelcome(ctx);
+  }
+  setTimeout(()=>document.getElementById('chat-inp').focus(), 80);
+}
+
+function _chatWelcome(ctx){
+  _chatAddMsg('ai',
+    `Hola! Soy el analista AI de Merlin — corro 100% local, tus datos nunca salen de tu máquina.\n\nPuedo responder preguntas sobre ${ctx.label}.\n\nEjemplos:\n• ¿Por qué crecen los gastos en Marzo?\n• ¿Cuáles son las cuentas con mayor variación?\n• ¿Cómo estamos vs presupuesto?`
+  );
+  // Pre-calentar el modelo en background para que la primera respuesta sea más rápida
+  fetch('/api/ai/warmup').catch(()=>{});
+  setTimeout(()=>document.getElementById('chat-inp').focus(), 80);
+}
+
+function _chatShowSetup(status){
+  const box = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'cmsg cmsg-ai';
+  div.id = 'chat-setup-card';
+
+  const running = status && status.running;
+  const models  = (status && status.models) || [];
+
+  if(!running){
+    // Ollama no instalado / no corriendo
+    div.innerHTML =
+      `<strong>🏠 Configurar AI Local</strong><br><br>`+
+      `Usamos <strong>Ollama</strong> para procesar tus datos 100% en tu máquina sin enviarlos a ningún servidor externo.<br><br>`+
+      `<strong>Pasos:</strong><br>`+
+      `1. Descargá e instalá <strong>Ollama</strong> desde <em>ollama.com</em><br>`+
+      `2. Abrí una terminal y ejecutá:<br>`+
+      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull llama3.2</code>`+
+      `3. Hacé click en <em>Verificar conexión</em><br><br>`+
+      `<button onclick="_chatCheckOllama()" style="${_btnStyle('#2563eb')}">🔄 Verificar conexión</button>`+
+      `<hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0">`+
+      `<details><summary style="cursor:pointer;font-size:12px;color:#64748b">Usar Anthropic Cloud en su lugar</summary>`+
+      `<div style="margin-top:8px">`+
+      `<input id="chat-key-inp" type="password" placeholder="sk-ant-api03-…" style="${_inputStyle()}">`+
+      `<button onclick="_chatSaveAnthropicKey()" style="${_btnStyle('#7c3aed')}">Conectar con Anthropic</button>`+
+      `</div></details>`;
+  } else if(models.length === 0){
+    // Ollama corre pero no hay modelos
+    div.innerHTML =
+      `<strong>✓ Ollama detectado</strong><br><br>`+
+      `No hay modelos instalados todavía. Ejecutá en una terminal:<br>`+
+      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull llama3.2</code>`+
+      `Modelos recomendados:<br>`+
+      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull mistral</code>`+
+      `<button onclick="_chatCheckOllama()" style="${_btnStyle('#2563eb')}">🔄 Ya lo instalé, verificar</button>`;
+  } else {
+    // Ollama corre con modelos disponibles
+    const fast = ['qwen2.5:0.5b','qwen2.5:1.5b','phi3.5:mini'];
+    const opts = models.map(m=>{
+      const tag = fast.includes(m) ? ' ⚡' : '';
+      return `<button onclick="_chatSelectModel('${m}')" style="${_btnStyle('#1e293b','12px','6px 12px')}">${m}${tag}</button>`;
+    }).join(' ');
+    div.innerHTML =
+      `<strong>✓ Ollama listo</strong><br><br>`+
+      `Elegí el modelo a usar:<br><br>`+
+      `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${opts}</div>`+
+      `<span style="font-size:11px;color:#64748b">⚡ = recomendado para CPU (rápido)<br>`+
+      `Si tenés timeout, instalá el más rápido:<br>`+
+      `<code style="display:block;background:#f1f5f9;padding:5px 8px;border-radius:4px;margin:5px 0;user-select:all">ollama pull qwen2.5:0.5b</code></span>`;
+  }
+
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function _btnStyle(bg, fs='13px', pad='8px 16px'){
+  return `background:${bg};color:#fff;border:none;border-radius:7px;padding:${pad};font-size:${fs};cursor:pointer;margin-top:6px;width:100%`;
+}
+function _inputStyle(){
+  return 'width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:12px;outline:none;margin:6px 0;box-sizing:border-box';
+}
+
+async function _chatCheckOllama(){
+  try{
+    const r  = await fetch('/api/ai/models');
+    const st = await r.json();
+    document.getElementById('chat-setup-card').remove();
+    _chat.welcomed = false;
+    _chatShowSetup({running: st.running, models: st.models});
+    _chat.welcomed = true;
+  } catch(e){ _chatAddMsg('ai','Error al verificar Ollama: '+e.message); }
+}
+
+async function _chatSelectModel(model){
+  try{
+    const r = await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
+                          body:JSON.stringify({ollama_model:model})});
+    const d = await r.json();
+    if(d.ok){
+      document.getElementById('chat-setup-card').remove();
+      _chatWelcome(_chatCtx());
+    }
+  } catch(e){ _chatAddMsg('ai','Error al guardar modelo: '+e.message); }
+}
+
+async function _chatSaveAnthropicKey(){
+  const key = (document.getElementById('chat-key-inp')||{}).value||'';
+  if(!key.trim()) return;
+  try{
+    const r = await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
+                          body:JSON.stringify({anthropic_api_key:key.trim()})});
+    const d = await r.json();
+    document.getElementById('chat-setup-card').remove();
+    if(d.ok) _chatWelcome(_chatCtx());
+    else _chatAddMsg('ai','Error: '+(d.error||'No se pudo guardar.'));
+  } catch(e){ _chatAddMsg('ai','Error: '+e.message); }
+}
+
+async function chatChangeModel(){
+  // Limpiar mensajes y volver a la pantalla de selección de modelo
+  document.getElementById('chat-msgs').innerHTML = '';
+  _chat.welcomed = false;
+  try{
+    const r  = await fetch('/api/config');
+    const st = await r.json();
+    _chatShowSetup(st);
+    _chat.welcomed = true;
+  } catch(e){
+    _chatAddMsg('ai','Error al obtener configuración: '+e.message);
+  }
+}
+
+async function chatSend(){
+  if(_chat.loading) return;
+  const inp = document.getElementById('chat-inp');
+  const q   = inp.value.trim();
+  if(!q) return;
+  inp.value = '';
+
+  const ctx = _chatCtx();
+  document.getElementById('chat-ctx-label').textContent = `Contexto: ${ctx.label}`;
+  _chatAddMsg('user', q);
+
+  const box   = document.getElementById('chat-msgs');
+  const aiEl  = _chatAddMsg('ai','');
+  _chat.loading = true;
+  document.getElementById('chat-go').disabled = true;
+  const t0 = Date.now();
+
+  // Indicador de espera progresivo
+  let _elapsed = 0;
+  const _waitMsgs = [
+    [0,  'Pensando…'],
+    [8,  'Procesando los datos…'],
+    [20, 'Cargando modelo en memoria (primera vez tarda ~1 min)…'],
+    [45, 'Casi listo, generando respuesta…'],
+    [90, 'Todavía procesando — los modelos locales son más lentos en CPU…'],
+  ];
+  let dotTimer = setInterval(()=>{
+    _elapsed++;
+    const msg = _waitMsgs.slice().reverse().find(([t])=>_elapsed>=t);
+    if(msg && !aiEl.textContent.length || _waitMsgs.some(([t])=>t===_elapsed)){
+      aiEl.textContent = msg[1];
+    }
+  }, 1000);
+
+  try{
+    const r = await fetch('/api/chat',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question:q, country:ctx.country, year:ctx.year})
+    });
+
+    const ct = r.headers.get('Content-Type')||'';
+
+    if(ct.includes('text/event-stream')){
+      // ── Streaming Ollama ───────────────────────────────────────────────
+      const reader  = r.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+
+      while(true){
+        const {done, value} = await reader.read();
+        if(done) break;
+        buf += decoder.decode(value, {stream:true});
+        const lines = buf.split('\n');
+        buf = lines.pop();
+
+        for(const line of lines){
+          if(!line.startsWith('data: ')) continue;
+          let d;
+          try{ d = JSON.parse(line.slice(6)); } catch(e){ continue; }
+
+          if(d.token){
+            if(dotTimer){ clearInterval(dotTimer); dotTimer=null; aiEl.textContent=''; }
+            aiEl.textContent += d.token;
+            box.scrollTop = box.scrollHeight;
+          }
+          if(d.error){
+            clearInterval(dotTimer); dotTimer = null;
+            aiEl.textContent = 'Error Ollama: ' + d.error;
+          }
+          if(d.done) break;
+        }
+      }
+
+    } else {
+      // ── JSON (Anthropic / fallback) ────────────────────────────────────
+      const d = await r.json();
+      clearInterval(dotTimer); dotTimer = null;
+      aiEl.textContent = '';
+
+      if(d.answer === '__NO_CONFIG__'){
+        aiEl.remove();
+        _chat.welcomed = false;
+        const st = await (await fetch('/api/config')).json();
+        _chatShowSetup(st);
+        _chat.welcomed = true;
+      } else {
+        aiEl.textContent = d.answer || d.error || 'Sin respuesta.';
+      }
+    }
+
+    // Tiempo de respuesta
+    if(aiEl.isConnected && aiEl.textContent){
+      const s = Math.round((Date.now()-t0)/1000);
+      if(s >= 3){
+        const ti = document.createElement('span');
+        ti.style.cssText = 'font-size:10px;color:#94a3b8;display:block;margin-top:5px';
+        ti.textContent = `⏱ ${s}s`;
+        aiEl.appendChild(ti);
+      }
+    }
+
+  } catch(e){
+    if(dotTimer) clearInterval(dotTimer);
+    aiEl.textContent = 'Error: '+e.message;
+  }
+
+  if(dotTimer) clearInterval(dotTimer);
+  _chat.loading = false;
+  document.getElementById('chat-go').disabled = false;
+  box.scrollTop = box.scrollHeight;
+}
+
+function _chatAddMsg(role, text, isLoading=false){
+  const box = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = `cmsg cmsg-${role}${isLoading?' cmsg-loading':''}`;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+</script>
 </body></html>

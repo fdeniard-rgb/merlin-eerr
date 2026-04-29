@@ -11,9 +11,212 @@ import json, os, sys, webbrowser, threading, re, math
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
+import db
 
-BASE  = Path(__file__).parent          # dashboard/
-PDF_DIR = BASE.parent / 'datos'        # Tableros Financieros/datos/
+def _load_config():
+    p = Path(__file__).parent.parent / 'datos' / 'config.json'
+    if p.exists():
+        try: return json.load(open(p))
+        except Exception: pass
+    return {}
+
+def _save_config(cfg):
+    p = Path(__file__).parent.parent / 'datos' / 'config.json'
+    with open(p, 'w') as f: json.dump(cfg, f, indent=2)
+
+def _check_ollama(base_url='http://localhost:11434'):
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f'{base_url}/api/tags', timeout=3) as r:
+            data = json.loads(r.read())
+            return {'running': True, 'models': [m['name'] for m in data.get('models', [])]}
+    except Exception:
+        return {'running': False, 'models': []}
+
+def check_ai_status():
+    cfg      = _load_config()
+    provider = cfg.get('ai_provider', 'ollama')
+    if provider == 'ollama':
+        url    = cfg.get('ollama_url', 'http://localhost:11434')
+        model  = cfg.get('ollama_model', '')
+        status = _check_ollama(url)
+        return {'provider':'ollama', 'running':status['running'],
+                'models':status['models'], 'model':model,
+                'configured': status['running'] and bool(model)}
+    else:
+        key = cfg.get('anthropic_api_key','') or os.environ.get('ANTHROPIC_API_KEY','')
+        return {'provider':'anthropic', 'configured':bool(key),
+                'running':True, 'models':[], 'model':'claude-haiku'}
+
+
+def build_data_context(country, year):
+    """Contexto compacto para LLM local — tabla cruzada mes × sección."""
+    MN = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
+    con = db.connect()
+
+    # ── Resumen mensual por sección ──────────────────────────────────────────
+    rows = con.execute('''
+        SELECT p.month, s.name_es, s.acct_type, s.sort_order,
+               SUM(p.amount_usd) AS tot
+        FROM pl_monthly p
+        JOIN accounts       a ON a.id = p.account_id
+        JOIN account_sections s ON s.id = a.section_id
+        JOIN countries      c ON c.id = a.country_id
+        WHERE c.code=? AND p.year=?
+        GROUP BY p.month, s.section_code
+        ORDER BY s.sort_order, p.month
+    ''', (country, year)).fetchall()
+
+    # Organizar: sección → {month → value}
+    secs = {}
+    for r in rows:
+        if r['name_es'] not in secs:
+            secs[r['name_es']] = {'type': r['acct_type'], 'so': r['sort_order'], 'v': {}}
+        secs[r['name_es']]['v'][r['month']] = r['tot'] or 0
+
+    avail = sorted({r['month'] for r in rows})
+    if not avail:
+        con.close(); return f"Sin datos para {country} {year}."
+
+    hdr_m = ''.join(f'{MN[m-1]:>8}' for m in avail)
+    sep   = '-' * (28 + 8 * len(avail))
+
+    lines = [f"P&L {country} {year} — valores en miles USD\n",
+             f"{'Concepto':<28}{hdr_m}", sep]
+
+    tot_inc = {m: 0.0 for m in avail}
+    tot_exp = {m: 0.0 for m in avail}
+
+    for name, d in sorted(secs.items(), key=lambda x: x[1]['so']):
+        vals = ''.join(f"{d['v'].get(m,0)/1000:>8.1f}" for m in avail)
+        lines.append(f"  {name[:26]:<26}{vals}")
+        for m in avail:
+            (tot_inc if d['type']=='income' else tot_exp)[m] += d['v'].get(m,0)
+
+    lines.append(sep)
+    lines.append(f"{'TOTAL INGRESOS':<28}" + ''.join(f"{tot_inc[m]/1000:>8.1f}" for m in avail))
+    lines.append(f"{'TOTAL GASTOS':<28}"   + ''.join(f"{tot_exp[m]/1000:>8.1f}" for m in avail))
+    res = {m: tot_inc[m]-tot_exp[m] for m in avail}
+    lines.append(f"{'RESULTADO NETO':<28}" + ''.join(f"{res[m]/1000:>8.1f}" for m in avail))
+
+    # Variación mes anterior para gastos (útil para detectar picos)
+    lines.append(f"\n{'Var% Gastos vs mes ant.':<28}" + ''.join(
+        f"{'--':>8}" if i==0 else
+        f"{((tot_exp[avail[i]]-tot_exp[avail[i-1]])/max(abs(tot_exp[avail[i-1]]),1)*100):>7.0f}%"
+        for i,m in enumerate(avail)
+    ))
+
+    # ── Tipo de cambio ────────────────────────────────────────────────────────
+    fx_cur = 'ARS' if country=='AR' else ('MXN' if country=='MX' else None)
+    if fx_cur:
+        fx = con.execute(
+            "SELECT month,rate FROM exchange_rates WHERE currency_from=? AND year=? ORDER BY month",
+            (fx_cur, year)
+        ).fetchall()
+        if fx:
+            lines.append(f"\nTipo de cambio {fx_cur}/USD: " +
+                         '  '.join(f"{MN[r['month']-1]}={r['rate']:.0f}" for r in fx))
+
+    # ── Top cuentas por variación absoluta (picos) ───────────────────────────
+    if len(avail) >= 2:
+        m_cur, m_prev = avail[-1], avail[-2]
+        top = con.execute('''
+            SELECT a.name_es, s.name_es AS sec,
+                   MAX(CASE WHEN p.month=? THEN p.amount_usd ELSE 0 END) AS cur,
+                   MAX(CASE WHEN p.month=? THEN p.amount_usd ELSE 0 END) AS prev
+            FROM pl_monthly p
+            JOIN accounts a ON a.id=p.account_id
+            JOIN account_sections s ON s.id=a.section_id
+            JOIN countries c ON c.id=a.country_id
+            WHERE c.code=? AND p.year=? AND p.month IN (?,?)
+            GROUP BY a.id
+            HAVING ABS(cur-prev) > 1000
+            ORDER BY ABS(cur-prev) DESC LIMIT 10
+        ''', (m_cur, m_prev, country, year, m_cur, m_prev)).fetchall()
+        if top:
+            lines.append(f"\nCuentas con mayor variación {MN[m_prev-1]}→{MN[m_cur-1]} (USD):")
+            for r in top:
+                diff = (r['cur'] or 0) - (r['prev'] or 0)
+                lines.append(f"  {r['name_es'][:40]:<40}  {diff:>+10,.0f}")
+
+    # ── Presupuesto (resumen) ─────────────────────────────────────────────────
+    brows = con.execute('''
+        SELECT b.month, SUM(b.amount_usd) AS tot
+        FROM pl_budget b JOIN countries c ON c.id=b.country_id
+        WHERE c.code=? AND b.year=? GROUP BY b.month ORDER BY b.month
+    ''', (country, year)).fetchall()
+    if brows:
+        bmap = {r['month']: r['tot'] for r in brows}
+        lines.append(f"\n{'PPTO total':<28}" +
+                     ''.join(f"{bmap.get(m,0)/1000:>8.1f}" for m in avail))
+        lines.append(f"{'REAL vs PPTO':<28}" +
+                     ''.join(f"{(res[m]-bmap.get(m,0))/1000:>8.1f}" for m in avail))
+
+    con.close()
+    return '\n'.join(lines)
+
+
+SYSTEM_PROMPT = (
+    "Sos un analista financiero senior de Merlin Data Quality. "
+    "Tenés acceso a los datos del Estado de Resultados (P&L) de la empresa. "
+    "Analizá los números y respondé de forma clara, concisa y en español. "
+    "Usá cifras concretas para fundamentar tus respuestas. "
+    "Cuando detectes variaciones importantes, explicá las causas usando los datos específicos."
+)
+
+def call_llm_chat(question, context):
+    cfg      = _load_config()
+    provider = cfg.get('ai_provider', 'ollama')
+
+    if provider == 'ollama':
+        model = cfg.get('ollama_model', '')
+        if not model: return '__NO_CONFIG__'
+        url = cfg.get('ollama_url', 'http://localhost:11434').rstrip('/')
+        import urllib.request
+        payload = json.dumps({
+            'model': model,
+            'messages': [
+                {'role': 'system', 'content': SYSTEM_PROMPT},
+                {'role': 'user',   'content': f"Datos financieros:\n\n{context}\n\n---\nPregunta: {question}"}
+            ],
+            'stream': False,
+            'options': {'temperature': 0.2, 'num_predict': 1200, 'num_ctx': 4096}
+        }).encode('utf-8')
+        req = urllib.request.Request(f'{url}/api/chat', data=payload,
+                                     headers={'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                return json.loads(resp.read()).get('message', {}).get('content', 'Sin respuesta')
+        except Exception as e:
+            return f"Error Ollama: {e}"
+
+    else:  # anthropic
+        key = cfg.get('anthropic_api_key', '') or os.environ.get('ANTHROPIC_API_KEY', '')
+        if not key: return '__NO_CONFIG__'
+        try:
+            import anthropic
+            client = anthropic.Anthropic(api_key=key)
+            msg = client.messages.create(
+                model='claude-haiku-4-5-20251001', max_tokens=1200,
+                system=SYSTEM_PROMPT,
+                messages=[{'role':'user',
+                           'content': f"Datos financieros:\n\n{context}\n\n---\nPregunta: {question}"}]
+            )
+            return msg.content[0].text
+        except Exception as e:
+            return f"Error Anthropic: {e}"
+
+
+ADMIN_ALL   = {'countries','account_sections','accounts','pl_monthly','pl_budget',
+               'exchange_rates','ipc_monthly','transactions','salary_details','data_loads',
+               'v_pl_monthly','v_pl_summary'}
+ADMIN_WRITE = ADMIN_ALL - {'v_pl_monthly','v_pl_summary'}
+
+BASE     = Path(__file__).parent          # dashboard/
+PDF_DIR  = BASE.parent / 'datos'          # datos/
+AR_DIR   = PDF_DIR / 'AR'                 # datos/AR/
+MX_DIR   = PDF_DIR / 'MX'                 # datos/MX/
+EU_DIR   = PDF_DIR / 'EU'                 # datos/EU/
 DATA_JSON = BASE / 'data.json'
 
 MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
@@ -28,6 +231,10 @@ RATES_2025 = [1073.5, 1084.25, 1093.5, 1190.0, 1195.0, 1215.0, 1380.0, 1360.0, 1
 # 2026: completar con los valores reales del BNA cada fin de mes
 RATES_2026_ACTUAL = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 RATE_2026_FALLBACK = 1500.0
+
+# Banxico FIX — MXN/USD último día hábil del mes (aproximado; actualizar desde banxico.org.mx)
+RATES_MXN_USD_2025 = [20.56, 20.27, 20.40, 19.72, 19.47, 18.86, 17.71, 19.51, 19.64, 20.04, 20.32, 20.27]
+RATES_MXN_USD_2026 = [20.45, 20.56, 20.75, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00]
 
 # IPC INDEC — variación mensual (%)
 IPC_2024 = [20.6, 13.2, 11.0, 8.8, 4.2, 4.6, 4.0, 4.2, 3.5, 2.4, 2.4, 2.7]
@@ -188,14 +395,182 @@ def parse_mayores_transactions(path, account_code):
                 break
             m = _TXN_RE.match(line.strip())
             if m:
+                desc = m.group(3).strip()
+                if 'servicios a devengar' in desc.lower():
+                    continue
+                amount = parse_num(m.group(4))
+                # Credit notes reduce the account balance (S/NC = Nota de Crédito)
+                if desc.upper().startswith('S/NC'):
+                    amount = -amount
                 entries.append({
                     'date': m.group(1), 'ref': m.group(2),
-                    'desc': m.group(3).strip(), 'amount': parse_num(m.group(4))
+                    'desc': desc, 'amount': amount
                 })
         return entries
     except Exception as e:
         print(f"  [WARN] parse_mayores_transactions {path}: {e}")
         return []
+
+def parse_mx_balanza(path):
+    """Parse a Balanza de Comprobación PDF. Returns {account_code: {desc, saldo_fin}}.
+    Column order confirmed: Debe | Haber | Saldo_fin | Saldo_ini."""
+    import PyPDF2
+    results = {}
+    if not os.path.exists(path):
+        return results
+    try:
+        reader = PyPDF2.PdfReader(path)
+        text = '\n'.join(p.extract_text() or '' for p in reader.pages)
+        NUM = r'[\d,]+\.\d{2}'
+        pat = re.compile(
+            r'^\s*(\d-[\d\w-]+)\s+(.+?)\s+(' + NUM + r')\s+(' + NUM + r')\s+(' + NUM + r')\s+(' + NUM + r')\s*$'
+        )
+        for line in text.split('\n'):
+            m = pat.match(line.strip())
+            if m:
+                code, desc, _debe, _haber, saldo_fin_s, _saldo_ini = m.groups()
+                results[code] = {'desc': desc.strip(), 'saldo_fin': float(saldo_fin_s.replace(',', ''))}
+    except Exception as e:
+        print(f'  [WARN] parse_mx_balanza {path}: {e}')
+    return results
+
+def build_mx_year_data(year):
+    """Build monthly MXN P&L from cumulative Balanza PDFs using YTD deltas."""
+    MX_INC = {
+        '4-1-01-00-0000': ('00_1', 'Ventas Licencias Cloud'),
+        '7-1-02-00-0000': ('00_2', 'Productos Financieros'),
+        '7-1-03-02-0000': ('00_2', 'Otros Productos'),
+    }
+    MX_GAS = {
+        '5-1-01-00-0000': ('p03', 'Costo de Ventas'),
+        '6-1-02-00-0000': ('p01', 'Asimilados a Salarios'),
+        '6-1-16-00-0000': ('p01', 'Honorarios'),
+        '6-1-06-00-0000': ('p02', 'Viáticos'),
+        '6-1-08-00-0000': ('p02', 'Gasolina y Lubricantes'),
+        '6-1-09-00-0000': ('p02', 'Propaganda y Publicidad'),
+        '6-1-14-00-0000': ('p02', 'Arrendamiento'),
+        '6-1-18-00-0000': ('p02', 'Servicio Telefónico'),
+        '6-1-21-00-0000': ('p02', 'Cuotas y Suscripciones'),
+        '6-1-22-00-0000': ('p02', 'Impuestos y Derechos'),
+        '6-1-25-00-0000': ('p02', 'Transporte'),
+        '6-1-27-00-0000': ('p02', 'Comisiones Bancarias'),
+        '6-1-50-00-0000': ('p02', 'Gastos Contables'),
+        '7-1-01-00-0000': ('p05', 'Gastos Financieros'),
+        '7-1-03-01-0000': ('p05', 'Otros Gastos'),
+    }
+    ALL_ACCTS = {**MX_INC, **MX_GAS}
+
+    monthly_bals = {}
+    for mi in range(12):
+        path = MX_DIR / f'DQMX-{str(mi + 1).zfill(2)}-{year}.pdf'
+        if path.exists():
+            monthly_bals[mi] = parse_mx_balanza(str(path))
+
+    if not monthly_bals:
+        return None
+
+    # Compute monthly deltas from cumulative YTD balances
+    monthly_vals = {code: [0.0] * 12 for code in ALL_ACCTS}
+    prev_bal = {}
+    for mi in range(12):
+        if mi not in monthly_bals:
+            continue  # missing month: prev_bal unchanged, delta is 0
+        cur_bal = monthly_bals[mi]
+        for code in ALL_ACCTS:
+            cur = cur_bal.get(code, {}).get('saldo_fin', 0.0)
+            prv = prev_bal.get(code, {}).get('saldo_fin', 0.0)
+            monthly_vals[code][mi] = cur - prv
+        prev_bal = cur_bal
+
+    details = {}
+    ing_mxn = [0.0] * 12
+    gas_mxn = [0.0] * 12
+
+    for code, (sec, name) in MX_INC.items():
+        vals = monthly_vals[code]
+        if any(v != 0 for v in vals):
+            details.setdefault(sec, {})[code] = {'name': name, 'vals_ars': list(vals)}
+            for m in range(12):
+                ing_mxn[m] += vals[m]
+
+    for code, (sec, name) in MX_GAS.items():
+        vals = monthly_vals[code]
+        if any(v != 0 for v in vals):
+            details.setdefault(sec, {})[code] = {'name': name, 'vals_ars': list(vals)}
+            for m in range(12):
+                gas_mxn[m] += vals[m]
+
+    return {'ing_mxn': ing_mxn, 'gas_mxn': gas_mxn, 'details': details}
+
+def parse_us_pl(path):
+    """Parse an annual P&L PDF for EEUU. Returns {account_name: {'2024': amt, '2025': amt}}."""
+    import PyPDF2
+    if not os.path.exists(path):
+        return {}
+    try:
+        reader = PyPDF2.PdfReader(path)
+        text = '\n'.join(p.extract_text() or '' for p in reader.pages)
+        NUM = r'[\d,]+\.\d{2}'
+        pat = re.compile(r'^(.+?)\s+(' + NUM + r')\s+(' + NUM + r')\s+' + NUM + r'\s*$')
+        result = {}
+        for line in text.split('\n'):
+            m = pat.match(line.strip())
+            if not m:
+                continue
+            desc = m.group(1).strip()
+            if desc.startswith(('Total', 'Net', 'Ordinary')):
+                continue
+            result[desc] = {
+                '2024': float(m.group(2).replace(',', '')),
+                '2025': float(m.group(3).replace(',', '')),
+            }
+        return result
+    except Exception as e:
+        print(f'  [WARN] parse_us_pl {path}: {e}')
+        return {}
+
+def build_us_year_data(year):
+    """Build monthly USD data for EEUU from annual P&L PDF (distributed evenly across 12 months)."""
+    path = EU_DIR / 'DATA QUALITY USA-2025.pdf'
+    items = parse_us_pl(str(path))
+    if not items:
+        return None
+    yr = str(year)
+
+    # Spanish names and section mapping
+    US_INC = {
+        'Consulting Income': ('00_1', 'Ingresos por Consultoría'),
+    }
+    US_GAS = {
+        'CONTRACTOR OUTSIDE USA': ('e01', 'Contratistas Externos'),
+        'Professional Fees':       ('e01', 'Honorarios Profesionales'),
+        'Bank Service Charges':    ('e02', 'Comisiones Bancarias'),
+        'Travel Expense':          ('e02', 'Viáticos y Viajes'),
+    }
+
+    def spread(annual):
+        base = annual / 12.0
+        return [base] * 12
+
+    details = {}
+    ing_usd = [0.0] * 12
+    gas_usd = [0.0] * 12
+
+    for orig, (sec, es_name) in US_INC.items():
+        annual = items.get(orig, {}).get(yr, 0.0)
+        if annual:
+            vals = spread(annual)
+            details.setdefault(sec, {})[orig] = {'name': es_name, 'vals_ars': vals}
+            for m in range(12): ing_usd[m] += vals[m]
+
+    for orig, (sec, es_name) in US_GAS.items():
+        annual = items.get(orig, {}).get(yr, 0.0)
+        if annual:
+            vals = spread(annual)
+            details.setdefault(sec, {})[orig] = {'name': es_name, 'vals_ars': vals}
+            for m in range(12): gas_usd[m] += vals[m]
+
+    return {'ing_usd': ing_usd, 'gas_usd': gas_usd, 'details': details}
 
 def parse_sueldos_detail(xlsx_path, account_code, year, month_idx):
     """Return list of {name, bruto, no_rem, sac, vac, total} for salary account from Excel."""
@@ -325,13 +700,13 @@ def clean_json(obj):
 def build_data():
     print("[Merlin] Building data...")
     # PPTO 2026 — nuevo archivo PPTO-2026-AR.xlsx
-    ppto = parse_ppto_excel(str(PDF_DIR / 'PPTO-2026-AR.xlsx'))
+    ppto = parse_ppto_excel(str(AR_DIR / 'PPTO-2026-AR.xlsx'))
     r26 = ppto['rates_2026']
 
     # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
     for i in range(12):
-        d = extract_pdf(str(PDF_DIR / f'{str(i+1).zfill(2)}-2025-BP.pdf'))
+        d = extract_pdf(str(AR_DIR / f'{str(i+1).zfill(2)}-2025-BP.pdf'))
         if d:
             ing25_ars.append(d['ingresos']); gas25_ars.append(d['gastos'])
             for sec, codes in d['det'].items():
@@ -343,7 +718,7 @@ def build_data():
 
     # Override 2025: usar Mayores para excluir asientos "Servicios a devengar" de 4.1.1/01/01
     for i in range(12):
-        _may_path = str(PDF_DIR / f'{str(i+1).zfill(2)}-2025-Mayores.pdf')
+        _may_path = str(AR_DIR / f'{str(i+1).zfill(2)}-2025-Mayores.pdf')
         _adj = parse_mayores_account(_may_path, '4.1.1/01/01', ['devengar'])
         if _adj is not None and '00_1' in det25 and '4.1.1/01/01' in det25['00_1']:
             _old = det25['00_1']['4.1.1/01/01']['vals_ars'][i]
@@ -357,7 +732,7 @@ def build_data():
     r26_bna = [RATES_2026_ACTUAL[i] if RATES_2026_ACTUAL[i] > 0 else r26[i] for i in range(12)]
     ing26_r_ars=[]; gas26_r_ars=[]; det26={}
     for i in range(12):
-        d = extract_pdf(str(PDF_DIR / f'{str(i+1).zfill(2)}-2026-BP.pdf'))
+        d = extract_pdf(str(AR_DIR / f'{str(i+1).zfill(2)}-2026-BP.pdf'))
         if d:
             ing26_r_ars.append(d['ingresos']); gas26_r_ars.append(d['gastos'])
             for sec, codes in d['det'].items():
@@ -366,6 +741,25 @@ def build_data():
                     if code not in det26[sec]: det26[sec][code] = {'name':info['name'],'vals_ars':[0.0]*12}
                     det26[sec][code]['vals_ars'][i] = info['val']
         else: ing26_r_ars.append(0); gas26_r_ars.append(0)
+
+    # Mexico data — parsed from Balanza de Comprobación PDFs
+    mx_flag  = '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">'
+    mx_color = '#f59e0b'
+    us_flag  = '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">'
+    us_color = '#ef4444'
+    mx25_data = build_mx_year_data(2025)
+    mx26_data = build_mx_year_data(2026)
+    mx25_ing = mx25_data['ing_mxn'] if mx25_data else [0.0] * 12
+    mx25_gas = mx25_data['gas_mxn'] if mx25_data else [0.0] * 12
+    mx25_det = mx25_data['details'] if mx25_data else {}
+    mx26_ing = mx26_data['ing_mxn'] if mx26_data else [0.0] * 12
+    mx26_gas = mx26_data['gas_mxn'] if mx26_data else [0.0] * 12
+    mx26_det = mx26_data['details'] if mx26_data else {}
+
+    us25_data = build_us_year_data(2025)
+    us25_ing  = us25_data['ing_usd']  if us25_data else [0.0] * 12
+    us25_gas  = us25_data['gas_usd']  if us25_data else [0.0] * 12
+    us25_det  = us25_data['details']  if us25_data else {}
 
     # Process into JSON structure
     def build_country_entry(label, flag, color, ing_r, gas_r, ing_p, gas_p, details, rates, areas=None):
@@ -391,8 +785,10 @@ def build_data():
         'arg2025': build_country_entry('Argentina 2025', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
 
         'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26_bna, ppto['areas']),
-        'mx2026': build_country_entry('México 2026', '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#f59e0b', [0]*12, [0]*12, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], {}, [1]*12),
-        'eeuu2026': build_country_entry('EEUU 2026', '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#ef4444', [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1]*12),
+        'mx2025': build_country_entry('México 2025', mx_flag, mx_color, mx25_ing, mx25_gas, [0]*12, [0]*12, mx25_det, RATES_MXN_USD_2025),
+        'mx2026': build_country_entry('México 2026', mx_flag, mx_color, mx26_ing, mx26_gas, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], mx26_det, RATES_MXN_USD_2026),
+        'eeuu2025': build_country_entry('EEUU 2025', us_flag, us_color, us25_ing, us25_gas, [0]*12, [0]*12, us25_det, [1.0]*12),
+        'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1.0]*12),
         'rates': {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
         'ipc':   {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
         'insights': []
@@ -456,16 +852,43 @@ def build_data():
     return clean_json(data)
 
 class Handler(SimpleHTTPRequestHandler):
-    pass
+    def _json(self, data, status=200):
+        body = json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
+        self.send_response(status)
+        self.send_header('Content-Type','application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         if self.path in ['/refresh', '/api/refresh']:
             try:
                 d = build_data()
                 with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
+                # Persist to DB (non-blocking; errors logged but don't break the response)
+                try:
+                    import load_db
+                    con = db.connect()
+                    load_db.load_exchange_rates(con)
+                    load_db.load_ipc(con)
+                    load_db.load_pl_actuals(con, d)
+                    load_db.load_budget(con, d)
+                    con.commit()
+                    con.close()
+                except Exception as dbe:
+                    print(f'[WARN] DB sync error: {dbe}')
                 self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers()
                 self.wfile.write(json.dumps({'ok':True}).encode())
             except Exception as e:
-                self.send_response(500); self.end_headers(); self.wfile.write(str(e).encode())
+                import traceback
+                msg = traceback.format_exc()
+                print('[ERROR] /refresh:', msg)
+                body = msg.encode('utf-8')
+                self.send_response(500)
+                self.send_header('Content-Type','text/plain; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
         elif self.path.startswith('/txns'):
             try:
                 params = parse_qs(urlparse(self.path).query)
@@ -474,14 +897,14 @@ class Handler(SimpleHTTPRequestHandler):
                 from_m  = int(params.get('from', ['0'])[0])
                 to_m    = int(params.get('to',  ['11'])[0])
                 is_salary = bool(re.match(r'4\.2\.1/\d+/01$', account.strip()))
-                sueldos_path = str(PDF_DIR / 'Detalle Sueldos.xlsx')
+                sueldos_path = str(AR_DIR / 'Detalle Sueldos.xlsx')
                 result = {}
                 for mi in range(from_m, to_m + 1):
                     mm = str(mi + 1).zfill(2)
                     if is_salary:
                         entries = parse_sueldos_detail(sueldos_path, account, year, mi)
                     else:
-                        entries = parse_mayores_transactions(str(PDF_DIR / f'{mm}-{year}-Mayores.pdf'), account)
+                        entries = parse_mayores_transactions(str(AR_DIR / f'{mm}-{year}-Mayores.pdf'), account)
                     if entries:
                         result[str(mi)] = entries
                 resp = json.dumps({'ok': True, 'is_salary': is_salary, 'data': result}, ensure_ascii=False)
@@ -492,7 +915,187 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(resp.encode('utf-8'))
             except Exception as e:
                 self.send_response(500); self.end_headers(); self.wfile.write(str(e).encode())
+        elif self.path == '/api/config':
+            self._json(check_ai_status())
+        elif self.path == '/api/ai/warmup':
+            cfg   = _load_config()
+            model = cfg.get('ollama_model','')
+            ourl  = cfg.get('ollama_url','http://localhost:11434').rstrip('/')
+            def _warmup():
+                import urllib.request as _ur
+                try:
+                    pl = json.dumps({'model':model,
+                                     'messages':[{'role':'user','content':'di ok'}],
+                                     'stream':False,'options':{'num_predict':2}}).encode()
+                    req = _ur.Request(f'{ourl}/api/chat', data=pl,
+                                      headers={'Content-Type':'application/json'})
+                    with _ur.urlopen(req, timeout=180) as r: r.read()
+                    print(f'[warmup] modelo {model} listo')
+                except Exception as e:
+                    print(f'[warmup] error: {e}')
+            if model:
+                threading.Thread(target=_warmup, daemon=True).start()
+            self._json({'ok': bool(model)})
+        elif self.path == '/api/ai/models':
+            url = _load_config().get('ollama_url','http://localhost:11434')
+            self._json(_check_ollama(url))
+        elif self.path == '/api/admin/tables':
+            con = db.connect()
+            rows = con.execute(
+                "SELECT name,type FROM sqlite_master WHERE type IN ('table','view')"
+                " AND name NOT LIKE 'sqlite_%' ORDER BY type DESC,name"
+            ).fetchall()
+            out = []
+            for r in rows:
+                c = con.execute(f'SELECT COUNT(*) FROM "{r["name"]}"').fetchone()[0]
+                out.append({'name':r['name'],'type':r['type'],'count':c})
+            con.close(); self._json(out)
+        elif self.path.startswith('/api/admin/schema'):
+            p = parse_qs(urlparse(self.path).query)
+            t = p.get('table',[''])[0]
+            if t not in ADMIN_ALL:
+                self._json({'error':'tabla no permitida'},400); return
+            con = db.connect()
+            cols = con.execute(f'PRAGMA table_info("{t}")').fetchall()
+            con.close()
+            self._json([{'cid':c['cid'],'name':c['name'],'type':c['type'],
+                         'notnull':c['notnull'],'pk':c['pk']} for c in cols])
+        elif self.path.startswith('/api/admin/data'):
+            p   = parse_qs(urlparse(self.path).query)
+            t   = p.get('table',[''])[0]
+            pg  = int(p.get('page',['0'])[0])
+            lim = min(int(p.get('limit',['50'])[0]),500)
+            q   = p.get('q',[''])[0]
+            if t not in ADMIN_ALL:
+                self._json({'error':'tabla no permitida'},400); return
+            con  = db.connect()
+            ci   = con.execute(f'PRAGMA table_info("{t}")').fetchall()
+            cols = [c['name'] for c in ci]
+            wh,args = '',[]
+            if q:
+                conds = [f'CAST("{c}" AS TEXT) LIKE ?' for c in cols]
+                wh    = 'WHERE '+' OR '.join(conds)
+                args  = [f'%{q}%']*len(cols)
+            tot  = con.execute(f'SELECT COUNT(*) FROM "{t}" {wh}',args).fetchone()[0]
+            rows = con.execute(f'SELECT * FROM "{t}" {wh} LIMIT ? OFFSET ?',
+                               args+[lim,pg*lim]).fetchall()
+            con.close()
+            self._json({'columns':cols,'rows':[list(r) for r in rows],
+                        'total':tot,'page':pg,'limit':lim})
         else: super().do_GET()
+
+    def do_POST(self):
+        try:
+            n    = int(self.headers.get('Content-Length',0))
+            body = json.loads(self.rfile.read(n))
+
+            # ── Guardar config AI ─────────────────────────────────────────
+            if self.path == '/api/config':
+                cfg = _load_config()
+                if 'ollama_model' in body:
+                    cfg['ai_provider']  = 'ollama'
+                    cfg['ollama_model'] = body['ollama_model']
+                    cfg['ollama_url']   = body.get('ollama_url','http://localhost:11434')
+                elif 'anthropic_api_key' in body:
+                    key = body['anthropic_api_key'].strip()
+                    if not key.startswith('sk-'):
+                        self._json({'error':'API key inválida (debe comenzar con sk-)'},400); return
+                    cfg['ai_provider']       = 'anthropic'
+                    cfg['anthropic_api_key'] = key
+                else:
+                    self._json({'error':'payload inválido'},400); return
+                _save_config(cfg)
+                self._json({'ok':True}); return
+
+            # ── Chat AI ───────────────────────────────────────────────────
+            if self.path == '/api/chat':
+                q       = body.get('question','').strip()
+                country = body.get('country','AR').upper()
+                year    = int(body.get('year', 2025))
+                if not q: self._json({'error':'pregunta vacía'}, 400); return
+
+                cfg      = _load_config()
+                provider = cfg.get('ai_provider', 'ollama')
+                context  = build_data_context(country, year)
+
+                if provider == 'ollama':
+                    model = cfg.get('ollama_model', '')
+                    if not model: self._json({'answer':'__NO_CONFIG__'}); return
+                    ourl = cfg.get('ollama_url','http://localhost:11434').rstrip('/')
+                    import urllib.request
+                    pl = json.dumps({
+                        'model': model,
+                        'messages': [
+                            {'role':'system','content': SYSTEM_PROMPT},
+                            {'role':'user',  'content': f"Datos financieros:\n\n{context}\n\n---\nPregunta: {q}"}
+                        ],
+                        'stream': True,
+                        'options': {'temperature':0.2,'num_predict':1200,'num_ctx':4096}
+                    }).encode('utf-8')
+                    req = urllib.request.Request(f'{ourl}/api/chat', data=pl,
+                                                 headers={'Content-Type':'application/json'})
+                    self.send_response(200)
+                    self.send_header('Content-Type','text/event-stream; charset=utf-8')
+                    self.send_header('Cache-Control','no-cache')
+                    self.end_headers()
+                    try:
+                        with urllib.request.urlopen(req, timeout=300) as resp:
+                            for raw in resp:
+                                raw = raw.strip()
+                                if not raw: continue
+                                try:
+                                    d   = json.loads(raw)
+                                    tok = d.get('message',{}).get('content','')
+                                    if tok:
+                                        self.wfile.write(
+                                            ('data: '+json.dumps({'token':tok},ensure_ascii=False)+'\n\n').encode('utf-8')
+                                        )
+                                        self.wfile.flush()
+                                    if d.get('done'):
+                                        self.wfile.write(b'data: {"done":true}\n\n')
+                                        self.wfile.flush(); break
+                                except Exception: continue
+                    except Exception as e:
+                        try:
+                            self.wfile.write(('data: '+json.dumps({'error':str(e)})+'\n\n').encode('utf-8'))
+                            self.wfile.flush()
+                        except Exception: pass
+                    return
+
+                else:  # anthropic
+                    self._json({'answer': call_llm_chat(q, context)}); return
+
+            # ── ABM de tablas ─────────────────────────────────────────────
+            tbl  = body.get('table','')
+            if tbl not in ADMIN_WRITE:
+                self._json({'error':'tabla no permitida'},400); return
+            con   = db.connect()
+            valid = {c['name'] for c in con.execute(f'PRAGMA table_info("{tbl}")').fetchall()}
+            if self.path == '/api/admin/insert':
+                data = {k:v for k,v in body.get('data',{}).items() if k in valid}
+                cs = ','.join(f'"{c}"' for c in data)
+                vs = ','.join('?'*len(data))
+                con.execute(f'INSERT INTO "{tbl}" ({cs}) VALUES ({vs})',list(data.values()))
+                con.commit(); con.close(); self._json({'ok':True})
+            elif self.path == '/api/admin/update':
+                pk,pv = body.get('pk_col','id'),body.get('pk_val')
+                if pk not in valid:
+                    self._json({'error':'PK inválida'},400); con.close(); return
+                data = {k:v for k,v in body.get('data',{}).items() if k in valid and k!=pk}
+                ss   = ','.join(f'"{c}"=?' for c in data)
+                con.execute(f'UPDATE "{tbl}" SET {ss} WHERE "{pk}"=?',list(data.values())+[pv])
+                con.commit(); con.close(); self._json({'ok':True})
+            elif self.path == '/api/admin/delete':
+                pk,pv = body.get('pk_col','id'),body.get('pk_val')
+                if pk not in valid:
+                    self._json({'error':'PK inválida'},400); con.close(); return
+                con.execute(f'DELETE FROM "{tbl}" WHERE "{pk}"=?',(pv,))
+                con.commit(); con.close(); self._json({'ok':True})
+            else:
+                con.close(); self._json({'error':'endpoint no encontrado'},404)
+        except Exception as e:
+            import traceback
+            self._json({'error':str(e),'trace':traceback.format_exc()},500)
 
 if __name__ == '__main__':
     d = build_data()
@@ -503,5 +1106,6 @@ if __name__ == '__main__':
     print(f"Serving at http://127.0.0.1:8765")
     print(f"Main Dashboard: http://127.0.0.1:8765/dashboard/index.html")
     print(f"Analysis Dashboard: http://127.0.0.1:8765/dashboard_analisis.html")
+    print(f"DB Admin:           http://127.0.0.1:8765/dashboard/admin.html")
     threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:8765/dashboard/index.html")).start()
     server.serve_forever()

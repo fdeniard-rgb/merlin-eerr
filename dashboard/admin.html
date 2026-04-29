@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merlin DB — Admin</title>
+<style>
+:root{
+  --blue:#2563eb; --blue-h:#1d4ed8;
+  --sb:#1e293b; --sb-active:#1d4ed8;
+  --bg:#f1f5f9; --card:#fff;
+  --border:#e2e8f0; --muted:#94a3b8;
+  --text:#1e293b; --text-sm:#475569;
+  --red:#ef4444; --red-h:#dc2626;
+  --green:#16a34a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{display:flex;height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+
+/* ── Sidebar ── */
+#sidebar{width:230px;min-width:230px;background:var(--sb);display:flex;flex-direction:column;overflow:hidden}
+.sb-brand{padding:18px 16px 12px;border-bottom:1px solid #334155}
+.sb-name{font-size:17px;font-weight:700;color:#fff;letter-spacing:-.5px}
+.sb-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin-top:3px}
+.sb-back{display:block;padding:9px 16px;font-size:12px;color:#64748b;text-decoration:none;border-bottom:1px solid #334155;transition:color .15s}
+.sb-back:hover{color:#cbd5e1}
+.sb-scroll{flex:1;overflow-y:auto;padding-bottom:12px}
+.sb-group{padding:4px 0}
+.sb-label{padding:10px 16px 4px;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:1.2px}
+.sb-item{display:flex;align-items:center;justify-content:space-between;padding:7px 16px;cursor:pointer;font-size:13px;color:#cbd5e1;border-left:3px solid transparent;transition:all .12s}
+.sb-item:hover{background:#334155;color:#fff}
+.sb-item.active{background:var(--sb-active);color:#fff;border-left-color:#60a5fa}
+.sb-count{font-size:11px;color:#64748b;background:#0f172a;padding:2px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
+.sb-item.active .sb-count{background:rgba(255,255,255,.18);color:#e0e7ff}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--muted)}
+.ei{font-size:52px}
+.et{font-size:18px;font-weight:600;color:var(--text-sm)}
+.es{font-size:14px}
+#content{display:flex;flex-direction:column;height:100%;overflow:hidden}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;background:var(--card);border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap}
+.tl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tbl-name{font-size:17px;font-weight:700}
+.badge{font-size:12px;padding:3px 10px;border-radius:12px;font-weight:600}
+.badge-blue{background:#eff6ff;color:#2563eb}
+.badge-amber{background:#fef9c3;color:#854d0e}
+.tr{display:flex;align-items:center;gap:8px}
+#q{border:1px solid #cbd5e1;border-radius:6px;padding:7px 12px;font-size:13px;outline:none;width:230px;transition:border-color .15s,box-shadow .15s}
+#q:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+
+/* Buttons */
+.btn{border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;font-weight:500;transition:background .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-h)}
+.btn-secondary{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}.btn-secondary:hover{background:#e2e8f0}
+.btn-sm{padding:4px 9px;font-size:12px;border-radius:5px}
+.btn-edit{background:#f8fafc;color:#475569;border:1px solid #cbd5e1}.btn-edit:hover{background:#e2e8f0}
+.btn-del{background:var(--red);color:#fff;border:none}.btn-del:hover{background:var(--red-h)}
+
+/* Table */
+.tbl-wrap{flex:1;overflow:auto;padding:16px 22px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+thead th{background:#f8fafc;color:#475569;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:10px 12px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:1}
+tbody tr{border-bottom:1px solid #f1f5f9;transition:background .1s}
+tbody tr:hover{background:#f8fafc}
+tbody td{padding:8px 12px;color:#334155;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--text-sm)}
+td.act{width:108px;text-align:center}
+.null-v{color:#cbd5e1;font-style:italic}
+
+/* Pager */
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;padding:11px 22px;background:var(--card);border-top:1px solid var(--border)}
+.pager button{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;transition:background .12s}
+.pager button:hover:not(:disabled){background:#e2e8f0}
+.pager button:disabled{opacity:.35;cursor:default}
+.pi{font-size:13px;color:var(--muted)}
+
+/* Modal */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:999}
+#overlay.open{display:flex}
+#modal{background:var(--card);border-radius:12px;width:600px;max-width:95vw;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,.25)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-hd h3{font-size:15px;font-weight:700}
+.modal-x{background:none;border:none;font-size:24px;color:var(--muted);cursor:pointer;line-height:1;padding:0 4px}
+.modal-x:hover{color:var(--text)}
+#modal-form{padding:16px 20px;overflow-y:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.fg label{font-size:11px;font-weight:700;color:var(--text-sm);text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;font-size:13px;outline:none;font-family:inherit;transition:border-color .15s,box-shadow .15s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fg input[readonly]{background:#f8fafc;color:var(--muted);cursor:not-allowed}
+.fg textarea{resize:vertical;min-height:68px}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--border)}
+
+/* Toast */
+#toast{position:fixed;bottom:22px;right:22px;background:#1e293b;color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(70px);opacity:0;transition:all .28s;z-index:2000}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.err{background:var(--red)}
+#toast.ok{background:var(--green)}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-name">Merlin DB</div>
+    <div class="sb-sub">Administración</div>
+  </div>
+  <a class="sb-back" href="/dashboard/index.html">← Volver al Dashboard</a>
+  <div class="sb-scroll" id="tbl-list"></div>
+</nav>
+
+<main id="main">
+  <div id="empty-state">
+    <div class="ei">🗄️</div>
+    <div class="et">Merlin DB Admin</div>
+    <div class="es">Seleccioná una tabla del menú lateral</div>
+  </div>
+
+  <div id="content" style="display:none">
+    <div class="toolbar">
+      <div class="tl">
+        <span class="tbl-name" id="tbl-name"></span>
+        <span class="badge badge-blue" id="tbl-count"></span>
+        <span class="badge badge-amber" id="tbl-badge" style="display:none">Vista — solo lectura</span>
+      </div>
+      <div class="tr">
+        <input id="q" type="text" placeholder="Buscar en todos los campos…">
+        <button id="btn-add" class="btn btn-primary" onclick="showAdd()">+ Nuevo</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button id="btn-prev" onclick="goPage(-1)">← Anterior</button>
+      <span class="pi" id="pager-info"></span>
+      <button id="btn-next" onclick="goPage(1)">Siguiente →</button>
+    </div>
+  </div>
+</main>
+
+<div id="overlay" onclick="closeModal()">
+  <div id="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h3 id="modal-title"></h3>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <form id="modal-form" onsubmit="return false"></form>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button id="btn-save" class="btn btn-primary" onclick="save()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Configuración de tablas ──────────────────────────────────────────────────
+const GROUPS = [
+  {label:'Maestros',   tables:['countries','account_sections','accounts']},
+  {label:'P&L',        tables:['pl_monthly','pl_budget']},
+  {label:'Macro',      tables:['exchange_rates','ipc_monthly']},
+  {label:'Detalle',    tables:['transactions','salary_details']},
+  {label:'Auditoría',  tables:['data_loads']},
+  {label:'Vistas',     tables:['v_pl_monthly','v_pl_summary'], ro:true},
+];
+
+// FK: columna → tabla referenciada + etiqueta
+const FK = {
+  country_id:{ref:'countries',       id:'id', lbl:['code','name']},
+  section_id:{ref:'account_sections',id:'id', lbl:['section_code','name_es']},
+  account_id:{ref:'accounts',        id:'id', lbl:['code','name_es']},
+};
+
+// Columnas gestionadas automáticamente por la DB (no aparecen en el form)
+const AUTO = new Set(['loaded_at']);
+
+// ── Estado ───────────────────────────────────────────────────────────────────
+const S = {
+  table:null, schema:[], ro:false,
+  page:0, limit:50, total:0, search:'',
+  editIdx:null,          // null=alta, number=índice de fila en edición
+  counts:{},             // {tableName: rowCount}
+  fk:{},                 // cache de opciones FK
+  rows:[], cols:[],      // datos actuales en pantalla
+};
+
+// ── Helpers API ──────────────────────────────────────────────────────────────
+async function api(url, opts={}){
+  const r = await fetch(url, opts);
+  if(!r.ok){ const t = await r.text(); throw new Error(t); }
+  return r.json();
+}
+async function post(url, data){
+  return api(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+let _tt;
+function toast(msg, type='ok'){
+  const el = document.getElementById('toast');
+  clearTimeout(_tt);
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  _tt = setTimeout(()=>el.className='', 3200);
+}
+
+// ── Inicialización ───────────────────────────────────────────────────────────
+async function init(){
+  const tables = await api('/api/admin/tables');
+  S.counts = Object.fromEntries(tables.map(t=>[t.name, t.count]));
+  renderSidebar();
+}
+
+function renderSidebar(){
+  document.getElementById('tbl-list').innerHTML = GROUPS.map(g=>{
+    const items = g.tables.map(name=>`
+      <div class="sb-item ${name===S.table?'active':''}" onclick="selectTable('${name}',${!!g.ro})">
+        <span>${name}</span>
+        <span class="sb-count">${S.counts[name]??'?'}</span>
+      </div>`).join('');
+    return `<div class="sb-group"><div class="sb-label">${g.label}</div>${items}</div>`;
+  }).join('');
+}
+
+// ── Selección de tabla ───────────────────────────────────────────────────────
+async function selectTable(name, ro=false){
+  S.table = name; S.ro = ro; S.page = 0; S.search = '';
+  document.getElementById('q').value = '';
+  renderSidebar();
+  S.schema = await api(`/api/admin/schema?table=${name}`);
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('content').style.display    = 'flex';
+  document.getElementById('tbl-name').textContent      = name;
+  document.getElementById('btn-add').style.display     = ro ? 'none' : '';
+  document.getElementById('tbl-badge').style.display   = ro ? '' : 'none';
+  await loadData();
+}
+
+// ── Carga de datos ───────────────────────────────────────────────────────────
+async function loadData(){
+  const q    = encodeURIComponent(S.search);
+  const data = await api(`/api/admin/data?table=${S.table}&page=${S.page}&limit=${S.limit}&q=${q}`);
+  S.total = data.total; S.rows = data.rows; S.cols = data.columns;
+  renderGrid(); renderPager();
+  document.getElementById('tbl-count').textContent = `${data.total} filas`;
+  S.counts[S.table] = data.total;
+  renderSidebar();
+}
+
+// ── Grid ─────────────────────────────────────────────────────────────────────
+function renderGrid(){
+  const pkName = (S.schema.find(c=>c.pk===1)||{}).name||'id';
+
+  // Cabeceras
+  const actionHead = S.ro ? '' : '<th style="width:108px;text-align:center">Acciones</th>';
+  document.getElementById('thead').innerHTML =
+    `<tr>${S.cols.map(c=>`<th>${c}</th>`).join('')}${actionHead}</tr>`;
+
+  // Filas
+  document.getElementById('tbody').innerHTML = S.rows.map((row, ri)=>{
+    const cells = S.cols.map((col,ci)=>{
+      const val  = row[ci];
+      if(val===null||val===undefined) return '<td class="null-v">—</td>';
+      const info = S.schema.find(c=>c.name===col)||{};
+      const isN  = /INT|REAL|NUMERIC/i.test(info.type||'');
+      const s    = String(val);
+      const disp = s.length>70 ? s.substring(0,70)+'…' : s;
+      return `<td class="${isN?'num':''}" title="${s.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}">${disp}</td>`;
+    }).join('');
+
+    const acts = S.ro ? '' : `<td class="act">
+      <div style="display:flex;gap:4px;justify-content:center">
+        <button class="btn btn-sm btn-edit" onclick="showEdit(${ri})">Editar</button>
+        <button class="btn btn-sm btn-del"  onclick="del(${ri})">✕</button>
+      </div></td>`;
+
+    return `<tr>${cells}${acts}</tr>`;
+  }).join('');
+}
+
+function renderPager(){
+  const {page, limit, total} = S;
+  const from = total===0 ? 0 : page*limit+1;
+  const to   = Math.min((page+1)*limit, total);
+  document.getElementById('pager-info').textContent = `${from}–${to} de ${total}`;
+  document.getElementById('btn-prev').disabled = page===0;
+  document.getElementById('btn-next').disabled = (page+1)*limit>=total;
+}
+
+function goPage(dir){ S.page += dir; loadData(); }
+
+// ── Búsqueda ─────────────────────────────────────────────────────────────────
+let _sq;
+document.getElementById('q').addEventListener('input', e=>{
+  clearTimeout(_sq);
+  _sq = setTimeout(()=>{ S.search=e.target.value; S.page=0; loadData(); }, 280);
+});
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+function openModal()  { document.getElementById('overlay').classList.add('open'); }
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+// Precarga FK para el formulario
+async function preloadFK(){
+  for(const [col, fkDef] of Object.entries(FK)){
+    if(!S.schema.find(c=>c.name===col)) continue;
+    if(S.fk[fkDef.ref]) continue;
+    S.fk[fkDef.ref] = await api(`/api/admin/data?table=${fkDef.ref}&limit=500`);
+  }
+}
+
+async function buildForm(rowData){
+  await preloadFK();
+  const form  = document.getElementById('modal-form');
+  form.innerHTML = '';
+  const isAdd = rowData===null;
+
+  for(const col of S.schema){
+    if(AUTO.has(col.name)) continue;
+    if(isAdd && col.pk===1) continue;     // PK oculto en Alta
+
+    const val    = rowData ? rowData[S.cols.indexOf(col.name)] : null;
+    const isLong = /error_msg|description|error$|trace/i.test(col.name);
+    const isFk   = col.name in FK;
+    const isNum  = /INT|REAL|NUMERIC/i.test(col.type);
+    const isPk   = col.pk===1;
+
+    const div = document.createElement('div');
+    div.className = 'fg' + (isLong||isFk ? ' full' : '');
+
+    const lbl = document.createElement('label');
+    lbl.textContent = col.name + (col.notnull&&!isPk?' *':'') + (isPk?' (PK — solo lectura)':'');
+    div.appendChild(lbl);
+
+    let inp;
+    if(isPk){
+      inp = document.createElement('input');
+      inp.type='text'; inp.value=val??''; inp.readOnly=true;
+    } else if(isFk){
+      const fkDef = FK[col.name];
+      const cached = S.fk[fkDef.ref];
+      inp = document.createElement('select');
+      inp.innerHTML = '<option value="">— seleccionar —</option>';
+      if(cached){
+        cached.rows.forEach(r=>{
+          const idI  = cached.columns.indexOf(fkDef.id);
+          const lblI = fkDef.lbl.map(l=>cached.columns.indexOf(l));
+          const id   = r[idI];
+          const lbl2 = lblI.map(i=>i>=0?r[i]:null).filter(v=>v!=null).join(' — ');
+          const opt  = document.createElement('option');
+          opt.value=id; opt.textContent=`${id}: ${lbl2}`;
+          if(String(val)===String(id)) opt.selected=true;
+          inp.appendChild(opt);
+        });
+      }
+    } else if(isLong){
+      inp = document.createElement('textarea');
+      inp.value = val??'';
+    } else {
+      inp = document.createElement('input');
+      inp.type = isNum ? 'number' : 'text';
+      if(isNum) inp.step='any';
+      inp.value = val??'';
+    }
+
+    inp.name = col.name;
+    if(col.notnull && !isPk) inp.required=true;
+    div.appendChild(inp);
+    form.appendChild(div);
+  }
+}
+
+// ── Alta ──────────────────────────────────────────────────────────────────────
+async function showAdd(){
+  S.editIdx = null;
+  document.getElementById('modal-title').textContent = `Nuevo — ${S.table}`;
+  await buildForm(null);
+  openModal();
+}
+
+// ── Modificación ──────────────────────────────────────────────────────────────
+async function showEdit(ri){
+  S.editIdx = ri;
+  document.getElementById('modal-title').textContent = `Editar — ${S.table}`;
+  await buildForm(S.rows[ri]);
+  openModal();
+}
+
+// ── Guardar (Alta / Modificación) ─────────────────────────────────────────────
+async function save(){
+  const form = document.getElementById('modal-form');
+  const data = {};
+  for(const el of form.querySelectorAll('[name]')){
+    const v = el.value.trim();
+    data[el.name] = v==='' ? null : v;
+  }
+
+  const isAdd  = S.editIdx===null;
+  const pkName = (S.schema.find(c=>c.pk===1)||{}).name||'id';
+
+  try{
+    if(isAdd){
+      await post('/api/admin/insert',{table:S.table, data});
+      toast('Registro creado correctamente');
+    } else {
+      const pkVal = S.rows[S.editIdx][S.cols.indexOf(pkName)];
+      await post('/api/admin/update',{table:S.table, pk_col:pkName, pk_val:pkVal, data});
+      toast('Registro actualizado');
+    }
+    closeModal();
+    const tables = await api('/api/admin/tables');
+    S.counts = Object.fromEntries(tables.map(t=>[t.name,t.count]));
+    await loadData();
+  } catch(e){ toast('Error: '+e.message, 'err'); }
+}
+
+// ── Baja ──────────────────────────────────────────────────────────────────────
+async function del(ri){
+  const pkName = (S.schema.find(c=>c.pk===1)||{}).name||'id';
+  const pkVal  = S.rows[ri][S.cols.indexOf(pkName)];
+  if(!confirm(`¿Eliminar el registro ${pkName} = ${pkVal} de "${S.table}"?\nEsta acción no se puede deshacer.`)) return;
+  try{
+    await post('/api/admin/delete',{table:S.table, pk_col:pkName, pk_val:pkVal});
+    toast('Registro eliminado');
+    const tables = await api('/api/admin/tables');
+    S.counts = Object.fromEntries(tables.map(t=>[t.name,t.count]));
+    await loadData();
+  } catch(e){ toast('Error: '+e.message, 'err'); }
+}
+
+// ── Enter para buscar ─────────────────────────────────────────────────────────
+document.getElementById('q').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ clearTimeout(_sq); S.search=e.target.value; S.page=0; loadData(); }
+});
+
+init();
+</script>
+</body>
+</html>
