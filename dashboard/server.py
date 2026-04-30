@@ -216,7 +216,7 @@ BASE     = Path(__file__).parent          # dashboard/
 PDF_DIR  = BASE.parent / 'datos'          # datos/
 AR_DIR   = PDF_DIR / 'AR'                 # datos/AR/
 MX_DIR   = PDF_DIR / 'MX'                 # datos/MX/
-EU_DIR   = PDF_DIR / 'EU'                 # datos/EU/
+EEUU_DIR = PDF_DIR / 'EEUU'               # datos/EEUU/
 DATA_JSON = BASE / 'data.json'
 
 MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
@@ -531,7 +531,7 @@ def parse_us_pl(path):
 
 def build_us_year_data(year):
     """Build monthly USD data for EEUU from annual P&L PDF (distributed evenly across 12 months)."""
-    path = EU_DIR / 'DATA QUALITY USA-2025.pdf'
+    path = EEUU_DIR / 'DATA QUALITY USA-2025.pdf'
     items = parse_us_pl(str(path))
     if not items:
         return None
@@ -689,6 +689,42 @@ def parse_ppto_excel(path):
         print(f"Error parse_ppto: {e}")
     return result
 
+def parse_ppto_mx_excel(path):
+    """Parse PPTO-2026-MX.xlsx. Sheet 'MX 2026', USD cols at 5,7,9,...,27.
+    Row 7 = ingresos totales, row 8 = gastos ordinarios."""
+    import openpyxl
+    result = {'ingresos': [0.0]*12, 'gastos': [0.0]*12}
+    if not os.path.exists(path): return result
+    try:
+        wb = openpyxl.load_workbook(path, data_only=True)
+        if 'MX 2026' not in wb.sheetnames: return result
+        ws = wb['MX 2026']
+        usd_cols = [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27]
+        for m, c in enumerate(usd_cols):
+            result['ingresos'][m] = safe_float(ws.cell(row=7, column=c).value)
+            result['gastos'][m]   = safe_float(ws.cell(row=8, column=c).value)
+    except Exception as e:
+        print(f"Error parse_ppto_mx: {e}")
+    return result
+
+def parse_ppto_eeuu_excel(path):
+    """Parse PPTO-2026-EEUU.xlsx. Sheet 'EEUU 2026', Ppto USD cols at 8,14,20,...,74.
+    Row 7 = ingresos, row 9 = gastos ordinarios."""
+    import openpyxl
+    result = {'ingresos': [0.0]*12, 'gastos': [0.0]*12}
+    if not os.path.exists(path): return result
+    try:
+        wb = openpyxl.load_workbook(path, data_only=True)
+        if 'EEUU 2026' not in wb.sheetnames: return result
+        ws = wb['EEUU 2026']
+        usd_cols = [8 + 6*m for m in range(12)]  # 8,14,20,26,...,74
+        for m, c in enumerate(usd_cols):
+            result['ingresos'][m] = safe_float(ws.cell(row=7, column=c).value)
+            result['gastos'][m]   = safe_float(ws.cell(row=9, column=c).value)
+    except Exception as e:
+        print(f"Error parse_ppto_eeuu: {e}")
+    return result
+
 def clean_json(obj):
     if isinstance(obj, dict): return {str(k): clean_json(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)): return [clean_json(v) for v in obj]
@@ -699,8 +735,10 @@ def clean_json(obj):
 
 def build_data():
     print("[Merlin] Building data...")
-    # PPTO 2026 — nuevo archivo PPTO-2026-AR.xlsx
-    ppto = parse_ppto_excel(str(AR_DIR / 'PPTO-2026-AR.xlsx'))
+    # PPTO 2026 — archivos por país
+    ppto      = parse_ppto_excel(str(AR_DIR   / 'PPTO-2026-AR.xlsx'))
+    ppto_mx   = parse_ppto_mx_excel(str(MX_DIR   / 'PPTO-2026-MX.xlsx'))
+    ppto_eeuu = parse_ppto_eeuu_excel(str(EEUU_DIR / 'PPTO-2026-EEUU.xlsx'))
     r26 = ppto['rates_2026']
 
     # ARG 2025 — archivos MM-2025-BP.pdf
@@ -786,9 +824,9 @@ def build_data():
 
         'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26_bna, ppto['areas']),
         'mx2025': build_country_entry('México 2025', mx_flag, mx_color, mx25_ing, mx25_gas, [0]*12, [0]*12, mx25_det, RATES_MXN_USD_2025),
-        'mx2026': build_country_entry('México 2026', mx_flag, mx_color, mx26_ing, mx26_gas, ppto['mx2026']['ingresos'], ppto['mx2026']['gastos'], mx26_det, RATES_MXN_USD_2026),
+        'mx2026': build_country_entry('México 2026', mx_flag, mx_color, mx26_ing, mx26_gas, ppto_mx['ingresos'], ppto_mx['gastos'], mx26_det, RATES_MXN_USD_2026),
         'eeuu2025': build_country_entry('EEUU 2025', us_flag, us_color, us25_ing, us25_gas, [0]*12, [0]*12, us25_det, [1.0]*12),
-        'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, [0]*12, [0]*12, ppto['eeuu2026']['ingresos'], ppto['eeuu2026']['gastos'], {}, [1.0]*12),
+        'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, [0]*12, [0]*12, ppto_eeuu['ingresos'], ppto_eeuu['gastos'], {}, [1.0]*12),
         'rates':     {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
         'rates_mxn': {'2025': RATES_MXN_USD_2025, '2026': RATES_MXN_USD_2026},
         'ipc':       {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
@@ -983,12 +1021,46 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json({'columns':cols,'rows':[list(r) for r in rows],
                         'total':tot,'page':pg,'limit':lim})
+        elif self.path.startswith('/api/budget'):
+            p = parse_qs(urlparse(self.path).query)
+            country = (p.get('country',['AR'])[0]).upper()
+            year    = int(p.get('year',[2026])[0])
+            con = db.connect()
+            rows = con.execute(
+                'SELECT b.account_code, b.month, b.amount_usd '
+                'FROM pl_budget b JOIN countries c ON c.id=b.country_id '
+                'WHERE c.code=? AND b.year=? ORDER BY b.account_code, b.month',
+                (country, year)
+            ).fetchall()
+            con.close()
+            result = {}
+            for row in rows:
+                code, month, amount = row['account_code'], row['month'], row['amount_usd']
+                if code not in result: result[code] = [0.0]*12
+                result[code][month-1] = amount
+            self._json(result)
         else: super().do_GET()
 
     def do_POST(self):
         try:
             n    = int(self.headers.get('Content-Length',0))
             body = json.loads(self.rfile.read(n))
+
+            # ── Presupuesto: guardar celdas en batch ──────────────────────
+            if self.path == '/api/budget/batch':
+                items = body.get('items', [])
+                con = db.connect()
+                for item in items:
+                    ctry  = item.get('country','').upper()
+                    code  = item.get('code','')
+                    year  = int(item.get('year', 2026))
+                    month = int(item.get('month', 1))
+                    value = float(item.get('value', 0))
+                    if ctry and code:
+                        db.upsert_budget(con, ctry, code, year, month, value)
+                con.commit(); con.close()
+                self._json({'ok': True, 'saved': len(items)})
+                return
 
             # ── Guardar config AI ─────────────────────────────────────────
             if self.path == '/api/config':
