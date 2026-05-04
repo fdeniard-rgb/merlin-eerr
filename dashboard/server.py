@@ -13,6 +13,67 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import db
 
+def _prefill_cons_map(con):
+    """Rebuild cons_account_map using AR accounts as the consolidation base.
+    AR accounts define the rows with section-based cons_code numbering:
+      income: 1, 2, 3...  (all income sections share the sequence)
+      expense: 101,102... / 201,202... / 301,302... per section (sort_order * 100)
+    MX-only and US-only accounts are appended with no cons_code.
+    Always replaces existing data."""
+    # Section base codes for expense: sort_order maps to hundreds
+    # AR sort_order: income=1,2; expense sections=3,4,5,6,7,8
+    # We want expense base = (sort_order - 2) * 100
+    # e.g. sort_order 3 → 100, 4 → 200, ... 8 → 600
+    con.execute('DELETE FROM cons_account_map')
+    rows = con.execute('''
+        SELECT a.code, a.name_es, c.code as country,
+               s.section_code, s.acct_type, s.sort_order as sec_sort
+        FROM accounts a
+        JOIN countries c ON c.id = a.country_id
+        JOIN account_sections s ON s.id = a.section_id
+        ORDER BY c.code, s.acct_type DESC, s.sort_order, a.code
+    ''').fetchall()
+    ar = [r for r in rows if r['country'] == 'AR']
+    mx = [r for r in rows if r['country'] == 'MX']
+    us = [r for r in rows if r['country'] == 'US']
+
+    income_counter = 1
+    expense_counters = {}  # section_code -> next code within that hundred
+
+    sort_order = 0
+    for r in ar:
+        if r['acct_type'] == 'income':
+            cons_code = income_counter
+            income_counter += 1
+        else:
+            sec = r['section_code']
+            if sec not in expense_counters:
+                # base = (sec_sort - 2) * 100, so sort_order 3→100, 4→200 …
+                base = (r['sec_sort'] - 2) * 100
+                expense_counters[sec] = base + 1
+            cons_code = expense_counters[sec]
+            expense_counters[sec] += 1
+        con.execute(
+            'INSERT INTO cons_account_map(cons_name,cons_type,cons_code,ar_code,sort_order) VALUES(?,?,?,?,?)',
+            (r['name_es'], r['acct_type'], cons_code, r['code'], sort_order)
+        )
+        sort_order += 1
+    for r in mx:
+        con.execute(
+            'INSERT INTO cons_account_map(cons_name,cons_type,mx_code,sort_order) VALUES(?,?,?,?)',
+            (r['name_es'], r['acct_type'], r['code'], sort_order)
+        )
+        sort_order += 1
+    for r in us:
+        con.execute(
+            'INSERT INTO cons_account_map(cons_name,cons_type,us_code,sort_order) VALUES(?,?,?,?)',
+            (r['name_es'], r['acct_type'], r['code'], sort_order)
+        )
+        sort_order += 1
+    con.commit()
+    return sort_order
+
+
 def _load_config():
     p = Path(__file__).parent.parent / 'datos' / 'config.json'
     if p.exists():
@@ -733,13 +794,69 @@ def clean_json(obj):
         return obj
     return obj
 
+def read_ppto_from_db(country_code, year):
+    """Read budget from pl_budget, returns {ingresos, gastos, det, areas} or None if no rows."""
+    try:
+        con = db.connect()
+        rows = con.execute('''
+            SELECT b.account_code, b.month, b.amount_usd,
+                   s.acct_type, s.section_code
+            FROM pl_budget b
+            JOIN countries c ON c.id = b.country_id
+            LEFT JOIN accounts a ON a.code = b.account_code AND a.country_id = c.id
+            LEFT JOIN account_sections s ON s.id = a.section_id
+            WHERE c.code = ? AND b.year = ?
+        ''', (country_code, year)).fetchall()
+        con.close()
+        if not rows:
+            return None
+        ingresos = [0.0]*12
+        gastos   = [0.0]*12
+        det      = {}
+        sec_tots = {}
+        for r in rows:
+            m   = r['month'] - 1
+            amt = r['amount_usd'] or 0.0
+            det.setdefault(r['account_code'], [0.0]*12)[m] = amt
+            # Determine type: from DB join, or infer from code name for synthetic MX/US codes
+            acct_type = r['acct_type']
+            if acct_type is None:
+                code_lc = (r['account_code'] or '').lower()
+                acct_type = 'income' if ('ing' in code_lc or 'ingr' in code_lc) else 'expense'
+            if acct_type == 'income':
+                ingresos[m] += amt
+            else:
+                gastos[m] += amt
+                sc = r['section_code'] or ''
+                sec_tots[sc] = sec_tots.get(sc, 0.0) + amt
+        # Map AR expense section codes to areas array [Implementación, I&D, Admin, Comercialización, Financieros, Impuestos]
+        areas = [sec_tots.get(s, 0.0) for s in ['01', '02', '03', '04', '05', '07']]
+        return {'ingresos': ingresos, 'gastos': gastos, 'det': det, 'areas': areas}
+    except Exception as e:
+        print(f"read_ppto_from_db({country_code},{year}) error: {e}")
+        return None
+
 def build_data():
     print("[Merlin] Building data...")
-    # PPTO 2026 — archivos por país
+    # PPTO 2026 — parse Excel for exchange rates, then override budget values from DB
     ppto      = parse_ppto_excel(str(AR_DIR   / 'PPTO-2026-AR.xlsx'))
     ppto_mx   = parse_ppto_mx_excel(str(MX_DIR   / 'PPTO-2026-MX.xlsx'))
     ppto_eeuu = parse_ppto_eeuu_excel(str(EEUU_DIR / 'PPTO-2026-EEUU.xlsx'))
     r26 = ppto['rates_2026']
+
+    # Override budget values with DB data (entered via presupuesto.html)
+    _db_ar = read_ppto_from_db('AR', 2026)
+    if _db_ar:
+        ppto.update(_db_ar)
+        print(f"[Budget] AR 2026 from DB  ing={sum(_db_ar['ingresos']):,.0f}  gas={sum(_db_ar['gastos']):,.0f}")
+    _db_mx = read_ppto_from_db('MX', 2026)
+    if _db_mx:
+        ppto_mx.update(_db_mx)
+        print(f"[Budget] MX 2026 from DB  ing={sum(_db_mx['ingresos']):,.0f}  gas={sum(_db_mx['gastos']):,.0f}")
+    _db_us = read_ppto_from_db('US', 2026)
+    if _db_us:
+        ppto_eeuu.update(_db_us)
+        print(f"[Budget] US 2026 from DB  ing={sum(_db_us['ingresos']):,.0f}  gas={sum(_db_us['gastos']):,.0f}")
 
     # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
@@ -1021,6 +1138,178 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json({'columns':cols,'rows':[list(r) for r in rows],
                         'total':tot,'page':pg,'limit':lim})
+        elif self.path == '/presupuesto':
+            p = BASE / 'presupuesto.html'
+            if p.exists():
+                body = p.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404); self.end_headers()
+
+        elif self.path.startswith('/api/budget_data'):
+            try:
+                p  = parse_qs(urlparse(self.path).query)
+                country     = p.get('country', ['AR'])[0].upper()
+                budget_year = int(p.get('budget_year', [2026])[0])
+                real_year   = int(p.get('real_year',   [2025])[0])
+                con = db.connect()
+                sections_rows = con.execute('''
+                    SELECT s.id, s.section_code, s.name_es, s.acct_type, s.sort_order
+                    FROM account_sections s JOIN countries c ON c.id=s.country_id
+                    WHERE c.code=? ORDER BY s.sort_order
+                ''', (country,)).fetchall()
+                accts_rows = con.execute('''
+                    SELECT a.id, a.code, a.name_es, a.section_id
+                    FROM accounts a JOIN countries c ON c.id=a.country_id
+                    WHERE c.code=? ORDER BY a.code
+                ''', (country,)).fetchall()
+                real_rows = con.execute('''
+                    SELECT a.code, p.month, p.amount_usd
+                    FROM pl_monthly p JOIN accounts a ON a.id=p.account_id
+                    JOIN countries c ON c.id=a.country_id
+                    WHERE c.code=? AND p.year=?
+                ''', (country, real_year)).fetchall()
+                budget_rows = con.execute('''
+                    SELECT b.account_code, b.month, b.amount_usd
+                    FROM pl_budget b JOIN countries c ON c.id=b.country_id
+                    WHERE c.code=? AND b.year=?
+                ''', (country, budget_year)).fetchall()
+                # Exchange rates
+                fallbacks = {'AR': 1500.0, 'MX': 20.0, 'US': 1.0}
+                currency_map = {'AR': 'ARS', 'MX': 'MXN', 'US': None}
+                currency = currency_map.get(country)
+                rates_real   = [fallbacks.get(country, 1.0)] * 12
+                rates_budget = [fallbacks.get(country, 1.0)] * 12
+                if currency:
+                    for yr, arr in [(real_year, rates_real), (budget_year, rates_budget)]:
+                        fx = con.execute(
+                            'SELECT month, rate FROM exchange_rates WHERE currency_from=? AND year=? ORDER BY month',
+                            (currency, yr)
+                        ).fetchall()
+                        for r in fx:
+                            if 1 <= r['month'] <= 12:
+                                arr[r['month']-1] = r['rate']
+                # IPC (Argentina only)
+                ipc_real   = [None] * 12
+                ipc_budget = [None] * 12
+                if country == 'AR':
+                    for yr, arr in [(real_year, ipc_real), (budget_year, ipc_budget)]:
+                        ipc_rows = con.execute(
+                            'SELECT month, rate_pct FROM ipc_monthly WHERE year=? ORDER BY month',
+                            (yr,)
+                        ).fetchall()
+                        for r in ipc_rows:
+                            if 1 <= r['month'] <= 12:
+                                arr[r['month']-1] = r['rate_pct']
+                con.close()
+                real_map   = {}
+                for r in real_rows:
+                    real_map.setdefault(r['code'], {})[r['month']] = r['amount_usd'] or 0
+                budget_map = {}
+                for r in budget_rows:
+                    budget_map.setdefault(r['account_code'], {})[r['month']] = r['amount_usd'] or 0
+                sections = []
+                for sec in sections_rows:
+                    accts = []
+                    for a in accts_rows:
+                        if a['section_id'] != sec['id']: continue
+                        accts.append({
+                            'code':   a['code'],
+                            'name':   a['name_es'],
+                            'real':   [real_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
+                            'budget': [budget_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
+                        })
+                    sections.append({'code': sec['section_code'], 'name': sec['name_es'],
+                                     'type': sec['acct_type'], 'accounts': accts})
+                self._json({'country': country, 'budget_year': budget_year, 'real_year': real_year,
+                            'sections': sections, 'rates_real': rates_real, 'rates_budget': rates_budget,
+                            'ipc_real': ipc_real, 'ipc_budget': ipc_budget})
+            except Exception as e:
+                import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
+
+        elif self.path.startswith('/api/cons_budget'):
+            try:
+                p           = parse_qs(urlparse(self.path).query)
+                budget_year = int(p.get('budget_year', [2026])[0])
+                real_year   = int(p.get('real_year',   [2025])[0])
+                con = db.connect()
+
+                # --- cons_account_map with AR section for grouping ---
+                map_rows = con.execute('''
+                    SELECT cam.cons_code, cam.cons_name, cam.cons_type,
+                           cam.ar_code, cam.mx_code, cam.us_code, cam.sort_order,
+                           s.section_code, s.name_es as sec_name, s.sort_order as sec_sort
+                    FROM cons_account_map cam
+                    LEFT JOIN accounts a ON a.code = cam.ar_code
+                        AND a.country_id = (SELECT id FROM countries WHERE code='AR')
+                    LEFT JOIN account_sections s ON s.id = a.section_id
+                    ORDER BY CASE cam.cons_type WHEN 'income' THEN 0 ELSE 1 END,
+                             s.sort_order NULLS LAST,
+                             cam.cons_code NULLS LAST,
+                             cam.sort_order, cam.id
+                ''').fetchall()
+
+                # --- per-country budget and real data (all in USD) ---
+                bgt = {}; rel = {}  # {(country, code, month): usd}
+                for ctry in ['AR', 'MX', 'US']:
+                    cid = con.execute('SELECT id FROM countries WHERE code=?', (ctry,)).fetchone()[0]
+                    for r in con.execute(
+                            'SELECT account_code, month, amount_usd FROM pl_budget WHERE country_id=? AND year=?',
+                            (cid, budget_year)).fetchall():
+                        bgt[(ctry, r['account_code'], r['month'])] = r['amount_usd'] or 0
+                    for r in con.execute(
+                            'SELECT a.code, p.month, p.amount_usd FROM pl_monthly p '
+                            'JOIN accounts a ON a.id=p.account_id '
+                            'WHERE a.country_id=? AND p.year=?',
+                            (cid, real_year)).fetchall():
+                        rel[(ctry, r['code'], r['month'])] = r['amount_usd'] or 0
+                con.close()
+
+                def cd(ctry, code):
+                    if not code: return {'b': [0]*12, 'r': [0]*12}
+                    return {
+                        'b': [bgt.get((ctry, code, m), 0) for m in range(1, 13)],
+                        'r': [rel.get((ctry, code, m), 0) for m in range(1, 13)],
+                    }
+
+                # --- group into sections ---
+                sections = {}
+                for row in map_rows:
+                    ctype = row['cons_type']
+                    if ctype == 'income':
+                        sk     = row['section_code'] or 'inc_other'
+                        sname  = row['sec_name']     or 'Otros Ingresos (MX/US)'
+                        ssort  = row['sec_sort']      if row['sec_sort'] else 999
+                    else:
+                        cc = row['cons_code']
+                        base  = (cc // 100) * 100 if cc is not None else 9999
+                        sk    = f'exp_{base}'
+                        sname = row['sec_name']  or 'Otros Gastos (MX/US)'
+                        ssort = row['sec_sort']   if row['sec_sort'] else base
+
+                    if sk not in sections:
+                        sections[sk] = {'name': sname, 'type': ctype, 'sort': ssort, 'accounts': []}
+
+                    ar = cd('AR', row['ar_code']); mx = cd('MX', row['mx_code']); us = cd('US', row['us_code'])
+                    tot_b = [ar['b'][i]+mx['b'][i]+us['b'][i] for i in range(12)]
+                    tot_r = [ar['r'][i]+mx['r'][i]+us['r'][i] for i in range(12)]
+                    sections[sk]['accounts'].append({
+                        'cons_code': row['cons_code'],
+                        'cons_name': row['cons_name'],
+                        'ar': ar, 'mx': mx, 'us': us,
+                        'tot': {'b': tot_b, 'r': tot_r},
+                    })
+
+                inc = sorted([s for s in sections.values() if s['type']=='income'],  key=lambda x: x['sort'])
+                exp = sorted([s for s in sections.values() if s['type']=='expense'], key=lambda x: x['sort'])
+                self._json({'budget_year': budget_year, 'real_year': real_year, 'sections': inc + exp})
+            except Exception as e:
+                import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
+
         elif self.path.startswith('/api/budget'):
             p = parse_qs(urlparse(self.path).query)
             country = (p.get('country',['AR'])[0]).upper()
@@ -1039,6 +1328,29 @@ class Handler(SimpleHTTPRequestHandler):
                 if code not in result: result[code] = [0.0]*12
                 result[code][month-1] = amount
             self._json(result)
+        elif self.path == '/api/cons_map':
+            con = db.connect()
+            rows = con.execute(
+                "SELECT * FROM cons_account_map ORDER BY CASE cons_type WHEN 'income' THEN 0 ELSE 1 END, sort_order, id"
+            ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+
+        elif self.path == '/api/cons_map/accounts':
+            con = db.connect()
+            rows = con.execute(
+                'SELECT a.code, a.name_es, c.code as country FROM accounts a '
+                'JOIN countries c ON c.id = a.country_id ORDER BY c.code, a.code'
+            ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+
+        elif self.path == '/api/cons_map/prefill':
+            con = db.connect()
+            inserted = _prefill_cons_map(con)
+            con.close()
+            self._json({'ok': True, 'inserted': inserted})
+
         else: super().do_GET()
 
     def do_POST(self):
@@ -1061,6 +1373,83 @@ class Handler(SimpleHTTPRequestHandler):
                 con.commit(); con.close()
                 self._json({'ok': True, 'saved': len(items)})
                 return
+
+            # ── Guardar TC / IPC ─────────────────────────────────────────
+            if self.path == '/api/rates/save':
+                rtype   = body.get('type', 'tc')
+                country = body.get('country', 'AR').upper()
+                year    = int(body.get('year', 2026))
+                items   = body.get('items', [])
+                currency_map = {'AR': 'ARS', 'MX': 'MXN'}
+                currency = currency_map.get(country, 'ARS')
+                con = db.connect()
+                saved = 0
+                for item in items:
+                    month = int(item.get('month', 1))
+                    value = item.get('value')
+                    if value is None or not (1 <= month <= 12): continue
+                    value = float(value)
+                    if rtype == 'tc':
+                        con.execute('''
+                            INSERT INTO exchange_rates (currency_from, currency_to, year, month, rate, source)
+                            VALUES (?,?,?,?,?,?)
+                            ON CONFLICT(currency_from, currency_to, year, month)
+                            DO UPDATE SET rate=excluded.rate, source=excluded.source
+                        ''', (currency, 'USD', year, month, value, 'BNA-estimado'))
+                    elif rtype == 'ipc':
+                        con.execute('''
+                            INSERT INTO ipc_monthly (year, month, rate_pct, source)
+                            VALUES (?,?,?,?)
+                            ON CONFLICT(year, month)
+                            DO UPDATE SET rate_pct=excluded.rate_pct, source=excluded.source
+                        ''', (year, month, value, 'estimado'))
+                    saved += 1
+                con.commit(); con.close()
+                self._json({'ok': True, 'saved': saved}); return
+
+            # ── Mapa de cuentas consolidado ───────────────────────────────
+            if self.path == '/api/cons_map/save':
+                item = body
+                mid  = item.get('id')
+                con  = db.connect()
+                raw_code = item.get('cons_code')
+                cons_code = int(raw_code) if raw_code not in (None, '', 'null') else None
+                fields = (
+                    item.get('cons_name','').strip(),
+                    item.get('cons_type','income'),
+                    cons_code,
+                    item.get('ar_code','').strip() or None,
+                    item.get('mx_code','').strip() or None,
+                    item.get('us_code','').strip() or None,
+                    1 if item.get('is_interco') else 0,
+                    item.get('from_entity','').strip() or None,
+                    item.get('to_entity','').strip()  or None,
+                    int(item.get('sort_order', 0)),
+                )
+                if mid:
+                    con.execute(
+                        'UPDATE cons_account_map SET cons_name=?,cons_type=?,cons_code=?,ar_code=?,mx_code=?,'
+                        'us_code=?,is_interco=?,from_entity=?,to_entity=?,sort_order=? WHERE id=?',
+                        fields + (int(mid),)
+                    )
+                    new_id = int(mid)
+                else:
+                    cur = con.execute(
+                        'INSERT INTO cons_account_map(cons_name,cons_type,cons_code,ar_code,mx_code,us_code,'
+                        'is_interco,from_entity,to_entity,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                        fields
+                    )
+                    new_id = cur.lastrowid
+                con.commit(); con.close()
+                self._json({'ok': True, 'id': new_id}); return
+
+            if self.path == '/api/cons_map/delete':
+                mid = body.get('id')
+                if mid:
+                    con = db.connect()
+                    con.execute('DELETE FROM cons_account_map WHERE id=?', (int(mid),))
+                    con.commit(); con.close()
+                self._json({'ok': True}); return
 
             # ── Guardar config AI ─────────────────────────────────────────
             if self.path == '/api/config':

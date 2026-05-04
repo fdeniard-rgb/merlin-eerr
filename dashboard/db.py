@@ -138,6 +138,23 @@ CREATE TABLE IF NOT EXISTS data_loads (
     loaded_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
 );
 
+-- ── Consolidation account mapping ────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS cons_account_map (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cons_name   TEXT    NOT NULL,
+    cons_type   TEXT    NOT NULL DEFAULT 'income' CHECK(cons_type IN ('income','expense')),
+    cons_code   INTEGER,
+    ar_code     TEXT,
+    mx_code     TEXT,
+    us_code     TEXT,
+    is_interco  INTEGER NOT NULL DEFAULT 0,
+    from_entity TEXT,
+    to_entity   TEXT,
+    sort_order  INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
 -- ── Views ──────────────────────────────────────────────────────────────────────
 
 CREATE VIEW IF NOT EXISTS v_pl_monthly AS
