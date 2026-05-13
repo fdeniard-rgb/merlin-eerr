@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Presupuesto — Merlin Data Quality</title>
+<title>MDQ - PPTO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -16,9 +16,9 @@ body{font-family:'Montserrat',sans-serif;font-size:15px;color:#1e293b;background
 #sidebar{width:220px;min-width:220px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3b5fc0 #1e3a8a}
 .sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
 .sb-logo{font-size:22px;font-weight:900;letter-spacing:-.5px}.sb-logo span{opacity:.6;font-weight:400}
-.sb-sub{font-size:9.5px;opacity:.55;margin-top:3px;text-transform:uppercase;letter-spacing:.8px}
-.sb-sec{padding:14px 16px 5px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.45}
-.sb-item{display:flex;align-items:center;gap:9px;padding:10px 16px;cursor:pointer;font-size:15px;font-weight:600;border-left:3px solid transparent;transition:background .15s;user-select:none}
+.sb-sub{font-size:10.5px;opacity:.6;margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+.sb-sec{padding:14px 16px 5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.45}
+.sb-item{display:flex;align-items:center;gap:9px;padding:11px 16px;cursor:pointer;font-size:15px;font-weight:600;border-left:3px solid transparent;transition:background .15s;user-select:none}
 .sb-item:hover{background:rgba(255,255,255,.09)}
 .sb-item.active{background:rgba(255,255,255,.13);border-left-color:#60a5fa;color:#bfdbfe}
 .sb-item .flag{font-size:16px;line-height:1}
@@ -155,35 +155,36 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 #cons-view::-webkit-scrollbar{width:14px;height:14px}
 #cons-view::-webkit-scrollbar-track{background:#f1f5f9}
 #cons-view::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:3px solid #f1f5f9}
-.cons-tbl{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.cons-tbl{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 /* ── Header ── */
-.cons-tbl thead th{background:#1e3a8a;color:#fff;padding:10px 14px;text-align:right;font-size:13px;font-weight:700;white-space:nowrap;border-right:2px solid rgba(0,0,0,.25)}
-.cons-tbl thead th:first-child{text-align:left;min-width:200px;background:#1e3a8a;border-right:3px solid rgba(0,0,0,.45)}
-.cons-tbl thead th.th-sub{background:#1e40af;font-size:12px;font-weight:700}
-/* stronger separator after each "Real" sub-column (even positions in sub-row) */
-.cons-tbl thead tr:nth-child(2) th:nth-child(even){border-right:3px solid rgba(0,0,0,.45)}
+.cons-tbl thead th{background:#1e3a8a;color:#fff;padding:6px 10px;text-align:center;font-size:12px;font-weight:700;white-space:nowrap;border-right:2px solid rgba(0,0,0,.25)}
+.cons-tbl thead th:first-child{text-align:left;min-width:170px;background:#1e3a8a;border-right:3px solid rgba(0,0,0,.45)}
+.cons-tbl thead th.th-sub{background:#1e40af;font-size:11px;font-weight:700;text-align:center}
+/* separator after each Var% sub-column */
+.cons-tbl thead th.th-var{background:#0f2060;font-size:10px;font-weight:600;color:#c7d2fe;text-align:center;border-right:3px solid rgba(0,0,0,.45)}
 .cons-tbl thead th.th-hold{background:#0f2565}
-/* ── Body vertical grid lines — black dividers every 2 data cols (odd positions = section + each Real col) ── */
-.cons-tbl tbody td{padding:8px 14px;text-align:right;border-bottom:1px solid #d1d5db;border-right:1px solid #e2e8f0;white-space:nowrap}
+.cons-tbl thead th.th-hold.th-var{background:#091540}
+/* ── Body vertical grid lines ── */
+.cons-tbl tbody td{padding:5px 10px;text-align:right;border-bottom:1px solid #d1d5db;border-right:1px solid #bfcbda;white-space:nowrap}
 .cons-tbl tbody td:first-child{text-align:left;font-weight:600;border-right:3px solid #1e293b}
-.cons-tbl tbody td:nth-child(3),.cons-tbl tbody td:nth-child(5),.cons-tbl tbody td:nth-child(7){border-right:3px solid #1e293b}
+.cons-tbl tbody td.td-var{font-size:11px;font-weight:700;text-align:center;border-right:3px solid #1e293b;background:#f1f4fa}
 /* ── Section rows ── */
-.cons-tbl tr.ct-sec td{background:#f1f5f9;font-weight:700;font-size:15px;color:#374151;border-top:1.5px solid #94a3b8}
-.cons-tbl tr.ct-sec td:first-child{padding-left:22px;font-weight:700}
+.cons-tbl tr.ct-sec td{background:#f1f5f9;font-weight:700;font-size:12px;color:#374151;border-top:1.5px solid #94a3b8}
+.cons-tbl tr.ct-sec td:first-child{padding-left:18px;font-weight:700}
 /* ── Grand total rows ── */
-.cons-tbl tr.ct-grand-ing td{background:#dbeafe;font-weight:900;color:#1e3a8a;border-top:3px solid #1d4ed8;font-size:17px;border-bottom:2px solid #93c5fd;cursor:pointer;user-select:none}
-.cons-tbl tr.ct-grand-gas td{background:#fee2e2;font-weight:900;color:#991b1b;border-top:3px solid #dc2626;font-size:17px;border-bottom:2px solid #fca5a5;cursor:pointer;user-select:none}
+.cons-tbl tr.ct-grand-ing td{background:#dbeafe;font-weight:900;color:#1e3a8a;border-top:3px solid #1d4ed8;font-size:13px;border-bottom:2px solid #93c5fd;cursor:pointer;user-select:none}
+.cons-tbl tr.ct-grand-gas td{background:#fee2e2;font-weight:900;color:#991b1b;border-top:3px solid #dc2626;font-size:13px;border-bottom:2px solid #fca5a5;cursor:pointer;user-select:none}
 .cons-tbl tr.ct-grand-ing:hover td{background:#bfdbfe!important}
 .cons-tbl tr.ct-grand-gas:hover td{background:#fecaca!important}
-.cons-tbl tr.ct-grand-res td{background:#f0fdf4;font-weight:900;color:#166534;border-top:3px solid #16a34a;font-size:17px;border-bottom:2px solid #86efac}
-.cons-tbl tr.ct-mar td{background:#f8fafc;font-style:italic;color:#475569;font-size:14px}
+.cons-tbl tr.ct-grand-res td{background:#f0fdf4;font-weight:900;color:#166534;border-top:3px solid #16a34a;font-size:13px;border-bottom:2px solid #86efac}
+.cons-tbl tr.ct-mar td{background:#f8fafc;font-style:italic;color:#475569;font-size:13px;font-weight:800}
 .cons-tbl tr.ct-sec{cursor:pointer;user-select:none}
 /* ── Account detail rows ── */
-.cons-tbl tr.ct-acct td{padding:5px 14px;font-size:13px;color:#374151;border-bottom:1px solid #e2e8f0;background:#fafafa}
-.cons-tbl tr.ct-acct td:first-child{padding-left:40px;font-weight:400;color:#475569}
+.cons-tbl tr.ct-acct td{padding:3px 10px;font-size:11px;color:#374151;border-bottom:1px solid #e2e8f0;background:#fafafa}
+.cons-tbl tr.ct-acct td:first-child{padding-left:36px;font-weight:400;color:#475569}
 .cons-tbl tr.ct-acct:hover td{background:#f1f5f9!important}
-.cons-arr{font-size:10px;color:#3b82f6;font-weight:900;margin-right:3px;display:inline-block;width:10px}
-.cons-arr-g{font-size:12px;margin-right:4px;display:inline-block;width:12px}
+.cons-arr{font-size:9px;color:#3b82f6;font-weight:900;margin-right:3px;display:inline-block;width:9px}
+.cons-arr-g{font-size:10px;margin-right:4px;display:inline-block;width:10px}
 .cons-tbl .c-neg{color:#dc2626!important}
 
 /* ── Indicadores view ── */
@@ -293,6 +294,23 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 .cmap-filter-row input:focus,.cmap-filter-row select:focus{border-color:#3b82f6;background:#eff6ff}
 .cmap-filter-row .flt-count{font-size:9px;color:#64748b;text-align:right;padding:1px 4px}
 .cmap-tbl tbody td{padding:4px 6px;border-bottom:1px solid #f3f4f6;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+.cmap-desc-cell{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.cmap-groups-panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.cmap-groups-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cmap-groups-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#64748b;flex:1}
+.cmap-groups-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmap-groups-type-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:4px 8px;border-radius:6px;margin-bottom:8px;display:inline-block}
+.cmap-groups-type-lbl.inc{background:#dbeafe;color:#1d4ed8}
+.cmap-groups-type-lbl.exp{background:#fee2e2;color:#dc2626}
+.cmap-grp-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #f1f5f9;border-radius:7px;margin-bottom:4px;background:#fafafa}
+.cmap-grp-row input{flex:1;border:none;background:transparent;font-size:12px;font-weight:600;font-family:'Montserrat',sans-serif;outline:none;color:#1e293b;padding:2px 4px}
+.cmap-grp-row input:focus{background:#f0f7ff;border-radius:4px}
+.cmap-grp-btn{width:22px;height:22px;border:1px solid #e2e8f0;border-radius:5px;background:#fff;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#64748b}
+.cmap-grp-btn:hover{background:#f1f5f9;color:#1e293b}
+.cmap-grp-btn.del:hover{background:#fef2f2;color:#dc2626;border-color:#fca5a5}
+.cmap-grp-add{font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;border:1.5px dashed;cursor:pointer;background:transparent;font-family:'Montserrat',sans-serif}
+.cmap-grp-add.inc{color:#1d4ed8;border-color:#93c5fd}.cmap-grp-add.inc:hover{background:#dbeafe}
+.cmap-grp-add.exp{color:#dc2626;border-color:#fca5a5}.cmap-grp-add.exp:hover{background:#fee2e2}
 .cmap-tbl tbody tr:hover td{background:#fafbff}
 .cmap-tbl tbody tr.cmap-interco td{background:#fffbeb}
 .cmap-tbl input[type=text],.cmap-tbl input[type=number],.cmap-tbl select{border:1.5px solid #e2e8f0;border-radius:5px;padding:3px 6px;font-size:11.5px;font-weight:500;font-family:'Montserrat',sans-serif;outline:none;background:#fff;width:100%}
@@ -328,29 +346,32 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 <!-- Sidebar -->
 <nav id="sidebar">
   <div class="sb-brand">
-    <div class="sb-logo">Merlin<span>DQ</span></div>
+    <a href="/merlin-eerr" style="display:inline-block;margin-bottom:6px;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality" style="height:68px;display:block;filter:brightness(0) invert(1);opacity:.93">
+    </a>
     <div class="sb-sub">Gestión de Presupuesto</div>
   </div>
-  <div class="sb-sec">Entidades</div>
+  <div class="sb-sec" data-i18n="sb_entities">Entidades</div>
   <div class="sb-item" data-c="AR" onclick="setCountry('AR')"><img src="https://flagcdn.com/w40/ar.png" height="16" style="border-radius:3px;vertical-align:middle">Argentina</div>
   <div class="sb-item" data-c="MX" onclick="setCountry('MX')"><img src="https://flagcdn.com/w40/mx.png" height="16" style="border-radius:3px;vertical-align:middle">México</div>
   <div class="sb-item" data-c="US" onclick="setCountry('US')"><img src="https://flagcdn.com/w40/us.png" height="16" style="border-radius:3px;vertical-align:middle">EEUU</div>
   <div class="sb-divider"></div>
-  <div class="sb-sec">Holding</div>
+  <div class="sb-sec" data-i18n="sb_holding">Holding</div>
   <div class="sb-item" data-c="CON" onclick="setCountry('CON')"><span class="flag">🌐</span>Consolidado</div>
   <div class="sb-divider"></div>
-  <div class="sb-sec">Filtros</div>
+  <div class="sb-sec" data-i18n="sb_filters">Filtros</div>
   <div id="sb-filter-panel" style="display:none;padding-bottom:4px">
-    <div class="sb-flt-item sb-flt-all active" onclick="fltClearFilter()">Todos los grupos</div>
+    <div class="sb-flt-item sb-flt-all active" onclick="fltClearFilter()" data-i18n="sb_all_groups">Todos los grupos</div>
     <div id="sb-flt-secs"></div>
   </div>
   <div class="sb-divider"></div>
-  <div class="sb-sec">Indicadores</div>
+  <div class="sb-sec" data-i18n="sb_indicators">Indicadores</div>
   <div class="sb-nav-item" id="sb-ind" onclick="goIndicadores()"><span style="font-size:16px">📊</span>TC e IPC</div>
   <div class="sb-nav-item" id="sb-tc-abm" onclick="goTCABM()"><span style="font-size:16px">💱</span>ABM TC Dólar</div>
   <div class="sb-nav-item" id="sb-cons-map" onclick="setView('cons-map')"><span style="font-size:16px">🗺️</span>Mapa Consolidado</div>
   <div class="sb-divider"></div>
-  <a class="sb-link" href="/dashboard/index.html">← Volver al Dashboard</a>
+  <a class="sb-link" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-link" href="/merlin-eerr/eerr" style="opacity:.7">📊 Estado de Resultados</a>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
 </nav>
 
@@ -362,7 +383,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     <div id="tb-title">Argentina — Presupuesto 2026</div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Año Ppto</span>
+      <span class="tb-lbl" data-i18n="tb_year">Año Ppto</span>
       <select class="tb-sel" id="sel-by" onchange="onYearChange()">
         <option value="2026" selected>2026</option>
         <option value="2027">2027</option>
@@ -371,7 +392,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     </div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Real de referencia</span>
+      <span class="tb-lbl" data-i18n="tb_refyear">Real de referencia</span>
       <select class="tb-sel" id="sel-ry" onchange="onRealYearChange()">
         <option value="2025" selected>2025</option>
         <option value="2026">2026</option>
@@ -379,9 +400,9 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     </div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Período</span>
+      <span class="tb-lbl" data-i18n="tb_period">Período</span>
       <div class="tb-tog">
-        <button onclick="setPeriod('anual')" id="btn-p-anual" class="on">Anual</button>
+        <button onclick="setPeriod('anual')" id="btn-p-anual" class="on" data-i18n="tb_annual">Anual</button>
         <button onclick="setPeriod('q1')"   id="btn-p-q1">Q1</button>
         <button onclick="setPeriod('q2')"   id="btn-p-q2">Q2</button>
         <button onclick="setPeriod('q3')"   id="btn-p-q3">Q3</button>
@@ -390,7 +411,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     </div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Mes</span>
+      <span class="tb-lbl" data-i18n="tb_month">Mes</span>
       <select class="tb-sel" id="sel-mes" onchange="setMonth(this.value)">
         <option value="">—</option>
         <option value="0">Enero</option><option value="1">Febrero</option>
@@ -403,7 +424,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     </div>
 
     <div class="tb-grp" id="cur-grp" style="display:none">
-      <span class="tb-lbl">Moneda</span>
+      <span class="tb-lbl" data-i18n="tb_currency">Moneda</span>
       <div class="tb-tog">
         <button onclick="setCurrency('USD')" id="btn-usd" class="on">USD</button>
         <button onclick="setCurrency('ARS')" id="btn-ars">ARS</button>
@@ -411,19 +432,19 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
     </div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Vista</span>
+      <span class="tb-lbl" data-i18n="tb_view">Vista</span>
       <div class="tb-tog">
-        <button onclick="setView('grid')"        id="btn-v-grid"   class="on">Grilla</button>
-        <button onclick="setView('charts')"      id="btn-v-charts">Gráficos</button>
-        <button onclick="setView('indicadores')" id="btn-v-ind" style="display:none">TC / IPC</button>
+        <button onclick="setView('grid')"        id="btn-v-grid"   class="on" data-i18n="tb_grid">Grilla</button>
+        <button onclick="setView('charts')"      id="btn-v-charts" data-i18n="tb_charts">Gráficos</button>
+        <button onclick="setView('indicadores')" id="btn-v-ind" style="display:none" data-i18n="tb_indicators">TC / IPC</button>
       </div>
     </div>
 
     <div class="tb-grp">
-      <span class="tb-lbl">Ver Real</span>
+      <span class="tb-lbl" data-i18n="tb_showreal">Ver Real</span>
       <div class="tb-tog">
-        <button onclick="setShowReal(true)"  id="btn-sr-y" class="on">Sí</button>
-        <button onclick="setShowReal(false)" id="btn-sr-n">No</button>
+        <button onclick="setShowReal(true)"  id="btn-sr-y" class="on" data-i18n="tb_yes">Sí</button>
+        <button onclick="setShowReal(false)" id="btn-sr-n" data-i18n="tb_no">No</button>
       </div>
     </div>
 
@@ -432,29 +453,33 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
       <input id="factor-inp" type="number" value="1.00" step="0.05" min="0.1" max="10" title="Factor multiplicador (ej: 1.15 = +15%)">
     </div>
 
-    <span id="dirty-badge">⚠ <span id="dirty-count">0</span> sin guardar</span>
-    <button class="tb-btn tb-btn-save" id="btn-save" onclick="saveAll()">💾 Guardar</button>
+    <span id="dirty-badge">⚠ <span id="dirty-count">0</span> <span id="lbl-unsaved">sin guardar</span></span>
+    <button class="tb-btn tb-btn-save" id="btn-save" onclick="saveAll()">💾 <span id="lbl-save">Guardar</span></button>
+    <div style="display:flex;gap:3px;margin-left:4px">
+      <button id="lb-es" onclick="setLang('es')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#2563eb;color:#fff;font-family:inherit">🇪🇸 ES</button>
+      <button id="lb-en" onclick="setLang('en')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit">🇺🇸 EN</button>
+    </div>
   </div>
 
   <!-- KPI bar -->
   <div id="kpi-bar">
     <div class="kpi-card ing">
-      <div class="kpi-lbl">INGRESOS PPTO</div>
+      <div class="kpi-lbl" data-i18n="kpi_ing">INGRESOS PPTO</div>
       <div class="kpi-val c-blue" id="kpi-ing">—</div>
       <div class="kpi-cmp" id="kpi-ing-cmp"></div>
     </div>
     <div class="kpi-card gas">
-      <div class="kpi-lbl">GASTOS PPTO</div>
+      <div class="kpi-lbl" data-i18n="kpi_gas">GASTOS PPTO</div>
       <div class="kpi-val c-red" id="kpi-gas">—</div>
       <div class="kpi-cmp" id="kpi-gas-cmp"></div>
     </div>
     <div class="kpi-card res">
-      <div class="kpi-lbl">RESULTADO NETO PPTO</div>
+      <div class="kpi-lbl" data-i18n="kpi_net">RESULTADO NETO PPTO</div>
       <div class="kpi-val" id="kpi-res">—</div>
       <div class="kpi-sub" id="kpi-mar">—</div>
     </div>
     <div class="kpi-card" id="kpi-real-card">
-      <div class="kpi-lbl">RESULTADO REAL <span id="kpi-real-yr">2025</span></div>
+      <div class="kpi-lbl"><span data-i18n="kpi_real">RESULTADO REAL</span> <span id="kpi-real-yr">2025</span></div>
       <div class="kpi-val" id="kpi-res-real">—</div>
       <div class="kpi-sub" id="kpi-mar-real">—</div>
     </div>
@@ -472,16 +497,16 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
   <div id="chart-wrap">
     <div class="chart-row">
       <div class="chart-card flex2">
-        <div class="chart-title">Ingresos vs Gastos por Mes</div>
+        <div class="chart-title" data-i18n="chart_bar">Ingresos vs Gastos por Mes</div>
         <div style="position:relative;height:300px"><canvas id="pp-bar"></canvas></div>
       </div>
       <div class="chart-card">
-        <div class="chart-title">Composición de Gastos (Ppto)</div>
+        <div class="chart-title" data-i18n="chart_donut">Composición de Gastos (Ppto)</div>
         <div style="position:relative;height:300px"><canvas id="pp-donut"></canvas></div>
       </div>
     </div>
     <div class="chart-card" style="margin-top:0">
-      <div class="chart-title">Evolución del Resultado Mensual</div>
+      <div class="chart-title" data-i18n="chart_line">Evolución del Resultado Mensual</div>
       <div style="position:relative;height:240px"><canvas id="pp-line"></canvas></div>
     </div>
   </div>
@@ -594,27 +619,58 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
         <span style="font-size:11px;color:#94a3b8">Click en celda para editar · 💾 guarda · 🗑️ elimina</span>
       </div>
     </div>
+    <!-- Groups manager -->
+    <div class="cmap-groups-panel" id="cmap-groups-panel">
+      <div class="cmap-groups-hdr">
+        <span class="cmap-groups-title">Grupos del Consolidado</span>
+        <button class="cmap-grp-add inc" onclick="cmapAddGroup('income')">+ Grupo Ingreso</button>
+        <button class="cmap-grp-add exp" onclick="cmapAddGroup('expense')">+ Grupo Gasto</button>
+      </div>
+      <div class="cmap-groups-cols">
+        <div>
+          <span class="cmap-groups-type-lbl inc">Ingresos</span>
+          <div id="cmap-grp-list-income"></div>
+        </div>
+        <div>
+          <span class="cmap-groups-type-lbl exp">Egresos</span>
+          <div id="cmap-grp-list-expense"></div>
+        </div>
+      </div>
+    </div>
     <table class="cmap-tbl" id="cmap-tbl">
       <colgroup>
-        <col id="cmap-col-0" style="width:65px">
-        <col id="cmap-col-1" style="width:220px">
-        <col id="cmap-col-2" style="width:90px">
-        <col id="cmap-col-3" style="width:150px">
-        <col id="cmap-col-4" style="width:150px">
-        <col id="cmap-col-5" style="width:150px">
-        <col id="cmap-col-6" style="width:100px">
+        <col id="cmap-col-0" style="width:150px">
+        <col id="cmap-col-1" style="width:65px">
+        <col id="cmap-col-2" style="width:220px">
+        <col id="cmap-col-3" style="width:90px">
+        <col id="cmap-col-4" style="width:120px">
+        <col id="cmap-col-5" style="width:190px">
+        <col id="cmap-col-6" style="width:120px">
+        <col id="cmap-col-7" style="width:190px">
+        <col id="cmap-col-8" style="width:120px">
+        <col id="cmap-col-9" style="width:190px">
+        <col id="cmap-col-10" style="width:100px">
       </colgroup>
       <thead>
         <tr id="cmap-thead-row">
-          <th class="sortable" data-col="cons_code" style="text-align:center">Cód.<span class="sort-arr"></span><div class="col-rz" data-ci="0"></div></th>
-          <th class="sortable" data-col="cons_name">Nombre Consolidado<span class="sort-arr"></span><div class="col-rz" data-ci="1"></div></th>
-          <th class="sortable" data-col="cons_type">Tipo<span class="sort-arr"></span><div class="col-rz" data-ci="2"></div></th>
-          <th class="th-ar sortable" data-col="ar_code">AR Cuenta AR<span class="sort-arr"></span><div class="col-rz" data-ci="3"></div></th>
-          <th class="th-mx sortable" data-col="mx_code">MX Cuenta MX<span class="sort-arr"></span><div class="col-rz" data-ci="4"></div></th>
-          <th class="th-us sortable" data-col="us_code">US Cuenta US<span class="sort-arr"></span><div class="col-rz" data-ci="5"></div></th>
+          <th class="sortable" data-col="group_id">Grupo<span class="sort-arr"></span><div class="col-rz" data-ci="0"></div></th>
+          <th class="sortable" data-col="cons_code" style="text-align:center">Cód.<span class="sort-arr"></span><div class="col-rz" data-ci="1"></div></th>
+          <th class="sortable" data-col="cons_name">Nombre Consolidado<span class="sort-arr"></span><div class="col-rz" data-ci="2"></div></th>
+          <th class="sortable" data-col="cons_type">Tipo<span class="sort-arr"></span><div class="col-rz" data-ci="3"></div></th>
+          <th class="th-ar sortable" data-col="ar_code">AR Código<span class="sort-arr"></span><div class="col-rz" data-ci="4"></div></th>
+          <th class="th-ar" style="letter-spacing:.5px">AR Descripción<div class="col-rz" data-ci="5"></div></th>
+          <th class="th-mx sortable" data-col="mx_code">MX Código<span class="sort-arr"></span><div class="col-rz" data-ci="6"></div></th>
+          <th class="th-mx" style="letter-spacing:.5px">MX Descripción<div class="col-rz" data-ci="7"></div></th>
+          <th class="th-us sortable" data-col="us_code">US Código<span class="sort-arr"></span><div class="col-rz" data-ci="8"></div></th>
+          <th class="th-us" style="letter-spacing:.5px">US Descripción<div class="col-rz" data-ci="9"></div></th>
           <th style="text-align:center">Acciones</th>
         </tr>
         <tr id="cmap-filter-row" class="cmap-filter-row">
+          <td>
+            <select data-fcol="group_id" onchange="cmapApply()">
+              <option value="">Todos</option>
+            </select>
+          </td>
           <td><input type="text" placeholder="Cód…" data-fcol="cons_code" oninput="cmapApply()"></td>
           <td><input type="text" placeholder="Buscar nombre…" data-fcol="cons_name" oninput="cmapApply()"></td>
           <td>
@@ -625,8 +681,11 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
             </select>
           </td>
           <td><input type="text" placeholder="Cuenta AR…" data-fcol="ar_code" oninput="cmapApply()"></td>
+          <td><input type="text" placeholder="Desc. AR…" data-fcol="ar_name" oninput="cmapApply()"></td>
           <td><input type="text" placeholder="Cuenta MX…" data-fcol="mx_code" oninput="cmapApply()"></td>
+          <td><input type="text" placeholder="Desc. MX…" data-fcol="mx_name" oninput="cmapApply()"></td>
           <td><input type="text" placeholder="Cuenta US…" data-fcol="us_code" oninput="cmapApply()"></td>
+          <td><input type="text" placeholder="Desc. US…" data-fcol="us_name" oninput="cmapApply()"></td>
           <td class="flt-count" id="cmap-flt-count"></td>
         </tr>
       </thead>
@@ -642,10 +701,96 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 <div id="loading"><div class="spin"></div>Cargando datos...</div>
 
 <script>
+// ─── i18n ─────────────────────────────────────────────────────────────────────
+const LANGS = {
+  es: {
+    tb_year:'Año Ppto', tb_refyear:'Real de referencia', tb_period:'Período', tb_month:'Mes',
+    tb_currency:'Moneda', tb_view:'Vista', tb_showreal:'Ver Real',
+    tb_annual:'Anual', tb_grid:'Grilla', tb_charts:'Gráficos', tb_indicators:'TC / IPC',
+    tb_yes:'Sí', tb_no:'No', lbl_unsaved:'sin guardar', lbl_save:'Guardar',
+    sb_entities:'Entidades', sb_holding:'Holding', sb_filters:'Filtros',
+    sb_all_groups:'Todos los grupos', sb_indicators:'Indicadores',
+    sb_home:'🏠 Inicio', sb_pl:'📊 Estado de Resultados',
+    kpi_ing:'INGRESOS PPTO', kpi_gas:'GASTOS PPTO', kpi_net:'RESULTADO NETO PPTO', kpi_real:'RESULTADO REAL',
+    row_ing:'▸ INGRESOS', row_gas:'▸ GASTOS OPERATIVOS',
+    total_ing:'TOTAL INGRESOS', total_gas:'TOTAL GASTOS', resultado:'RESULTADO NETO', margen:'Margen operativo',
+    sec_00_1:'Ingresos Operativos', sec_00_2:'Otros Ingresos / Resultados',
+    sec_01:'Implementación', sec_02:'I&D', sec_03:'Administración',
+    sec_04:'Comercialización', sec_05:'Financieros', sec_07:'Impuestos',
+    sec_p01:'Personal', sec_p02:'Operación', sec_p03:'Costo de Ventas', sec_p05:'Financieros',
+    sec_e01:'Servicios Profesionales', sec_e02:'Gastos Operativos',
+    th_account:'Cuenta', th_total:'Total',
+    chart_bar:'Ingresos vs Gastos por Mes', chart_donut:'Composición de Gastos (Ppto)', chart_line:'Evolución del Resultado Mensual',
+    chart_ing_ppto:'Ingresos Ppto', chart_gas_ppto:'Gastos Ppto',
+    chart_ing_real:'Ingresos Real', chart_gas_real:'Gastos Real',
+    chart_res_ppto:'Resultado Ppto', chart_res_real:'Resultado Real',
+    area_labels:['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'],
+    mx_area_labels:['Personal','Operación','Costo de Ventas','Financieros'],
+    eeuu_area_labels:['Servicios Profesionales','Gastos Operativos'],
+    consolidated:'🌐 Consolidado Holding',
+    months:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+    months_s:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    copy_real:'📋 Copiar Real ×', ppto_suffix:'Presupuesto',
+  },
+  en: {
+    tb_year:'Budget Year', tb_refyear:'Reference Actual', tb_period:'Period', tb_month:'Month',
+    tb_currency:'Currency', tb_view:'View', tb_showreal:'Show Actual',
+    tb_annual:'Annual', tb_grid:'Grid', tb_charts:'Charts', tb_indicators:'FX / CPI',
+    tb_yes:'Yes', tb_no:'No', lbl_unsaved:'unsaved', lbl_save:'Save',
+    sb_entities:'Entities', sb_holding:'Holding', sb_filters:'Filters',
+    sb_all_groups:'All groups', sb_indicators:'Indicators',
+    sb_home:'🏠 Home', sb_pl:'📊 P&L Statement',
+    kpi_ing:'BUDGET REVENUE', kpi_gas:'BUDGET EXPENSES', kpi_net:'BUDGET NET INCOME', kpi_real:'ACTUAL NET INCOME',
+    row_ing:'▸ REVENUE', row_gas:'▸ OPERATING EXPENSES',
+    total_ing:'TOTAL REVENUE', total_gas:'TOTAL EXPENSES', resultado:'NET INCOME', margen:'Operating margin',
+    sec_00_1:'Operating Revenue', sec_00_2:'Other Income / Results',
+    sec_01:'Implementation', sec_02:'R&D', sec_03:'Administration',
+    sec_04:'Sales & Marketing', sec_05:'Financial', sec_07:'Taxes',
+    sec_p01:'Payroll', sec_p02:'Operations', sec_p03:'Cost of Sales', sec_p05:'Financial',
+    sec_e01:'Professional Services', sec_e02:'Operating Expenses',
+    th_account:'Account', th_total:'Total',
+    chart_bar:'Revenue vs Expenses by Month', chart_donut:'Expense Breakdown (Budget)', chart_line:'Monthly Net Income Trend',
+    chart_ing_ppto:'Budget Revenue', chart_gas_ppto:'Budget Expenses',
+    chart_ing_real:'Actual Revenue', chart_gas_real:'Actual Expenses',
+    chart_res_ppto:'Budget Net Income', chart_res_real:'Actual Net Income',
+    area_labels:['Implementation','R&D','Administration','Sales & Mktg','Financial','Taxes'],
+    mx_area_labels:['Payroll','Operations','Cost of Sales','Financial'],
+    eeuu_area_labels:['Professional Services','Operating Expenses'],
+    consolidated:'🌐 Consolidated Holding',
+    months:['January','February','March','April','May','June','July','August','September','October','November','December'],
+    months_s:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    copy_real:'📋 Copy Actual ×', ppto_suffix:'Budget',
+  }
+};
+let curLang = localStorage.getItem('merlin_lang') || 'es';
+function L(k){ return (LANGS[curLang]||LANGS.es)[k] || k; }
+function Ls(sec){ return L('sec_'+sec); }
+
+function setLang(lang) {
+  curLang = lang;
+  localStorage.setItem('merlin_lang', lang);
+  const btn_es = document.getElementById('lb-es'), btn_en = document.getElementById('lb-en');
+  if (btn_es) { btn_es.style.background = lang==='es' ? '#2563eb' : '#fff'; btn_es.style.color = lang==='es' ? '#fff' : '#6b7280'; }
+  if (btn_en) { btn_en.style.background = lang==='en' ? '#2563eb' : '#fff'; btn_en.style.color = lang==='en' ? '#fff' : '#6b7280'; }
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  // Update month selector
+  const sel = document.getElementById('sel-mes');
+  if (sel) {
+    const mos = L('months');
+    Array.from(sel.options).forEach((o,i) => { if(i>0) o.text = mos[i-1]; });
+  }
+  // Sidebar dynamic labels
+  const s = {sb_entities:'Entidades',sb_holding:'Holding',sb_filters:'Filtros',sb_indicators:'Indicadores'};
+  document.querySelectorAll('.sb-sec[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  // Re-render if data loaded
+  if (S.data) render();
+}
+
 // ─── State ────────────────────────────────────────────────────────────────────
 const S = {
   country: 'AR', budgetYear: 2026, realYear: 2025,
   currency: 'USD', showReal: true,
+  consCountries: ['ar','mx','us'],
   period: 'anual', periodMonths: [0,1,2,3,4,5,6,7,8,9,10,11],
   view: 'grid',
   data: null,
@@ -767,8 +912,8 @@ function renderGrid() {
   // Header
   const periodLabel = S.period==='anual' ? `${S.budgetYear}` : S.period.toUpperCase();
   document.getElementById('grid-head').innerHTML = `<tr>
-    <th class="col-name">CUENTA (${curLabel()})</th>
-    ${S.periodMonths.map(m=>`<th>${MO[m].toUpperCase()}</th>`).join('')}
+    <th class="col-name">${L('th_account')} (${curLabel()})</th>
+    ${S.periodMonths.map(m=>`<th>${L('months_s')[m].toUpperCase()}</th>`).join('')}
     <th class="col-total">${periodLabel}</th>
   </tr>`;
 
@@ -780,27 +925,25 @@ function renderGrid() {
   // Income: group header → sections → TOTAL INGRESOS
   html += buildSectionGroup(incSecs, false);
   html += `<tr class="row-grand grand-ing" id="row-grand-ing">
-    <td class="col-name">TOTAL INGRESOS</td>
+    <td class="col-name">${L('total_ing')}</td>
     ${S.periodMonths.map(m=>`<td id="gi-m${m}">—</td>`).join('')}
     <td class="col-total" id="gi-tot">—</td>
   </tr>`;
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
-  // Expense: group header → sections → TOTAL GASTOS
   html += buildSectionGroup(expSecs, true);
   html += `<tr class="row-grand grand-gas" id="row-grand-gas">
-    <td class="col-name">TOTAL GASTOS</td>
+    <td class="col-name">${L('total_gas')}</td>
     ${S.periodMonths.map(m=>`<td id="gg-m${m}">—</td>`).join('')}
     <td class="col-total" id="gg-tot">—</td>
   </tr>`;
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
-  // Result
   html += `<tr class="row-grand grand-res" id="row-grand-res">
-    <td class="col-name">RESULTADO NETO</td>
+    <td class="col-name">${L('resultado')}</td>
     ${S.periodMonths.map(m=>`<td id="gr-m${m}">—</td>`).join('')}
     <td class="col-total" id="gr-tot">—</td>
   </tr>
   <tr class="row-grand grand-mar">
-    <td class="col-name" style="padding-left:20px">Margen operativo</td>
+    <td class="col-name" style="padding-left:20px">${L('margen')}</td>
     ${S.periodMonths.map(m=>`<td id="gm-m${m}">—</td>`).join('')}
     <td class="col-total" id="gm-tot">—</td>
   </tr>`;
@@ -816,7 +959,7 @@ function renderGrid() {
 function buildSectionGroup(secs, isGas) {
   const grp     = isGas ? 'gas' : 'ing';
   const grpId   = `rg-${grp}`;
-  const baseLabel = isGas ? 'GASTOS OPERATIVOS' : 'INGRESOS';
+  const baseLabel = isGas ? L('row_gas').replace('▸ ','') : L('row_ing').replace('▸ ','');
   // Compute group totals for header row (only for active period months)
   const grpB = new Array(12).fill(0);
   for (const sec of secs) for (const a of sec.accounts) for (const m of S.periodMonths) grpB[m]+=getBgt(a.code,m);
@@ -839,7 +982,7 @@ function buildSectionGroup(secs, isGas) {
     const secCls = isGas ? 'row-sec sec-gas' : 'row-sec';
 
     h += `<tr class="${secCls}" id="${sid}" data-grp="${grp}" data-sec-code="${sec.code}" onclick="toggleSec('${sid}')">
-      <td class="col-name">${sec.name}</td>
+      <td class="col-name">${Ls(sec.code)||sec.name}</td>
       ${S.periodMonths.map(m=>`<td>${secBgt[m]?fmt(toDisp(secBgt[m],m)):'—'}</td>`).join('')}
       <td class="col-total">${secBgtTot?fmt(secBgtTot):'—'}</td>
     </tr>`;
@@ -1147,88 +1290,138 @@ async function renderConsolidado(){
     if (data.error) throw new Error(data.error);
 
     const s12 = arr => arr.reduce((a,b)=>a+b,0);
-    const ctries = ['ar','mx','us'];
-    const CTRY_LABELS = {ar:'AR', mx:'MX', us:'US'};
+    const ALL_CTRIES = ['ar','mx','us'];
+    const sel = ALL_CTRIES.filter(c => S.consCountries.includes(c));
+    const showR = S.showReal;
+    const cols = showR ? 3 : 1; // ppto [+ real + var%] per entity
 
     const td = (v, bold, neg) => {
       const isN = neg !== undefined ? neg : v < 0;
       return `<td style="${bold?'font-weight:800;':''}${isN?'color:#dc2626;':''}${v===0&&!bold?'color:#94a3b8;':''}">${v?fmt(v):'—'}</td>`;
     };
 
-    const hdrCols = `${['AR','MX','US'].map(c=>`<th class="th-sub" colspan="2">${FLAGS[c]} ${ENTITY_FULL[c]}</th>`).join('')}<th class="th-hold th-sub" colspan="2">🌐 Holding Total</th>`;
-    const subCols = `${['AR','MX','US'].map(()=>`<th class="th-sub">Ppto ${S.budgetYear}</th><th class="th-sub">Real ${S.realYear}</th>`).join('')}<th class="th-hold th-sub">Ppto ${S.budgetYear}</th><th class="th-hold th-sub">Real ${S.realYear}</th>`;
+    const varPct = (p, r) => Math.abs(r) > 0.01 ? (p - r) / Math.abs(r) * 100 : null;
+    const varTd = (p, r) => {
+      const v = varPct(p, r);
+      if (v === null) return `<td class="td-var" style="color:#94a3b8">—</td>`;
+      const color = v >= 0 ? '#16a34a' : '#dc2626';
+      return `<td class="td-var" style="color:${color}">${v>=0?'+':''}${v.toFixed(1)}%</td>`;
+    };
 
-    // Grand totals per type
-    const incSecs = data.sections.filter(s=>s.type==='income');
-    const expSecs = data.sections.filter(s=>s.type==='expense');
-    const secTotal = (secs, key) => secs.reduce((t,sec)=>t+sec.accounts.reduce((x,a)=>x+s12(a[key][key==='ar'||key==='mx'||key==='us'?'b':'b']),0),0);
+    // Renders ppto cell [+ real cell + var% cell] for one entity
+    const tdPR = (p, r, bold) => td(p, bold) + (showR ? td(r, bold) + varTd(p, r) : '');
 
     const grandSum = (secs, ctry, which) =>
       secs.reduce((t,sec)=>t+sec.accounts.reduce((x,a)=>x+s12(a[ctry][which]),0),0);
 
-    const ingP={ar:grandSum(incSecs,'ar','b'), mx:grandSum(incSecs,'mx','b'), us:grandSum(incSecs,'us','b'), tot:grandSum(incSecs,'tot','b')};
-    const ingR={ar:grandSum(incSecs,'ar','r'), mx:grandSum(incSecs,'mx','r'), us:grandSum(incSecs,'us','r'), tot:grandSum(incSecs,'tot','r')};
-    const gasP={ar:grandSum(expSecs,'ar','b'), mx:grandSum(expSecs,'mx','b'), us:grandSum(expSecs,'us','b'), tot:grandSum(expSecs,'tot','b')};
-    const gasR={ar:grandSum(expSecs,'ar','r'), mx:grandSum(expSecs,'mx','r'), us:grandSum(expSecs,'us','r'), tot:grandSum(expSecs,'tot','r')};
+    const incSecs = data.sections.filter(s=>s.type==='income');
+    const expSecs = data.sections.filter(s=>s.type==='expense');
 
-    const resP={ar:ingP.ar-gasP.ar, mx:ingP.mx-gasP.mx, us:ingP.us-gasP.us, tot:ingP.tot-gasP.tot};
-    const resR={ar:ingR.ar-gasR.ar, mx:ingR.mx-gasR.mx, us:ingR.us-gasR.us, tot:ingR.tot-gasR.tot};
+    const ingP = {ar:grandSum(incSecs,'ar','b'), mx:grandSum(incSecs,'mx','b'), us:grandSum(incSecs,'us','b')};
+    const ingR = {ar:grandSum(incSecs,'ar','r'), mx:grandSum(incSecs,'mx','r'), us:grandSum(incSecs,'us','r')};
+    const gasP = {ar:grandSum(expSecs,'ar','b'), mx:grandSum(expSecs,'mx','b'), us:grandSum(expSecs,'us','b')};
+    const gasR = {ar:grandSum(expSecs,'ar','r'), mx:grandSum(expSecs,'mx','r'), us:grandSum(expSecs,'us','r')};
+    // Holding total = sum of selected countries only
+    ingP.tot = sel.reduce((t,c)=>t+ingP[c],0); ingR.tot = sel.reduce((t,c)=>t+ingR[c],0);
+    gasP.tot = sel.reduce((t,c)=>t+gasP[c],0); gasR.tot = sel.reduce((t,c)=>t+gasR[c],0);
 
+    const resP = {ar:ingP.ar-gasP.ar, mx:ingP.mx-gasP.mx, us:ingP.us-gasP.us, tot:ingP.tot-gasP.tot};
+    const resR = {ar:ingR.ar-gasR.ar, mx:ingR.mx-gasR.mx, us:ingR.us-gasR.us, tot:ingR.tot-gasR.tot};
     const marP = v => ingP[v]>0?(resP[v]/ingP[v]*100):null;
     const marR = v => ingR[v]>0?(resR[v]/ingR[v]*100):null;
 
-    const totCols = k => `${ctries.map(c=>td(k.p[c],true)+td(k.r[c],true)).join('')}${td(k.p.tot,true)}${td(k.r.tot,true)}`;
+    // ── Update KPIs with consolidated totals ──────────────────────────────────
+    document.getElementById('kpi-ing').textContent = fmt(ingP.tot);
+    document.getElementById('kpi-gas').textContent = fmt(gasP.tot);
+    const resEl = document.getElementById('kpi-res');
+    resEl.textContent = fmt(resP.tot);
+    resEl.className = 'kpi-val '+(resP.tot>=0?'c-green':'c-neg');
+    document.getElementById('kpi-mar').textContent = 'Margen: '+(ingP.tot>0?pct(resP.tot/ingP.tot*100):'—');
+    document.getElementById('kpi-real-yr').textContent = S.realYear;
+    const rResEl = document.getElementById('kpi-res-real');
+    rResEl.textContent = fmt(resR.tot);
+    rResEl.className = 'kpi-val '+(resR.tot>=0?'c-green':'c-neg');
+    document.getElementById('kpi-mar-real').textContent = 'Margen: '+(ingR.tot>0?pct(resR.tot/ingR.tot*100):'—');
+    if (ingR.tot>0) {
+      const v=(ingP.tot-ingR.tot)/ingR.tot*100;
+      document.getElementById('kpi-ing-cmp').textContent=`Real ${S.realYear}: ${fmt(ingR.tot)} (${pct(v)} vs ppto)`;
+    } else document.getElementById('kpi-ing-cmp').textContent='';
+    if (gasR.tot>0) {
+      const v=(gasP.tot-gasR.tot)/gasR.tot*100;
+      document.getElementById('kpi-gas-cmp').textContent=`Real ${S.realYear}: ${fmt(gasR.tot)} (${pct(v)} vs ppto)`;
+    } else document.getElementById('kpi-gas-cmp').textContent='';
+    document.getElementById('kpi-real-card').style.display = showR ? '' : 'none';
 
-    // Build section + account rows
+    // ── Header ────────────────────────────────────────────────────────────────
+    const hdrCols = sel.map(c=>c.toUpperCase()).map(c=>`<th class="th-sub" colspan="${cols}">${FLAGS[c]} ${ENTITY_FULL[c]}</th>`).join('')
+      + `<th class="th-hold th-sub" colspan="${cols}">🌐 Holding Total</th>`;
+    const subCols = sel.map(()=>`<th class="th-sub">Ppto ${S.budgetYear}</th>${showR?`<th class="th-sub">Real ${S.realYear}</th><th class="th-sub th-var">Var %</th>`:''}`).join('')
+      + `<th class="th-hold th-sub">Ppto ${S.budgetYear}</th>${showR?`<th class="th-hold th-sub">Real ${S.realYear}</th><th class="th-hold th-sub th-var">Var %</th>`:''}`;
+
+    // ── Sections & accounts ───────────────────────────────────────────────────
     const buildSecs = (secs, gtype) => {
       let h = '';
       for (const sec of secs) {
-        const secP = {ar:grandSum([sec],'ar','b'), mx:grandSum([sec],'mx','b'), us:grandSum([sec],'us','b'), tot:grandSum([sec],'tot','b')};
-        const secR = {ar:grandSum([sec],'ar','r'), mx:grandSum([sec],'mx','r'), us:grandSum([sec],'us','r'), tot:grandSum([sec],'tot','r')};
+        const sP = {ar:grandSum([sec],'ar','b'), mx:grandSum([sec],'mx','b'), us:grandSum([sec],'us','b')};
+        const sR = {ar:grandSum([sec],'ar','r'), mx:grandSum([sec],'mx','r'), us:grandSum([sec],'us','r')};
+        sP.tot = sel.reduce((t,c)=>t+sP[c],0); sR.tot = sel.reduce((t,c)=>t+sR[c],0);
         const sid = `sec_${gtype}_${sec.name.replace(/[^a-z0-9]/gi,'_')}`;
         h += `<tr class="ct-sec ct-sec-${gtype}" data-sec="${sid}" style="display:none" onclick="toggleConsAcct('${sid}',this)">
           <td style="padding-left:20px"><span class="cons-arr">▶</span>${sec.name}</td>
-          ${ctries.map(c=>td(secP[c])+td(secR[c])).join('')}${td(secP.tot)}${td(secR.tot)}</tr>`;
+          ${sel.map(c=>tdPR(sP[c],sR[c])).join('')}${tdPR(sP.tot,sR.tot)}</tr>`;
         for (const a of sec.accounts) {
-          const aP = {ar:s12(a.ar.b), mx:s12(a.mx.b), us:s12(a.us.b), tot:s12(a.tot.b)};
-          const aR = {ar:s12(a.ar.r), mx:s12(a.mx.r), us:s12(a.us.r), tot:s12(a.tot.r)};
+          const aP = {ar:s12(a.ar.b), mx:s12(a.mx.b), us:s12(a.us.b)};
+          const aR = {ar:s12(a.ar.r), mx:s12(a.mx.r), us:s12(a.us.r)};
+          aP.tot = sel.reduce((t,c)=>t+aP[c],0); aR.tot = sel.reduce((t,c)=>t+aR[c],0);
           const codeTag = a.cons_code ? `<span style="font-size:9px;color:#6366f1;font-weight:700;margin-right:5px">${a.cons_code}</span>` : '';
           h += `<tr class="ct-acct ct-acct-${sid}" style="display:none">
             <td><span style="color:#cbd5e1;margin-left:38px;margin-right:6px">·</span>${codeTag}${a.cons_name}</td>
-            ${ctries.map(c=>td(aP[c])+td(aR[c])).join('')}${td(aP.tot)}${td(aR.tot)}</tr>`;
+            ${sel.map(c=>tdPR(aP[c],aR[c])).join('')}${tdPR(aP.tot,aR.tot)}</tr>`;
         }
       }
       return h;
     };
 
-    const marCell = (p,r) => {
-      const mp = p!==null ? pct(p) : '—'; const mr = r!==null ? pct(r) : '—';
-      return `<td style="font-style:italic;font-size:14px;${p!==null&&p<0?'color:#dc2626':''}">${mp}</td>
-              <td style="font-style:italic;font-size:14px;${r!==null&&r<0?'color:#dc2626':''}">${mr}</td>`;
+    const marCell = (p, r) => {
+      const mp = p!==null?pct(p):'—'; const mr = r!==null?pct(r):'—';
+      const cp = p!==null?(p<0?'color:#dc2626':'color:#16a34a'):'';
+      const cr = r!==null?(r<0?'color:#dc2626':'color:#16a34a'):'';
+      return `<td style="font-style:italic;font-size:13px;font-weight:800;${cp}">${mp}</td>`
+        + (showR ? `<td style="font-style:italic;font-size:13px;font-weight:800;${cr}">${mr}</td><td class="td-var" style="color:#94a3b8">—</td>` : '');
     };
 
-    const nCols = 9; // 1 label + 3 entities×2 + 2 holding
+    const nCols = 1 + (sel.length + 1) * cols;
     let rows = '';
-    rows += `<tr class="ct-grand-ing" onclick="toggleConsSec('ing',this)"><td><strong><span class="cons-arr-g">▶</span>TOTAL INGRESOS</strong></td>
-      ${ctries.map(c=>td(ingP[c],true)+td(ingR[c],true)).join('')}${td(ingP.tot,true)}${td(ingR.tot,true)}</tr>`;
+    rows += `<tr class="ct-grand-ing" onclick="toggleConsSec('ing',this)"><td><strong><span class="cons-arr-g">▶</span>${L('total_ing')}</strong></td>
+      ${sel.map(c=>tdPR(ingP[c],ingR[c],true)).join('')}${tdPR(ingP.tot,ingR.tot,true)}</tr>`;
     rows += buildSecs(incSecs,'ing');
     rows += `<tr><td colspan="${nCols}" style="height:8px;background:#f8fafc;border:none"></td></tr>`;
-    rows += `<tr class="ct-grand-gas" onclick="toggleConsSec('gas',this)"><td><strong><span class="cons-arr-g">▶</span>TOTAL GASTOS OPERATIVOS</strong></td>
-      ${ctries.map(c=>td(gasP[c],true)+td(gasR[c],true)).join('')}${td(gasP.tot,true)}${td(gasR.tot,true)}</tr>`;
+    rows += `<tr class="ct-grand-gas" onclick="toggleConsSec('gas',this)"><td><strong><span class="cons-arr-g">▶</span>${L('total_gas')}</strong></td>
+      ${sel.map(c=>tdPR(gasP[c],gasR[c],true)).join('')}${tdPR(gasP.tot,gasR.tot,true)}</tr>`;
     rows += buildSecs(expSecs,'gas');
     rows += `<tr><td colspan="${nCols}" style="height:8px;background:#f8fafc;border:none"></td></tr>`;
-    rows += `<tr class="ct-grand-res"><td><strong>= RESULTADO NETO</strong></td>
-      ${ctries.map(c=>td(resP[c],true,resP[c]<0)+td(resR[c],true,resR[c]<0)).join('')}${td(resP.tot,true,resP.tot<0)}${td(resR.tot,true,resR.tot<0)}</tr>`;
-    rows += `<tr class="ct-mar"><td style="padding-left:20px">Margen operativo</td>
-      ${ctries.map(c=>marCell(marP(c),marR(c))).join('')}
-      <td style="font-weight:800;font-style:italic;font-size:14px;color:${marP('tot')>=0?'#16a34a':'#dc2626'}">${marP('tot')!==null?pct(marP('tot')):'—'}</td>
-      <td style="font-weight:800;font-style:italic;font-size:14px;color:${marR('tot')>=0?'#16a34a':'#dc2626'}">${marR('tot')!==null?pct(marR('tot')):'—'}</td>
+    rows += `<tr class="ct-grand-res"><td><strong>= ${L('resultado')}</strong></td>
+      ${sel.map(c=>td(resP[c],true)+(showR?td(resR[c],true)+varTd(resP[c],resR[c]):'')).join('')}
+      ${td(resP.tot,true)}${showR?td(resR.tot,true)+varTd(resP.tot,resR.tot):''}</tr>`;
+    rows += `<tr class="ct-mar"><td style="padding-left:20px">${L('margen')}</td>
+      ${sel.map(c=>marCell(marP(c),marR(c))).join('')}
+      <td style="font-weight:800;font-style:italic;font-size:16px;color:${(marP('tot')||0)>=0?'#16a34a':'#dc2626'}">${marP('tot')!==null?pct(marP('tot')):'—'}</td>
+      ${showR?`<td style="font-weight:800;font-style:italic;font-size:16px;color:${(marR('tot')||0)>=0?'#16a34a':'#dc2626'}">${marR('tot')!==null?pct(marR('tot')):'—'}</td><td class="td-var" style="color:#94a3b8">—</td>`:''}
     </tr>`;
 
+    // ── Country filter buttons ─────────────────────────────────────────────────
+    const ctryFilter = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+      <span style="font-size:13px;color:#64748b;font-weight:600;white-space:nowrap">Países:</span>
+      ${ALL_CTRIES.map(c=>{const C=c.toUpperCase();const on=S.consCountries.includes(c);
+        return `<button onclick="toggleConsCountry('${c}')" style="display:flex;align-items:center;gap:5px;padding:5px 14px;border-radius:6px;border:2px solid ${on?'#3b82f6':'#cbd5e1'};background:${on?'#eff6ff':'#f8fafc'};color:${on?'#1d4ed8':'#64748b'};font-size:13px;font-weight:700;cursor:pointer;transition:all .15s">${FLAGS[C]} ${C}</button>`;
+      }).join('')}
+    </div>`;
+
     view.innerHTML=`
-    <div style="font-size:18px;font-weight:800;color:#1e3a8a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px">
+    <div style="font-size:18px;font-weight:800;color:#1e3a8a;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">
       🌐 Consolidado Holding — Presupuesto ${S.budgetYear} vs Real ${S.realYear} &nbsp;·&nbsp; USD
     </div>
+    ${ctryFilter}
     <div style="overflow-x:auto;scrollbar-width:thick;scrollbar-color:#94a3b8 #f1f5f9">
     <table class="cons-tbl">
       <thead>
@@ -1241,6 +1434,16 @@ async function renderConsolidado(){
   } catch(e) {
     view.innerHTML=`<div style="padding:40px;color:#dc2626">❌ Error cargando consolidado: ${e.message}</div>`;
   }
+}
+
+function toggleConsCountry(c) {
+  if (S.consCountries.includes(c)) {
+    if (S.consCountries.length <= 1) { showToast('Debe seleccionar al menos un país'); return; }
+    S.consCountries = S.consCountries.filter(x => x !== c);
+  } else {
+    S.consCountries = ['ar','mx','us'].filter(x => S.consCountries.includes(x) || x === c);
+  }
+  renderConsolidado();
 }
 
 // ─── Indicadores (TC / IPC) ───────────────────────────────────────────────────
@@ -1281,7 +1484,7 @@ async function renderIndicadores() {
     const v24=r24[m]||0, v25=r25[m]||0;
     const v26 = S.dirtyRates.has('tc:'+m) ? S.dirtyRates.get('tc:'+m) : (r26[m]||0);
     tcRows += `<tr>
-      <td>${MO[m]}</td>
+      <td>${L('months')[m]}</td>
       <td>${fmtTC(v24)}</td>${fmtVar(v24,r24[m-1]||0)}
       <td>${fmtTC(v25)}</td>${fmtVar(v25,m>0?r25[m-1]||(r24[11]||0):r24[11]||0)}
       <td class="td-ppto26" onclick="indStartEdit(this,'tc',${m})" data-type="tc" data-m="${m}">${fmtTC(v26)}</td>
@@ -1312,7 +1515,7 @@ async function renderIndicadores() {
     if (v25) acum25*=(1+v25/100);
     if (v26) acum26*=(1+v26/100);
     ipcRows += `<tr>
-      <td>${MO[m]}</td>
+      <td>${L('months')[m]}</td>
       <td class="${ipcCls(v24)}">${fmtIPC(v24)}</td>
       <td class="${ipcCls(v25)}">${fmtIPC(v25)}</td>
       <td class="td-ppto26${v26?'':' muted'}" onclick="indStartEdit(this,'ipc',${m})" data-type="ipc" data-m="${m}">${v26?fmtIPC(v26):'—'}</td>
@@ -1400,9 +1603,107 @@ async function saveRates() {
 }
 
 // ─── Cons Map ABM ─────────────────────────────────────────────────────────────
-let _cmapAccts = null;
-let _cmapRows  = [];
-let _cmapSort  = {col: null, dir: 1};
+let _cmapAccts   = null;
+let _cmapAcctMap = {AR:{}, MX:{}, US:{}};
+let _cmapRows    = [];
+let _cmapSort    = {col: null, dir: 1};
+let _cmapGroups  = [];  // [{id, name, cons_type, sort_order}]
+
+async function loadCmapGroups() {
+  try {
+    const r = await fetch('/api/cons_groups');
+    _cmapGroups = await r.json();
+  } catch(e) { _cmapGroups = []; }
+}
+
+function cmapRefreshGroupFilter() {
+  const sel = document.querySelector('#cmap-filter-row [data-fcol="group_id"]');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos</option>' +
+    _cmapGroups.map(g => `<option value="${g.id}">${cmapEsc(g.name)}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderGroupsPanel() {
+  for (const type of ['income','expense']) {
+    const list = document.getElementById(`cmap-grp-list-${type}`);
+    if (!list) continue;
+    const groups = _cmapGroups.filter(g => g.cons_type === type);
+    if (groups.length === 0) {
+      list.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 8px">Sin grupos definidos</div>';
+      continue;
+    }
+    list.innerHTML = groups.map((g,i) => `
+      <div class="cmap-grp-row" data-id="${g.id}">
+        <input type="text" value="${cmapEsc(g.name)}" onblur="cmapSaveGroupName(this,${g.id},'${type}')">
+        <button class="cmap-grp-btn" onclick="cmapMoveGroup(${g.id},-1)" ${i===0?'disabled':''} title="Subir">↑</button>
+        <button class="cmap-grp-btn" onclick="cmapMoveGroup(${g.id},1)" ${i===groups.length-1?'disabled':''} title="Bajar">↓</button>
+        <button class="cmap-grp-btn del" onclick="cmapDeleteGroup(${g.id})" title="Eliminar">🗑</button>
+      </div>`).join('');
+  }
+  cmapRefreshGroupFilter();
+}
+
+async function cmapAddGroup(type) {
+  const name = prompt(type==='income' ? 'Nombre del grupo de ingresos:' : 'Nombre del grupo de egresos:');
+  if (!name || !name.trim()) return;
+  try {
+    const r = await fetch('/api/cons_groups/save', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:name.trim(), cons_type:type})});
+    const d = await r.json();
+    if (d.error) { showToast('❌ '+d.error); return; }
+    await loadCmapGroups();
+    renderGroupsPanel();
+    showToast('✅ Grupo creado');
+  } catch(e) { showToast('❌ '+e.message); }
+}
+
+async function cmapSaveGroupName(input, id, type) {
+  const name = input.value.trim();
+  if (!name) { input.value = _cmapGroups.find(g=>g.id===id)?.name||''; return; }
+  try {
+    await fetch('/api/cons_groups/save', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, name, cons_type:type})});
+    const g = _cmapGroups.find(g=>g.id===id);
+    if (g) g.name = name;
+    cmapRefreshGroupFilter();
+    showToast('✅ Guardado');
+  } catch(e) { showToast('❌ '+e.message); }
+}
+
+async function cmapMoveGroup(id, direction) {
+  try {
+    await fetch('/api/cons_groups/reorder', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, direction})});
+    await loadCmapGroups();
+    renderGroupsPanel();
+  } catch(e) { showToast('❌ '+e.message); }
+}
+
+async function cmapDeleteGroup(id) {
+  if (!confirm('¿Eliminar grupo? Las cuentas asignadas quedarán sin grupo.')) return;
+  try {
+    await fetch('/api/cons_groups/delete', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})});
+    await loadCmapGroups();
+    renderGroupsPanel();
+    cmapApply();
+    showToast('🗑️ Grupo eliminado');
+  } catch(e) { showToast('❌ '+e.message); }
+}
+
+function cmapNameOf(country, code) {
+  if (!code) return '';
+  return _cmapAcctMap[country]?.[code.trim()] || '';
+}
+function cmapEsc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function cmapUpdateDesc(input, country) {
+  const td = input.closest('td').nextElementSibling;
+  if (td) td.textContent = cmapNameOf(country, input.value);
+}
 
 function cmapDoSort(col) {
   if (_cmapSort.col === col) _cmapSort.dir *= -1;
@@ -1422,9 +1723,13 @@ function cmapApply() {
     const val = inp.value.trim().toLowerCase();
     if (!val) return;
     rows = rows.filter(r => {
+      if (col === 'cons_type') return r[col] === val;
+      if (col === 'cons_code') return r[col] != null && String(r[col]).startsWith(val);
+      if (col === 'group_id') return String(r[col]) === val;
+      if (col === 'ar_name') return cmapNameOf('AR', r.ar_code).toLowerCase().includes(val);
+      if (col === 'mx_name') return cmapNameOf('MX', r.mx_code).toLowerCase().includes(val);
+      if (col === 'us_name') return cmapNameOf('US', r.us_code).toLowerCase().includes(val);
       const rv = r[col];
-      if (col === 'cons_type') return rv === val;
-      if (col === 'cons_code') return rv != null && String(rv).startsWith(val);
       return rv != null && String(rv).toLowerCase().includes(val);
     });
   });
@@ -1432,13 +1737,18 @@ function cmapApply() {
   if (_cmapSort.col) {
     const c = _cmapSort.col, d = _cmapSort.dir;
     rows.sort((a, b) => {
-      let av = a[c] ?? (d === 1 ? '￿' : '');
-      let bv = b[c] ?? (d === 1 ? '￿' : '');
       if (c === 'cons_code') {
-        av = a[c] == null ? (d===1 ? Infinity : -Infinity) : Number(a[c]);
-        bv = b[c] == null ? (d===1 ? Infinity : -Infinity) : Number(b[c]);
+        const av = a[c] == null ? (d===1 ? Infinity : -Infinity) : Number(a[c]);
+        const bv = b[c] == null ? (d===1 ? Infinity : -Infinity) : Number(b[c]);
         return (av - bv) * d;
       }
+      if (c === 'group_id') {
+        const ag = _cmapGroups.find(g=>g.id===a.group_id)?.name ?? (d===1 ? '￿' : '');
+        const bg = _cmapGroups.find(g=>g.id===b.group_id)?.name ?? (d===1 ? '￿' : '');
+        return String(ag).localeCompare(String(bg), 'es') * d;
+      }
+      let av = a[c] ?? (d === 1 ? '￿' : '');
+      let bv = b[c] ?? (d === 1 ? '￿' : '');
       return String(av).localeCompare(String(bv), 'es') * d;
     });
   }
@@ -1474,8 +1784,12 @@ async function loadCmapAccts() {
   try {
     const r = await fetch('/api/cons_map/accounts');
     const list = await r.json();
-    _cmapAccts = {AR:[], MX:[], US:[]};
-    for (const a of list) if (_cmapAccts[a.country]) _cmapAccts[a.country].push(a);
+    _cmapAccts   = {AR:[], MX:[], US:[]};
+    _cmapAcctMap = {AR:{}, MX:{}, US:{}};
+    for (const a of list) {
+      if (_cmapAccts[a.country])   _cmapAccts[a.country].push(a);
+      if (_cmapAcctMap[a.country]) _cmapAcctMap[a.country][a.code] = a.name_es;
+    }
   } catch(e) { _cmapAccts = {AR:[], MX:[], US:[]}; }
   return _cmapAccts;
 }
@@ -1489,6 +1803,8 @@ async function renderConsMap() {
       fetch('/api/cons_map').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),
       loadCmapAccts()
     ]);
+    await loadCmapGroups();
+    renderGroupsPanel();
     // inject/refresh datalists
     for (const country of ['AR','MX','US']) {
       let dl = document.getElementById(`dl-${country}`);
@@ -1505,12 +1821,17 @@ async function renderConsMap() {
     cmapApply();
     cmapInitResize();
   } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="10" style="color:#dc2626;padding:16px">❌ Error cargando datos: ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" style="color:#dc2626;padding:16px">❌ Error cargando datos: ${e.message}</td></tr>`;
   }
 }
 
 function cmapRowHtml(row) {
+  const groupOpts = _cmapGroups
+    .filter(g => g.cons_type === row.cons_type)
+    .map(g => `<option value="${g.id}"${row.group_id===g.id?' selected':''}>${cmapEsc(g.name)}</option>`)
+    .join('');
   return `<tr data-id="${row.id||''}">
+    <td><select name="group_id"><option value="">— sin grupo —</option>${groupOpts}</select></td>
     <td style="text-align:center"><input type="number" name="cons_code" value="${row.cons_code??''}" placeholder="—" style="width:52px;text-align:center;font-weight:600;color:#1e3a5f"></td>
     <td><input type="text" class="inp-name" name="cons_name" value="${row.cons_name||''}" placeholder="Nombre consolidado"></td>
     <td>
@@ -1519,9 +1840,12 @@ function cmapRowHtml(row) {
         <option value="expense"${row.cons_type==='expense'?' selected':''}>Gasto</option>
       </select>
     </td>
-    <td><input type="text" name="ar_code" list="dl-AR" value="${row.ar_code||''}" placeholder="Código AR"></td>
-    <td><input type="text" name="mx_code" list="dl-MX" value="${row.mx_code||''}" placeholder="Código MX"></td>
-    <td><input type="text" name="us_code" list="dl-US" value="${row.us_code||''}" placeholder="Código US"></td>
+    <td><input type="text" name="ar_code" list="dl-AR" value="${row.ar_code||''}" placeholder="Código AR" oninput="cmapUpdateDesc(this,'AR')"></td>
+    <td class="cmap-desc-cell">${cmapEsc(cmapNameOf('AR', row.ar_code))}</td>
+    <td><input type="text" name="mx_code" list="dl-MX" value="${row.mx_code||''}" placeholder="Código MX" oninput="cmapUpdateDesc(this,'MX')"></td>
+    <td class="cmap-desc-cell">${cmapEsc(cmapNameOf('MX', row.mx_code))}</td>
+    <td><input type="text" name="us_code" list="dl-US" value="${row.us_code||''}" placeholder="Código US" oninput="cmapUpdateDesc(this,'US')"></td>
+    <td class="cmap-desc-cell">${cmapEsc(cmapNameOf('US', row.us_code))}</td>
     <td style="text-align:center;white-space:nowrap">
       <button class="cmap-btn-save" onclick="consMapSaveRow(this)">💾</button>
       &nbsp;
@@ -1540,7 +1864,7 @@ function cmapToggleInterco(cb) {
 }
 
 function consMapAddRow(type) {
-  const newRow = {cons_name:'', cons_type:type, cons_code:null, ar_code:'', mx_code:'', us_code:'', id:'', _new:true};
+  const newRow = {cons_name:'', cons_type:type, cons_code:null, ar_code:'', mx_code:'', us_code:'', group_id:null, id:'', _new:true};
   _cmapRows.unshift(newRow);
   cmapApply();
   document.querySelector('#cmap-body tr input.inp-name')?.focus();
@@ -1559,6 +1883,7 @@ async function consMapSaveRow(btn) {
     mx_code:   get('mx_code'),
     us_code:   get('us_code'),
     sort_order: 0,
+    group_id:  get('group_id') ? parseInt(get('group_id')) : null,
   };
   if (!payload.cons_name) { showToast('El nombre consolidado es obligatorio'); return; }
   try {
@@ -1646,7 +1971,7 @@ function renderTCABM() {
         ? '<span class="abm-status saved">✔ Guardado</span>'
         : '<span class="abm-status empty">— Sin valor</span>';
     rows += `<tr>
-      <td>${MO[m]}</td>
+      <td>${L('months')[m]}</td>
       <td>${fmtTC(v25)}</td>
       <td class="td-abm26${isEditing?' abm-editing':''}" onclick="tcAbmStartEdit(this,${m})" data-m="${m}">
         ${isEditing
@@ -1791,6 +2116,9 @@ function setView(v) {
   document.getElementById('sb-ind')?.classList.toggle('active',      v==='indicadores');
   document.getElementById('sb-tc-abm')?.classList.toggle('active',   v==='tc-abm');
   document.getElementById('sb-cons-map')?.classList.toggle('active', v==='cons-map');
+  // sección de filtros sólo tiene sentido en la grilla de presupuesto
+  const panel = document.getElementById('sb-filter-panel');
+  if (panel) panel.style.display = (v === 'grid' && S.data && S.country !== 'CON') ? '' : 'none';
   if (v==='charts')      buildPPCharts();
   if (v==='indicadores') renderIndicadores();
   if (v==='tc-abm')      renderTCABM();
@@ -1805,7 +2133,7 @@ function buildPPCharts() {
   destroyPPCharts();
   if (!S.data) return;
   const pm  = S.periodMonths;
-  const lbls = pm.map(m => MO[m].slice(0,3));
+  const lbls = pm.map(m => L('months_s')[m]);
 
   // Aggregate monthly arrays
   const ingB=new Array(12).fill(0), gasB=new Array(12).fill(0);
@@ -1847,11 +2175,11 @@ function buildPPCharts() {
   if (cb) {
     const ds = [];
     if (showR) {
-      ds.push({label:'Ingresos Real', data:bIngR, backgroundColor:'rgba(37,99,235,.25)', borderRadius:3, order:2});
-      ds.push({label:'Gastos Real',   data:bGasR, backgroundColor:'rgba(220,38,38,.25)',  borderRadius:3, order:2});
-    }
-    ds.push({label:'Ingresos Ppto', data:bIngP, backgroundColor:'#2563eb', borderRadius:3, order:1});
-    ds.push({label:'Gastos Ppto',   data:bGasP, backgroundColor:'rgba(220,38,38,.75)', borderRadius:3, order:1});
+      ds.push({label:L('chart_ing_real'), data:bIngR, backgroundColor:'rgba(37,99,235,.25)', borderRadius:3, order:2});
+      ds.push({label:L('chart_gas_real'), data:bGasR, backgroundColor:'rgba(220,38,38,.25)',  borderRadius:3, order:2});
+}
+    ds.push({label:L('chart_ing_ppto'), data:bIngP, backgroundColor:'#2563eb', borderRadius:3, order:1});
+    ds.push({label:L('chart_gas_ppto'), data:bGasP, backgroundColor:'rgba(220,38,38,.75)', borderRadius:3, order:1});
     ppCharts.bar = new Chart(cb, {
       type:'bar', data:{labels:lbls, datasets:ds},
       options:{responsive:true, maintainAspectRatio:false,
@@ -1897,10 +2225,10 @@ function buildPPCharts() {
     const resB = pm.map(m=>ingB[m]-gasB[m]);
     const resR = pm.map(m=>ingR[m]-gasR[m]);
     const ds2  = [];
-    if (showR) ds2.push({label:'Resultado Real', data:bIngR.map((_,i)=>bIngR[i]-bGasR[i]), borderColor:'#2563eb', borderWidth:2, tension:.4, pointRadius:3, fill:false});
-    ds2.push({label:'Resultado Ppto', data:resB, borderColor:showR?'#0891b2':'#2563eb', borderDash:showR?[5,4]:[], borderWidth:2, tension:.4, pointRadius:3, fill:false});
-    ds2.push({label:'Ingresos Ppto',  data:bIngP, borderColor:'#16a34a', borderWidth:1.5, tension:.4, pointRadius:2, fill:false});
-    ds2.push({label:'Gastos Ppto',    data:bGasP, borderColor:'#dc2626', borderWidth:1.5, tension:.4, pointRadius:2, fill:false});
+    if (showR) ds2.push({label:L('chart_res_real'), data:bIngR.map((_,i)=>bIngR[i]-bGasR[i]), borderColor:'#2563eb', borderWidth:2, tension:.4, pointRadius:3, fill:false});
+    ds2.push({label:L('chart_res_ppto'), data:resB, borderColor:showR?'#0891b2':'#2563eb', borderDash:showR?[5,4]:[], borderWidth:2, tension:.4, pointRadius:3, fill:false});
+    ds2.push({label:L('chart_ing_ppto'), data:bIngP, borderColor:'#16a34a', borderWidth:1.5, tension:.4, pointRadius:2, fill:false});
+    ds2.push({label:L('chart_gas_ppto'), data:bGasP, borderColor:'#dc2626', borderWidth:1.5, tension:.4, pointRadius:2, fill:false});
     ppCharts.line = new Chart(cl, {
       type:'line', data:{labels:lbls, datasets:ds2},
       options:{responsive:true, maintainAspectRatio:false,
@@ -2072,6 +2400,9 @@ function showToast(msg){
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 document.querySelector('.sb-item[data-c="AR"]').classList.add('active');
+setLang(curLang);
+const _pview = sessionStorage.getItem('merlin_pview');
+if (_pview) { S.view = _pview; S.country = 'AR'; sessionStorage.removeItem('merlin_pview'); }
 loadData();
 </script>
 </body>

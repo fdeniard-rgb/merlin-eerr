@@ -56,6 +56,16 @@ datos/config.json
 *.db
 *.sqlite
 
+# --- CREDENCIALES Y CLAVES (NUNCA COMMITEAR) ---
+dashboard/auth_config.py
+datos/fernet.key
+datos/certs/
+datos/30E72A10
+datos/4CBF6B10
+datos/5F9DE910
+dashboard/server.err
+dashboard/out.txt
+
 # --- CLAUDE AI ---
 .claude/
 ANTIGRAVITY_UX_SKILL.md

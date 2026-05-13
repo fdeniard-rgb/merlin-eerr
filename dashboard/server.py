@@ -7,11 +7,129 @@ Fuentes de datos:
   - 2026 Presupuesto: PPTO.xlsx
   - Detalle Sueldos: Detalle Sueldos.xlsx
 """
-import json, os, sys, webbrowser, threading, re, math
+import json, os, sys, webbrowser, threading, re, math, secrets, ssl
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import db
+import auth
+import crypto
+import auth_config
+
+
+def _send_welcome_email(to_email: str, to_name: str, added_by: str):
+    """Send welcome email in a background thread — never raises."""
+    def _send():
+        try:
+            import smtplib
+            from email.mime.multipart import MIMEMultipart
+            from email.mime.text import MIMEText
+
+            cfg = auth_config
+            if not cfg.SMTP_PASSWORD:
+                print('[Mail] SMTP_PASSWORD no configurado — email de bienvenida no enviado')
+                return
+
+            display = to_name or to_email.split('@')[0].replace('.', ' ').title()
+            url     = getattr(cfg, 'PLATFORM_URL', 'https://localhost:8765/merlin-eerr')
+
+            html = f"""<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bienvenido a Merlin DQ</title></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Segoe UI',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:40px 0">
+  <tr><td align="center">
+    <table width="580" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.10)">
+
+      <!-- Header -->
+      <tr><td style="background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#3b82f6 100%);padding:40px 48px 32px;text-align:center">
+        <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px">merlin</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px">data quality</div>
+      </td></tr>
+
+      <!-- Body -->
+      <tr><td style="padding:40px 48px 32px">
+        <p style="font-size:22px;font-weight:800;color:#1e293b;margin:0 0 8px">¡Bienvenido, {display}! 👋</p>
+        <p style="font-size:14px;color:#64748b;line-height:1.7;margin:0 0 28px">
+          Tu cuenta en la plataforma <strong>Merlin Data Quality</strong> fue creada por {added_by}.
+          Ya podés acceder a los módulos de análisis financiero.
+        </p>
+
+        <!-- CTA Button -->
+        <table cellpadding="0" cellspacing="0" style="margin:0 0 32px">
+          <tr><td style="background:#1d4ed8;border-radius:10px;padding:14px 32px">
+            <a href="{url}" style="color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap">
+              Acceder a la plataforma →
+            </a>
+          </td></tr>
+        </table>
+
+        <!-- Steps -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:12px;padding:24px;margin-bottom:28px">
+          <tr><td>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin:0 0 16px">Cómo ingresar</p>
+            <table cellpadding="0" cellspacing="0" width="100%">
+              <tr>
+                <td style="width:32px;vertical-align:top">
+                  <div style="width:24px;height:24px;background:#dbeafe;border-radius:50%;text-align:center;line-height:24px;font-size:12px;font-weight:700;color:#1d4ed8">1</div>
+                </td>
+                <td style="padding-left:12px;padding-bottom:12px;font-size:13px;color:#475569;vertical-align:top">
+                  Hacé clic en <strong>"Acceder a la plataforma"</strong>
+                </td>
+              </tr>
+              <tr>
+                <td style="width:32px;vertical-align:top">
+                  <div style="width:24px;height:24px;background:#dbeafe;border-radius:50%;text-align:center;line-height:24px;font-size:12px;font-weight:700;color:#1d4ed8">2</div>
+                </td>
+                <td style="padding-left:12px;padding-bottom:12px;font-size:13px;color:#475569;vertical-align:top">
+                  Iniciá sesión con tu cuenta Google corporativa <strong>({to_email})</strong>
+                </td>
+              </tr>
+              <tr>
+                <td style="width:32px;vertical-align:top">
+                  <div style="width:24px;height:24px;background:#dbeafe;border-radius:50%;text-align:center;line-height:24px;font-size:12px;font-weight:700;color:#1d4ed8">3</div>
+                </td>
+                <td style="padding-left:12px;font-size:13px;color:#475569;vertical-align:top">
+                  Configurá el autenticador MFA en tu primer ingreso
+                </td>
+              </tr>
+            </table>
+          </td></tr>
+        </table>
+
+        <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:0">
+          Si tenés algún problema para acceder, contactá al administrador de la plataforma.<br>
+          Este es un mensaje automático, por favor no respondas este email.
+        </p>
+      </td></tr>
+
+      <!-- Footer -->
+      <tr><td style="background:#f8fafc;padding:20px 48px;border-top:1px solid #e2e8f0;text-align:center">
+        <p style="font-size:11px;color:#94a3b8;margin:0">Merlin Data Quality © 2026 · {cfg.ALLOWED_DOMAIN}</p>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body></html>"""
+
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = '¡Bienvenido a Merlin Data Quality!'
+            msg['From']    = f'Merlin DQ <{cfg.SMTP_USER}>'
+            msg['To']      = to_email
+            msg.attach(MIMEText(html, 'html', 'utf-8'))
+
+            with smtplib.SMTP(cfg.SMTP_HOST, cfg.SMTP_PORT) as s:
+                s.ehlo()
+                s.starttls()
+                s.login(cfg.SMTP_USER, cfg.SMTP_PASSWORD)
+                s.sendmail(cfg.SMTP_USER, [to_email], msg.as_bytes())
+            print(f'[Mail] Bienvenida enviada a {to_email}')
+        except Exception as exc:
+            print(f'[Mail] Error enviando bienvenida a {to_email}: {exc}')
+
+    threading.Thread(target=_send, daemon=True).start()
 
 def _prefill_cons_map(con):
     """Rebuild cons_account_map using AR accounts as the consolidation base.
@@ -498,26 +616,26 @@ def parse_mx_balanza(path):
 def build_mx_year_data(year):
     """Build monthly MXN P&L from cumulative Balanza PDFs using YTD deltas."""
     MX_INC = {
-        '4-1-01-00-0000': ('00_1', 'Ventas Licencias Cloud'),
-        '7-1-02-00-0000': ('00_2', 'Productos Financieros'),
-        '7-1-03-02-0000': ('00_2', 'Otros Productos'),
+        '4-1-01-00-0000': ('00_1', 'Ventas Licencias Cloud',  'Cloud License Sales'),
+        '7-1-02-00-0000': ('00_2', 'Productos Financieros',   'Financial Income'),
+        '7-1-03-02-0000': ('00_2', 'Otros Productos',          'Other Income'),
     }
     MX_GAS = {
-        '5-1-01-00-0000': ('p03', 'Costo de Ventas'),
-        '6-1-02-00-0000': ('p01', 'Asimilados a Salarios'),
-        '6-1-16-00-0000': ('p01', 'Honorarios'),
-        '6-1-06-00-0000': ('p02', 'Viáticos'),
-        '6-1-08-00-0000': ('p02', 'Gasolina y Lubricantes'),
-        '6-1-09-00-0000': ('p02', 'Propaganda y Publicidad'),
-        '6-1-14-00-0000': ('p02', 'Arrendamiento'),
-        '6-1-18-00-0000': ('p02', 'Servicio Telefónico'),
-        '6-1-21-00-0000': ('p02', 'Cuotas y Suscripciones'),
-        '6-1-22-00-0000': ('p02', 'Impuestos y Derechos'),
-        '6-1-25-00-0000': ('p02', 'Transporte'),
-        '6-1-27-00-0000': ('p02', 'Comisiones Bancarias'),
-        '6-1-50-00-0000': ('p02', 'Gastos Contables'),
-        '7-1-01-00-0000': ('p05', 'Gastos Financieros'),
-        '7-1-03-01-0000': ('p05', 'Otros Gastos'),
+        '5-1-01-00-0000': ('p03', 'Costo de Ventas',           'Cost of Sales'),
+        '6-1-02-00-0000': ('p01', 'Asimilados a Salarios',     'Assimilated Salaries'),
+        '6-1-16-00-0000': ('p01', 'Honorarios',                'Professional Fees'),
+        '6-1-06-00-0000': ('p02', 'Viáticos',                  'Travel Expenses'),
+        '6-1-08-00-0000': ('p02', 'Gasolina y Lubricantes',   'Fuel & Lubricants'),
+        '6-1-09-00-0000': ('p02', 'Propaganda y Publicidad',  'Advertising & Promotion'),
+        '6-1-14-00-0000': ('p02', 'Arrendamiento',             'Rent'),
+        '6-1-18-00-0000': ('p02', 'Servicio Telefónico',       'Phone Service'),
+        '6-1-21-00-0000': ('p02', 'Cuotas y Suscripciones',   'Dues & Subscriptions'),
+        '6-1-22-00-0000': ('p02', 'Impuestos y Derechos',      'Taxes & Duties'),
+        '6-1-25-00-0000': ('p02', 'Transporte',                'Transportation'),
+        '6-1-27-00-0000': ('p02', 'Comisiones Bancarias',      'Bank Commissions'),
+        '6-1-50-00-0000': ('p02', 'Gastos Contables',          'Accounting Fees'),
+        '7-1-01-00-0000': ('p05', 'Gastos Financieros',        'Financial Expenses'),
+        '7-1-03-01-0000': ('p05', 'Otros Gastos',              'Other Expenses'),
     }
     ALL_ACCTS = {**MX_INC, **MX_GAS}
 
@@ -547,17 +665,17 @@ def build_mx_year_data(year):
     ing_mxn = [0.0] * 12
     gas_mxn = [0.0] * 12
 
-    for code, (sec, name) in MX_INC.items():
+    for code, (sec, name, name_en) in MX_INC.items():
         vals = monthly_vals[code]
         if any(v != 0 for v in vals):
-            details.setdefault(sec, {})[code] = {'name': name, 'vals_ars': list(vals)}
+            details.setdefault(sec, {})[code] = {'name': name, 'name_en': name_en, 'vals_ars': list(vals)}
             for m in range(12):
                 ing_mxn[m] += vals[m]
 
-    for code, (sec, name) in MX_GAS.items():
+    for code, (sec, name, name_en) in MX_GAS.items():
         vals = monthly_vals[code]
         if any(v != 0 for v in vals):
-            details.setdefault(sec, {})[code] = {'name': name, 'vals_ars': list(vals)}
+            details.setdefault(sec, {})[code] = {'name': name, 'name_en': name_en, 'vals_ars': list(vals)}
             for m in range(12):
                 gas_mxn[m] += vals[m]
 
@@ -600,13 +718,13 @@ def build_us_year_data(year):
 
     # Spanish names and section mapping
     US_INC = {
-        'Consulting Income': ('00_1', 'Ingresos por Consultoría'),
+        'Consulting Income': ('00_1', 'Ingresos por Consultoría', 'Consulting Revenue'),
     }
     US_GAS = {
-        'CONTRACTOR OUTSIDE USA': ('e01', 'Contratistas Externos'),
-        'Professional Fees':       ('e01', 'Honorarios Profesionales'),
-        'Bank Service Charges':    ('e02', 'Comisiones Bancarias'),
-        'Travel Expense':          ('e02', 'Viáticos y Viajes'),
+        'CONTRACTOR OUTSIDE USA': ('e01', 'Contratistas Externos',    'External Contractors'),
+        'Professional Fees':       ('e01', 'Honorarios Profesionales', 'Professional Fees'),
+        'Bank Service Charges':    ('e02', 'Comisiones Bancarias',     'Bank Commissions'),
+        'Travel Expense':          ('e02', 'Viáticos y Viajes',        'Travel & Expenses'),
     }
 
     def spread(annual):
@@ -617,18 +735,18 @@ def build_us_year_data(year):
     ing_usd = [0.0] * 12
     gas_usd = [0.0] * 12
 
-    for orig, (sec, es_name) in US_INC.items():
+    for orig, (sec, es_name, en_name) in US_INC.items():
         annual = items.get(orig, {}).get(yr, 0.0)
         if annual:
             vals = spread(annual)
-            details.setdefault(sec, {})[orig] = {'name': es_name, 'vals_ars': vals}
+            details.setdefault(sec, {})[orig] = {'name': es_name, 'name_en': en_name, 'vals_ars': vals}
             for m in range(12): ing_usd[m] += vals[m]
 
-    for orig, (sec, es_name) in US_GAS.items():
+    for orig, (sec, es_name, en_name) in US_GAS.items():
         annual = items.get(orig, {}).get(yr, 0.0)
         if annual:
             vals = spread(annual)
-            details.setdefault(sec, {})[orig] = {'name': es_name, 'vals_ars': vals}
+            details.setdefault(sec, {})[orig] = {'name': es_name, 'name_en': en_name, 'vals_ars': vals}
             for m in range(12): gas_usd[m] += vals[m]
 
     return {'ing_usd': ing_usd, 'gas_usd': gas_usd, 'details': details}
@@ -897,6 +1015,20 @@ def build_data():
                     det26[sec][code]['vals_ars'][i] = info['val']
         else: ing26_r_ars.append(0); gas26_r_ars.append(0)
 
+    # Build name_en lookup from DB for AR account names from PDFs
+    try:
+        _ncon = db.connect()
+        _nrows = _ncon.execute('SELECT name_es, COALESCE(NULLIF(name_en,""), name_es) as en FROM accounts').fetchall()
+        _ncon.close()
+        _name_en_map = {r['name_es']: r['en'] for r in _nrows}
+    except Exception:
+        _name_en_map = {}
+    for _det in (det25, det26):
+        for _sec in _det:
+            for _code in _det[_sec]:
+                _n = _det[_sec][_code]['name']
+                _det[_sec][_code]['name_en'] = _name_en_map.get(_n, _n)
+
     # Mexico data — parsed from Balanza de Comprobación PDFs
     mx_flag  = '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">'
     mx_color = '#f59e0b'
@@ -1007,7 +1139,319 @@ def build_data():
 
     return clean_json(data)
 
+PUBLIC_PATHS = {'/login', '/auth/start', '/auth/callback', '/auth/status', '/logout',
+                '/mfa/setup', '/mfa/verify', '/mfa/setup/qr'}
+
 class Handler(SimpleHTTPRequestHandler):
+
+    # ── Auth helpers ──────────────────────────────────────────────────────────
+
+    def _redirect(self, location, status=302):
+        self.send_response(status)
+        self.send_header('Location', location)
+        self.end_headers()
+
+    def _html(self, path, status=200):
+        try:
+            body = (BASE / path).read_bytes()
+            self.send_response(status)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except FileNotFoundError:
+            self._json({'error': 'not found'}, 404)
+
+    def _session(self):
+        con = db.connect()
+        sess = auth.get_session(self.headers.get('Cookie', ''), con)
+        con.close()
+        return sess
+
+    def _require_auth(self, min_role='user'):
+        """Return session dict if authenticated and authorized, else respond and return None."""
+        sess = self._session()
+        if not sess:
+            if self.path.startswith('/api/'):
+                self._json({'error': 'No autenticado'}, 401)
+            else:
+                self._redirect(f'/login?next={self.path}')
+            return None
+        if not auth.has_role(sess.get('role',''), min_role):
+            self._json({'error': 'Sin permisos'}, 403)
+            return None
+        return sess
+
+    # ── Auth routes ───────────────────────────────────────────────────────────
+
+    def _handle_auth_get(self):
+        p = self.path.split('?')[0]
+
+        if p in ('/', '/merlin-eerr', '/merlin-eerr/'):
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            self._html('merlin.html'); return True
+
+        if p == '/login':
+            self._html('login.html'); return True
+
+        if p == '/auth/status':
+            self._json({'configured': auth.is_configured()}); return True
+
+        if p == '/auth/start':
+            state = secrets.token_urlsafe(16)
+            url   = auth.google_auth_url(state)
+            self._redirect(url); return True
+
+        if p == '/auth/callback':
+            qs     = parse_qs(urlparse(self.path).query)
+            code   = qs.get('code',  [''])[0]
+            error  = qs.get('error', [''])[0]
+            if error or not code:
+                self._redirect('/login?error=oauth'); return True
+            try:
+                tokens   = auth.exchange_code(code)
+                guser    = auth.get_google_user(tokens['access_token'])
+                email    = guser.get('email', '')
+                domain   = email.split('@')[-1] if '@' in email else ''
+                if domain != auth.ALLOWED_DOMAIN:
+                    self._redirect('/login?error=domain'); return True
+                con      = db.connect()
+                user     = auth.get_or_create_user(
+                    con, email, guser.get('name',''), guser.get('picture',''), guser.get('sub',''))
+                con.close()
+                if user is None:
+                    self._redirect('/login?error=inactive'); return True
+                # Issue pre-auth token — MFA must be completed before full session
+                preauth_token = auth.create_preauth(user)
+                preauth_cookie = (f'{auth.PREAUTH_COOKIE}={preauth_token}; '
+                                  f'Path=/; HttpOnly; SameSite=Lax; Max-Age=600')
+                dest = '/mfa/verify' if user.get('mfa_enabled') else '/mfa/setup'
+                self.send_response(302)
+                self.send_header('Location', dest)
+                self.send_header('Set-Cookie', preauth_cookie)
+                self.end_headers()
+            except Exception as e:
+                print(f'[Auth] OAuth callback error: {e}')
+                self._redirect('/login?error=oauth')
+            return True
+
+        if p == '/mfa/setup':
+            user = auth.get_preauth(self.headers.get('Cookie',''))
+            if not user: self._redirect('/login?error=session'); return True
+            self._html('mfa_setup.html'); return True
+
+        if p == '/mfa/verify':
+            user = auth.get_preauth(self.headers.get('Cookie',''))
+            if not user: self._redirect('/login?error=session'); return True
+            self._html('mfa_verify.html'); return True
+
+        if p == '/mfa/setup/qr':
+            user = auth.get_preauth(self.headers.get('Cookie',''))
+            if not user: self._json({'error': 'session expired'}, 401); return True
+            secret = auth.generate_mfa_secret()
+            uri    = auth.get_totp_uri(secret, user['email'])
+            self._json({'secret': secret, 'uri': uri, 'email': user['email']})
+            return True
+
+        if p == '/logout':
+            cookie = self.headers.get('Cookie', '')
+            token  = None
+            for part in cookie.split(';'):
+                pp = part.strip()
+                if pp.startswith(auth.COOKIE_NAME + '='):
+                    token = pp[len(auth.COOKIE_NAME)+1:]; break
+            if token:
+                con = db.connect(); auth.delete_session(token, con); con.close()
+            self.send_response(302)
+            self.send_header('Location', '/login')
+            self.send_header('Set-Cookie', f'{auth.COOKIE_NAME}=; Path=/; Max-Age=0')
+            self.send_header('Set-Cookie', f'{auth.PREAUTH_COOKIE}=; Path=/; Max-Age=0')
+            self.end_headers()
+            return True
+
+        return False
+
+    def _handle_users_get(self):
+        p = self.path.split('?')[0]
+
+        if p == '/api/users/me':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con   = db.connect()
+            perms = auth.get_permissions(sess.get('role','user'), con)
+            con.close()
+            self._json({k: sess[k] for k in ('id','email','name','role','picture') if k in sess}
+                       | {'permissions': perms})
+            return True
+
+        if p == '/api/users':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute(
+                'SELECT id,email,name,picture,role,is_active,last_login,created_at FROM users ORDER BY role DESC, email'
+            ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        if p == '/api/permissions':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute(
+                'SELECT role,resource,can_view,can_edit FROM role_permissions ORDER BY role,resource'
+            ).fetchall()
+            con.close()
+            matrix = {}
+            for r in rows:
+                matrix.setdefault(r['role'], {})[r['resource']] = {
+                    'view': bool(r['can_view']), 'edit': bool(r['can_edit'])}
+            self._json(matrix)
+            return True
+
+        if p == '/api/data-status':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            row = con.execute('SELECT COUNT(*) AS n, MAX(loaded_at) AS last FROM data_loads WHERE status="success"').fetchone()
+            con.close()
+            self._json({'total_loads': row['n'], 'last_load': row['last']})
+            return True
+
+        if p == '/api/audit-log':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            qs      = parse_qs(urlparse(self.path).query)
+            limit   = min(int(qs.get('limit',  ['200'])[0]), 500)
+            offset  = int(qs.get('offset', ['0'])[0])
+            user_f  = qs.get('user',  [''])[0]
+            table_f = qs.get('table', [''])[0]
+            action_f= qs.get('action',[''])[0]
+            con     = db.connect()
+            where, params = ['1=1'], []
+            if user_f:   where.append('user_email LIKE ?'); params.append(f'%{user_f}%')
+            if table_f:  where.append('table_name = ?');   params.append(table_f)
+            if action_f: where.append('action LIKE ?');    params.append(f'%{action_f}%')
+            rows = con.execute(
+                f'SELECT * FROM audit_log WHERE {" AND ".join(where)} ORDER BY ts DESC LIMIT ? OFFSET ?',
+                params + [limit, offset]
+            ).fetchall()
+            total = con.execute(
+                f'SELECT COUNT(*) FROM audit_log WHERE {" AND ".join(where)}', params
+            ).fetchone()[0]
+            con.close()
+            self._json({'rows': [dict(r) for r in rows], 'total': total})
+            return True
+
+        return False
+
+    def _handle_users_post(self, body):
+        p = self.path
+
+        if p == '/api/users/role':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            uid  = body.get('id')
+            role = body.get('role', '')
+            if role not in ('user', 'admin', 'superadmin'):
+                self._json({'error': 'rol inválido'}, 400); return True
+            con = db.connect()
+            row = con.execute('SELECT email, role FROM users WHERE id=?', (uid,)).fetchone()
+            old_role = row['role'] if row else None
+            con.execute('UPDATE users SET role=? WHERE id=?', (role, uid))
+            db.log_audit(con, sess['email'], sess['role'], 'Cambio de rol',
+                         table_name='users', record_key=row['email'] if row else uid,
+                         field='role', old_val=old_role, new_val=role)
+            con.commit(); con.close()
+            self._json({'ok': True})
+            return True
+
+        if p == '/api/users/toggle':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            uid    = body.get('id')
+            active = 1 if body.get('active') else 0
+            con = db.connect()
+            row = con.execute('SELECT email, is_active FROM users WHERE id=?', (uid,)).fetchone()
+            if row and row['email'] == auth.SUPERADMIN_EMAIL:
+                con.close(); self._json({'error': 'No se puede desactivar al superadmin'}, 400); return True
+            con.execute('UPDATE users SET is_active=? WHERE id=?', (active, uid))
+            db.log_audit(con, sess['email'], sess['role'],
+                         'Activar usuario' if active else 'Desactivar usuario',
+                         table_name='users', record_key=row['email'] if row else uid,
+                         field='is_active', old_val=row['is_active'] if row else None, new_val=active)
+            con.commit(); con.close()
+            self._json({'ok': True})
+            return True
+
+        if p == '/api/users/add':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            email = (body.get('email','') or '').strip().lower()
+            name  = (body.get('name','')  or '').strip()
+            role  = body.get('role', 'user')
+            if not email or not email.endswith('@' + auth.ALLOWED_DOMAIN):
+                self._json({'error': 'Email inválido'}, 400); return True
+            if role not in ('user', 'admin', 'superadmin'):
+                self._json({'error': 'rol inválido'}, 400); return True
+            con = db.connect()
+            try:
+                con.execute('INSERT INTO users(email,name,role,created_by) VALUES(?,?,?,?)',
+                            (email, name, role, sess['email']))
+                db.log_audit(con, sess['email'], sess['role'], 'Crear usuario',
+                             table_name='users', record_key=email,
+                             new_val=role, details=f'nombre={name}')
+                con.commit()
+                _send_welcome_email(email, name, sess.get('name') or sess['email'])
+                self._json({'ok': True})
+            except Exception as e:
+                self._json({'error': str(e)}, 400)
+            finally:
+                con.close()
+            return True
+
+        if p == '/api/permissions/save':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            matrix = body
+            valid_roles = ('user', 'admin')
+            con = db.connect()
+            try:
+                for role, resources in matrix.items():
+                    if role not in valid_roles: continue
+                    for resource, perms in resources.items():
+                        can_view = 1 if perms.get('view') else 0
+                        can_edit = 1 if perms.get('edit') else 0
+                        old = con.execute(
+                            'SELECT can_view, can_edit FROM role_permissions WHERE role=? AND resource=?',
+                            (role, resource)).fetchone()
+                        con.execute(
+                            '''INSERT INTO role_permissions(role,resource,can_view,can_edit,updated_by,updated_at)
+                               VALUES(?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%S','now'))
+                               ON CONFLICT(role,resource) DO UPDATE SET
+                                 can_view=excluded.can_view, can_edit=excluded.can_edit,
+                                 updated_by=excluded.updated_by, updated_at=excluded.updated_at''',
+                            (role, resource, can_view, can_edit, sess['email'])
+                        )
+                        old_str = f"ver={old['can_view']},edit={old['can_edit']}" if old else 'nuevo'
+                        new_str = f"ver={can_view},edit={can_edit}"
+                        if old_str != new_str:
+                            db.log_audit(con, sess['email'], sess['role'], 'Cambio de permiso',
+                                         table_name='role_permissions',
+                                         record_key=f'{role}/{resource}',
+                                         old_val=old_str, new_val=new_str)
+                con.commit()
+                self._json({'ok': True})
+            except Exception as e:
+                self._json({'error': str(e)}, 400)
+            finally:
+                con.close()
+            return True
+
+        return False
+
     def _json(self, data, status=200):
         body = json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
         self.send_response(status)
@@ -1017,6 +1461,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        # ── Public static assets (images used on login/MFA pages) ─────────────
+        p = self.path.split('?')[0]
+        if p.lower().endswith(('.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp', '.gif')):
+            super().do_GET(); return
+        # ── Auth gate ─────────────────────────────────────────────────────────
+        # Auth routes (login, callback, logout) always handled first — no session required
+        if self._handle_auth_get(): return
+        # User management reads (internal role checks inside)
+        if self._handle_users_get(): return
+        # Everything else requires at least 'user' role
+        if not self._require_auth('user'): return
+
         if self.path in ['/refresh', '/api/refresh']:
             try:
                 d = build_data()
@@ -1138,17 +1594,19 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json({'columns':cols,'rows':[list(r) for r in rows],
                         'total':tot,'page':pg,'limit':lim})
-        elif self.path == '/presupuesto':
-            p = BASE / 'presupuesto.html'
-            if p.exists():
-                body = p.read_bytes()
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-            else:
-                self.send_response(404); self.end_headers()
+        elif self.path == '/merlin-eerr/eerr':
+            self._html('index.html')
+        elif self.path == '/merlin-eerr/presupuesto':
+            self._html('presupuesto.html')
+        elif self.path == '/merlin-eerr/admin':
+            self._html('users.html')
+        # ── Redirects from old URLs ───────────────────────────────────────────
+        elif self.path in ('/presupuesto', '/dashboard/presupuesto.html'):
+            self._redirect('/merlin-eerr/presupuesto', 301)
+        elif self.path == '/dashboard/index.html':
+            self._redirect('/merlin-eerr/eerr', 301)
+        elif self.path in ('/dashboard/users.html', '/dashboard/admin.html'):
+            self._redirect('/merlin-eerr/admin', 301)
 
         elif self.path.startswith('/api/budget_data'):
             try:
@@ -1163,7 +1621,7 @@ class Handler(SimpleHTTPRequestHandler):
                     WHERE c.code=? ORDER BY s.sort_order
                 ''', (country,)).fetchall()
                 accts_rows = con.execute('''
-                    SELECT a.id, a.code, a.name_es, a.section_id
+                    SELECT a.id, a.code, a.name_es, COALESCE(a.name_en, a.name_es) as name_en, a.section_id
                     FROM accounts a JOIN countries c ON c.id=a.country_id
                     WHERE c.code=? ORDER BY a.code
                 ''', (country,)).fetchall()
@@ -1218,10 +1676,11 @@ class Handler(SimpleHTTPRequestHandler):
                     for a in accts_rows:
                         if a['section_id'] != sec['id']: continue
                         accts.append({
-                            'code':   a['code'],
-                            'name':   a['name_es'],
-                            'real':   [real_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
-                            'budget': [budget_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
+                            'code':    a['code'],
+                            'name':    a['name_es'],
+                            'name_en': a['name_en'],
+                            'real':    [real_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
+                            'budget':  [budget_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
                         })
                     sections.append({'code': sec['section_code'], 'name': sec['name_es'],
                                      'type': sec['acct_type'], 'accounts': accts})
@@ -1242,6 +1701,7 @@ class Handler(SimpleHTTPRequestHandler):
                 map_rows = con.execute('''
                     SELECT cam.cons_code, cam.cons_name, cam.cons_type,
                            cam.ar_code, cam.mx_code, cam.us_code, cam.sort_order,
+                           cam.group_id,
                            s.section_code, s.name_es as sec_name, s.sort_order as sec_sort
                     FROM cons_account_map cam
                     LEFT JOIN accounts a ON a.code = cam.ar_code
@@ -1267,6 +1727,13 @@ class Handler(SimpleHTTPRequestHandler):
                             'WHERE a.country_id=? AND p.year=?',
                             (cid, real_year)).fetchall():
                         rel[(ctry, r['code'], r['month'])] = r['amount_usd'] or 0
+                # Load groups for ordering
+                group_rows = con.execute(
+                    'SELECT id, name, cons_type, sort_order FROM cons_groups ORDER BY cons_type, sort_order, id'
+                ).fetchall()
+                group_map = {g['id']: {'name': g['name'], 'type': g['cons_type'], 'sort': idx}
+                             for idx, g in enumerate(group_rows)}
+
                 con.close()
 
                 def cd(ctry, code):
@@ -1280,15 +1747,21 @@ class Handler(SimpleHTTPRequestHandler):
                 sections = {}
                 for row in map_rows:
                     ctype = row['cons_type']
-                    if ctype == 'income':
-                        sk     = row['section_code'] or 'inc_other'
-                        sname  = row['sec_name']     or 'Otros Ingresos (MX/US)'
-                        ssort  = row['sec_sort']      if row['sec_sort'] else 999
+                    gid = row['group_id']
+                    if gid and gid in group_map:
+                        ginfo = group_map[gid]
+                        sk    = f'grp_{gid}'
+                        sname = ginfo['name']
+                        ssort = ginfo['sort']
+                    elif ctype == 'income':
+                        sk    = row['section_code'] or 'inc_other'
+                        sname = row['sec_name']     or 'Otros Ingresos'
+                        ssort = row['sec_sort']      if row['sec_sort'] else 999
                     else:
-                        cc = row['cons_code']
+                        cc    = row['cons_code']
                         base  = (cc // 100) * 100 if cc is not None else 9999
                         sk    = f'exp_{base}'
-                        sname = row['sec_name']  or 'Otros Gastos (MX/US)'
+                        sname = row['sec_name']  or 'Otros Gastos'
                         ssort = row['sec_sort']   if row['sec_sort'] else base
 
                     if sk not in sections:
@@ -1336,6 +1809,14 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json([dict(r) for r in rows])
 
+        elif self.path == '/api/cons_groups':
+            con = db.connect()
+            rows = con.execute(
+                "SELECT * FROM cons_groups ORDER BY cons_type, sort_order, id"
+            ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+
         elif self.path == '/api/cons_map/accounts':
             con = db.connect()
             rows = con.execute(
@@ -1358,10 +1839,64 @@ class Handler(SimpleHTTPRequestHandler):
             n    = int(self.headers.get('Content-Length',0))
             body = json.loads(self.rfile.read(n))
 
+            # ── MFA endpoints — use pre-auth cookie, no full session yet ──
+            if self.path == '/mfa/setup/confirm':
+                user = auth.consume_preauth(self.headers.get('Cookie',''))
+                if not user: self._json({'error': 'Sesión expirada, volvé a hacer login'}, 401); return
+                secret = (body.get('secret') or '').strip()
+                code   = (body.get('code')   or '').strip()
+                if not auth.verify_totp(secret, code):
+                    self._json({'error': 'Código incorrecto. Intentá de nuevo.'}); return
+                con = db.connect()
+                auth.enable_mfa(con, user['id'], secret)
+                db.log_audit(con, user['email'], user.get('role',''), 'Activar MFA',
+                             table_name='users', record_key=user['email'])
+                # Refresh user from DB after MFA enable
+                user = dict(con.execute('SELECT * FROM users WHERE id=?', (user['id'],)).fetchone())
+                token, expires = auth.create_session(con, user)
+                con.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Set-Cookie',
+                    f'{auth.COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={auth.SESSION_HOURS*3600}')
+                self.send_header('Set-Cookie', f'{auth.PREAUTH_COOKIE}=; Path=/; Max-Age=0')
+                self.end_headers()
+                self.wfile.write(json.dumps({'ok': True}).encode())
+                return
+
+            if self.path == '/mfa/verify/confirm':
+                user = auth.consume_preauth(self.headers.get('Cookie',''))
+                if not user: self._json({'error': 'Sesión expirada, volvé a hacer login'}, 401); return
+                code = (body.get('code') or '').strip()
+                con  = db.connect()
+                row  = con.execute('SELECT mfa_secret FROM users WHERE id=?', (user['id'],)).fetchone()
+                if not row or not auth.verify_totp(row['mfa_secret'], code):
+                    con.close()
+                    self._json({'error': 'Código incorrecto. Intentá de nuevo.'}); return
+                token, expires = auth.create_session(con, user)
+                con.close()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Set-Cookie',
+                    f'{auth.COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={auth.SESSION_HOURS*3600}')
+                self.send_header('Set-Cookie', f'{auth.PREAUTH_COOKIE}=; Path=/; Max-Age=0')
+                self.end_headers()
+                self.wfile.write(json.dumps({'ok': True}).encode())
+                return
+
+            # ── Auth gate ─────────────────────────────────────────────────
+            if not self._require_auth('user'): return
+
+            # ── Users management (superadmin only) ────────────────────────
+            if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
+                             '/api/permissions/save'):
+                self._handle_users_post(body); return
+
             # ── Presupuesto: guardar celdas en batch ──────────────────────
             if self.path == '/api/budget/batch':
+                sess  = self._session()
                 items = body.get('items', [])
-                con = db.connect()
+                con   = db.connect()
                 for item in items:
                     ctry  = item.get('country','').upper()
                     code  = item.get('code','')
@@ -1369,20 +1904,36 @@ class Handler(SimpleHTTPRequestHandler):
                     month = int(item.get('month', 1))
                     value = float(item.get('value', 0))
                     if ctry and code:
-                        db.upsert_budget(con, ctry, code, year, month, value)
+                        # Capture old value for audit
+                        cid = con.execute('SELECT id FROM countries WHERE code=?', (ctry,)).fetchone()
+                        old_row = con.execute(
+                            'SELECT amount_usd FROM pl_budget WHERE country_id=? AND account_code=? AND year=? AND month=?',
+                            (cid[0] if cid else 0, code, year, month)).fetchone() if cid else None
+                        db.upsert_budget(con, ctry, code, year, month, value,
+                                         updated_by=sess['email'] if sess else None)
+                        db.log_audit(con,
+                                     sess['email'] if sess else 'sistema',
+                                     sess['role']  if sess else '',
+                                     'Editar presupuesto',
+                                     table_name='pl_budget',
+                                     record_key=f'{ctry}/{code}/{year}/{month:02d}',
+                                     field='amount_usd',
+                                     old_val=old_row['amount_usd'] if old_row else None,
+                                     new_val=value)
                 con.commit(); con.close()
                 self._json({'ok': True, 'saved': len(items)})
                 return
 
             # ── Guardar TC / IPC ─────────────────────────────────────────
             if self.path == '/api/rates/save':
+                sess    = self._session()
                 rtype   = body.get('type', 'tc')
                 country = body.get('country', 'AR').upper()
                 year    = int(body.get('year', 2026))
                 items   = body.get('items', [])
                 currency_map = {'AR': 'ARS', 'MX': 'MXN'}
                 currency = currency_map.get(country, 'ARS')
-                con = db.connect()
+                con  = db.connect()
                 saved = 0
                 for item in items:
                     month = int(item.get('month', 1))
@@ -1390,19 +1941,38 @@ class Handler(SimpleHTTPRequestHandler):
                     if value is None or not (1 <= month <= 12): continue
                     value = float(value)
                     if rtype == 'tc':
+                        old = con.execute('SELECT rate FROM exchange_rates WHERE currency_from=? AND year=? AND month=?',
+                                          (currency, year, month)).fetchone()
                         con.execute('''
-                            INSERT INTO exchange_rates (currency_from, currency_to, year, month, rate, source)
-                            VALUES (?,?,?,?,?,?)
-                            ON CONFLICT(currency_from, currency_to, year, month)
-                            DO UPDATE SET rate=excluded.rate, source=excluded.source
-                        ''', (currency, 'USD', year, month, value, 'BNA-estimado'))
+                            INSERT INTO exchange_rates(currency_from,currency_to,year,month,rate,source,updated_by,updated_at)
+                            VALUES(?,?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%S','now'))
+                            ON CONFLICT(currency_from,currency_to,year,month)
+                            DO UPDATE SET rate=excluded.rate, source=excluded.source,
+                                          updated_by=excluded.updated_by, updated_at=excluded.updated_at
+                        ''', (currency, 'USD', year, month, value, 'BNA-estimado',
+                              sess['email'] if sess else None))
+                        db.log_audit(con, sess['email'] if sess else 'sistema',
+                                     sess['role'] if sess else '', 'Editar tipo de cambio',
+                                     table_name='exchange_rates',
+                                     record_key=f'{currency}/{year}/{month:02d}',
+                                     field='rate',
+                                     old_val=old['rate'] if old else None, new_val=value)
                     elif rtype == 'ipc':
+                        old = con.execute('SELECT rate_pct FROM ipc_monthly WHERE year=? AND month=?',
+                                          (year, month)).fetchone()
                         con.execute('''
-                            INSERT INTO ipc_monthly (year, month, rate_pct, source)
-                            VALUES (?,?,?,?)
-                            ON CONFLICT(year, month)
-                            DO UPDATE SET rate_pct=excluded.rate_pct, source=excluded.source
-                        ''', (year, month, value, 'estimado'))
+                            INSERT INTO ipc_monthly(year,month,rate_pct,source,updated_by,updated_at)
+                            VALUES(?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%S','now'))
+                            ON CONFLICT(year,month)
+                            DO UPDATE SET rate_pct=excluded.rate_pct, source=excluded.source,
+                                          updated_by=excluded.updated_by, updated_at=excluded.updated_at
+                        ''', (year, month, value, 'estimado', sess['email'] if sess else None))
+                        db.log_audit(con, sess['email'] if sess else 'sistema',
+                                     sess['role'] if sess else '', 'Editar IPC',
+                                     table_name='ipc_monthly',
+                                     record_key=f'{year}/{month:02d}',
+                                     field='rate_pct',
+                                     old_val=old['rate_pct'] if old else None, new_val=value)
                     saved += 1
                 con.commit(); con.close()
                 self._json({'ok': True, 'saved': saved}); return
@@ -1414,6 +1984,7 @@ class Handler(SimpleHTTPRequestHandler):
                 con  = db.connect()
                 raw_code = item.get('cons_code')
                 cons_code = int(raw_code) if raw_code not in (None, '', 'null') else None
+                group_id  = item.get('group_id') or None
                 fields = (
                     item.get('cons_name','').strip(),
                     item.get('cons_type','income'),
@@ -1425,18 +1996,19 @@ class Handler(SimpleHTTPRequestHandler):
                     item.get('from_entity','').strip() or None,
                     item.get('to_entity','').strip()  or None,
                     int(item.get('sort_order', 0)),
+                    group_id,
                 )
                 if mid:
                     con.execute(
                         'UPDATE cons_account_map SET cons_name=?,cons_type=?,cons_code=?,ar_code=?,mx_code=?,'
-                        'us_code=?,is_interco=?,from_entity=?,to_entity=?,sort_order=? WHERE id=?',
+                        'us_code=?,is_interco=?,from_entity=?,to_entity=?,sort_order=?,group_id=? WHERE id=?',
                         fields + (int(mid),)
                     )
                     new_id = int(mid)
                 else:
                     cur = con.execute(
                         'INSERT INTO cons_account_map(cons_name,cons_type,cons_code,ar_code,mx_code,us_code,'
-                        'is_interco,from_entity,to_entity,sort_order) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                        'is_interco,from_entity,to_entity,sort_order,group_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                         fields
                     )
                     new_id = cur.lastrowid
@@ -1450,6 +2022,82 @@ class Handler(SimpleHTTPRequestHandler):
                     con.execute('DELETE FROM cons_account_map WHERE id=?', (int(mid),))
                     con.commit(); con.close()
                 self._json({'ok': True}); return
+
+            if self.path == '/api/cons_groups/save':
+                sess = self._require_auth('admin')
+                if not sess: return True
+                gid   = body.get('id')
+                name  = (body.get('name') or '').strip()
+                gtype = body.get('cons_type', 'income')
+                if not name:
+                    self._json({'error': 'Nombre requerido'}, 400); return True
+                con = db.connect()
+                try:
+                    if gid:
+                        con.execute('UPDATE cons_groups SET name=?, cons_type=? WHERE id=?', (name, gtype, gid))
+                    else:
+                        max_sort = con.execute(
+                            'SELECT COALESCE(MAX(sort_order),0) FROM cons_groups WHERE cons_type=?', (gtype,)
+                        ).fetchone()[0]
+                        con.execute(
+                            'INSERT INTO cons_groups(name,cons_type,sort_order) VALUES(?,?,?)',
+                            (name, gtype, max_sort + 10)
+                        )
+                        gid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                    con.commit()
+                    self._json({'ok': True, 'id': gid})
+                except Exception as e:
+                    self._json({'error': str(e)}, 400)
+                finally:
+                    con.close()
+                return True
+
+            if self.path == '/api/cons_groups/delete':
+                sess = self._require_auth('admin')
+                if not sess: return True
+                gid = body.get('id')
+                con = db.connect()
+                try:
+                    con.execute('UPDATE cons_account_map SET group_id=NULL WHERE group_id=?', (gid,))
+                    con.execute('DELETE FROM cons_groups WHERE id=?', (gid,))
+                    con.commit()
+                    self._json({'ok': True})
+                except Exception as e:
+                    self._json({'error': str(e)}, 400)
+                finally:
+                    con.close()
+                return True
+
+            if self.path == '/api/cons_groups/reorder':
+                sess = self._require_auth('admin')
+                if not sess: return True
+                gid = body.get('id')
+                direction = body.get('direction', 1)  # -1=up, 1=down
+                con = db.connect()
+                try:
+                    cur = con.execute('SELECT id, cons_type, sort_order FROM cons_groups WHERE id=?', (gid,)).fetchone()
+                    if not cur:
+                        self._json({'error': 'not found'}, 404); return True
+                    if direction < 0:
+                        neighbor = con.execute(
+                            'SELECT id, sort_order FROM cons_groups WHERE cons_type=? AND sort_order < ? ORDER BY sort_order DESC LIMIT 1',
+                            (cur['cons_type'], cur['sort_order'])
+                        ).fetchone()
+                    else:
+                        neighbor = con.execute(
+                            'SELECT id, sort_order FROM cons_groups WHERE cons_type=? AND sort_order > ? ORDER BY sort_order ASC LIMIT 1',
+                            (cur['cons_type'], cur['sort_order'])
+                        ).fetchone()
+                    if neighbor:
+                        con.execute('UPDATE cons_groups SET sort_order=? WHERE id=?', (neighbor['sort_order'], cur['id']))
+                        con.execute('UPDATE cons_groups SET sort_order=? WHERE id=?', (cur['sort_order'], neighbor['id']))
+                        con.commit()
+                    self._json({'ok': True})
+                except Exception as e:
+                    self._json({'error': str(e)}, 400)
+                finally:
+                    con.close()
+                return True
 
             # ── Guardar config AI ─────────────────────────────────────────
             if self.path == '/api/config':
@@ -1531,6 +2179,7 @@ class Handler(SimpleHTTPRequestHandler):
             tbl  = body.get('table','')
             if tbl not in ADMIN_WRITE:
                 self._json({'error':'tabla no permitida'},400); return
+            sess  = self._session()
             con   = db.connect()
             valid = {c['name'] for c in con.execute(f'PRAGMA table_info("{tbl}")').fetchall()}
             if self.path == '/api/admin/insert':
@@ -1538,6 +2187,8 @@ class Handler(SimpleHTTPRequestHandler):
                 cs = ','.join(f'"{c}"' for c in data)
                 vs = ','.join('?'*len(data))
                 con.execute(f'INSERT INTO "{tbl}" ({cs}) VALUES ({vs})',list(data.values()))
+                db.log_audit(con, sess['email'], sess['role'], 'Admin INSERT',
+                             table_name=tbl, details=str(data))
                 con.commit(); con.close(); self._json({'ok':True})
             elif self.path == '/api/admin/update':
                 pk,pv = body.get('pk_col','id'),body.get('pk_val')
@@ -1546,12 +2197,16 @@ class Handler(SimpleHTTPRequestHandler):
                 data = {k:v for k,v in body.get('data',{}).items() if k in valid and k!=pk}
                 ss   = ','.join(f'"{c}"=?' for c in data)
                 con.execute(f'UPDATE "{tbl}" SET {ss} WHERE "{pk}"=?',list(data.values())+[pv])
+                db.log_audit(con, sess['email'], sess['role'], 'Admin UPDATE',
+                             table_name=tbl, record_key=f'{pk}={pv}', details=str(data))
                 con.commit(); con.close(); self._json({'ok':True})
             elif self.path == '/api/admin/delete':
                 pk,pv = body.get('pk_col','id'),body.get('pk_val')
                 if pk not in valid:
                     self._json({'error':'PK inválida'},400); con.close(); return
                 con.execute(f'DELETE FROM "{tbl}" WHERE "{pk}"=?',(pv,))
+                db.log_audit(con, sess['email'], sess['role'], 'Admin DELETE',
+                             table_name=tbl, record_key=f'{pk}={pv}')
                 con.commit(); con.close(); self._json({'ok':True})
             else:
                 con.close(); self._json({'error':'endpoint no encontrado'},404)
@@ -1560,14 +2215,46 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'error':str(e),'trace':traceback.format_exc()},500)
 
 if __name__ == '__main__':
+    # ── DB init ───────────────────────────────────────────────────────────────
+    db.init_db()
+
     d = build_data()
     with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
-    # Serve from merlin-eerr root instead of dashboard/
+
+    _con = db.connect(); auth.warmup(_con); _con.close()
+
+    # ── TLS setup ─────────────────────────────────────────────────────────────
+    cert_path, key_path = crypto.ensure_tls_cert()
+
+    # Try to install cert into Windows trust store (silently, needs admin once)
+    if not crypto.install_cert_windows():
+        print('[TLS] Para evitar advertencias del browser, ejecutá UNA VEZ como administrador:')
+        print(f'      certutil -addstore -f "Root" "{cert_path}"')
+
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+
+    # ── Harden file permissions on datos/ ────────────────────────────────────
+    crypto.harden_data_dir(BASE.parent / 'datos')
+
+    # ── HTTP server + SSL wrap ────────────────────────────────────────────────
     server_dir = str(BASE.parent)
-    server = HTTPServer(('127.0.0.1', 8765), lambda *args, **kwargs: Handler(*args, directory=server_dir, **kwargs))
-    print(f"Serving at http://127.0.0.1:8765")
-    print(f"Main Dashboard: http://127.0.0.1:8765/dashboard/index.html")
-    print(f"Analysis Dashboard: http://127.0.0.1:8765/dashboard_analisis.html")
-    print(f"DB Admin:           http://127.0.0.1:8765/dashboard/admin.html")
-    threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:8765/dashboard/index.html")).start()
+    server = HTTPServer(('127.0.0.1', 8765),
+                        lambda *a, **kw: Handler(*a, directory=server_dir, **kw))
+    server.socket = ctx.wrap_socket(server.socket, server_side=True)
+
+    fp = crypto.cert_fingerprint()
+    sep = '-' * 58
+    print()
+    print(sep)
+    print('  Merlin DQ -- HTTPS activo')
+    print(sep)
+    print(f'  URL:         https://127.0.0.1:8765/merlin-eerr')
+    print(f'  Cert SHA256: {fp[:29]}')
+    print(f'               {fp[30:]}')
+    print(sep)
+    print()
+
+    threading.Timer(1.5, lambda: webbrowser.open('https://127.0.0.1:8765/merlin-eerr')).start()
     server.serve_forever()

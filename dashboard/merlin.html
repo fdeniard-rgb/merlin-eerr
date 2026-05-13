@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Inicio</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background:#f1f5f9;height:100vh;overflow:hidden}
+#app{display:flex;height:100vh}
+
+/* Sidebar */
+#sidebar{width:230px;min-width:230px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{font-size:24px;font-weight:900;letter-spacing:-.5px}.sb-logo span{opacity:.55;font-weight:400}
+.sb-tagline{font-size:10.5px;opacity:.55;margin-top:5px;text-transform:uppercase;letter-spacing:1px}
+.sb-sec{padding:18px 18px 6px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.45}
+.sb-item{display:flex;align-items:center;gap:10px;padding:12px 18px;cursor:pointer;font-size:14.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none;transition:all .12s}
+.sb-item:hover{background:rgba(255,255,255,.1)}
+.sb-item.active{background:rgba(255,255,255,.14);border-left-color:#60a5fa;color:#bfdbfe}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:8px 0}
+.sb-spacer{flex:1}
+.sb-footer{padding:10px 18px;font-size:9.5px;opacity:.3;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:14px 18px;display:flex;align-items:center;gap:11px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:#3b5fc0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;overflow:hidden}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:3px 7px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff;white-space:nowrap}
+.sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+
+/* Main */
+#main{flex:1;display:flex;flex-direction:column;overflow:auto;background:#f1f5f9}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#3b82f6 100%);color:#fff;padding:40px 48px 36px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:300px;height:300px;background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none}
+.hero::before{content:'';position:absolute;right:100px;bottom:-40px;width:200px;height:200px;background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none}
+.hero-greeting{font-size:12px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px}
+.hero-title{font-size:28px;font-weight:900;letter-spacing:-.5px;margin-bottom:10px}
+.hero-sub{font-size:13px;opacity:.7;max-width:480px;line-height:1.6}
+.hero-date{position:absolute;top:40px;right:48px;font-size:12px;opacity:.55;font-weight:600}
+
+/* Module cards */
+.modules-section{padding:36px 48px}
+.modules-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#64748b;margin-bottom:20px}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+
+.module-card{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);padding:28px;cursor:pointer;transition:all .18s;border:2px solid transparent;position:relative;overflow:hidden;text-decoration:none;display:block;color:inherit}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.12);border-color:var(--card-color)}
+.module-card-icon{font-size:36px;margin-bottom:14px;display:block}
+.module-card-title{font-size:16px;font-weight:800;color:#1e293b;margin-bottom:6px}
+.module-card-desc{font-size:12px;color:#64748b;line-height:1.6;margin-bottom:16px}
+.module-card-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;background:var(--tag-bg);color:var(--tag-color)}
+.module-card-arrow{position:absolute;bottom:24px;right:24px;width:32px;height:32px;border-radius:50%;background:var(--card-color);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;opacity:.85;transition:opacity .15s}
+.module-card:hover .module-card-arrow{opacity:1}
+.module-card-badge{position:absolute;top:16px;right:16px;padding:3px 9px;border-radius:20px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* Stats row */
+.stats-row{display:flex;gap:20px;padding:0 48px 36px}
+.stat-card{flex:1;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-val{font-size:22px;font-weight:900;color:#1e293b;line-height:1}
+.stat-lbl{font-size:10.5px;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sb-brand">
+    <a href="/merlin-eerr" style="display:inline-block;margin-bottom:8px;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality" style="height:72px;display:block;filter:brightness(0) invert(1);opacity:.93">
+    </a>
+    <div class="sb-tagline">Data Quality Platform</div>
+  </div>
+  <div class="sb-sec" data-i18n="sb_modules">Módulos</div>
+  <a class="sb-item active" href="/merlin-eerr">🏠 <span data-i18n="sb_home">Inicio</span></a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 <span data-i18n="sb_pl">Estado de Resultados</span></a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 <span data-i18n="sb_budget">Presupuesto</span></a>
+  <div class="sb-divider"></div>
+  <div class="sb-sec" data-i18n="sb_admin">Administración</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">👥 <span data-i18n="sb_users">Usuarios y Roles</span></a>
+  <div class="sb-spacer"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</nav>
+
+<!-- Main -->
+<div id="main">
+  <div class="hero">
+    <div style="position:absolute;top:32px;right:48px;display:flex;align-items:center;gap:16px">
+      <div id="hero-date" style="font-size:12px;opacity:.6;font-weight:600"></div>
+      <div style="display:flex;gap:6px">
+        <button id="lb-es" onclick="setLang('es')" style="display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.25);color:#fff;font-family:inherit">🇪🇸 ES</button>
+        <button id="lb-en" onclick="setLang('en')" style="display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.55);font-family:inherit">🇺🇸 EN</button>
+      </div>
+    </div>
+    <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality"
+         style="height:58px;margin-bottom:16px;filter:brightness(0) invert(1);opacity:.92">
+    <div class="hero-title" id="hero-title">Merlin Data Quality</div>
+    <div class="hero-sub" id="hero-sub" data-i18n="hero_sub">Plataforma de análisis financiero. Seleccioná un módulo para comenzar.</div>
+  </div>
+
+  <div class="stats-row" id="stats-row" style="margin-top:36px">
+    <!-- populated by JS -->
+  </div>
+
+  <div class="modules-section">
+    <div class="modules-title" data-i18n="modules_title">Módulos disponibles</div>
+    <div class="modules-grid" id="modules-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const LANGS = {
+  es: {
+    sb_modules:'Módulos', sb_home:'Inicio', sb_pl:'Estado de Resultados', sb_budget:'Presupuesto',
+    sb_admin:'Administración', sb_users:'Usuarios y Roles',
+    hero_sub:'Plataforma de análisis financiero. Seleccioná un módulo para comenzar.',
+    modules_title:'Módulos disponibles',
+    greeting:'Hola', logout:'Salir',
+    stat_period:'Período actual', stat_files:'Archivos cargados', stat_last:'Última carga', stat_countries:'Países activos',
+    mod_pl_title:'Estado de Resultados', mod_pl_desc:'P&L mensual por país y consolidado. Comparación real vs presupuesto, indicadores de margen y rentabilidad.',
+    mod_budget_title:'Presupuesto', mod_budget_desc:'Gestión y seguimiento presupuestario. Carga, edición y auditoría de presupuesto por cuenta y mes.',
+    mod_ind_title:'Indicadores Macro', mod_ind_desc:'Tipos de cambio ARS/USD y MXN/USD, IPC Argentina. Actualización manual o desde fuentes externas.',
+    mod_admin_title:'Usuarios y Permisos', mod_admin_desc:'Administración de usuarios, roles y permisos de acceso a cada módulo de la plataforma.',
+    tag_edit:'✏️ Edición', tag_admin:'Administración', tag_tc:'TC Dólar',
+    role_superadmin:'Superadmin', role_admin:'Admin', role_user:'Usuario',
+    months:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    date_locale:'es-AR',
+  },
+  en: {
+    sb_modules:'Modules', sb_home:'Home', sb_pl:'P&L Statement', sb_budget:'Budget',
+    sb_admin:'Administration', sb_users:'Users & Roles',
+    hero_sub:'Financial analytics platform. Select a module to get started.',
+    modules_title:'Available modules',
+    greeting:'Hello', logout:'Log out',
+    stat_period:'Current period', stat_files:'Files loaded', stat_last:'Last load', stat_countries:'Active countries',
+    mod_pl_title:'P&L Statement', mod_pl_desc:'Monthly P&L by country and consolidated. Actual vs budget comparison, margin and profitability indicators.',
+    mod_budget_title:'Budget', mod_budget_desc:'Budget management and tracking. Load, edit and audit budget by account and month.',
+    mod_ind_title:'Macro Indicators', mod_ind_desc:'ARS/USD and MXN/USD exchange rates, Argentina CPI. Manual or automatic update from external sources.',
+    mod_admin_title:'Users & Permissions', mod_admin_desc:'Administration of users, roles and access permissions for each module of the platform.',
+    tag_edit:'✏️ Edit', tag_admin:'Administration', tag_tc:'USD Rate',
+    role_superadmin:'Superadmin', role_admin:'Admin', role_user:'User',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    date_locale:'en-US',
+  }
+};
+let curLang = localStorage.getItem('merlin_lang') || 'es';
+function L(k){ return (LANGS[curLang]||LANGS.es)[k] || k; }
+
+function setLang(lang) {
+  curLang = lang;
+  localStorage.setItem('merlin_lang', lang);
+  document.getElementById('lb-es').style.background = lang==='es' ? 'rgba(255,255,255,.25)' : 'transparent';
+  document.getElementById('lb-es').style.color = lang==='es' ? '#fff' : 'rgba(255,255,255,.55)';
+  document.getElementById('lb-en').style.background = lang==='en' ? 'rgba(255,255,255,.25)' : 'transparent';
+  document.getElementById('lb-en').style.color = lang==='en' ? '#fff' : 'rgba(255,255,255,.55)';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  if (_me) { renderGreeting(_me); renderModules(_me); loadStats(); }
+}
+
+let _me = null;
+
+async function init() {
+  const r = await fetch('/api/users/me');
+  if (r.status === 401) { location.href = '/login'; return; }
+  _me = await r.json();
+  setLang(curLang);
+  renderGreeting(_me);
+  if (_me.role === 'superadmin' || _me.role === 'admin') {
+    document.getElementById('sb-users-link').style.display = '';
+  }
+  renderModules(_me);
+  loadStats();
+}
+
+function renderGreeting(me) {
+  const initials = (me.name||me.email).split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('sb-user').innerHTML = `
+    <div class="sb-avatar">${me.picture ? `<img src="${me.picture}">` : initials}</div>
+    <div class="sb-uinfo">
+      <div class="sb-uname">${me.name||me.email}</div>
+      <div class="sb-urole">${L('role_'+me.role)||me.role}</div>
+    </div>
+    <button class="sb-logout" onclick="logout()">${L('logout')}</button>`;
+  document.getElementById('hero-title').textContent = `${L('greeting')}, ${me.name||me.email} 👋`;
+  const now = new Date();
+  document.getElementById('hero-date').textContent =
+    now.toLocaleDateString(L('date_locale'),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function renderModules(me) {
+  const perms = me.permissions || {};
+  const cards = [];
+  if (perms.pl_ar?.view || perms.pl_mx?.view || perms.pl_us?.view || perms.pl_holding?.view || me.role === 'superadmin') {
+    const tags = [];
+    if (perms.pl_ar?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1d4ed8">🇦🇷 Argentina</span>');
+    if (perms.pl_mx?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">🇲🇽 México</span>');
+    if (perms.pl_us?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#fef9c3;--tag-color:#854d0e">🇺🇸 EEUU</span>');
+    if (perms.pl_holding?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#ede9fe;--tag-color:#5b21b6">🌐 Holding</span>');
+    cards.push(`<a class="module-card" href="/merlin-eerr/eerr" style="--card-color:#1d4ed8">
+        <span class="module-card-icon">📊</span>
+        <div class="module-card-title">${L('mod_pl_title')}</div>
+        <div class="module-card-desc">${L('mod_pl_desc')}</div>
+        <div class="module-card-tags">${tags.join('')}</div>
+        <div class="module-card-arrow">→</div></a>`);
+  }
+  if (perms.budget_ar?.view || perms.budget_mx?.view || perms.budget_us?.view || me.role === 'superadmin') {
+    const tags = [];
+    if (perms.budget_ar?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1d4ed8">🇦🇷 Argentina</span>');
+    if (perms.budget_mx?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">🇲🇽 México</span>');
+    if (perms.budget_us?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#fef9c3;--tag-color:#854d0e">🇺🇸 EEUU</span>');
+    const canEdit = perms.budget_ar?.edit || perms.budget_mx?.edit || perms.budget_us?.edit || me.role === 'superadmin';
+    cards.push(`<a class="module-card" href="/merlin-eerr/presupuesto" style="--card-color:#059669">
+        <span class="module-card-icon">📋</span>
+        <div class="module-card-title">${L('mod_budget_title')}</div>
+        <div class="module-card-desc">${L('mod_budget_desc')}</div>
+        <div class="module-card-tags">${tags.join('')}${canEdit ? `<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">${L('tag_edit')}</span>` : ''}</div>
+        <div class="module-card-arrow" style="background:#059669">→</div></a>`);
+  }
+  if (perms.tc_ipc?.view || me.role === 'superadmin') {
+    cards.push(`<a class="module-card" href="/merlin-eerr/presupuesto" onclick="sessionStorage.setItem('merlin_pview','indicadores')" style="--card-color:#7c3aed">
+        <span class="module-card-icon">📈</span>
+        <div class="module-card-title">${L('mod_ind_title')}</div>
+        <div class="module-card-desc">${L('mod_ind_desc')}</div>
+        <div class="module-card-tags">
+          <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#5b21b6">${L('tag_tc')}</span>
+          <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#5b21b6">IPC</span>
+        </div>
+        <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
+  }
+  if (me.role === 'superadmin' || me.role === 'admin') {
+    cards.push(`<a class="module-card" href="/merlin-eerr/admin" style="--card-color:#dc2626">
+        <span class="module-card-icon">🔐</span>
+        <div class="module-card-title">${L('mod_admin_title')}</div>
+        <div class="module-card-desc">${L('mod_admin_desc')}</div>
+        <div class="module-card-tags"><span class="tag" style="--tag-bg:#fef2f2;--tag-color:#dc2626">${L('tag_admin')}</span></div>
+        <div class="module-card-arrow" style="background:#dc2626">→</div></a>`);
+  }
+  document.getElementById('modules-grid').innerHTML = cards.join('');
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch('/api/data-status');
+    if (!r.ok) return;
+    const d = await r.json();
+    const now = new Date();
+    const monthName = L('months')[now.getMonth()];
+    const lastLoad = d.last_load ? new Date(d.last_load).toLocaleDateString(L('date_locale'),{day:'numeric',month:'short'}) : '—';
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="stat-icon" style="background:#dbeafe">📅</div><div>
+        <div class="stat-val">${monthName} ${now.getFullYear()}</div>
+        <div class="stat-lbl">${L('stat_period')}</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#dcfce7">📁</div><div>
+        <div class="stat-val">${d.total_loads ?? '—'}</div>
+        <div class="stat-lbl">${L('stat_files')}</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#fef9c3">💾</div><div>
+        <div class="stat-val">${lastLoad}</div>
+        <div class="stat-lbl">${L('stat_last')}</div></div></div>
+      <div class="stat-card"><div class="stat-icon" style="background:#ede9fe">🌍</div><div>
+        <div class="stat-val">3</div>
+        <div class="stat-lbl">${L('stat_countries')}</div></div></div>`;
+  } catch(e) {
+    document.getElementById('stats-row').style.display = 'none';
+  }
+}
+
+async function logout() { await fetch('/logout'); location.href = '/login'; }
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Verificación MFA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:linear-gradient(135deg,#1e3a8a,#1d4ed8 60%,#3b82f6);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.25);width:100%;max-width:380px;overflow:hidden}
+.card-header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:28px 32px 24px;color:#fff;text-align:center}
+.shield{font-size:44px;margin-bottom:10px}
+.card-header h1{font-size:20px;font-weight:900;margin-bottom:6px}
+.card-header p{font-size:12px;opacity:.75;line-height:1.6}
+.card-body{padding:28px 32px 32px}
+.label{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;text-align:center}
+.code-input{display:flex;gap:8px;justify-content:center}
+.code-input input{width:46px;height:56px;border:2px solid #e2e8f0;border-radius:10px;text-align:center;font-size:24px;font-weight:700;font-family:'Montserrat',sans-serif;color:#1e293b;outline:none;transition:border-color .15s}
+.code-input input:focus{border-color:#3b82f6}
+.code-input input.error-input{border-color:#ef4444;background:#fff5f5}
+.btn{width:100%;padding:14px;border-radius:10px;font-size:14px;font-weight:800;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;margin-top:18px;transition:all .15s}
+.btn-primary{background:#1d4ed8;color:#fff}.btn-primary:hover{background:#1e40af}
+.btn-primary:disabled{background:#93c5fd;cursor:not-allowed}
+.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:600;margin-top:14px;text-align:center;display:none}
+.hint{font-size:11px;color:#94a3b8;text-align:center;margin-top:14px;line-height:1.6}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality"
+         style="height:36px;margin-bottom:14px;filter:brightness(0) invert(1);opacity:.9">
+    <h1>Verificación en dos pasos</h1>
+    <p>Ingresá el código de 6 dígitos de tu app de autenticación.</p>
+  </div>
+  <div class="card-body">
+    <div class="label">Código de verificación</div>
+    <div class="code-input" id="code-inputs">
+      <input type="tel" maxlength="1" id="c0" autofocus>
+      <input type="tel" maxlength="1" id="c1">
+      <input type="tel" maxlength="1" id="c2">
+      <input type="tel" maxlength="1" id="c3">
+      <input type="tel" maxlength="1" id="c4">
+      <input type="tel" maxlength="1" id="c5">
+    </div>
+    <div class="error" id="err"></div>
+    <button class="btn btn-primary" id="btn-verify" onclick="verify()" disabled>
+      Verificar y entrar →
+    </button>
+    <div class="hint">
+      Abrí Google Authenticator, Microsoft Authenticator o Authy<br>en tu teléfono y buscá <strong>MerlinDQ</strong>.
+    </div>
+  </div>
+</div>
+
+<script>
+const inputs = Array.from(document.querySelectorAll('#code-inputs input'));
+
+inputs.forEach((inp, i) => {
+  inp.addEventListener('input', e => {
+    inp.value = inp.value.replace(/\D/,'');
+    if (inp.value && i < 5) inputs[i+1].focus();
+    checkFilled();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i-1].focus();
+    if (e.key === 'Enter') verify();
+  });
+  inp.addEventListener('paste', e => {
+    const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    if (paste.length === 6) {
+      inputs.forEach((el, idx) => el.value = paste[idx] || '');
+      inputs[5].focus();
+      checkFilled();
+      e.preventDefault();
+    }
+  });
+});
+
+function checkFilled() {
+  const full = inputs.every(i => i.value);
+  document.getElementById('btn-verify').disabled = !full;
+  if (full) verify();
+}
+
+function getCode() {
+  return inputs.map(i => i.value).join('');
+}
+
+async function verify() {
+  const code = getCode();
+  if (code.length < 6) return;
+  const btn = document.getElementById('btn-verify');
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  document.getElementById('err').style.display = 'none';
+
+  const r = await fetch('/mfa/verify/confirm', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({code})
+  });
+  const d = await r.json();
+  if (d.ok) {
+    btn.textContent = '✅ Verificado! Entrando...';
+    location.href = '/merlin-eerr';
+  } else {
+    const err = document.getElementById('err');
+    err.textContent = d.error || 'Código incorrecto. Intentá de nuevo.';
+    err.style.display = '';
+    document.getElementById('code-inputs').classList.add('shake');
+    setTimeout(() => document.getElementById('code-inputs').classList.remove('shake'), 500);
+    inputs.forEach(i => { i.value = ''; i.classList.add('error-input'); });
+    setTimeout(() => inputs.forEach(i => i.classList.remove('error-input')), 1500);
+    inputs[0].focus();
+    btn.disabled = false;
+    btn.textContent = 'Verificar y entrar →';
+  }
+}
+</script>
+</body>
+</html>

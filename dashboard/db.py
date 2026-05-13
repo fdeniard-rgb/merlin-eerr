@@ -62,6 +62,8 @@ CREATE TABLE IF NOT EXISTS pl_budget (
     month        INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
     amount_usd   REAL    NOT NULL,
     loaded_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_by   TEXT,
+    updated_at   TEXT,
     UNIQUE(country_id, account_code, year, month)
 );
 
@@ -69,23 +71,27 @@ CREATE TABLE IF NOT EXISTS pl_budget (
 
 CREATE TABLE IF NOT EXISTS exchange_rates (
     id            INTEGER PRIMARY KEY,
-    currency_from TEXT    NOT NULL,     -- 'ARS', 'MXN'
+    currency_from TEXT    NOT NULL,
     currency_to   TEXT    NOT NULL DEFAULT 'USD',
     year          INTEGER NOT NULL,
     month         INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
     rate          REAL    NOT NULL,
-    source        TEXT,                 -- 'BNA', 'Banxico'
+    source        TEXT,
     loaded_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_by    TEXT,
+    updated_at    TEXT,
     UNIQUE(currency_from, currency_to, year, month)
 );
 
 CREATE TABLE IF NOT EXISTS ipc_monthly (
-    id        INTEGER PRIMARY KEY,
-    year      INTEGER NOT NULL,
-    month     INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
-    rate_pct  REAL,
-    source    TEXT    NOT NULL DEFAULT 'INDEC',
-    loaded_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    id         INTEGER PRIMARY KEY,
+    year       INTEGER NOT NULL,
+    month      INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    rate_pct   REAL,
+    source     TEXT    NOT NULL DEFAULT 'INDEC',
+    loaded_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_by TEXT,
+    updated_at TEXT,
     UNIQUE(year, month)
 );
 
@@ -122,7 +128,27 @@ CREATE TABLE IF NOT EXISTS salary_details (
     UNIQUE(account_code, year, month, employee_name)
 );
 
--- ── Audit trail ────────────────────────────────────────────────────────────────
+-- ── Audit log ─────────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    user_email  TEXT    NOT NULL,
+    user_role   TEXT,
+    action      TEXT    NOT NULL,
+    table_name  TEXT,
+    record_key  TEXT,
+    field       TEXT,
+    old_val     TEXT,
+    new_val     TEXT,
+    details     TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_ts    ON audit_log(ts DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_user  ON audit_log(user_email);
+CREATE INDEX IF NOT EXISTS idx_audit_table ON audit_log(table_name);
+
+-- ── Data loads ─────────────────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS data_loads (
     id            INTEGER PRIMARY KEY,
@@ -136,6 +162,16 @@ CREATE TABLE IF NOT EXISTS data_loads (
     status        TEXT    NOT NULL CHECK(status IN ('success','error','partial')),
     error_msg     TEXT,
     loaded_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+-- ── Consolidated P&L groups ───────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS cons_groups (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL,
+    cons_type   TEXT    NOT NULL DEFAULT 'income' CHECK(cons_type IN ('income','expense')),
+    sort_order  INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
 );
 
 -- ── Consolidation account mapping ────────────────────────────────────────────
@@ -153,6 +189,43 @@ CREATE TABLE IF NOT EXISTS cons_account_map (
     to_entity   TEXT,
     sort_order  INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+-- ── Users & Sessions ──────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS users (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    email       TEXT    NOT NULL UNIQUE,
+    name        TEXT    NOT NULL DEFAULT '',
+    picture     TEXT,
+    google_sub  TEXT    UNIQUE,
+    role        TEXT    NOT NULL DEFAULT 'user' CHECK(role IN ('superadmin','admin','user')),
+    is_active   INTEGER NOT NULL DEFAULT 1,
+    mfa_secret  TEXT,
+    mfa_enabled INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    last_login  TEXT,
+    created_by  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token       TEXT    PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    expires_at  TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+    id         INTEGER PRIMARY KEY,
+    role       TEXT    NOT NULL CHECK(role IN ('user','admin')),
+    resource   TEXT    NOT NULL,
+    can_view   INTEGER NOT NULL DEFAULT 0,
+    can_edit   INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    updated_at TEXT,
+    UNIQUE(role, resource)
 );
 
 -- ── Views ──────────────────────────────────────────────────────────────────────
@@ -246,8 +319,167 @@ def init_db():
             [(cid, sc, es, en, at, so) for sc, es, en, at, so in secs]
         )
 
+    # Seed superadmin
+    con.execute(
+        "INSERT OR IGNORE INTO users(email,name,role) VALUES(?,?,?)",
+        ('fdeniard@merlindataquality.com', 'Fernando Deniard', 'superadmin')
+    )
+
+    # Seed default role permissions (INSERT OR IGNORE — won't overwrite customizations)
+    defaults = [
+        # resource,          user_view, user_edit, admin_view, admin_edit
+        ('pl_ar',            1, 0,  1, 0),
+        ('pl_mx',            1, 0,  1, 0),
+        ('pl_us',            1, 0,  1, 0),
+        ('pl_holding',       1, 0,  1, 0),
+        ('budget_ar',        1, 0,  1, 1),
+        ('budget_mx',        1, 0,  1, 1),
+        ('budget_us',        1, 0,  1, 1),
+        ('tc_ipc',           1, 0,  1, 1),
+        ('cons_map',         1, 0,  1, 1),
+        ('admin_db',         0, 0,  0, 0),
+    ]
+    for res, uv, ue, av, ae in defaults:
+        con.execute('INSERT OR IGNORE INTO role_permissions(role,resource,can_view,can_edit) VALUES(?,?,?,?)',
+                    ('user',  res, uv, ue))
+        con.execute('INSERT OR IGNORE INTO role_permissions(role,resource,can_view,can_edit) VALUES(?,?,?,?)',
+                    ('admin', res, av, ae))
+
     con.commit()
+
+    # Safe column migrations for existing databases
+    migrations = [
+        ('users',            'mfa_secret',  'TEXT'),
+        ('users',            'mfa_enabled', 'INTEGER NOT NULL DEFAULT 0'),
+        ('pl_budget',        'updated_by',  'TEXT'),
+        ('pl_budget',        'updated_at',  'TEXT'),
+        ('exchange_rates',   'updated_by',  'TEXT'),
+        ('exchange_rates',   'updated_at',  'TEXT'),
+        ('ipc_monthly',      'updated_by',  'TEXT'),
+        ('ipc_monthly',      'updated_at',  'TEXT'),
+        ('role_permissions', 'updated_by',  'TEXT'),
+        ('role_permissions', 'updated_at',  'TEXT'),
+        ('cons_account_map', 'group_id',    'INTEGER'),
+    ]
+    for tbl, col, defn in migrations:
+        try:
+            con.execute(f'ALTER TABLE {tbl} ADD COLUMN {col} {defn}')
+            con.commit()
+        except Exception:
+            pass  # column already exists
+
+    # Add name_en to accounts if missing
+    try:
+        con.execute('ALTER TABLE accounts ADD COLUMN name_en TEXT')
+        con.commit()
+    except Exception:
+        pass
+
+    # Populate English account names (idempotent — only updates NULLs)
+    ACCT_EN = {
+        # Argentina
+        'Abonos y Suscripciones (Amazon) - I & D': 'Subscriptions (Amazon) - R&D',
+        'Abonos y Suscripciones Implem':            'Subscriptions - Impl.',
+        'Arrendamiento':                            'Rent',
+        'BP- Acciones y participaciones':           'Securities & Equity Holdings',
+        'Capacitaciones - I & D':                   'Training - R&D',
+        'Cargas Sociales - Administración':         'Social Charges - Administration',
+        'Cargas Sociales - Comercialización':       'Social Charges - Sales & Mktg',
+        'Cargas Sociales Implem.':                  'Social Charges - Impl.',
+        'Cargas sociales - I & D':                  'Social Charges - R&D',
+        'Combustibe- Administración':               'Fuel - Administration',
+        'Comisiones Bancarias':                     'Bank Commissions',
+        'Diferencia de Cambio':                     'FX Gain/Loss',
+        'Ganancia Sepyme':                          'SME Subsidy Income',
+        'Ganancia por LEC':                         'LEC Income',
+        'Gastos Contables':                         'Accounting Fees',
+        'Gastos Financieros':                       'Financial Expenses',
+        'Gastos Varios - Administración':           'Miscellaneous - Administration',
+        'Gastos Varios - Comercialización':         'Miscellaneous - Sales & Mktg',
+        'Gastos Varios Personal- Administración':   'HR Misc. Expenses - Administration',
+        'Honorarios':                               'Professional Fees',
+        'Honorarios - Administración':              'Professional Fees - Administration',
+        'Honorarios - Comercialización':            'Professional Fees - Sales & Mktg',
+        'Honorarios - I & D':                       'Professional Fees - R&D',
+        'Honorarios Implem.':                       'Professional Fees - Impl.',
+        'Impuesto a los Ingresos Brutos':           'Gross Revenue Tax',
+        'Impuestos internos y varios':              'Miscellaneous Taxes',
+        'Impuestos y tasas':                        'Taxes & Fees',
+        'Ingresos por Consultoría':                 'Consulting Revenue',
+        'Insumos Computación - Administración':     'IT Supplies - Administration',
+        'Intereses y Gastos bancarios':             'Interest & Bank Charges',
+        'Intereses y recargos impositivos':         'Interest & Tax Surcharges',
+        'Librería y Papelería - Administración':    'Office Supplies - Administration',
+        'Mantenimiento - Administración':           'Maintenance - Administration',
+        'Mantenimiento Implem.':                    'Maintenance - Impl.',
+        'Medina Prepaga- Administración':           'Health Insurance - Administration',
+        'Otros Gastos':                             'Other Expenses',
+        'Otros Productos':                          'Other Income',
+        'Pago Autónomos':                           'Freelancer Payments',
+        'Productos Financieros':                    'Financial Income',
+        'Propaganda y Publicidad':                  'Advertising & Promotion',
+        'Publicidad - Comercialización':            'Advertising - Sales & Mktg',
+        'Refrigerios y Supermercado -Administración': 'Meals & Supplies - Administration',
+        'Resultado Bonos':                          'Bond Returns',
+        'Resultado por FCI':                        'Mutual Fund Returns',
+        'Resultado por tenencia de acciones positivo': 'Equity Holding Gains',
+        'Seguros - Administración':                 'Insurance - Administration',
+        'Servicio Telefónico':                      'Phone Service',
+        'Sistema de Gestión - Administración':      'ERP System - Administration',
+        'Sueldos - Administración':                 'Salaries - Administration',
+        'Sueldos - Comercialización':               'Salaries - Sales & Mktg',
+        'Sueldos y Jornales - I & D':               'Salaries & Wages - R&D',
+        'Sueldos y Jornales -Implem.':              'Salaries & Wages - Impl.',
+        'Tasa IGJ':                                 'IGJ Registration Fee',
+        'Telefonía Fija -Administración':           'Landline - Administration',
+        'Telefonía Móvil- Administración':          'Mobile Phone - Administration',
+        'Transporte':                               'Transportation',
+        'Utilidad Venta Bienes de Uso':             'Fixed Asset Sale Gain',
+        'Ventas Licencias Cloud':                   'Cloud License Sales',
+        'Ventas de Licencia Merlin Cloud':          'Merlin Cloud License Sales',
+        'Viáticos':                                 'Travel Expenses',
+        'Viáticos - Administración':                'Travel Expenses - Administration',
+        'Viáticos - Comercialización':              'Travel Expenses - Sales & Mktg',
+        'Viáticos y Viajes':                        'Travel & Expenses',
+        'Zoho y Avast -Implem.':                    'Zoho & Avast - Impl.',
+        # Mexico
+        'Asimilados a Salarios':                    'Assimilated Salaries',
+        'Contratistas Externos':                    'External Contractors',
+        'Costo de Ventas':                          'Cost of Sales',
+        'Costo de ventas':                          'Cost of Sales',
+        'Cuotas y Suscripciones':                   'Dues & Subscriptions',
+        'Gasolina y Lubricantes':                   'Fuel & Lubricants',
+        'Gastos México - Comercialización':         'Mexico Expenses - Sales & Mktg',
+        'Honorarios Profesionales':                 'Professional Fees',
+        'Honorarios Profesionales - I & D':         'Professional Fees - R&D',
+        'Impuestos y Derechos':                     'Taxes & Duties',
+    }
+    for name_es, name_en in ACCT_EN.items():
+        con.execute('UPDATE accounts SET name_en=? WHERE name_es=? AND (name_en IS NULL OR name_en="")',
+                    (name_en, name_es))
+    # Fallback: any account without name_en gets name_es as default
+    con.execute('UPDATE accounts SET name_en=name_es WHERE name_en IS NULL OR name_en=""')
+    con.commit()
+
     con.close()
+
+
+# ── Audit log helper ───────────────────────────────────────────────────────────
+
+def log_audit(con, user_email: str, user_role: str, action: str,
+              table_name: str = None, record_key: str = None,
+              field: str = None, old_val=None, new_val=None, details: str = None):
+    con.execute(
+        '''INSERT INTO audit_log(user_email, user_role, action, table_name,
+                                  record_key, field, old_val, new_val, details)
+           VALUES(?,?,?,?,?,?,?,?,?)''',
+        (user_email, user_role, action, table_name,
+         str(record_key) if record_key is not None else None,
+         field,
+         str(old_val) if old_val is not None else None,
+         str(new_val) if new_val is not None else None,
+         details)
+    )
 
 # ── Upsert helpers ─────────────────────────────────────────────────────────────
 
@@ -299,15 +531,18 @@ def upsert_ipc(con, year, month, rate_pct):
         (year, month, rate_pct)
     )
 
-def upsert_budget(con, country_code, account_code, year, month, amount_usd):
+def upsert_budget(con, country_code, account_code, year, month, amount_usd, updated_by=None):
     cid = con.execute('SELECT id FROM countries WHERE code=?', (country_code,)).fetchone()[0]
+    now = "strftime('%Y-%m-%dT%H:%M:%S','now')"
     con.execute(
-        '''INSERT INTO pl_budget(country_id,account_code,year,month,amount_usd)
-           VALUES(?,?,?,?,?)
+        f'''INSERT INTO pl_budget(country_id,account_code,year,month,amount_usd,updated_by,updated_at)
+           VALUES(?,?,?,?,?,?,{now})
            ON CONFLICT(country_id,account_code,year,month) DO UPDATE SET
              amount_usd=excluded.amount_usd,
-             loaded_at=strftime('%Y-%m-%dT%H:%M:%S','now')''',
-        (cid, account_code, year, month, amount_usd)
+             updated_by=excluded.updated_by,
+             updated_at={now},
+             loaded_at={now}''',
+        (cid, account_code, year, month, amount_usd, updated_by)
     )
 
 def log_load(con, source_file, country_code, data_type, year, month,

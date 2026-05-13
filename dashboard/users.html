@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Usuarios</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background:#f1f5f9;height:100vh;overflow:hidden}
+#app{display:flex;height:100vh}
+#sidebar{width:220px;min-width:220px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{font-size:22px;font-weight:900;letter-spacing:-.5px}.sb-logo span{opacity:.6;font-weight:400}
+.sb-sub{font-size:10.5px;opacity:.6;margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+.sb-sec{padding:14px 16px 5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.45}
+.sb-item{display:flex;align-items:center;gap:9px;padding:11px 16px;cursor:pointer;font-size:14.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none}
+.sb-item:hover{background:rgba(255,255,255,.09)}
+.sb-item.active{background:rgba(255,255,255,.13);border-left-color:#60a5fa;color:#bfdbfe}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+.sb-footer{margin-top:auto;padding:12px 16px;font-size:10px;opacity:.35;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:12px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:#3b5fc0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;overflow:hidden}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.55;text-transform:uppercase;letter-spacing:.5px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff}
+.sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{background:#fff;border-bottom:2px solid #e2e8f0;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+#toolbar h2{font-size:16px;font-weight:800;color:#1e293b}
+.btn{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .15s}
+.btn-primary{background:#1d4ed8;color:#fff}.btn-primary:hover{background:#1e40af}
+.btn-sm{padding:5px 12px;font-size:11.5px}
+.btn-danger{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.btn-danger:hover{background:#fee2e2}
+.btn-outline{background:#f8fafc;color:#475569;border:1px solid #e2e8f0}.btn-outline:hover{background:#e2e8f0}
+.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#15803d}
+
+/* Tabs */
+.tabs{display:flex;gap:0;background:#fff;border-bottom:2px solid #e2e8f0;padding:0 24px}
+.tab{padding:12px 20px;font-size:13px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;color:#64748b;transition:all .15s;white-space:nowrap}
+.tab:hover{color:#1d4ed8}
+.tab.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+#content{flex:1;overflow:auto;padding:24px}
+
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:#1e293b}
+.card-subtitle{font-size:11px;color:#94a3b8;margin-top:2px}
+
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8fafc;padding:10px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+tbody td{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fafbff}
+
+.avatar{width:34px;height:34px;border-radius:50%;background:#e0e7ff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#3730a3;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-name{font-weight:600;color:#1e293b}
+.user-email{font-size:11px;color:#64748b;margin-top:1px}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.2px}
+.badge-superadmin{background:#ede9fe;color:#5b21b6}
+.badge-admin{background:#dbeafe;color:#1d4ed8}
+.badge-user{background:#f0fdf4;color:#15803d}
+.badge-inactive{background:#fef2f2;color:#dc2626}
+
+.role-sel{border:1.5px solid #e2e8f0;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600;color:#1e293b;background:#f8fafc;cursor:pointer;outline:none;font-family:'Montserrat',sans-serif}
+.role-sel:focus{border-color:#3b82f6}
+
+.toggle-btn{position:relative;width:38px;height:20px;border-radius:10px;border:none;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle-btn.on{background:#22c55e}.toggle-btn.off{background:#e2e8f0}
+.toggle-btn::after{content:'';position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-btn.on::after{left:20px}.toggle-btn.off::after{left:2px}
+
+.last-login{font-size:11.5px;color:#64748b}
+.never{color:#94a3b8;font-style:italic}
+
+/* Permissions matrix */
+.perm-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.perm-table thead th{background:#1e3a8a;color:#fff;padding:10px 14px;text-align:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;border:1px solid rgba(255,255,255,.15)}
+.perm-table thead th.th-resource{text-align:left;width:220px}
+.perm-table thead .th-role{background:#1e40af}
+.perm-table thead .th-role-super{background:#5b21b6}
+.perm-table thead .th-sub{background:#f1f5f9;color:#64748b;font-size:9.5px;padding:6px 14px}
+.perm-table tbody td{padding:9px 14px;border:1px solid #e2e8f0;vertical-align:middle}
+.perm-table tbody tr:hover td{background:#f8faff}
+.perm-table .section-row td{background:#f1f5f9;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#475569;padding:7px 14px;border-top:2px solid #e2e8f0}
+.perm-table .td-center{text-align:center}
+.perm-table .resource-name{font-weight:600;color:#1e293b}
+.perm-check{width:18px;height:18px;cursor:pointer;accent-color:#1d4ed8}
+.perm-always{font-size:16px;color:#16a34a}
+.perm-save-row{display:flex;align-items:center;gap:14px;padding:16px 0 4px}
+.perm-note{font-size:11px;color:#94a3b8}
+
+/* Add user modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;display:none}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:28px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,.2)}
+.modal h3{font-size:16px;font-weight:800;margin-bottom:16px;color:#1e293b}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.form-row input,.form-row select{width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 12px;font-size:13px;font-family:'Montserrat',sans-serif;outline:none;background:#f8fafc;color:#1e293b}
+.form-row input:focus,.form-row select:focus{border-color:#3b82f6;background:#fff}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div id="app">
+<nav id="sidebar">
+  <div class="sb-brand">
+    <a href="/merlin-eerr" style="display:inline-block;margin-bottom:6px;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality" style="height:68px;display:block;filter:brightness(0) invert(1);opacity:.93">
+    </a>
+    <div class="sb-sub">Administración</div>
+  </div>
+  <div class="sb-sec">Navegación</div>
+  <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
+  <a class="sb-item active" href="/merlin-eerr/admin">👥 Usuarios</a>
+  <div class="sb-divider"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</nav>
+
+<div id="main">
+  <div id="toolbar">
+    <div>
+      <h2 id="toolbar-title" data-i18n="toolbar_users">👥 Gestión de Usuarios</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn btn-primary" id="btn-add-user" onclick="openAddModal()" data-i18n="btn_add">+ Agregar usuario</button>
+      <div style="display:flex;gap:3px">
+        <button id="lb-es" onclick="setLang('es')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#2563eb;color:#fff;font-family:inherit">🇪🇸 ES</button>
+        <button id="lb-en" onclick="setLang('en')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit">🇺🇸 EN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-users" onclick="switchTab('users')" data-i18n="tab_users">👥 Usuarios</div>
+    <div class="tab" id="tab-perms" onclick="switchTab('perms')" data-i18n="tab_perms">🔐 Roles y Permisos</div>
+    <div class="tab" id="tab-audit" onclick="switchTab('audit')" data-i18n="tab_audit">📋 Auditoría</div>
+  </div>
+
+  <div id="content">
+    <!-- Users tab -->
+    <div class="tab-panel active" id="panel-users">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="card_users">Usuarios registrados</div>
+            <div class="card-subtitle" id="user-count" data-i18n="loading">Cargando...</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_user">Usuario</th>
+              <th data-i18n="th_role">Rol</th>
+              <th data-i18n="th_lastlogin">Último acceso</th>
+              <th data-i18n="th_status">Estado</th>
+              <th data-i18n="th_actions">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:40px;color:#94a3b8">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Audit tab -->
+    <div class="tab-panel" id="panel-audit">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="card_audit">Registro de auditoría</div>
+            <div class="card-subtitle" id="audit-total" data-i18n="loading">Cargando...</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="aud-user"   data-placeholder-i18n="filter_user" placeholder="Filtrar usuario..."style="border:1.5px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:12px;font-family:'Montserrat',sans-serif;outline:none;width:180px" oninput="loadAudit()">
+            <select id="aud-table" style="border:1.5px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:12px;font-family:'Montserrat',sans-serif;outline:none;background:#fff" onchange="loadAudit()">
+              <option value="" data-i18n="filter_all_tables">Todas las tablas</option>
+              <option value="pl_budget" data-i18n="tbl_budget">Presupuesto</option>
+              <option value="exchange_rates" data-i18n="tbl_rates">Tipos de cambio</option>
+              <option value="ipc_monthly" data-i18n="tbl_ipc">IPC</option>
+              <option value="users" data-i18n="tbl_users">Usuarios</option>
+              <option value="role_permissions" data-i18n="tbl_perms">Permisos</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadAudit()" data-i18n="btn_refresh">🔄 Actualizar</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_datetime">Fecha y hora</th>
+                <th data-i18n="th_user">Usuario</th>
+                <th data-i18n="th_role">Rol</th>
+                <th data-i18n="th_action">Acción</th>
+                <th data-i18n="th_table">Tabla</th>
+                <th data-i18n="th_record">Registro</th>
+                <th data-i18n="th_field">Campo</th>
+                <th data-i18n="th_old">Valor anterior</th>
+                <th data-i18n="th_new">Valor nuevo</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody">
+              <tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px;display:flex;gap:10px;align-items:center;border-top:1px solid #f1f5f9">
+          <button class="btn btn-outline btn-sm" id="aud-prev" onclick="auditPage(-1)" disabled data-i18n="btn_prev">← Anterior</button>
+          <span id="aud-page-info" style="font-size:11.5px;color:#64748b"></span>
+          <button class="btn btn-outline btn-sm" id="aud-next" onclick="auditPage(1)" data-i18n="btn_next">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permissions tab -->
+    <div class="tab-panel" id="panel-perms">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" data-i18n="card_perms">Matriz de Permisos por Rol</div>
+            <div class="card-subtitle" data-i18n="card_perms_sub">Configurá qué puede ver y editar cada rol en cada módulo</div>
+          </div>
+        </div>
+        <div style="padding:20px">
+          <div id="perm-matrix-wrap">
+            <div style="text-align:center;padding:40px;color:#94a3b8">Cargando permisos...</div>
+          </div>
+          <div class="perm-save-row">
+            <button class="btn btn-success" onclick="savePermissions()" data-i18n="btn_save_perms">💾 Guardar cambios</button>
+            <span class="perm-note">Los cambios se aplican inmediatamente para las nuevas sesiones. Sesiones activas se actualizan en la próxima acción.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-bg" id="add-modal">
+  <div class="modal">
+    <h3>Agregar usuario</h3>
+    <div class="form-row">
+      <label>Email corporativo</label>
+      <input type="email" id="new-email" placeholder="nombre@merlindataquality.com">
+    </div>
+    <div class="form-row">
+      <label>Nombre</label>
+      <input type="text" id="new-name" placeholder="Nombre completo">
+    </div>
+    <div class="form-row">
+      <label>Rol</label>
+      <select id="new-role">
+        <option value="user">Usuario</option>
+        <option value="admin">Admin</option>
+        <option value="superadmin">Superadmin</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeAddModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="addUser()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── i18n ─────────────────────────────────────────────────────────────────────
+const LANGS = {
+  es: {
+    tab_users:'👥 Usuarios', tab_perms:'🔐 Roles y Permisos', tab_audit:'📋 Auditoría',
+    toolbar_users:'👥 Gestión de Usuarios', toolbar_perms:'🔐 Roles y Permisos', toolbar_audit:'📋 Auditoría',
+    btn_add:'+ Agregar usuario',
+    card_users:'Usuarios registrados', card_audit:'Registro de auditoría', card_perms:'Matriz de Permisos por Rol',
+    card_perms_sub:'Configurá qué puede ver y editar cada rol en cada módulo',
+    th_user:'Usuario', th_role:'Rol', th_lastlogin:'Último acceso', th_status:'Estado', th_actions:'Acciones',
+    th_datetime:'Fecha y hora', th_action:'Acción', th_table:'Tabla', th_record:'Registro', th_field:'Campo', th_old:'Valor anterior', th_new:'Valor nuevo',
+    filter_user:'Filtrar usuario...', filter_all_tables:'Todas las tablas',
+    tbl_budget:'Presupuesto', tbl_rates:'Tipos de cambio', tbl_ipc:'IPC', tbl_users:'Usuarios', tbl_perms:'Permisos',
+    btn_refresh:'🔄 Actualizar', btn_prev:'← Anterior', btn_next:'Siguiente →',
+    btn_save_perms:'💾 Guardar cambios', loading:'Cargando...', loading_perms:'Cargando permisos...',
+    status_active:'Activo', status_inactive:'Inactivo', never:'Nunca',
+    role_superadmin:'Superadmin', role_admin:'Admin', role_user:'Usuario',
+    col_view:'Ver', col_edit:'Edit',
+    grp_pl:'Estado de Resultados', grp_budget:'Presupuesto', grp_ind:'Indicadores', grp_admin:'Administración',
+    modal_title:'Agregar usuario', field_email:'Email corporativo', field_name:'Nombre', field_role:'Rol',
+    btn_cancel:'Cancelar', btn_save:'Guardar',
+    logout:'Salir', sb_admin:'Administración', sb_users:'👥 Usuarios y Roles',
+    toast_role:'✅ Rol actualizado', toast_deactivate:'🔒 Usuario desactivado', toast_activate:'✅ Usuario activado',
+    toast_email_err:'❌ Email debe ser @merlindataquality.com', toast_added:'✅ Usuario agregado', toast_perms:'✅ Permisos guardados',
+  },
+  en: {
+    tab_users:'👥 Users', tab_perms:'🔐 Roles & Permissions', tab_audit:'📋 Audit Log',
+    toolbar_users:'👥 User Management', toolbar_perms:'🔐 Roles & Permissions', toolbar_audit:'📋 Audit Log',
+    btn_add:'+ Add user',
+    card_users:'Registered users', card_audit:'Audit log', card_perms:'Role Permissions Matrix',
+    card_perms_sub:'Configure what each role can view and edit in each module',
+    th_user:'User', th_role:'Role', th_lastlogin:'Last login', th_status:'Status', th_actions:'Actions',
+    th_datetime:'Date & time', th_action:'Action', th_table:'Table', th_record:'Record', th_field:'Field', th_old:'Old value', th_new:'New value',
+    filter_user:'Filter user...', filter_all_tables:'All tables',
+    tbl_budget:'Budget', tbl_rates:'Exchange rates', tbl_ipc:'CPI', tbl_users:'Users', tbl_perms:'Permissions',
+    btn_refresh:'🔄 Refresh', btn_prev:'← Previous', btn_next:'Next →',
+    btn_save_perms:'💾 Save changes', loading:'Loading...', loading_perms:'Loading permissions...',
+    status_active:'Active', status_inactive:'Inactive', never:'Never',
+    role_superadmin:'Superadmin', role_admin:'Admin', role_user:'User',
+    col_view:'View', col_edit:'Edit',
+    grp_pl:'P&L Statement', grp_budget:'Budget', grp_ind:'Indicators', grp_admin:'Administration',
+    modal_title:'Add user', field_email:'Corporate email', field_name:'Name', field_role:'Role',
+    btn_cancel:'Cancel', btn_save:'Save',
+    logout:'Log out', sb_admin:'Administration', sb_users:'👥 Users & Roles',
+    toast_role:'✅ Role updated', toast_deactivate:'🔒 User deactivated', toast_activate:'✅ User activated',
+    toast_email_err:'❌ Email must be @merlindataquality.com', toast_added:'✅ User added', toast_perms:'✅ Permissions saved',
+  }
+};
+let curLang = localStorage.getItem('merlin_lang') || 'es';
+function L(k){ return (LANGS[curLang]||LANGS.es)[k] || k; }
+
+function setLang(lang) {
+  curLang = lang;
+  localStorage.setItem('merlin_lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
+  // Update audit table filter options
+  const sel = document.getElementById('aud-table');
+  if (sel) {
+    sel.options[0].text = L('filter_all_tables');
+    const maps = ['','tbl_budget','tbl_rates','tbl_ipc','tbl_users','tbl_perms'];
+    Array.from(sel.options).forEach((o,i) => { if(i>0 && maps[i]) o.text = L(maps[i]); });
+  }
+  // Update language buttons
+  ['es','en'].forEach(l => {
+    const b = document.getElementById('lb-'+l);
+    if (b) { b.style.background = l===lang ? '#2563eb' : '#fff'; b.style.color = l===lang ? '#fff' : '#6b7280'; }
+  });
+  // Re-render dynamic content if loaded
+  if (_me) renderSidebar(_me);
+  if (_permMatrix) renderPermMatrix(_permMatrix);
+  if (document.getElementById('users-tbody')) loadUsers();
+}
+
+let _me = null;
+let _permMatrix = null;
+const ROLE_LABELS = {superadmin:'Superadmin', admin:'Admin', user:'Usuario'};
+
+const RESOURCES = [
+  {group:'Estado de Resultados', items:[
+    {code:'pl_ar',       label:'P&L Argentina'},
+    {code:'pl_mx',       label:'P&L México'},
+    {code:'pl_us',       label:'P&L EEUU'},
+    {code:'pl_holding',  label:'P&L Holding Consolidado'},
+  ]},
+  {group:'Presupuesto', items:[
+    {code:'budget_ar',   label:'Presupuesto Argentina'},
+    {code:'budget_mx',   label:'Presupuesto México'},
+    {code:'budget_us',   label:'Presupuesto EEUU'},
+  ]},
+  {group:'Indicadores', items:[
+    {code:'tc_ipc',      label:'Tipos de Cambio & IPC'},
+  ]},
+  {group:'Administración', items:[
+    {code:'cons_map',    label:'Mapa Consolidación'},
+    {code:'admin_db',    label:'Admin Base de Datos'},
+  ]},
+];
+
+async function init() {
+  const r = await fetch('/api/users/me');
+  if (r.status === 401) { location.href = '/login'; return; }
+  if (r.status === 403) { location.href = '/merlin-eerr/eerr'; return; }
+  _me = await r.json();
+  if (_me.role !== 'superadmin') { location.href = '/merlin-eerr/eerr'; return; }
+  setLang(curLang);
+  renderSidebar();
+  loadUsers();
+  loadPermissions();
+}
+
+function renderSidebar() {
+  const el = document.getElementById('sb-user');
+  const initials = (_me.name||_me.email).split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  el.innerHTML = `
+    <div class="sb-avatar">${_me.picture ? `<img src="${_me.picture}">` : initials}</div>
+    <div class="sb-uinfo">
+      <div class="sb-uname">${_me.name||_me.email}</div>
+      <div class="sb-urole">${L('role_'+_me.role)||_me.role}</div>
+    </div>
+    <button class="sb-logout" onclick="logout()">${L('logout')}</button>`;
+}
+
+async function logout() {
+  await fetch('/logout'); location.href = '/login';
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  const addBtn = document.getElementById('btn-add-user');
+  const title  = document.getElementById('toolbar-title');
+  title.textContent = L('toolbar_'+tab) || '';
+  addBtn.style.display = tab === 'users' ? '' : 'none';
+  if (tab === 'audit') loadAudit();
+}
+
+// ── Users tab ──────────────────────────────────────────────────────────────────
+
+async function loadUsers() {
+  const r = await fetch('/api/users');
+  if (!r.ok) return;
+  const users = await r.json();
+  document.getElementById('user-count').textContent = `${users.length} usuario${users.length!==1?'s':''}`;
+  const tbody = document.getElementById('users-tbody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:#94a3b8">Sin usuarios</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => {
+    const initials = (u.name||u.email).split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    const badgeCls = u.is_active ? `badge-${u.role}` : 'badge-inactive';
+    const badgeTxt = u.is_active ? L('role_'+u.role) : L('status_inactive');
+    const isSelf   = u.email === _me.email;
+    const isSuper  = u.role === 'superadmin';
+    const ll = u.last_login
+      ? new Date(u.last_login).toLocaleString(curLang==='en'?'en-US':'es-AR',{dateStyle:'medium',timeStyle:'short'})
+      : `<span class="never">${L('never')}</span>`;
+    return `<tr>
+      <td>
+        <div class="user-info">
+          <div class="avatar">${u.picture ? `<img src="${u.picture}">` : initials}</div>
+          <div>
+            <div class="user-name">${u.name||'—'}</div>
+            <div class="user-email">${u.email}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        ${isSelf||isSuper
+          ? `<span class="badge ${badgeCls}">${badgeTxt}</span>`
+          : `<select class="role-sel" onchange="changeRole(${u.id},this.value)" ${u.is_active?'':'disabled'}>
+               <option value="user"    ${u.role==='user'?'selected':''}>${L('role_user')}</option>
+               <option value="admin"   ${u.role==='admin'?'selected':''}>${L('role_admin')}</option>
+               <option value="superadmin" ${u.role==='superadmin'?'selected':''}>${L('role_superadmin')}</option>
+             </select>`}
+      </td>
+      <td class="last-login">${ll}</td>
+      <td><span class="badge ${badgeCls}">${u.is_active?L('status_active'):L('status_inactive')}</span></td>
+      <td>
+        ${isSelf||isSuper ? '—' :
+          `<button class="toggle-btn ${u.is_active?'on':'off'}" title="${u.is_active?'Desactivar':'Activar'}"
+             onclick="toggleUser(${u.id},${u.is_active},this)"></button>`}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function changeRole(id, role) {
+  const r = await fetch('/api/users/role', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({id,role})});
+  if (r.ok) { showToast(L('toast_role')); loadUsers(); }
+  else showToast('❌ Error al cambiar rol');
+}
+
+async function toggleUser(id, isActive, btn) {
+  const r = await fetch('/api/users/toggle', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, active: !isActive})});
+  if (r.ok) { showToast(isActive?L('toast_deactivate'):L('toast_activate')); loadUsers(); }
+  else showToast('❌ Error');
+}
+
+function openAddModal() { document.getElementById('add-modal').classList.add('show'); }
+function closeAddModal() {
+  document.getElementById('add-modal').classList.remove('show');
+  document.getElementById('new-email').value='';
+  document.getElementById('new-name').value='';
+  document.getElementById('new-role').value='user';
+}
+
+async function addUser() {
+  const email = document.getElementById('new-email').value.trim();
+  const name  = document.getElementById('new-name').value.trim();
+  const role  = document.getElementById('new-role').value;
+  if (!email || !email.endsWith('@merlindataquality.com')) {
+    showToast(L('toast_email_err')); return;
+  }
+  const r = await fetch('/api/users/add', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,name,role})});
+  const d = await r.json();
+  if (d.ok) { showToast(L('toast_added')); closeAddModal(); loadUsers(); }
+  else showToast('❌ '+(d.error||'Error'));
+}
+
+// ── Permissions tab ────────────────────────────────────────────────────────────
+
+async function loadPermissions() {
+  const r = await fetch('/api/permissions');
+  if (!r.ok) return;
+  _permMatrix = await r.json();
+  renderPermMatrix();
+}
+
+function renderPermMatrix() {
+  const wrap = document.getElementById('perm-matrix-wrap');
+
+  let html = `<table class="perm-table">
+    <thead>
+      <tr>
+        <th class="th-resource" rowspan="2">${curLang==='en'?'Module / Resource':'Módulo / Recurso'}</th>
+        <th class="th-role" colspan="2">${L('role_user')}</th>
+        <th class="th-role" colspan="2">${L('role_admin')}</th>
+        <th class="th-role-super" colspan="2">${L('role_superadmin')}</th>
+      </tr>
+      <tr>
+        <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
+        <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
+        <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  const grpKeyMap = {'Estado de Resultados':'grp_pl','Presupuesto':'grp_budget','Indicadores':'grp_ind','Administración':'grp_admin'};
+  for (const {group, items} of RESOURCES) {
+    html += `<tr class="section-row"><td colspan="7">${L(grpKeyMap[group])||group}</td></tr>`;
+    for (const {code, label} of items) {
+      const uv = !!(_permMatrix?.user?.[code]?.view);
+      const ue = !!(_permMatrix?.user?.[code]?.edit);
+      const av = !!(_permMatrix?.admin?.[code]?.view);
+      const ae = !!(_permMatrix?.admin?.[code]?.edit);
+      html += `<tr>
+        <td class="resource-name">${label}</td>
+        <td class="td-center"><input type="checkbox" class="perm-check" data-role="user"  data-res="${code}" data-act="view"  ${uv?'checked':''}></td>
+        <td class="td-center"><input type="checkbox" class="perm-check" data-role="user"  data-res="${code}" data-act="edit"  ${ue?'checked':''}></td>
+        <td class="td-center"><input type="checkbox" class="perm-check" data-role="admin" data-res="${code}" data-act="view"  ${av?'checked':''}></td>
+        <td class="td-center"><input type="checkbox" class="perm-check" data-role="admin" data-res="${code}" data-act="edit"  ${ae?'checked':''}></td>
+        <td class="td-center"><span class="perm-always" title="Superadmin siempre tiene acceso total">✓</span></td>
+        <td class="td-center"><span class="perm-always" title="Superadmin siempre tiene acceso total">✓</span></td>
+      </tr>`;
+    }
+  }
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+
+  // Enforce: edit requires view
+  wrap.querySelectorAll('.perm-check[data-act="edit"]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      if (chk.checked) {
+        const viewChk = wrap.querySelector(
+          `.perm-check[data-role="${chk.dataset.role}"][data-res="${chk.dataset.res}"][data-act="view"]`);
+        if (viewChk) viewChk.checked = true;
+      }
+    });
+  });
+  wrap.querySelectorAll('.perm-check[data-act="view"]').forEach(chk => {
+    chk.addEventListener('change', () => {
+      if (!chk.checked) {
+        const editChk = wrap.querySelector(
+          `.perm-check[data-role="${chk.dataset.role}"][data-res="${chk.dataset.res}"][data-act="edit"]`);
+        if (editChk) editChk.checked = false;
+      }
+    });
+  });
+}
+
+async function savePermissions() {
+  const matrix = {user:{}, admin:{}};
+  document.querySelectorAll('.perm-check').forEach(chk => {
+    const {role, res, act} = chk.dataset;
+    if (!matrix[role][res]) matrix[role][res] = {view:false, edit:false};
+    matrix[role][res][act] = chk.checked;
+  });
+
+  const r = await fetch('/api/permissions/save', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(matrix)
+  });
+  const d = await r.json();
+  if (d.ok) { showToast(L('toast_perms')); _permMatrix = matrix; }
+  else showToast('❌ '+(d.error||'Error al guardar'));
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.style.opacity='0',2700);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ── Audit tab ──────────────────────────────────────────────────────────────────
+
+let _auditOffset = 0;
+const AUDIT_LIMIT = 100;
+
+const ACTION_COLORS = {
+  'Editar presupuesto':    '#dbeafe:#1d4ed8',
+  'Editar tipo de cambio': '#dcfce7:#15803d',
+  'Editar IPC':            '#fef9c3:#854d0e',
+  'Cambio de rol':         '#ede9fe:#5b21b6',
+  'Crear usuario':         '#dcfce7:#15803d',
+  'Activar usuario':       '#dcfce7:#15803d',
+  'Desactivar usuario':    '#fef2f2:#dc2626',
+  'Cambio de permiso':     '#ede9fe:#5b21b6',
+  'Activar MFA':           '#f0fdf4:#15803d',
+  'Admin INSERT':          '#fef9c3:#854d0e',
+  'Admin UPDATE':          '#fff7ed:#c2410c',
+  'Admin DELETE':          '#fef2f2:#dc2626',
+};
+
+async function loadAudit() {
+  _auditOffset = 0;
+  await _fetchAudit();
+}
+
+async function auditPage(dir) {
+  _auditOffset = Math.max(0, _auditOffset + dir * AUDIT_LIMIT);
+  await _fetchAudit();
+}
+
+async function _fetchAudit() {
+  const user  = document.getElementById('aud-user').value.trim();
+  const table = document.getElementById('aud-table').value;
+  const qs    = new URLSearchParams({limit: AUDIT_LIMIT, offset: _auditOffset});
+  if (user)  qs.set('user', user);
+  if (table) qs.set('table', table);
+
+  const r = await fetch('/api/audit-log?' + qs);
+  if (!r.ok) return;
+  const {rows, total} = await r.json();
+
+  document.getElementById('audit-total').textContent = `${total.toLocaleString('es-AR')} registro${total !== 1 ? 's' : ''}`;
+  document.getElementById('aud-page-info').textContent =
+    `${_auditOffset + 1}–${Math.min(_auditOffset + rows.length, total)} de ${total}`;
+  document.getElementById('aud-prev').disabled = _auditOffset === 0;
+  document.getElementById('aud-next').disabled = _auditOffset + rows.length >= total;
+
+  const tbody = document.getElementById('audit-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#94a3b8">Sin registros</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => {
+    const dt = r.ts ? new Date(r.ts).toLocaleString('es-AR', {dateStyle:'short', timeStyle:'medium'}) : '—';
+    const colors = ACTION_COLORS[r.action] || '#f1f5f9:#475569';
+    const [bg, fg] = colors.split(':');
+    const actionBadge = `<span style="background:${bg};color:${fg};padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700;white-space:nowrap">${r.action}</span>`;
+    const ov = r.old_val != null ? `<span style="background:#fef2f2;color:#dc2626;padding:1px 6px;border-radius:4px;font-size:10.5px;font-family:monospace">${r.old_val}</span>` : '—';
+    const nv = r.new_val != null ? `<span style="background:#f0fdf4;color:#15803d;padding:1px 6px;border-radius:4px;font-size:10.5px;font-family:monospace">${r.new_val}</span>` : '—';
+    return `<tr>
+      <td style="white-space:nowrap;font-size:11.5px;color:#64748b">${dt}</td>
+      <td style="font-size:12px;font-weight:600">${r.user_email}</td>
+      <td><span class="badge badge-${r.user_role||'user'}">${r.user_role||'—'}</span></td>
+      <td>${actionBadge}</td>
+      <td style="font-size:11px;color:#64748b;font-family:monospace">${r.table_name||'—'}</td>
+      <td style="font-size:11px;color:#64748b;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.record_key||''}">${r.record_key||'—'}</td>
+      <td style="font-size:11px;color:#64748b;font-family:monospace">${r.field||'—'}</td>
+      <td>${ov}</td>
+      <td>${nv}</td>
+    </tr>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>

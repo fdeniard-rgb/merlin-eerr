@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Configurar MFA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:linear-gradient(135deg,#1e3a8a,#1d4ed8 60%,#3b82f6);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.25);width:100%;max-width:480px;overflow:hidden}
+.card-header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:28px 32px 24px;color:#fff;text-align:center}
+.shield{font-size:40px;margin-bottom:10px}
+.card-header h1{font-size:20px;font-weight:900;margin-bottom:6px}
+.card-header p{font-size:12px;opacity:.75;line-height:1.6}
+.card-body{padding:28px 32px 32px}
+.step{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px}
+.step-num{width:26px;height:26px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-content{}
+.step-title{font-size:13px;font-weight:700;color:#1e293b;margin-bottom:3px}
+.step-desc{font-size:11.5px;color:#64748b;line-height:1.6}
+.qr-wrap{background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0}
+#qrcode canvas,#qrcode img{border-radius:6px}
+.secret-box{background:#1e293b;color:#60a5fa;font-family:monospace;font-size:14px;font-weight:700;padding:10px 16px;border-radius:8px;letter-spacing:2px;text-align:center;cursor:pointer;user-select:all;width:100%}
+.secret-hint{font-size:10px;color:#94a3b8;text-align:center;margin-top:4px}
+.code-input{display:flex;gap:8px;justify-content:center;margin:4px 0}
+.code-input input{width:44px;height:52px;border:2px solid #e2e8f0;border-radius:10px;text-align:center;font-size:22px;font-weight:700;font-family:'Montserrat',sans-serif;color:#1e293b;outline:none;transition:border-color .15s}
+.code-input input:focus{border-color:#3b82f6}
+.btn{width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:800;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;margin-top:12px;transition:all .15s}
+.btn-primary{background:#1d4ed8;color:#fff}.btn-primary:hover{background:#1e40af}
+.btn-primary:disabled{background:#93c5fd;cursor:not-allowed}
+.error{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:600;margin-top:12px;display:none}
+.apps{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.app-badge{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:4px 10px;font-size:10.5px;font-weight:600;color:#475569}
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;color:#64748b;font-size:13px;padding:20px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality"
+         style="height:36px;margin-bottom:14px;filter:brightness(0) invert(1);opacity:.9">
+    <h1>Configurar autenticación en dos pasos</h1>
+    <p>Merlin DQ maneja datos financieros sensibles.<br>MFA es obligatorio para todos los usuarios.</p>
+  </div>
+  <div class="card-body">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Instalá una app de autenticación</div>
+        <div class="step-desc">Usá cualquiera de estas apps en tu teléfono:</div>
+        <div class="apps">
+          <span class="app-badge">Google Authenticator</span>
+          <span class="app-badge">Microsoft Authenticator</span>
+          <span class="app-badge">Authy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Escaneá este código QR</div>
+        <div class="step-desc">O ingresá la clave secreta manualmente en la app.</div>
+        <div class="qr-wrap">
+          <div id="qr-loading" class="loading">Generando código QR...</div>
+          <div id="qrcode" style="display:none"></div>
+          <div id="secret-box" class="secret-box" style="display:none" title="Clic para copiar"></div>
+          <div class="secret-hint">Clic en la clave para copiar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Ingresá el código de verificación</div>
+        <div class="step-desc">Escribí el código de 6 dígitos que muestra tu app para confirmar la configuración.</div>
+        <div class="code-input" id="code-inputs">
+          <input type="tel" maxlength="1" id="c0">
+          <input type="tel" maxlength="1" id="c1">
+          <input type="tel" maxlength="1" id="c2">
+          <input type="tel" maxlength="1" id="c3">
+          <input type="tel" maxlength="1" id="c4">
+          <input type="tel" maxlength="1" id="c5">
+        </div>
+      </div>
+    </div>
+
+    <div class="error" id="err"></div>
+    <button class="btn btn-primary" id="btn-confirm" onclick="confirmSetup()" disabled>
+      ✅ Activar MFA y entrar
+    </button>
+  </div>
+</div>
+
+<script>
+let _secret = null;
+
+async function init() {
+  const r = await fetch('/mfa/setup/qr');
+  if (r.status === 401) { location.href = '/login'; return; }
+  const d = await r.json();
+  _secret = d.secret;
+
+  // Generate QR code
+  document.getElementById('qr-loading').style.display = 'none';
+  const qrEl = document.getElementById('qrcode');
+  qrEl.style.display = '';
+  new QRCode(qrEl, {text: d.uri, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M});
+
+  const sb = document.getElementById('secret-box');
+  sb.style.display = '';
+  sb.textContent = d.secret;
+  sb.onclick = () => { navigator.clipboard.writeText(d.secret); sb.textContent = '✅ Copiado!'; setTimeout(()=>sb.textContent=d.secret, 2000); };
+}
+
+// OTP input wiring
+document.querySelectorAll('#code-inputs input').forEach((inp, i, all) => {
+  inp.addEventListener('input', e => {
+    if (inp.value && i < 5) all[i+1].focus();
+    checkFilled();
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !inp.value && i > 0) all[i-1].focus();
+    if (e.key === 'Enter') confirmSetup();
+  });
+  inp.addEventListener('paste', e => {
+    const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    if (paste.length === 6) {
+      all.forEach((el, idx) => el.value = paste[idx] || '');
+      all[5].focus();
+      checkFilled();
+      e.preventDefault();
+    }
+  });
+});
+
+function checkFilled() {
+  const code = getCode();
+  document.getElementById('btn-confirm').disabled = code.length < 6;
+}
+
+function getCode() {
+  return Array.from(document.querySelectorAll('#code-inputs input')).map(i=>i.value).join('');
+}
+
+async function confirmSetup() {
+  const code = getCode();
+  if (code.length < 6) return;
+  const btn = document.getElementById('btn-confirm');
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  const r = await fetch('/mfa/setup/confirm', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({secret: _secret, code})
+  });
+  const d = await r.json();
+  if (d.ok) {
+    btn.textContent = '✅ Configurado! Entrando...';
+    location.href = '/merlin-eerr';
+  } else {
+    const err = document.getElementById('err');
+    err.textContent = d.error || 'Código incorrecto';
+    err.style.display = '';
+    btn.disabled = false;
+    btn.textContent = '✅ Activar MFA y entrar';
+    document.querySelectorAll('#code-inputs input').forEach(i=>i.value='');
+    document.getElementById('c0').focus();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

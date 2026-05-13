@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Merlin | Estado de Resultados</title>
+<title>MDQ - EERR</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#fff;color:#111827;font-family:'Inter',sans-serif;overflow:hidden}
+html,body{height:100%;background:#fff;color:#111827;font-family:'Montserrat',sans-serif;overflow:hidden}
 .shell{display:flex;flex-direction:column;height:100%}
 
 /* HEADER */
@@ -45,7 +45,7 @@ html,body{height:100%;background:#fff;color:#111827;font-family:'Inter',sans-ser
 .btn-f{padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;transition:all .12s;white-space:nowrap}
 .btn-f:hover{color:#111827;background:#f9fafb}
 .btn-f.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 1px 4px rgba(37,99,235,.25)}
-select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#111827;outline:none;cursor:pointer}
+select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#111827;outline:none;cursor:pointer}
 
 /* PAGE BODY */
 .page-body{flex:1;overflow-y:auto;padding:0}
@@ -338,32 +338,6 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 .pgrid-btn-reset:hover{background:#f1f5f9}
 .pgrid-pending-badge{font-size:11px;background:#fef9c3;color:#92400e;padding:3px 8px;border-radius:12px;border:1px solid #fcd34d;font-weight:700}
 
-/* ── Chat AI Widget ── */
-#chat-fab{position:fixed;bottom:26px;right:26px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;box-shadow:0 4px 18px rgba(37,99,235,.45);z-index:800;transition:box-shadow .2s;border:none;user-select:none}
-#chat-fab:hover{box-shadow:0 6px 24px rgba(37,99,235,.55)}
-#chat-fab svg{pointer-events:none}
-#chat-panel{position:fixed;bottom:92px;right:26px;width:400px;height:540px;background:#fff;border-radius:18px;box-shadow:0 20px 56px rgba(0,0,0,.2);z-index:800;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.07);display:none}
-#chat-panel.open{display:flex}
-#chat-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;cursor:grab;user-select:none}
-#chat-hd:active{cursor:grabbing}
-.chat-drag-hint{color:rgba(255,255,255,.35);font-size:12px;letter-spacing:2px;pointer-events:none;flex-shrink:0}
-.chat-hd-l{display:flex;align-items:center;gap:10px}
-.chat-hd-icon{width:34px;height:34px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px}
-.chat-hd-name{font-weight:700;font-size:14px;line-height:1.2}
-.chat-hd-ctx{font-size:11px;opacity:.8}
-#chat-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;opacity:.75;line-height:1;padding:0 2px}
-#chat-close:hover{opacity:1}
-#chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
-.cmsg{max-width:90%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
-.cmsg-user{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.cmsg-ai{background:#fff;color:#1e293b;align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.cmsg-loading{color:#94a3b8;font-style:italic}
-#chat-ia{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid #e2e8f0}
-#chat-inp{flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:9px 13px;font-size:13px;outline:none;font-family:inherit;transition:border-color .15s}
-#chat-inp:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
-#chat-go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;border:none;border-radius:10px;width:42px;font-size:18px;cursor:pointer;transition:opacity .15s;flex-shrink:0}
-#chat-go:hover{opacity:.85}
-#chat-go:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -371,7 +345,9 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
 
 <header class="header">
   <div class="logo">
-    <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality">
+    <a href="/merlin-eerr" style="display:flex;align-items:center;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality">
+    </a>
     <div class="logo-sep"></div>
     <span class="logo-sub" data-i18n="title_pl">Estado de Resultados</span>
   </div>
@@ -411,6 +387,10 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
       <span id="audit-res-count"></span>
     </div>
     <div id="audit-list" class="audit-list-wrap"></div>
+    <div style="margin:8px 12px 0;border-top:1px solid #e2e8f0;padding-top:6px">
+      <a href="/merlin-eerr" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">🏠 Inicio</a>
+      <a href="/merlin-eerr/presupuesto" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">📋 Presupuesto</a>
+    </div>
   </nav>
 
   <div class="main">
@@ -454,8 +434,8 @@ select{font-family:'Inter';font-size:13px;font-weight:700;padding:4px 8px;border
       </div>
       <div class="fdiv"></div>
       <div class="fgroup" style="gap:3px">
-        <button id="lb-es" class="btn-f active" onclick="setLang('es')">ES</button>
-        <button id="lb-en" class="btn-f"        onclick="setLang('en')">EN</button>
+        <button id="lb-es" class="btn-f active" onclick="setLang('es')">🇪🇸 ES</button>
+        <button id="lb-en" class="btn-f"        onclick="setLang('en')">🇺🇸 EN</button>
       </div>
     </div>
 
@@ -1056,11 +1036,12 @@ const LANGS = {
     q_annual:'Annual',
   }
 };
-let curLang = 'es';
+let curLang = localStorage.getItem('merlin_lang') || 'es';
 function L(key){ return (LANGS[curLang]||LANGS.es)[key] || key; }
 function Ls(sec){ return L('sec_'+sec); }
 function setLang(lang){
   curLang=lang;
+  localStorage.setItem('merlin_lang', lang);
   ['es','en'].forEach(l=>document.getElementById('lb-'+l)?.classList.toggle('active',l===curLang));
   document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=L(el.dataset.i18n); });
   const mos=LANGS[curLang].months_long;
@@ -1178,6 +1159,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   </tr>`;
 
   // ── Row cell helpers ──
+  const acctName=(info)=>curLang==='en'&&info.name_en ? info.name_en : info.name;
   // Monthly cells (compact)
   const mCells=(info)=>msList.map(m=>{
     const v=monthVal(info,m);
@@ -1275,8 +1257,8 @@ function buildPL(dataId, hasPpto, hasYoy){
       const p=hasPpto?pptoCodes(code,yearKey):0;
       const y=hasYoy?yoyVal(code,sec):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${acctName(info).replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
         ${mCells(info)}
         ${totCell(tot)}
         ${pptoVarCells(tot,p,false)}
@@ -1290,8 +1272,8 @@ function buildPL(dataId, hasPpto, hasYoy){
       const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1'):0;
       for(let m=0;m<12;m++) secM[m]+=monthVal(accionesInfo,m);
       secT+=aTot; secP+=aP; secY+=aY;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="showTxns('${ACCIONES_CODE}','${accionesInfo.name.replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${accionesInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="showTxns('${ACCIONES_CODE}','${acctName(accionesInfo).replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${acctName(accionesInfo)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
         ${mCells(accionesInfo)}
         ${totCell(aTot)}
         ${pptoVarCells(aTot,aP,false)}
@@ -1356,8 +1338,8 @@ function buildPL(dataId, hasPpto, hasYoy){
       const p=hasPpto?pptoCodes(code,yearKey):0;
       const y=hasYoy?yoyVal(code,sec):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${info.name.replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${info.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${acctName(info).replace(/'/g,"\\'")}','${yearKey}')">
+        <td class="tc ind2">${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
         ${mCells(info)}
         ${totCell(tot)}
         ${pptoVarCells(tot,p,true)}
@@ -1460,9 +1442,9 @@ const _centerTextPlugin={
     const tot=data.datasets[0].data.reduce((a,b)=>a+b,0);
     ctx.save();
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font='600 9px Inter,sans-serif'; ctx.fillStyle='#94a3b8';
+    ctx.font='600 9px Montserrat,sans-serif'; ctx.fillStyle='#94a3b8';
     ctx.fillText(L('total_gas'),cx,cy-9);
-    ctx.font='bold 13px Inter,sans-serif'; ctx.fillStyle='#0f172a';
+    ctx.font='bold 13px Montserrat,sans-serif'; ctx.fillStyle='#0f172a';
     ctx.fillText(fmt(tot,false),cx,cy+8);
     ctx.restore();
   }
@@ -1540,7 +1522,7 @@ function buildCharts(dataId){
         plugins:{
           legend:{
             position:'right',
-            labels:{font:{size:11,family:'Inter,sans-serif'},padding:12,boxWidth:12,boxHeight:12,color:'#374151',
+            labels:{font:{size:11,family:'Montserrat,sans-serif'},padding:12,boxWidth:12,boxHeight:12,color:'#374151',
               generateLabels(chart){
                 return chart.data.labels.map((lbl,i)=>{
                   const v=chart.data.datasets[0].data[i];
@@ -1561,7 +1543,7 @@ function buildCharts(dataId){
           },
           datalabels:_cdl?{
             color:'#fff',
-            font:{size:10,weight:'bold',family:'Inter,sans-serif'},
+            font:{size:10,weight:'bold',family:'Montserrat,sans-serif'},
             textShadowBlur:4,textShadowColor:'rgba(0,0,0,.35)',
             anchor:'center',align:'center',
             formatter:(value)=>{
@@ -1972,7 +1954,7 @@ function _pgridRefresh(country){
       for(const [code,info] of ents){
         codes.push(code);
         html+=`<tr class="row-acc" data-grp="${gk}"${col?' style="display:none"':''}>
-          <td class="tc ind2">${info.name||code} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+          <td class="tc ind2">${(curLang==='en'&&info.name_en?info.name_en:info.name)||code} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
           ${msList.map(m=>eTd(code,m)).join('')}
           <td class="num-total">${fC(rowSum(code))}</td>
         </tr>`;
@@ -2298,7 +2280,7 @@ function exportPptoPDF(country){
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:A4 landscape;margin:1.5cm 1.8cm}
-body{font-family:'Segoe UI',Arial,sans-serif;font-size:9pt;color:#111827;background:#fff}
+body{font-family:'Montserrat',sans-serif;font-size:9pt;color:#111827;background:#fff}
 .cover-header{background:linear-gradient(135deg,#1e3a8a,#2563eb,#4f86f7);color:#fff;padding:22px 28px 18px;margin-bottom:20px;border-radius:4px;display:flex;justify-content:space-between;align-items:flex-start}
 .cover-header h1{font-size:17pt;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
 .cover-header .sub{font-size:10pt;opacity:.85;font-weight:500}
@@ -2431,56 +2413,56 @@ function exportPDFConsolidado(yr){
 <title>Merlin Data Quality Holding — Consolidado ${year}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-@page{size:A4 landscape;margin:0.45cm 0.55cm}
-body{font-family:'Segoe UI',Arial,sans-serif;font-size:7.5pt;color:#111827;background:#fff}
+@page{size:A4 landscape;margin:0.28cm 0.4cm}
+body{font-family:'Montserrat',sans-serif;font-size:7pt;color:#111827;background:#fff}
 /* Header */
-.page-hdr{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#2563eb 100%);color:#fff;padding:9px 16px 8px;margin-bottom:7px;border-radius:5px;display:flex;justify-content:space-between;align-items:center}
-.page-hdr .left .eyebrow{font-size:6.5pt;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px}
-.page-hdr .left h1{font-size:14pt;font-weight:900;line-height:1.1;margin-bottom:2px}
-.page-hdr .left .meta{font-size:6.5pt;opacity:.75}
+.page-hdr{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#2563eb 100%);color:#fff;padding:6px 14px 5px;margin-bottom:5px;border-radius:4px;display:flex;justify-content:space-between;align-items:center}
+.page-hdr .left .eyebrow{font-size:6pt;font-weight:600;opacity:.8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:1px}
+.page-hdr .left h1{font-size:12pt;font-weight:900;line-height:1.1;margin-bottom:1px}
+.page-hdr .left .meta{font-size:6pt;opacity:.75}
 .page-hdr .right{text-align:right}
-.page-hdr .right .brand{font-size:16pt;font-weight:900;letter-spacing:-1px}
+.page-hdr .right .brand{font-size:13pt;font-weight:900;letter-spacing:-1px}
 .page-hdr .right .brand span{opacity:.7;font-weight:400}
-.page-hdr .right .date{font-size:6.5pt;opacity:.7;margin-top:2px}
+.page-hdr .right .date{font-size:6pt;opacity:.7;margin-top:1px}
 /* KPI summary */
-.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
-.kpi{border:1.5px solid #e2e8f0;border-radius:6px;padding:6px 10px;background:#f8fafc}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px}
+.kpi{border:1.5px solid #e2e8f0;border-radius:5px;padding:4px 8px;background:#f8fafc}
 .kpi.ing{border-color:#93c5fd;background:#eff6ff}
 .kpi.gas{border-color:#fca5a5;background:#fff1f2}
 .kpi.res{border-color:#86efac;background:#f0fdf4}
-.kpi .lbl{font-size:6pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
-.kpi .val{font-size:12pt;font-weight:900;line-height:1.15}
-.kpi .sub{font-size:6pt;color:#94a3b8;margin-top:2px}
+.kpi .lbl{font-size:5.5pt;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:1px}
+.kpi .val{font-size:10pt;font-weight:900;line-height:1.1}
+.kpi .sub{font-size:5.5pt;color:#94a3b8;margin-top:1px}
 /* Country KPI cards */
-.ctry-row-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px}
-.ctry-kpi{border:1px solid #e2e8f0;border-radius:6px;padding:5px 9px;background:#fff}
-.ctry-name{font-size:7pt;font-weight:800;color:#1e293b;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid #e2e8f0}
-.ctry-row{display:flex;gap:8px}
+.ctry-row-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:4px}
+.ctry-kpi{border:1px solid #e2e8f0;border-radius:5px;padding:4px 8px;background:#fff}
+.ctry-name{font-size:6.5pt;font-weight:800;color:#1e293b;margin-bottom:3px;padding-bottom:2px;border-bottom:1px solid #e2e8f0}
+.ctry-row{display:flex;gap:6px}
 .ctry-row>div{flex:1}
-.ck-lbl{font-size:5.5pt;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:1px}
-.ck-val{font-size:7.5pt;font-weight:800;white-space:nowrap}
+.ck-lbl{font-size:5pt;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:1px}
+.ck-val{font-size:6.5pt;font-weight:800;white-space:nowrap}
 /* Table */
-.tbl-wrap{border:1px solid #e2e8f0;border-radius:5px;overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:7pt}
-thead th{background:#1e3a8a;color:#fff;padding:5px 6px;text-align:right;font-weight:700;font-size:6.5pt;white-space:nowrap;border-bottom:2px solid #3b5fc0}
-thead th:first-child{text-align:left;min-width:140px}
-thead th:last-child{background:#0f2565;min-width:95px}
-tbody tr td{padding:3px 6px;text-align:right;border-bottom:1px solid #e8edf5;white-space:nowrap;font-size:6.5pt}
+.tbl-wrap{border:1px solid #e2e8f0;border-radius:4px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:6.5pt}
+thead th{background:#1e3a8a;color:#fff;padding:4px 5px;text-align:right;font-weight:700;font-size:6pt;white-space:nowrap;border-bottom:2px solid #3b5fc0}
+thead th:first-child{text-align:left;min-width:120px}
+thead th:last-child{background:#0f2565;min-width:85px}
+tbody tr td{padding:2px 5px;text-align:right;border-bottom:1px solid #e8edf5;white-space:nowrap;font-size:6pt}
 tbody tr td:first-child{text-align:left;font-weight:500}
-.hdr-ing td{background:#dbeafe;font-weight:900;font-size:8pt;color:#1e3a8a;border-top:2px solid #1d4ed8;border-bottom:1px solid #93c5fd;padding:5px 6px}
-.hdr-gas td{background:#fee2e2;font-weight:900;font-size:8pt;color:#991b1b;border-top:2px solid #dc2626;border-bottom:1px solid #fca5a5;padding:5px 6px}
-.hdr-res td{background:#f0fdf4;font-weight:900;font-size:8pt;color:#166534;border-top:2px solid #16a34a;border-bottom:1px solid #86efac;padding:5px 6px}
+.hdr-ing td{background:#dbeafe;font-weight:900;font-size:7.5pt;color:#1e3a8a;border-top:2px solid #1d4ed8;border-bottom:1px solid #93c5fd;padding:4px 5px}
+.hdr-gas td{background:#fee2e2;font-weight:900;font-size:7.5pt;color:#991b1b;border-top:2px solid #dc2626;border-bottom:1px solid #fca5a5;padding:4px 5px}
+.hdr-res td{background:#f0fdf4;font-weight:900;font-size:7.5pt;color:#166534;border-top:2px solid #16a34a;border-bottom:1px solid #86efac;padding:4px 5px}
 .hdr-res.neg td{background:#fef2f2;color:#991b1b;border-top-color:#dc2626;border-bottom-color:#fca5a5}
-.sub td{background:#f8fafc;font-size:6.5pt}
-.ind{padding-left:16px!important;font-weight:600!important}
+.sub td{background:#f8fafc;font-size:6pt}
+.ind{padding-left:14px!important;font-weight:600!important}
 .b{font-weight:900}.neg{color:#dc2626!important}.res{font-weight:800}
-.tot{font-weight:900;background:#e8f0fe!important;border-left:2px solid #93c5fd!important;font-size:7pt}
+.tot{font-weight:900;background:#e8f0fe!important;border-left:2px solid #93c5fd!important;font-size:6.5pt}
 .pct{font-style:italic;color:#475569;text-align:center!important}
-.sep td{height:3px;background:#f1f5f9;border:none!important;border-top:1px solid #e2e8f0!important}
-.margin td{background:#f1f5f9;font-size:6.5pt;font-style:italic;color:#475569;border-top:1px solid #d1d5db;padding:3px 6px}
+.sep td{height:2px;background:#f1f5f9;border:none!important;border-top:1px solid #e2e8f0!important}
+.margin td{background:#f1f5f9;font-size:6pt;font-style:italic;color:#475569;border-top:1px solid #d1d5db;padding:2px 5px}
 /* Footer */
-.footer{margin-top:6px;font-size:6pt;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:4px;display:flex;justify-content:space-between;align-items:center}
-.footer .conf{background:#fef3c7;border:1px solid #fcd34d;border-radius:3px;padding:1px 6px;color:#92400e;font-weight:700;font-size:5.5pt;text-transform:uppercase;letter-spacing:.5px}
+.footer{margin-top:4px;font-size:5.5pt;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:3px;display:flex;justify-content:space-between;align-items:center}
+.footer .conf{background:#fef3c7;border:1px solid #fcd34d;border-radius:3px;padding:1px 5px;color:#92400e;font-weight:700;font-size:5pt;text-transform:uppercase;letter-spacing:.5px}
 @media print{
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .page-hdr,.kpi.ing,.kpi.gas,.kpi.res,.hdr-ing td,.hdr-gas td,.hdr-res td,thead th,.tot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -2502,7 +2484,7 @@ tbody tr td:first-child{text-align:left;font-weight:500}
   <div class="kpi ing"><div class="lbl">Total Ingresos</div><div class="val" style="color:#1d4ed8">${fU(ingTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
   <div class="kpi gas"><div class="lbl">Total Gastos Operativos</div><div class="val" style="color:#dc2626">${fU(gasTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
   <div class="kpi res"><div class="lbl">Resultado Neto</div><div class="val" style="color:${kpiCol(resTot)}">${fU(resTot)}</div><div class="sub">${periodLabel} ${year}</div></div>
-  <div class="kpi"><div class="lbl">Margen Operativo</div><div class="val" style="color:${kpiCol(margin)};font-size:18pt">${margin.toFixed(1)}%</div><div class="sub">Resultado / Ingresos</div></div>
+  <div class="kpi"><div class="lbl">Margen Operativo</div><div class="val" style="color:${kpiCol(margin)};font-size:13pt">${margin.toFixed(1)}%</div><div class="sub">Resultado / Ingresos</div></div>
 </div>
 
 <div class="ctry-row-wrap">
@@ -2643,7 +2625,7 @@ function exportPDF(key){
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:A4 landscape;margin:1.5cm 1.8cm}
-body{font-family:'Segoe UI',Arial,sans-serif;font-size:9pt;color:#111827;background:#fff}
+body{font-family:'Montserrat',sans-serif;font-size:9pt;color:#111827;background:#fff}
 .cover-header{background:linear-gradient(135deg,#1e3a8a,#2563eb,#4f86f7);color:#fff;padding:22px 28px 18px;margin-bottom:20px;border-radius:4px;display:flex;justify-content:space-between;align-items:flex-start}
 .cover-header h1{font-size:17pt;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
 .cover-header .sub{font-size:10pt;opacity:.85;font-weight:500}
@@ -2901,7 +2883,7 @@ function render(){
 // ── Data loading ──────────────────────────────────────────────────────────────
 async function loadData(){
   try{
-    const res=await fetch('data.json?t='+Date.now());
+    const res=await fetch('/dashboard/data.json?t='+Date.now());
     if(!res.ok) throw new Error(res.status);
     DATA=await res.json();
     render();
@@ -2932,7 +2914,7 @@ async function refreshData(){
   setTimeout(()=>{ b.textContent=L('btn_refresh'); btn.classList.remove('ok'); },3000);
 }
 
-window.addEventListener('DOMContentLoaded',loadData);
+window.addEventListener('DOMContentLoaded',()=>{ setLang(curLang); loadData(); });
 
 // ── Transaction detail modal ──────────────────────────────────────────────────
 let _currentMsList=[];
@@ -3265,15 +3247,7 @@ function clearAudit(){
     </div>
   </div>
 </div>
-<!-- ── Chat AI Widget ── -->
-<button id="chat-fab" onclick="chatToggle()" title="Preguntarle a la IA sobre los datos">
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-    <path d="M8 10h8M8 14h5" opacity=".6"/>
-  </svg>
-</button>
-
-<div id="chat-panel">
+<div id="chat-panel" style="display:none">
   <div id="chat-hd">
     <div class="chat-hd-l">
       <div class="chat-hd-icon">✨</div>
@@ -3296,326 +3270,7 @@ function clearAudit(){
 </div>
 
 <script>
-// ── Chat AI ────────────────────────────────────────────────────────────────
-const _chat = { open:false, loading:false, welcomed:false };
+function chatToggle(){} function chatSend(){} function chatChangeModel(){}
 
-function _chatCtx(){
-  const tab = (typeof curTab !== 'undefined' ? curTab : 'arg2025') || 'arg2025';
-  const m   = tab.match(/^(arg|mx|eeuu)(\d{4})$/);
-  const cmap = {arg:'AR', mx:'MX', eeuu:'US'};
-  const nmap = {AR:'Argentina', MX:'México', US:'EEUU'};
-  const country = m ? (cmap[m[1]]||'AR') : 'AR';
-  const year    = m ? parseInt(m[2]) : 2025;
-  return {country, year, label:`${nmap[country]||country} ${year}`};
-}
-
-async function chatToggle(){
-  _chat.open = !_chat.open;
-  document.getElementById('chat-panel').classList.toggle('open', _chat.open);
-  if(!_chat.open) return;
-  const ctx = _chatCtx();
-  document.getElementById('chat-ctx-label').textContent = `Contexto: ${ctx.label}`;
-  if(!_chat.welcomed){
-    _chat.welcomed = true;
-    try{
-      const r = await fetch('/api/config');
-      const st = await r.json();
-      if(!st.configured){ _chatShowSetup(st); return; }
-    } catch(e){ /* continúa igual */ }
-    _chatWelcome(ctx);
-  }
-  setTimeout(()=>document.getElementById('chat-inp').focus(), 80);
-}
-
-function _chatWelcome(ctx){
-  _chatAddMsg('ai',
-    `Hola! Soy el analista AI de Merlin — corro 100% local, tus datos nunca salen de tu máquina.\n\nPuedo responder preguntas sobre ${ctx.label}.\n\nEjemplos:\n• ¿Por qué crecen los gastos en Marzo?\n• ¿Cuáles son las cuentas con mayor variación?\n• ¿Cómo estamos vs presupuesto?`
-  );
-  // Pre-calentar el modelo en background para que la primera respuesta sea más rápida
-  fetch('/api/ai/warmup').catch(()=>{});
-  setTimeout(()=>document.getElementById('chat-inp').focus(), 80);
-}
-
-function _chatShowSetup(status){
-  const box = document.getElementById('chat-msgs');
-  const div = document.createElement('div');
-  div.className = 'cmsg cmsg-ai';
-  div.id = 'chat-setup-card';
-
-  const running = status && status.running;
-  const models  = (status && status.models) || [];
-
-  if(!running){
-    // Ollama no instalado / no corriendo
-    div.innerHTML =
-      `<strong>🏠 Configurar AI Local</strong><br><br>`+
-      `Usamos <strong>Ollama</strong> para procesar tus datos 100% en tu máquina sin enviarlos a ningún servidor externo.<br><br>`+
-      `<strong>Pasos:</strong><br>`+
-      `1. Descargá e instalá <strong>Ollama</strong> desde <em>ollama.com</em><br>`+
-      `2. Abrí una terminal y ejecutá:<br>`+
-      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull llama3.2</code>`+
-      `3. Hacé click en <em>Verificar conexión</em><br><br>`+
-      `<button onclick="_chatCheckOllama()" style="${_btnStyle('#2563eb')}">🔄 Verificar conexión</button>`+
-      `<hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0">`+
-      `<details><summary style="cursor:pointer;font-size:12px;color:#64748b">Usar Anthropic Cloud en su lugar</summary>`+
-      `<div style="margin-top:8px">`+
-      `<input id="chat-key-inp" type="password" placeholder="sk-ant-api03-…" style="${_inputStyle()}">`+
-      `<button onclick="_chatSaveAnthropicKey()" style="${_btnStyle('#7c3aed')}">Conectar con Anthropic</button>`+
-      `</div></details>`;
-  } else if(models.length === 0){
-    // Ollama corre pero no hay modelos
-    div.innerHTML =
-      `<strong>✓ Ollama detectado</strong><br><br>`+
-      `No hay modelos instalados todavía. Ejecutá en una terminal:<br>`+
-      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull llama3.2</code>`+
-      `Modelos recomendados:<br>`+
-      `<code style="display:block;background:#f1f5f9;padding:6px 10px;border-radius:5px;margin:6px 0;font-size:12px;user-select:all">ollama pull mistral</code>`+
-      `<button onclick="_chatCheckOllama()" style="${_btnStyle('#2563eb')}">🔄 Ya lo instalé, verificar</button>`;
-  } else {
-    // Ollama corre con modelos disponibles
-    const fast = ['qwen2.5:0.5b','qwen2.5:1.5b','phi3.5:mini'];
-    const opts = models.map(m=>{
-      const tag = fast.includes(m) ? ' ⚡' : '';
-      return `<button onclick="_chatSelectModel('${m}')" style="${_btnStyle('#1e293b','12px','6px 12px')}">${m}${tag}</button>`;
-    }).join(' ');
-    div.innerHTML =
-      `<strong>✓ Ollama listo</strong><br><br>`+
-      `Elegí el modelo a usar:<br><br>`+
-      `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${opts}</div>`+
-      `<span style="font-size:11px;color:#64748b">⚡ = recomendado para CPU (rápido)<br>`+
-      `Si tenés timeout, instalá el más rápido:<br>`+
-      `<code style="display:block;background:#f1f5f9;padding:5px 8px;border-radius:4px;margin:5px 0;user-select:all">ollama pull qwen2.5:0.5b</code></span>`;
-  }
-
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-}
-
-function _btnStyle(bg, fs='13px', pad='8px 16px'){
-  return `background:${bg};color:#fff;border:none;border-radius:7px;padding:${pad};font-size:${fs};cursor:pointer;margin-top:6px;width:100%`;
-}
-function _inputStyle(){
-  return 'width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:12px;outline:none;margin:6px 0;box-sizing:border-box';
-}
-
-async function _chatCheckOllama(){
-  try{
-    const r  = await fetch('/api/ai/models');
-    const st = await r.json();
-    document.getElementById('chat-setup-card').remove();
-    _chat.welcomed = false;
-    _chatShowSetup({running: st.running, models: st.models});
-    _chat.welcomed = true;
-  } catch(e){ _chatAddMsg('ai','Error al verificar Ollama: '+e.message); }
-}
-
-async function _chatSelectModel(model){
-  try{
-    const r = await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
-                          body:JSON.stringify({ollama_model:model})});
-    const d = await r.json();
-    if(d.ok){
-      document.getElementById('chat-setup-card').remove();
-      _chatWelcome(_chatCtx());
-    }
-  } catch(e){ _chatAddMsg('ai','Error al guardar modelo: '+e.message); }
-}
-
-async function _chatSaveAnthropicKey(){
-  const key = (document.getElementById('chat-key-inp')||{}).value||'';
-  if(!key.trim()) return;
-  try{
-    const r = await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
-                          body:JSON.stringify({anthropic_api_key:key.trim()})});
-    const d = await r.json();
-    document.getElementById('chat-setup-card').remove();
-    if(d.ok) _chatWelcome(_chatCtx());
-    else _chatAddMsg('ai','Error: '+(d.error||'No se pudo guardar.'));
-  } catch(e){ _chatAddMsg('ai','Error: '+e.message); }
-}
-
-async function chatChangeModel(){
-  // Limpiar mensajes y volver a la pantalla de selección de modelo
-  document.getElementById('chat-msgs').innerHTML = '';
-  _chat.welcomed = false;
-  try{
-    const r  = await fetch('/api/config');
-    const st = await r.json();
-    _chatShowSetup(st);
-    _chat.welcomed = true;
-  } catch(e){
-    _chatAddMsg('ai','Error al obtener configuración: '+e.message);
-  }
-}
-
-async function chatSend(){
-  if(_chat.loading) return;
-  const inp = document.getElementById('chat-inp');
-  const q   = inp.value.trim();
-  if(!q) return;
-  inp.value = '';
-
-  const ctx = _chatCtx();
-  document.getElementById('chat-ctx-label').textContent = `Contexto: ${ctx.label}`;
-  _chatAddMsg('user', q);
-
-  const box   = document.getElementById('chat-msgs');
-  const aiEl  = _chatAddMsg('ai','');
-  _chat.loading = true;
-  document.getElementById('chat-go').disabled = true;
-  const t0 = Date.now();
-
-  // Indicador de espera progresivo
-  let _elapsed = 0;
-  const _waitMsgs = [
-    [0,  'Pensando…'],
-    [8,  'Procesando los datos…'],
-    [20, 'Cargando modelo en memoria (primera vez tarda ~1 min)…'],
-    [45, 'Casi listo, generando respuesta…'],
-    [90, 'Todavía procesando — los modelos locales son más lentos en CPU…'],
-  ];
-  let dotTimer = setInterval(()=>{
-    _elapsed++;
-    const msg = _waitMsgs.slice().reverse().find(([t])=>_elapsed>=t);
-    if(msg && !aiEl.textContent.length || _waitMsgs.some(([t])=>t===_elapsed)){
-      aiEl.textContent = msg[1];
-    }
-  }, 1000);
-
-  try{
-    const r = await fetch('/api/chat',{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question:q, country:ctx.country, year:ctx.year})
-    });
-
-    const ct = r.headers.get('Content-Type')||'';
-
-    if(ct.includes('text/event-stream')){
-      // ── Streaming Ollama ───────────────────────────────────────────────
-      const reader  = r.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = '';
-
-      while(true){
-        const {done, value} = await reader.read();
-        if(done) break;
-        buf += decoder.decode(value, {stream:true});
-        const lines = buf.split('\n');
-        buf = lines.pop();
-
-        for(const line of lines){
-          if(!line.startsWith('data: ')) continue;
-          let d;
-          try{ d = JSON.parse(line.slice(6)); } catch(e){ continue; }
-
-          if(d.token){
-            if(dotTimer){ clearInterval(dotTimer); dotTimer=null; aiEl.textContent=''; }
-            aiEl.textContent += d.token;
-            box.scrollTop = box.scrollHeight;
-          }
-          if(d.error){
-            clearInterval(dotTimer); dotTimer = null;
-            aiEl.textContent = 'Error Ollama: ' + d.error;
-          }
-          if(d.done) break;
-        }
-      }
-
-    } else {
-      // ── JSON (Anthropic / fallback) ────────────────────────────────────
-      const d = await r.json();
-      clearInterval(dotTimer); dotTimer = null;
-      aiEl.textContent = '';
-
-      if(d.answer === '__NO_CONFIG__'){
-        aiEl.remove();
-        _chat.welcomed = false;
-        const st = await (await fetch('/api/config')).json();
-        _chatShowSetup(st);
-        _chat.welcomed = true;
-      } else {
-        aiEl.textContent = d.answer || d.error || 'Sin respuesta.';
-      }
-    }
-
-    // Tiempo de respuesta
-    if(aiEl.isConnected && aiEl.textContent){
-      const s = Math.round((Date.now()-t0)/1000);
-      if(s >= 3){
-        const ti = document.createElement('span');
-        ti.style.cssText = 'font-size:10px;color:#94a3b8;display:block;margin-top:5px';
-        ti.textContent = `⏱ ${s}s`;
-        aiEl.appendChild(ti);
-      }
-    }
-
-  } catch(e){
-    if(dotTimer) clearInterval(dotTimer);
-    aiEl.textContent = 'Error: '+e.message;
-  }
-
-  if(dotTimer) clearInterval(dotTimer);
-  _chat.loading = false;
-  document.getElementById('chat-go').disabled = false;
-  box.scrollTop = box.scrollHeight;
-}
-
-function _chatAddMsg(role, text, isLoading=false){
-  const box = document.getElementById('chat-msgs');
-  const div = document.createElement('div');
-  div.className = `cmsg cmsg-${role}${isLoading?' cmsg-loading':''}`;
-  div.textContent = text;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  return div;
-}
-
-// ── Drag: FAB + Panel ──────────────────────────────────────────────────────
-function _makeDraggable(el, handle, storageKey, preventClickAfterDrag, skipChildBtns){
-  let sx,sy,sl,st,moved=false;
-  handle.addEventListener('mousedown',e=>{
-    if(e.button!==0) return;
-    if(skipChildBtns && (e.target.tagName==='BUTTON'||e.target.closest('button'))) return;
-    moved=false;
-    const r=el.getBoundingClientRect();
-    sx=e.clientX; sy=e.clientY; sl=r.left; st=r.top;
-    el.style.right='auto'; el.style.bottom='auto';
-    el.style.left=sl+'px'; el.style.top=st+'px';
-    const mv=e2=>{
-      const dx=e2.clientX-sx, dy=e2.clientY-sy;
-      if(!moved&&Math.hypot(dx,dy)<4) return;
-      moved=true; handle.style.cursor='grabbing';
-      const W=window.innerWidth,H=window.innerHeight,ew=el.offsetWidth,eh=el.offsetHeight;
-      el.style.left=Math.max(0,Math.min(sl+dx,W-ew))+'px';
-      el.style.top =Math.max(0,Math.min(st+dy,H-eh))+'px';
-    };
-    const up=()=>{
-      document.removeEventListener('mousemove',mv);
-      document.removeEventListener('mouseup',up);
-      handle.style.cursor='grab';
-      if(moved){
-        const r2=el.getBoundingClientRect();
-        localStorage.setItem(storageKey,JSON.stringify({x:r2.left,y:r2.top}));
-        if(preventClickAfterDrag) el.addEventListener('click',e=>e.stopImmediatePropagation(),{once:true,capture:true});
-      }
-    };
-    document.addEventListener('mousemove',mv);
-    document.addEventListener('mouseup',up);
-    e.preventDefault();
-  });
-}
-
-function _initDrag(){
-  const fab=document.getElementById('chat-fab');
-  const panel=document.getElementById('chat-panel');
-  const hd=document.getElementById('chat-hd');
-  const fp=JSON.parse(localStorage.getItem('chatFabPos')||'null');
-  const pp=JSON.parse(localStorage.getItem('chatPanelPos')||'null');
-  if(fp){fab.style.right='auto';fab.style.bottom='auto';fab.style.left=fp.x+'px';fab.style.top=fp.y+'px';}
-  if(pp){panel.style.right='auto';panel.style.bottom='auto';panel.style.left=pp.x+'px';panel.style.top=pp.y+'px';}
-  _makeDraggable(fab, fab, 'chatFabPos', true, false);   // FAB: drag whole button, prevent click after drag
-  _makeDraggable(panel, hd, 'chatPanelPos', false, true); // Panel: skip child buttons (⚙ ×)
-}
-_initDrag();
 </script>
 </body></html>
