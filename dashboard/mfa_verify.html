@@ -105,7 +105,8 @@ async function verify() {
   const d = await r.json();
   if (d.ok) {
     btn.textContent = '✅ Verificado! Entrando...';
-    location.href = '/merlin-eerr';
+    const next = new URLSearchParams(location.search).get('next') || '/merlin-eerr';
+    location.href = next;
   } else {
     const err = document.getElementById('err');
     err.textContent = d.error || 'Código incorrecto. Intentá de nuevo.';

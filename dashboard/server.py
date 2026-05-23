@@ -12,9 +12,11 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import db
+import security
 import auth
 import crypto
 import auth_config
+import salary_parser
 
 
 def _send_welcome_email(to_email: str, to_name: str, added_by: str):
@@ -1199,7 +1201,9 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'configured': auth.is_configured()}); return True
 
         if p == '/auth/start':
-            state = secrets.token_urlsafe(16)
+            qs_next = parse_qs(urlparse(self.path).query).get('next', [''])[0]
+            # Encode next destination into state: "<random>|<next>"
+            state = secrets.token_urlsafe(16) + ('|' + qs_next if qs_next else '')
             url   = auth.google_auth_url(state)
             self._redirect(url); return True
 
@@ -1222,11 +1226,15 @@ class Handler(SimpleHTTPRequestHandler):
                 con.close()
                 if user is None:
                     self._redirect('/login?error=inactive'); return True
+                # Extract next destination from state (encoded as "<random>|<next>")
+                raw_state = qs.get('state', [''])[0]
+                next_dest = raw_state.split('|', 1)[1] if '|' in raw_state else ''
                 # Issue pre-auth token — MFA must be completed before full session
                 preauth_token = auth.create_preauth(user)
                 preauth_cookie = (f'{auth.PREAUTH_COOKIE}={preauth_token}; '
                                   f'Path=/; HttpOnly; SameSite=Lax; Max-Age=600')
-                dest = '/mfa/verify' if user.get('mfa_enabled') else '/mfa/setup'
+                mfa_page = '/mfa/verify' if user.get('mfa_enabled') else '/mfa/setup'
+                dest = (mfa_page + '?next=' + next_dest) if next_dest else mfa_page
                 self.send_response(302)
                 self.send_header('Location', dest)
                 self.send_header('Set-Cookie', preauth_cookie)
@@ -1345,6 +1353,153 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'rows': [dict(r) for r in rows], 'total': total})
             return True
 
+        if p == '/api/security/files':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            con = db.connect()
+            files = security.list_files(con)
+            db_hash = security.compute_db_hash(con)
+            con.close()
+            self._json({'files': files, 'db_hash': db_hash})
+            return True
+
+        # ── Salaries ─────────────────────────────────────────────────────────
+        if p == '/api/salaries/periods':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            rows = con.execute(
+                'SELECT DISTINCT year, month FROM salary_details ORDER BY year DESC, month DESC'
+            ).fetchall()
+            con.close()
+            self._json({'periods': [dict(r) for r in rows]})
+            return True
+
+        if p.startswith('/api/salaries/monthly'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs         = parse_qs(urlparse(self.path).query)
+            year       = int(qs.get('year',       [2026])[0])
+            month_from = int(qs.get('month_from', qs.get('month', [1]))[0])
+            month_to   = int(qs.get('month_to',   qs.get('month', [12]))[0])
+            con = db.connect()
+            # Aggregate across range: sum amounts, headcount = distinct employees
+            rows = con.execute(
+                '''SELECT employee_name, area, country_code,
+                          SUM(amount_bruto)        AS amount_bruto,
+                          SUM(amount_no_rem)       AS amount_no_rem,
+                          SUM(amount_sac)          AS amount_sac,
+                          SUM(amount_vac)          AS amount_vac,
+                          SUM(amount_total)        AS amount_total,
+                          SUM(COALESCE(amount_complemento,0)) AS amount_complemento
+                   FROM salary_details
+                   WHERE year=? AND month>=? AND month<=? AND country_code='AR'
+                   GROUP BY employee_name, area, country_code
+                   ORDER BY area, amount_total DESC''',
+                (year, month_from, month_to),
+            ).fetchall()
+            con.close()
+            employees = [dict(r) for r in rows]
+            area_map = {}
+            for e in employees:
+                a = e['area']
+                if a not in area_map:
+                    area_map[a] = {'area': a, 'area_name': salary_parser.AREA_NAMES.get(a, a),
+                                   'headcount': 0, 'total_bruto': 0, 'total_no_rem': 0,
+                                   'total_sac': 0, 'total_complemento': 0, 'total': 0}
+                area_map[a]['headcount']        += 1
+                area_map[a]['total_bruto']      += e['amount_bruto']
+                area_map[a]['total_no_rem']     += e['amount_no_rem']
+                area_map[a]['total_sac']        += e['amount_sac']
+                area_map[a]['total_complemento']+= e['amount_complemento']
+                area_map[a]['total']            += e['amount_total'] + e['amount_complemento']
+            by_area = sorted(area_map.values(), key=lambda x: x['total'], reverse=True)
+            totals  = {'bruto':        sum(a['total_bruto']        for a in by_area),
+                       'no_rem':       sum(a['total_no_rem']       for a in by_area),
+                       'sac':          sum(a['total_sac']          for a in by_area),
+                       'complemento':  sum(a['total_complemento']  for a in by_area),
+                       'total':        sum(a['total']              for a in by_area),
+                       'headcount':    sum(a['headcount']          for a in by_area)}
+            self._json({'year': year, 'month_from': month_from, 'month_to': month_to,
+                        'by_area': by_area, 'employees': employees, 'totals': totals})
+            return True
+
+        if p == '/api/areas':
+            if not self._require_auth('user'): return True
+            qs = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', ['AR'])[0]
+            con = db.connect()
+            rows = con.execute(
+                'SELECT code, name, color, parent_code, sort_order, is_direction FROM salary_areas'
+                ' WHERE country_code=? ORDER BY COALESCE(parent_code,code), sort_order, code',
+                (country,)
+            ).fetchall()
+            counts = dict(con.execute(
+                "SELECT area, COUNT(DISTINCT employee_name) FROM salary_details"
+                " WHERE country_code=? GROUP BY area", (country,)
+            ).fetchall())
+            con.close()
+            areas = [{'code': r['code'], 'name': r['name'], 'color': r['color'],
+                      'parent_code': r['parent_code'], 'sort_order': r['sort_order'],
+                      'is_direction': bool(r['is_direction']),
+                      'employee_count': counts.get(r['code'], 0)} for r in rows]
+            self._json({'areas': areas})
+            return True
+
+        if p == '/api/employees/list':
+            if not self._require_auth('user'): return True
+            con = db.connect()
+            rows = con.execute(
+                '''SELECT sd.employee_name, sd.area,
+                          COUNT(*) AS months_count,
+                          MIN(sd.year*100+sd.month) AS first_ym,
+                          MAX(sd.year*100+sd.month) AS last_ym,
+                          COALESCE(se.is_active, 1) AS is_active,
+                          se.proveedor_complemento
+                   FROM salary_details sd
+                   LEFT JOIN salary_employees se
+                     ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code
+                   WHERE sd.country_code='AR'
+                   GROUP BY sd.employee_name, sd.area
+                   ORDER BY sd.area, sd.employee_name'''
+            ).fetchall()
+            con.close()
+            self._json({'employees': [dict(r) for r in rows]})
+            return True
+
+        if p.startswith('/api/salaries/history'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            rows = con.execute(
+                '''SELECT year, month, area,
+                          SUM(amount_bruto) AS bruto,
+                          SUM(amount_no_rem) AS no_rem,
+                          SUM(amount_sac) AS sac,
+                          SUM(amount_total) AS total,
+                          COUNT(*) AS headcount
+                   FROM salary_details WHERE country_code='AR'
+                   GROUP BY year, month, area
+                   ORDER BY year, month, area''',
+            ).fetchall()
+            con.close()
+            # Build month-keyed structure
+            month_map = {}
+            for r in rows:
+                key = (r['year'], r['month'])
+                if key not in month_map:
+                    month_map[key] = {'year': r['year'], 'month': r['month'], 'areas': {}}
+                month_map[key]['areas'][r['area']] = {
+                    'bruto': r['bruto'], 'no_rem': r['no_rem'],
+                    'sac': r['sac'], 'total': r['total'], 'headcount': r['headcount'],
+                }
+            months = [{'year': k[0], 'month': k[1], 'areas': v['areas']}
+                      for k, v in sorted(month_map.items())]
+            self._json({'months': months,
+                        'area_names': salary_parser.AREA_NAMES,
+                        'area_colors': salary_parser.AREA_COLORS})
+            return True
+
         return False
 
     def _handle_users_post(self, body):
@@ -1382,6 +1537,29 @@ class Handler(SimpleHTTPRequestHandler):
                          'Activar usuario' if active else 'Desactivar usuario',
                          table_name='users', record_key=row['email'] if row else uid,
                          field='is_active', old_val=row['is_active'] if row else None, new_val=active)
+            con.commit(); con.close()
+            self._json({'ok': True})
+            return True
+
+        if p == '/api/users/update':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            uid   = int(body.get('id', 0))
+            email = (body.get('email', '') or '').strip().lower()
+            name  = (body.get('name',  '') or '').strip()
+            if not uid or not email or not name:
+                self._json({'error': 'datos incompletos'}, 400); return True
+            if not email.endswith('@' + auth.ALLOWED_DOMAIN):
+                self._json({'error': 'dominio inválido'}, 400); return True
+            con = db.connect()
+            old = con.execute('SELECT email, name FROM users WHERE id=?', (uid,)).fetchone()
+            if not old: con.close(); self._json({'error': 'usuario no encontrado'}, 404); return True
+            if old['email'] == auth.SUPERADMIN_EMAIL and email != auth.SUPERADMIN_EMAIL:
+                con.close(); self._json({'error': 'No se puede cambiar el email del superadmin'}, 400); return True
+            con.execute('UPDATE users SET email=?, name=? WHERE id=?', (email, name, uid))
+            db.log_audit(con, sess['email'], sess['role'], 'Editar usuario', table_name='users',
+                         record_key=old['email'], field='email/name',
+                         old_val=f"{old['name']} <{old['email']}>", new_val=f"{name} <{email}>")
             con.commit(); con.close()
             self._json({'ok': True})
             return True
@@ -1600,6 +1778,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('presupuesto.html')
         elif self.path == '/merlin-eerr/admin':
             self._html('users.html')
+        elif self.path == '/merlin-eerr/salarios':
+            self._html('salary.html')
         # ── Redirects from old URLs ───────────────────────────────────────────
         elif self.path in ('/presupuesto', '/dashboard/presupuesto.html'):
             self._redirect('/merlin-eerr/presupuesto', 301)
@@ -1889,8 +2069,290 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Users management (superadmin only) ────────────────────────
             if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
-                             '/api/permissions/save'):
+                             '/api/users/update', '/api/permissions/save'):
                 self._handle_users_post(body); return
+
+            # ── Salaries: reload from Excel ───────────────────────────────
+            if self.path == '/api/salaries/load':
+                if not self._require_auth('superadmin'): return
+                con = db.connect()
+                try:
+                    n = salary_parser.load_all(con)
+                    con.close()
+                    self._json({'ok': True, 'records': n})
+                except Exception as e:
+                    con.close()
+                    self._json({'error': str(e)}, 500)
+                return
+
+            # ── Areas: save (create / update) ────────────────────────────
+            if self.path == '/api/areas/save':
+                if not self._require_auth('admin'): return
+                code         = (body.get('code', '') or '').strip().upper()
+                name         = (body.get('name', '') or '').strip()
+                color        = (body.get('color', '#64748b') or '#64748b').strip()
+                old_code     = (body.get('old_code', '') or '').strip().upper()
+                parent_code  = (body.get('parent_code', '') or '').strip().upper() or None
+                sort_order   = int(body.get('sort_order', 0) or 0)
+                is_direction = int(bool(body.get('is_direction', False)))
+                country      = (body.get('country_code', 'AR') or 'AR').strip()
+                if not code or not name:
+                    self._json({'ok': False, 'error': 'Código y nombre son requeridos'}); return
+                if len(code) > 8:
+                    self._json({'ok': False, 'error': 'Código máximo 8 caracteres'}); return
+                if parent_code == code:
+                    self._json({'ok': False, 'error': 'Un área no puede ser su propio padre'}); return
+                con = db.connect()
+                if old_code and old_code != code:
+                    con.execute("UPDATE salary_details SET area=? WHERE area=? AND country_code=?",
+                                (code, old_code, country))
+                    con.execute("DELETE FROM salary_areas WHERE code=? AND country_code=?",
+                                (old_code, country))
+                con.execute(
+                    "INSERT INTO salary_areas (code, name, color, parent_code, sort_order, is_direction, country_code)"
+                    " VALUES (?,?,?,?,?,?,?)"
+                    " ON CONFLICT(code, country_code) DO UPDATE SET"
+                    "   name=excluded.name, color=excluded.color,"
+                    "   parent_code=excluded.parent_code, sort_order=excluded.sort_order,"
+                    "   is_direction=excluded.is_direction",
+                    (code, name, color, parent_code, sort_order, is_direction, country))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Areas: delete ─────────────────────────────────────────────
+            if self.path == '/api/areas/delete':
+                if not self._require_auth('admin'): return
+                code    = (body.get('code', '') or '').strip().upper()
+                country = (body.get('country_code', 'AR') or 'AR').strip()
+                if not code:
+                    self._json({'ok': False, 'error': 'Falta código'}); return
+                con = db.connect()
+                n = con.execute(
+                    "SELECT COUNT(*) FROM salary_details WHERE area=? AND country_code=?",
+                    (code, country)).fetchone()[0]
+                if n > 0:
+                    con.close()
+                    self._json({'ok': False,
+                                'error': f'El área tiene {n} registros asignados. Reasigná los empleados primero.'})
+                    return
+                con.execute("DELETE FROM salary_areas WHERE code=? AND country_code=?", (code, country))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Employees: update area ────────────────────────────────────
+            if self.path == '/api/employees/update':
+                if not self._require_auth('admin'): return
+                emp      = body.get('employee_name', '').strip()
+                old_area = body.get('old_area', '').strip()
+                new_area = body.get('new_area', '').strip()
+                from_ym  = int(body.get('from_ym', 0) or 0)
+                if not emp or not new_area:
+                    self._json({'ok': False, 'error': 'Faltan campos'}); return
+                con = db.connect()
+                if from_ym and old_area:
+                    yr, mo = divmod(from_ym, 100)
+                    cur = con.execute(
+                        "UPDATE salary_details SET area=? WHERE employee_name=? AND area=? AND country_code='AR'"
+                        " AND (year>? OR (year=? AND month>=?))",
+                        (new_area, emp, old_area, yr, yr, mo))
+                elif old_area:
+                    cur = con.execute(
+                        "UPDATE salary_details SET area=? WHERE employee_name=? AND area=? AND country_code='AR'",
+                        (new_area, emp, old_area))
+                else:
+                    cur = con.execute(
+                        "UPDATE salary_details SET area=? WHERE employee_name=? AND country_code='AR'",
+                        (new_area, emp))
+                n = cur.rowcount
+                con.commit(); con.close()
+                self._json({'ok': True, 'affected': n})
+                return
+
+            # ── Employees: delete ─────────────────────────────────────────
+            if self.path == '/api/employees/delete':
+                if not self._require_auth('admin'): return
+                emp  = body.get('employee_name', '').strip()
+                area = body.get('area', '').strip()
+                if not emp:
+                    self._json({'ok': False, 'error': 'Falta employee_name'}); return
+                con = db.connect()
+                if area:
+                    con.execute(
+                        "DELETE FROM salary_details WHERE employee_name=? AND area=? AND country_code='AR'",
+                        (emp, area))
+                else:
+                    con.execute(
+                        "DELETE FROM salary_details WHERE employee_name=? AND country_code='AR'", (emp,))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Employees: create new collaborator ───────────────────────
+            if self.path == '/api/employees/create':
+                if not self._require_auth('admin'): return
+                emp     = (body.get('employee_name', '') or '').strip().upper()
+                area    = (body.get('area', '') or '').strip().upper()
+                year    = int(body.get('year',  2026) or 2026)
+                month   = int(body.get('month', 1)    or 1)
+                country = (body.get('country_code', 'AR') or 'AR').strip()
+                if not emp or not area:
+                    self._json({'ok': False, 'error': 'Nombre y área son requeridos'}); return
+                con = db.connect()
+                existing = con.execute(
+                    "SELECT COUNT(*) FROM salary_details"
+                    " WHERE employee_name=? AND area=? AND year=? AND month=? AND country_code=?",
+                    (emp, area, year, month, country)).fetchone()[0]
+                if existing:
+                    con.close()
+                    self._json({'ok': False, 'error': 'Ya existe un registro para ese colaborador en ese período'}); return
+                con.execute(
+                    "INSERT INTO salary_details"
+                    " (employee_name, area, year, month,"
+                    "  amount_bruto, amount_no_rem, amount_sac, amount_vac, amount_total, amount_complemento, country_code)"
+                    " VALUES (?,?,?,?,0,0,0,0,0,0,?)",
+                    (emp, area, year, month, country))
+                proveedor = (body.get('proveedor_complemento', '') or '').strip().upper() or None
+                con.execute(
+                    "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
+                    " VALUES (?,?,1,?)"
+                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+                    "   proveedor_complemento=COALESCE(excluded.proveedor_complemento, proveedor_complemento)",
+                    (emp, country, proveedor))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Employees: set active/inactive status ─────────────────────
+            if self.path == '/api/employees/setstatus':
+                if not self._require_auth('admin'): return
+                emp       = (body.get('employee_name', '') or '').strip()
+                is_active = int(bool(body.get('is_active', True)))
+                country   = (body.get('country_code', 'AR') or 'AR').strip()
+                if not emp:
+                    self._json({'ok': False, 'error': 'Falta employee_name'}); return
+                con = db.connect()
+                con.execute(
+                    "INSERT INTO salary_employees (employee_name, country_code, is_active)"
+                    " VALUES (?,?,?)"
+                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET is_active=excluded.is_active",
+                    (emp, country, is_active))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Employees: set proveedor complemento ──────────────────────
+            if self.path == '/api/employees/setprovider':
+                if not self._require_auth('admin'): return
+                emp       = (body.get('employee_name', '') or '').strip()
+                proveedor = (body.get('proveedor_complemento', '') or '').strip().upper() or None
+                country   = (body.get('country_code', 'AR') or 'AR').strip()
+                if not emp:
+                    self._json({'ok': False, 'error': 'Falta employee_name'}); return
+                con = db.connect()
+                con.execute(
+                    "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
+                    " VALUES (?,?,1,?)"
+                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+                    "   proveedor_complemento=excluded.proveedor_complemento",
+                    (emp, country, proveedor))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Salaries: auto-sync complemento from transactions ─────────
+            if self.path == '/api/salaries/synccomplementos':
+                if not self._require_auth('admin'): return
+                country = (body.get('country_code', 'AR') or 'AR').strip()
+                con = db.connect()
+                # Get all employees with a proveedor keyword
+                proveedores = con.execute(
+                    "SELECT employee_name, proveedor_complemento FROM salary_employees"
+                    " WHERE country_code=? AND proveedor_complemento IS NOT NULL AND proveedor_complemento != ''",
+                    (country,)
+                ).fetchall()
+                country_id = con.execute(
+                    "SELECT id FROM countries WHERE code=?", (country,)
+                ).fetchone()
+                if not country_id:
+                    con.close(); self._json({'ok': False, 'error': 'País no encontrado'}); return
+                cid = country_id[0]
+
+                updated = 0
+                preview = []
+                for row in proveedores:
+                    emp_name = row['employee_name']
+                    keyword  = row['proveedor_complemento']
+                    # Find all salary_details rows for this employee
+                    sd_rows = con.execute(
+                        "SELECT id, area, year, month FROM salary_details"
+                        " WHERE employee_name=? AND country_code=?",
+                        (emp_name, country)
+                    ).fetchall()
+                    for sd in sd_rows:
+                        # Sum matching transactions for same month
+                        total = con.execute(
+                            "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                            " WHERE country_id=? AND year=? AND month=?"
+                            "   AND description LIKE ?",
+                            (cid, sd['year'], sd['month'], f'%{keyword}%')
+                        ).fetchone()[0]
+                        if total > 0:
+                            con.execute(
+                                "UPDATE salary_details SET amount_complemento=?"
+                                " WHERE id=?",
+                                (total, sd['id'])
+                            )
+                            updated += 1
+                            preview.append({
+                                'employee': emp_name, 'year': sd['year'],
+                                'month': sd['month'], 'amount': total
+                            })
+                con.commit(); con.close()
+                self._json({'ok': True, 'updated': updated, 'preview': preview})
+                return
+
+            # ── Salaries: set complemento amount ─────────────────────────
+            if self.path == '/api/salaries/setcomplemento':
+                if not self._require_auth('admin'): return
+                emp        = (body.get('employee_name', '') or '').strip()
+                area       = (body.get('area', '') or '').strip()
+                year       = int(body.get('year', 2026) or 2026)
+                month_from = int(body.get('month_from', 1) or 1)
+                month_to   = int(body.get('month_to', 12) or 12)
+                amount     = float(body.get('amount', 0) or 0)
+                country    = (body.get('country_code', 'AR') or 'AR').strip()
+                if not emp or not area:
+                    self._json({'ok': False, 'error': 'Faltan campos'}); return
+                con = db.connect()
+                months = con.execute(
+                    "SELECT year, month FROM salary_details"
+                    " WHERE employee_name=? AND area=? AND year=? AND month>=? AND month<=? AND country_code=?",
+                    (emp, area, year, month_from, month_to, country)
+                ).fetchall()
+                if not months:
+                    con.close()
+                    self._json({'ok': False, 'error': 'Sin registros para ese período'}); return
+                per_month = round(amount / len(months), 2) if len(months) > 1 else amount
+                for m in months:
+                    con.execute(
+                        "UPDATE salary_details SET amount_complemento=?"
+                        " WHERE employee_name=? AND area=? AND year=? AND month=? AND country_code=?",
+                        (per_month, emp, area, m['year'], m['month'], country))
+                con.commit(); con.close()
+                self._json({'ok': True, 'months_updated': len(months), 'per_month': per_month})
+                return
+
+            # ── Security: verify file integrity ───────────────────────────
+            if self.path == '/api/security/verify':
+                if not self._require_auth('superadmin'): return
+                con = db.connect()
+                results = security.verify_all(con)
+                db_hash = security.compute_db_hash(con)
+                con.close()
+                self._json({'results': results, 'db_hash': db_hash, 'ok': all(r['ok'] for r in results)})
+                return
 
             # ── Presupuesto: guardar celdas en batch ──────────────────────
             if self.path == '/api/budget/batch':
@@ -2221,7 +2683,15 @@ if __name__ == '__main__':
     d = build_data()
     with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
 
-    _con = db.connect(); auth.warmup(_con); _con.close()
+    _con = db.connect()
+    auth.warmup(_con)
+    # Auto-load salary data if table is empty or missing area data
+    sal_check = _con.execute(
+        "SELECT COUNT(*) FROM salary_details WHERE area IS NOT NULL AND area != ''"
+    ).fetchone()[0]
+    if sal_check == 0:
+        salary_parser.load_all(_con)
+    _con.close()
 
     # ── TLS setup ─────────────────────────────────────────────────────────────
     cert_path, key_path = crypto.ensure_tls_cert()

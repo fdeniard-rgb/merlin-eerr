@@ -82,6 +82,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <a class="sb-item active" href="/merlin-eerr">🏠 <span data-i18n="sb_home">Inicio</span></a>
   <a class="sb-item" href="/merlin-eerr/eerr">📊 <span data-i18n="sb_pl">Estado de Resultados</span></a>
   <a class="sb-item" href="/merlin-eerr/presupuesto">📋 <span data-i18n="sb_budget">Presupuesto</span></a>
+  <a class="sb-item" href="/merlin-eerr/salarios">💰 <span data-i18n="sb_salaries">Salarios</span></a>
   <div class="sb-divider"></div>
   <div class="sb-sec" data-i18n="sb_admin">Administración</div>
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">👥 <span data-i18n="sb_users">Usuarios y Roles</span></a>
@@ -123,13 +124,14 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 const LANGS = {
   es: {
     sb_modules:'Módulos', sb_home:'Inicio', sb_pl:'Estado de Resultados', sb_budget:'Presupuesto',
-    sb_admin:'Administración', sb_users:'Usuarios y Roles',
+    sb_salaries:'Salarios', sb_admin:'Administración', sb_users:'Usuarios y Roles',
     hero_sub:'Plataforma de análisis financiero. Seleccioná un módulo para comenzar.',
     modules_title:'Módulos disponibles',
     greeting:'Hola', logout:'Salir',
     stat_period:'Período actual', stat_files:'Archivos cargados', stat_last:'Última carga', stat_countries:'Países activos',
     mod_pl_title:'Estado de Resultados', mod_pl_desc:'P&L mensual por país y consolidado. Comparación real vs presupuesto, indicadores de margen y rentabilidad.',
     mod_budget_title:'Presupuesto', mod_budget_desc:'Gestión y seguimiento presupuestario. Carga, edición y auditoría de presupuesto por cuenta y mes.',
+    mod_sal_title:'Salarios y Honorarios', mod_sal_desc:'Análisis de masa salarial por área y empleado. Evolución histórica, indicadores de costo y headcount.',
     mod_ind_title:'Indicadores Macro', mod_ind_desc:'Tipos de cambio ARS/USD y MXN/USD, IPC Argentina. Actualización manual o desde fuentes externas.',
     mod_admin_title:'Usuarios y Permisos', mod_admin_desc:'Administración de usuarios, roles y permisos de acceso a cada módulo de la plataforma.',
     tag_edit:'✏️ Edición', tag_admin:'Administración', tag_tc:'TC Dólar',
@@ -139,13 +141,14 @@ const LANGS = {
   },
   en: {
     sb_modules:'Modules', sb_home:'Home', sb_pl:'P&L Statement', sb_budget:'Budget',
-    sb_admin:'Administration', sb_users:'Users & Roles',
+    sb_salaries:'Salaries', sb_admin:'Administration', sb_users:'Users & Roles',
     hero_sub:'Financial analytics platform. Select a module to get started.',
     modules_title:'Available modules',
     greeting:'Hello', logout:'Log out',
     stat_period:'Current period', stat_files:'Files loaded', stat_last:'Last load', stat_countries:'Active countries',
     mod_pl_title:'P&L Statement', mod_pl_desc:'Monthly P&L by country and consolidated. Actual vs budget comparison, margin and profitability indicators.',
     mod_budget_title:'Budget', mod_budget_desc:'Budget management and tracking. Load, edit and audit budget by account and month.',
+    mod_sal_title:'Salaries & Fees', mod_sal_desc:'Payroll analysis by area and employee. Historical trends, cost and headcount indicators.',
     mod_ind_title:'Macro Indicators', mod_ind_desc:'ARS/USD and MXN/USD exchange rates, Argentina CPI. Manual or automatic update from external sources.',
     mod_admin_title:'Users & Permissions', mod_admin_desc:'Administration of users, roles and access permissions for each module of the platform.',
     tag_edit:'✏️ Edit', tag_admin:'Administration', tag_tc:'USD Rate',
@@ -227,6 +230,16 @@ function renderModules(me) {
         <div class="module-card-tags">${tags.join('')}${canEdit ? `<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">${L('tag_edit')}</span>` : ''}</div>
         <div class="module-card-arrow" style="background:#059669">→</div></a>`);
   }
+  // Salaries — visible to all authenticated users
+  cards.push(`<a class="module-card" href="/merlin-eerr/salarios" style="--card-color:#d97706">
+      <span class="module-card-icon">💰</span>
+      <div class="module-card-title">${L('mod_sal_title')}</div>
+      <div class="module-card-desc">${L('mod_sal_desc')}</div>
+      <div class="module-card-tags">
+        <span class="tag" style="--tag-bg:#fef3c7;--tag-color:#92400e">🇦🇷 Argentina</span>
+        <span class="tag" style="--tag-bg:#fef3c7;--tag-color:#92400e">Por Área</span>
+      </div>
+      <div class="module-card-arrow" style="background:#d97706">→</div></a>`);
   if (perms.tc_ipc?.view || me.role === 'superadmin') {
     cards.push(`<a class="module-card" href="/merlin-eerr/presupuesto" onclick="sessionStorage.setItem('merlin_pview','indicadores')" style="--card-color:#7c3aed">
         <span class="module-card-icon">📈</span>

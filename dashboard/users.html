@@ -148,6 +148,7 @@ tbody tr:hover td{background:#fafbff}
     <div class="tab active" id="tab-users" onclick="switchTab('users')" data-i18n="tab_users">👥 Usuarios</div>
     <div class="tab" id="tab-perms" onclick="switchTab('perms')" data-i18n="tab_perms">🔐 Roles y Permisos</div>
     <div class="tab" id="tab-audit" onclick="switchTab('audit')" data-i18n="tab_audit">📋 Auditoría</div>
+    <div class="tab" id="tab-sec" onclick="switchTab('sec')">🔒 Seguridad</div>
   </div>
 
   <div id="content">
@@ -226,6 +227,31 @@ tbody tr:hover td{background:#fafbff}
       </div>
     </div>
 
+    <!-- Security tab -->
+    <div class="tab-panel" id="panel-sec">
+      <div class="card" style="margin-bottom:20px">
+        <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#1e293b">🔒 Integridad de Archivos</div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px">SHA-256 de archivos fuente (Excel / PDF)</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="verifyFiles()">▶ Verificar ahora</button>
+        </div>
+        <div id="sec-files-body" style="padding:16px 20px">
+          <div style="color:#94a3b8;font-size:13px">Cargando...</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0">
+          <div style="font-size:14px;font-weight:800;color:#1e293b">🗄️ Hash de Base de Datos</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">Fingerprint SHA-256 de tablas financieras</div>
+        </div>
+        <div id="sec-db-hash" style="padding:16px 20px;font-family:monospace;font-size:12px;color:#475569">
+          Cargando...
+        </div>
+      </div>
+    </div>
+
     <!-- Permissions tab -->
     <div class="tab-panel" id="panel-perms">
       <div class="card">
@@ -248,6 +274,26 @@ tbody tr:hover td{background:#fafbff}
     </div>
   </div>
 </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Editar usuario</h3>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <label>Email corporativo</label>
+      <input type="email" id="edit-email" placeholder="nombre@merlindataquality.com">
+    </div>
+    <div class="form-row">
+      <label>Nombre completo</label>
+      <input type="text" id="edit-name" placeholder="Nombre completo">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeEditModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditUser()">💾 Guardar</button>
+    </div>
+  </div>
 </div>
 
 <!-- Add User Modal -->
@@ -413,6 +459,7 @@ function switchTab(tab) {
   title.textContent = L('toolbar_'+tab) || '';
   addBtn.style.display = tab === 'users' ? '' : 'none';
   if (tab === 'audit') loadAudit();
+  if (tab === 'sec') loadSecurity();
 }
 
 // ── Users tab ──────────────────────────────────────────────────────────────────
@@ -457,8 +504,10 @@ async function loadUsers() {
       </td>
       <td class="last-login">${ll}</td>
       <td><span class="badge ${badgeCls}">${u.is_active?L('status_active'):L('status_inactive')}</span></td>
-      <td>
-        ${isSelf||isSuper ? '—' :
+      <td style="display:flex;align-items:center;gap:8px">
+        <button onclick="openEditModal(${u.id},'${u.email}','${(u.name||'').replace(/'/g,"\\'")}' )"
+          title="Editar" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;color:#475569;font-weight:600">✏️</button>
+        ${isSelf||isSuper ? '' :
           `<button class="toggle-btn ${u.is_active?'on':'off'}" title="${u.is_active?'Desactivar':'Activar'}"
              onclick="toggleUser(${u.id},${u.is_active},this)"></button>`}
       </td>
@@ -478,6 +527,31 @@ async function toggleUser(id, isActive, btn) {
     headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, active: !isActive})});
   if (r.ok) { showToast(isActive?L('toast_deactivate'):L('toast_activate')); loadUsers(); }
   else showToast('❌ Error');
+}
+
+function openEditModal(id, email, name) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-email').value = email;
+  document.getElementById('edit-name').value = name;
+  document.getElementById('edit-modal').classList.add('show');
+}
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('show');
+}
+async function saveEditUser() {
+  const id    = parseInt(document.getElementById('edit-id').value);
+  const email = document.getElementById('edit-email').value.trim();
+  const name  = document.getElementById('edit-name').value.trim();
+  if (!name || !email || !email.endsWith('@merlindataquality.com')) {
+    showToast('❌ Email o nombre inválido'); return;
+  }
+  const r = await fetch('/api/users/update', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({id, email, name})
+  });
+  const d = await r.json();
+  if (d.ok) { closeEditModal(); showToast('✓ Usuario actualizado'); loadUsers(); }
+  else showToast('❌ ' + (d.error || 'Error al guardar'));
 }
 
 function openAddModal() { document.getElementById('add-modal').classList.add('show'); }
@@ -674,6 +748,81 @@ async function _fetchAudit() {
 }
 
 init();
+
+// ── Security tab ───────────────────────────────────────────────────────────────
+
+async function loadSecurity() {
+  try {
+    const r = await fetch('/api/security/files');
+    if (r.status === 403) {
+      document.getElementById('sec-files-body').innerHTML = '<div style="color:#dc2626;font-size:13px">⛔ Solo el superadmin puede ver esta sección</div>';
+      return;
+    }
+    const d = await r.json();
+    renderSecFiles(d.files);
+    document.getElementById('sec-db-hash').textContent = d.db_hash || '—';
+  } catch(e) {
+    document.getElementById('sec-files-body').innerHTML = '<div style="color:#dc2626">Error: '+e.message+'</div>';
+  }
+}
+
+function renderSecFiles(files) {
+  const el = document.getElementById('sec-files-body');
+  if (!files || !files.length) {
+    el.innerHTML = '<div style="color:#94a3b8;font-size:13px">Sin archivos registrados. Los hashes se generan automáticamente al cargar datos.</div>';
+    return;
+  }
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px">
+    <thead>
+      <tr style="background:#f1f5f9">
+        <th style="padding:8px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">Archivo</th>
+        <th style="padding:8px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">Tipo</th>
+        <th style="padding:8px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">SHA-256</th>
+        <th style="padding:8px 12px;text-align:right;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">Tamaño</th>
+        <th style="padding:8px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">Registrado</th>
+        <th style="padding:8px 12px;text-align:center;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${files.map(f => {
+        const hashShort = f.sha256_hash ? f.sha256_hash.slice(0,16)+'…' : '—';
+        const ok = f.verified_ok;
+        const badge = ok === null || ok === undefined
+          ? '<span style="background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:10px;font-size:10px">Sin verificar</span>'
+          : ok
+            ? '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;font-size:10px">✓ OK</span>'
+            : '<span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:10px">✗ Alterado</span>';
+        const size = f.file_size ? (f.file_size/1024).toFixed(1)+' KB' : '—';
+        return `<tr style="border-bottom:1px solid #f1f5f9">
+          <td style="padding:8px 12px;font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${f.filepath}">${f.filename}</td>
+          <td style="padding:8px 12px;color:#6366f1;font-weight:700;text-transform:uppercase;font-size:10px">${f.file_type}</td>
+          <td style="padding:8px 12px;font-family:monospace;color:#475569" title="${f.sha256_hash}">${hashShort}</td>
+          <td style="padding:8px 12px;text-align:right;color:#64748b">${size}</td>
+          <td style="padding:8px 12px;color:#64748b">${(f.registered_at||'').replace('T',' ').slice(0,16)}</td>
+          <td style="padding:8px 12px;text-align:center">${badge}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+async function verifyFiles() {
+  document.getElementById('sec-files-body').innerHTML = '<div style="color:#64748b;font-size:13px">Verificando…</div>';
+  try {
+    const r = await fetch('/api/security/verify', {method:'POST'});
+    const d = await r.json();
+    renderSecFiles(d.results || []);
+    document.getElementById('sec-db-hash').textContent = d.db_hash || '—';
+    if (d.error) { showToast('⚠ Error: ' + d.error); return; }
+    const results = d.results || [];
+    const allOk = results.length === 0 || results.every(r=>r.ok);
+    showToast(results.length === 0
+      ? 'ℹ No hay archivos registrados para verificar'
+      : allOk ? '✓ Todos los archivos verificados correctamente' : '⚠ Algunos archivos fallaron la verificación');
+  } catch(e) {
+    document.getElementById('sec-files-body').innerHTML = '<div style="color:#dc2626">Error: '+e.message+'</div>';
+  }
+}
 </script>
 </body>
 </html>

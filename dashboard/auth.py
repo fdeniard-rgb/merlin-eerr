@@ -6,15 +6,25 @@ import crypto
 
 try:
     from auth_config import (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI,
-                              ALLOWED_DOMAIN, SUPERADMIN_EMAIL, SESSION_HOURS)
+                              ALLOWED_DOMAIN, SESSION_HOURS)
 except ImportError:
     GOOGLE_CLIENT_ID = GOOGLE_CLIENT_SECRET = 'NOT_CONFIGURED'
     GOOGLE_REDIRECT_URI  = 'https://localhost:8765/auth/callback'
     ALLOWED_DOMAIN   = 'merlindataquality.com'
-    SUPERADMIN_EMAIL = 'fdeniard@merlindataquality.com'
     SESSION_HOURS    = 8
 
 ROLE_ORDER = {'user': 0, 'admin': 1, 'superadmin': 2}
+
+ALLOWED_USERS = {
+    'fdeniard@merlindataquality.com':   'superadmin',
+    'slmazares@merlindataquality.com':  'user',
+    'sframarin@merlindataquality.com':  'user',
+    'econcalves@merlindataquality.com': 'user',
+    'pdisanti@merlindataquality.com':   'user',
+}
+
+# Derived from ALLOWED_USERS — used by server.py to protect the superadmin account
+SUPERADMIN_EMAIL = next(e for e, r in ALLOWED_USERS.items() if r == 'superadmin')
 
 # In-memory session cache: {token: session_dict}
 _sessions: dict = {}
@@ -84,7 +94,7 @@ def get_google_user(access_token: str) -> dict:
 # ── User DB helpers ───────────────────────────────────────────────────────────
 
 def get_or_create_user(con, email: str, name: str, picture: str, google_sub: str) -> dict:
-    """Find existing user by email, or create with default role."""
+    """Find existing user by email, or create only if email is in ALLOWED_USERS."""
     row = con.execute('SELECT * FROM users WHERE email=?', (email,)).fetchone()
     if row:
         if not row['is_active']:
@@ -95,8 +105,10 @@ def get_or_create_user(con, email: str, name: str, picture: str, google_sub: str
         )
         con.commit()
         return dict(con.execute('SELECT * FROM users WHERE id=?', (row['id'],)).fetchone())
-    # New user — superadmin always gets superadmin role; others get 'user'
-    role = 'superadmin' if email == SUPERADMIN_EMAIL else 'user'
+    # New user — only allow if email is in the whitelist
+    if email not in ALLOWED_USERS:
+        return None  # unauthorized
+    role = ALLOWED_USERS[email]
     con.execute(
         'INSERT INTO users(email,name,picture,google_sub,role) VALUES(?,?,?,?,?)',
         (email, name, picture, google_sub, role),

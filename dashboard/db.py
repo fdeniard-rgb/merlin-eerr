@@ -128,6 +128,25 @@ CREATE TABLE IF NOT EXISTS salary_details (
     UNIQUE(account_code, year, month, employee_name)
 );
 
+-- ── Salary areas ──────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS salary_areas (
+    code         TEXT NOT NULL,
+    name         TEXT NOT NULL,
+    color        TEXT NOT NULL DEFAULT '#64748b',
+    country_code TEXT NOT NULL DEFAULT 'AR',
+    PRIMARY KEY (code, country_code)
+);
+
+-- ── Salary employees (status) ────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS salary_employees (
+    employee_name TEXT NOT NULL,
+    country_code  TEXT NOT NULL DEFAULT 'AR',
+    is_active     INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (employee_name, country_code)
+);
+
 -- ── Audit log ─────────────────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -162,6 +181,21 @@ CREATE TABLE IF NOT EXISTS data_loads (
     status        TEXT    NOT NULL CHECK(status IN ('success','error','partial')),
     error_msg     TEXT,
     loaded_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+-- ── File integrity ────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS file_integrity (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    filepath         TEXT    NOT NULL UNIQUE,
+    filename         TEXT    NOT NULL,
+    file_type        TEXT    NOT NULL DEFAULT 'other',
+    sha256_hash      TEXT    NOT NULL,
+    file_size        INTEGER NOT NULL DEFAULT 0,
+    registered_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    last_verified_at TEXT,
+    verified_ok      INTEGER,
+    encrypted        INTEGER NOT NULL DEFAULT 0
 );
 
 -- ── Consolidated P&L groups ───────────────────────────────────────────────────
@@ -325,6 +359,15 @@ def init_db():
         ('fdeniard@merlindataquality.com', 'Fernando Deniard', 'superadmin')
     )
 
+    # Seed allowed viewer users
+    for email, name in [
+        ('slmazares@merlindataquality.com',  'Sabrina Lamazares'),
+        ('sframarin@merlindataquality.com',  'Sabrina Framarin'),
+        ('econcalves@merlindataquality.com', 'Elvis Goncalves'),
+        ('pdisanti@merlindataquality.com',   'Pablo Di Santi'),
+    ]:
+        con.execute("INSERT OR IGNORE INTO users(email,name,role) VALUES(?,?,'user')", (email, name))
+
     # Seed default role permissions (INSERT OR IGNORE — won't overwrite customizations)
     defaults = [
         # resource,          user_view, user_edit, admin_view, admin_edit
@@ -360,6 +403,13 @@ def init_db():
         ('role_permissions', 'updated_by',  'TEXT'),
         ('role_permissions', 'updated_at',  'TEXT'),
         ('cons_account_map', 'group_id',    'INTEGER'),
+        ('salary_details',   'area',         'TEXT NOT NULL DEFAULT \'\''),
+        ('salary_details',   'country_code', 'TEXT NOT NULL DEFAULT \'AR\''),
+        ('salary_areas',     'parent_code',          'TEXT'),
+        ('salary_areas',     'sort_order',           'INTEGER NOT NULL DEFAULT 0'),
+        ('salary_areas',     'is_direction',         'INTEGER NOT NULL DEFAULT 0'),
+        ('salary_details',   'amount_complemento',   'REAL NOT NULL DEFAULT 0'),
+        ('salary_employees', 'proveedor_complemento','TEXT'),
     ]
     for tbl, col, defn in migrations:
         try:
@@ -367,6 +417,19 @@ def init_db():
             con.commit()
         except Exception:
             pass  # column already exists
+
+    # Seed default salary areas if table is empty
+    if con.execute("SELECT COUNT(*) FROM salary_areas").fetchone()[0] == 0:
+        defaults = [
+            ('ADM', 'Administración', '#1d4ed8', 'AR'),
+            ('COM', 'Comercial',      '#059669', 'AR'),
+            ('DES', 'Desarrollo',     '#7c3aed', 'AR'),
+            ('SOP', 'Soporte',        '#d97706', 'AR'),
+        ]
+        con.executemany(
+            "INSERT OR IGNORE INTO salary_areas (code, name, color, country_code) VALUES (?,?,?,?)",
+            defaults)
+        con.commit()
 
     # Add name_en to accounts if missing
     try:

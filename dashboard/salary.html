@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDQ — Salarios</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background:#f1f5f9;display:flex;height:100vh;overflow:hidden}
+
+/* ── Sidebar ── */
+#sidebar{width:220px;min-width:220px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-tagline{font-size:10.5px;opacity:.5;margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+.sb-sec{padding:14px 16px 5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.45}
+.sb-item{display:flex;align-items:center;gap:9px;padding:11px 16px;font-size:14.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none}
+.sb-item:hover{background:rgba(255,255,255,.09)}
+.sb-item.active{background:rgba(255,255,255,.13);border-left-color:#60a5fa;color:#bfdbfe}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+.sb-spacer{flex:1}
+.sb-footer{padding:10px 16px;font-size:10px;opacity:.3;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:12px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:#3b5fc0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;overflow:hidden}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.55;text-transform:uppercase;letter-spacing:.5px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff}
+.sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+
+/* ── Main ── */
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+
+/* ── Page header ── */
+.page-hdr{background:#1e3a8a;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.page-title span{opacity:.7;font-weight:500;font-size:13px}
+.period-row{display:flex;align-items:center;gap:10px}
+.period-row label{color:rgba(255,255,255,.7);font-size:12px;font-weight:600}
+.period-select{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;font-family:inherit;font-size:13px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;outline:none}
+.period-select option{background:#1e3a8a;color:#fff}
+
+/* ── Content ── */
+.content{padding:24px 28px;flex:1;display:flex;flex-direction:column;gap:20px}
+
+/* ── KPIs ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi-card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-left:4px solid var(--kc)}
+.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:8px}
+.kpi-val{font-size:22px;font-weight:900;color:#1e293b;line-height:1}
+.kpi-val small{font-size:13px;font-weight:600;color:#64748b;margin-left:4px}
+.kpi-sub{font-size:11px;color:#64748b;margin-top:6px}
+.kpi-up{color:#059669;font-weight:700}.kpi-dn{color:#dc2626;font-weight:700}.kpi-neu{color:#64748b;font-weight:700}
+
+/* ── Charts ── */
+.charts-row{display:grid;grid-template-columns:1fr 1.8fr;gap:16px}
+.chart-card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.chart-title{font-size:13px;font-weight:800;color:#1e293b;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.chart-title span{font-size:11px;font-weight:500;color:#64748b}
+.chart-wrap{position:relative;height:240px}
+
+/* ── Table cards ── */
+.table-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.table-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;gap:10px;flex-wrap:wrap}
+.table-hdr-title{font-size:13px;font-weight:800;color:#1e293b;flex-shrink:0}
+.table-hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.table-search{padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit;outline:none;width:190px}
+.table-search:focus{border-color:#1d4ed8}
+.area-filter-pill{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .12s;user-select:none}
+.area-filter-pill.active{border-color:transparent;color:#fff}
+.area-filter-pill:not(.active){background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.area-filter-pill:not(.active):hover{border-color:#94a3b8}
+.tbl-count{font-size:11px;color:#94a3b8;white-space:nowrap}
+.table-overflow{overflow-x:auto}
+
+/* ── Sortable/resizable table ── */
+table.sal-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+table.sal-tbl th{
+  background:#f8fafc;padding:9px 24px 9px 12px;text-align:right;font-weight:700;
+  font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;
+  border-bottom:2px solid #e2e8f0;white-space:nowrap;position:relative;
+  user-select:none;overflow:hidden;text-overflow:ellipsis
+}
+table.sal-tbl th.th-left{text-align:left}
+table.sal-tbl th.sortable{cursor:pointer}
+table.sal-tbl th.sortable:hover{background:#f1f5f9;color:#1e293b}
+.sort-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:#94a3b8;pointer-events:none}
+th.sort-asc .sort-icon{color:#1d4ed8}
+th.sort-desc .sort-icon{color:#1d4ed8}
+table.sal-tbl td{padding:9px 12px;border-bottom:1px solid #f1f5f9;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.sal-tbl td.td-left{text-align:left}
+table.sal-tbl td.td-center{text-align:center}
+table.sal-tbl tr:hover td{background:#f8fafc}
+table.sal-tbl tfoot td{background:#f0f4ff;font-weight:800;font-size:12.5px;border-top:2px solid #1d4ed8;border-bottom:none;padding:9px 12px;text-align:right;white-space:nowrap}
+table.sal-tbl tfoot td.td-left{text-align:left;color:#1e3a8a}
+
+/* Resize handle */
+.col-resize-handle{
+  position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;
+  background:transparent;z-index:2
+}
+.col-resize-handle:hover,.col-resize-handle.dragging{background:rgba(29,78,216,.35)}
+
+/* Misc */
+.area-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex-shrink:0;vertical-align:middle}
+.pct-bar-wrap{display:flex;align-items:center;gap:6px;min-width:80px}
+.pct-bar-bg{flex:1;height:5px;background:#e2e8f0;border-radius:3px;min-width:36px}
+.pct-bar-fill{height:5px;border-radius:3px;background:var(--bc)}
+.pct-txt{font-size:11px;color:#64748b;min-width:34px;text-align:right}
+.emp-area-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;color:#fff;display:inline-block}
+.btn-reload{padding:6px 14px;background:#1e3a8a;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+.btn-reload:hover{background:#1e40af}.btn-reload:disabled{opacity:.5;cursor:not-allowed}
+.no-data{padding:40px;text-align:center;color:#94a3b8;font-size:13px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e3a8a;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;transition:transform .25s;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(2,1fr)}.charts-row{grid-template-columns:1fr}}
+
+/* ── Filter bar (same pattern as EERR) ── */
+.fbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 18px;border-bottom:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.flabel{font-size:12px;font-weight:800;color:#2563eb;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.fgroup{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.fglabel{font-size:13px;font-weight:700;color:#374151;white-space:nowrap}
+.fdiv{width:1px;height:20px;background:#e5e7eb;flex-shrink:0}
+.btn-f{padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit;transition:all .12s;white-space:nowrap}
+.btn-f:hover{color:#111827;background:#f9fafb}
+.btn-f.active{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 1px 4px rgba(37,99,235,.25)}
+.fsel{padding:3px 7px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;font-weight:700;font-family:inherit;color:#374151;background:#fff;outline:none;cursor:pointer}
+.fsel:focus{border-color:#2563eb}
+
+/* ── Employee ABM drawer ── */
+.emp-drawer-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:none;justify-content:flex-end}
+.emp-drawer-bg.show{display:flex}
+.emp-drawer{background:#fff;width:calc(100vw - 220px);max-width:100%;height:100%;display:flex;flex-direction:column;box-shadow:-8px 0 48px rgba(0,0,0,.2)}
+.drawer-hdr{background:#1e3a8a;color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.drawer-hdr h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.drawer-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;opacity:.7;padding:0 4px}
+.drawer-close:hover{opacity:1}
+.drawer-toolbar{padding:10px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fafc;flex-shrink:0}
+.drawer-body{flex:1;overflow:auto}
+.drawer-count{font-size:11px;color:#94a3b8;margin-left:auto}
+.emp-tbl-wrap{min-width:100%}
+.emp-tbl-wrap table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.emp-tbl-wrap thead th{
+  background:#f1f5f9;padding:9px 24px 9px 12px;text-align:left;
+  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;
+  border-bottom:2px solid #e2e8f0;white-space:nowrap;
+  position:sticky;top:0;z-index:2;
+  user-select:none;overflow:hidden;text-overflow:ellipsis;cursor:pointer
+}
+.emp-tbl-wrap thead th:not(.th-nosort){cursor:pointer}
+.emp-tbl-wrap thead th:not(.th-nosort):hover{background:#edf0f7;color:#1e293b}
+.emp-tbl-wrap thead th.sort-asc .sort-icon,
+.emp-tbl-wrap thead th.sort-desc .sort-icon{color:#1d4ed8}
+.emp-tbl-wrap td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-tbl-wrap td.td-actions{overflow:visible;text-align:center;white-space:nowrap}
+.emp-tbl-wrap tr:hover td{background:#f8fafc}
+.emp-tbl-wrap tfoot td{background:#f0f4ff;font-weight:800;font-size:12px;border-top:2px solid #1d4ed8;border-bottom:none;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-tbl-wrap tfoot td.td-left{color:#1e3a8a}
+.btn-sm{padding:4px 11px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.btn-edit-sm{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.btn-edit-sm:hover{background:#dbeafe}
+.btn-del-sm{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.btn-del-sm:hover{background:#fee2e2}
+.period-tag{font-size:10px;color:#64748b;background:#f1f5f9;border-radius:4px;padding:2px 7px;white-space:nowrap}
+.emp-status-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;cursor:pointer;border:none;font-family:inherit;transition:all .12s}
+.emp-status-active{background:#dcfce7;color:#166534}.emp-status-active:hover{background:#bbf7d0}
+.emp-status-inactive{background:#f1f5f9;color:#64748b}.emp-status-inactive:hover{background:#e2e8f0}
+.emp-inactive-row td:not(.td-actions){opacity:.5}
+.prov-cell{cursor:pointer;min-width:0}
+.prov-cell:hover{background:#f0f9ff}
+.prov-name{font-size:11.5px;color:#1e293b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.prov-empty{font-size:11px;color:#94a3b8;font-style:italic}
+.prov-input{width:100%;border:1.5px solid #3b82f6;border-radius:5px;padding:3px 7px;font-size:11.5px;font-family:inherit;outline:none;background:#fff}
+.comp-cell{cursor:pointer;text-align:right}
+.comp-cell:hover{background:#f0fdf4}
+.comp-dash{color:#cbd5e1;font-size:11px;font-style:italic}
+.comp-input{width:100%;border:1.5px solid #059669;border-radius:5px;padding:3px 6px;font-size:12px;font-family:inherit;outline:none;text-align:right;background:#fff}
+
+/* ── Edit employee modal ── */
+.emp-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none;align-items:center;justify-content:center;padding:20px}
+.emp-modal-bg.show{display:flex}
+.emp-modal{background:#fff;border-radius:16px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden}
+.em-header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:20px 24px 18px;color:#fff}
+.em-header-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.65;margin-bottom:4px}
+.em-header-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-header-area{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11px;opacity:.8}
+.em-body{padding:22px 24px 20px}
+.em-section{margin-bottom:18px}
+.em-section-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin-bottom:10px}
+/* Area buttons */
+.em-area-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.em-area-btn{padding:9px 6px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;border:2px solid transparent;background:#f1f5f9;color:#475569;text-align:center;transition:all .12s;line-height:1.3}
+.em-area-btn .area-code{display:block;font-size:14px;font-weight:900;margin-bottom:2px}
+.em-area-btn:hover{background:#e2e8f0;color:#1e293b}
+.em-area-btn.selected{color:#fff;border-color:transparent}
+/* Scope options */
+.em-scope-opts{display:flex;flex-direction:column;gap:8px}
+.em-scope-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;cursor:pointer;transition:border-color .12s}
+.em-scope-opt:hover{border-color:#93c5fd}
+.em-scope-opt.selected{border-color:#1d4ed8;background:#eff6ff}
+.em-scope-opt input[type=radio]{margin-top:2px;accent-color:#1d4ed8;flex-shrink:0}
+.em-scope-opt-body{flex:1}
+.em-scope-opt-title{font-size:12.5px;font-weight:700;color:#1e293b}
+.em-scope-opt-sub{font-size:11px;color:#64748b;margin-top:2px}
+.em-from-selects{display:flex;gap:8px;margin-top:8px}
+.em-from-selects select{flex:1;border:1.5px solid #d1d5db;border-radius:6px;padding:5px 8px;font-size:12px;font-family:'Montserrat',sans-serif;outline:none;background:#fff;color:#1e293b}
+.em-from-selects select:focus{border-color:#3b82f6}
+.em-footer{display:flex;gap:10px;justify-content:flex-end;padding:14px 24px 18px;border-top:1px solid #f1f5f9}
+.btn-cancel{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid #e2e8f0;background:#fff;color:#64748b}
+.btn-cancel:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn-save{padding:9px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:none;background:#1d4ed8;color:#fff}
+.btn-save:hover{background:#1e40af}.btn-save:disabled{background:#93c5fd;cursor:not-allowed}
+.emp-modal-err{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 12px;border-radius:7px;font-size:11.5px;font-weight:600;margin-bottom:12px;display:none}
+
+/* ── Areas ABM ── */
+.color-swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.color-swatch{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s;flex-shrink:0}
+.color-swatch:hover{transform:scale(1.15)}
+.color-swatch.selected{border-color:#fff;outline:2px solid #1d4ed8;outline-offset:1px}
+/* Tree table */
+.areas-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.areas-tbl thead th{background:#f1f5f9;padding:9px 12px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0;white-space:nowrap;position:sticky;top:0;z-index:2}
+.areas-tbl td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.areas-tbl tr:hover td{background:#f8fafc}
+.areas-tbl tr.row-parent>td:first-child{font-weight:800}
+.areas-tbl tr.row-child td{background:#fafbff}
+.areas-tbl tr.row-child>td:first-child{padding-left:32px}
+.areas-tbl tr.row-child:hover td{background:#f0f4ff}
+.tree-connector{display:inline-flex;align-items:center;gap:5px;color:#94a3b8;font-size:11px}
+.tree-connector::before{content:'└';margin-right:2px;color:#cbd5e1}
+.toggle-btn{background:none;border:none;cursor:pointer;padding:0 4px;font-size:12px;color:#94a3b8;line-height:1;vertical-align:middle}
+.toggle-btn:hover{color:#1e293b}
+tr.collapsed+tr.row-child{display:none}
+.parent-select-opt.opt-child{padding-left:20px;color:#475569}
+.parent-select-opt.opt-none{color:#94a3b8;font-style:italic}
+.dir-badge-tbl{font-size:9px;font-weight:800;padding:1px 6px;border-radius:8px;background:#1d4ed8;color:#fff;letter-spacing:.4px;text-transform:uppercase;margin-left:5px;vertical-align:middle}
+
+/* ── Area type toggle ── */
+.ar-type-btn{padding:7px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;transition:all .12s}
+.ar-type-btn:hover{border-color:#93c5fd;color:#1e293b}
+.ar-type-btn.selected{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.ar-type-dir.selected{background:#7c3aed;border-color:#7c3aed}
+
+/* ── Org chart ── */
+.org-chart-wrap{overflow:auto;background:#dde3ed;padding:0}
+#org-chart{padding:32px;min-height:100%}
+#org-canvas{position:relative;display:inline-block}
+.org-node-card{
+  position:absolute;width:204px;background:#fff;border-radius:13px;border:2.5px solid;
+  box-shadow:0 3px 14px rgba(0,0,0,.1);overflow:hidden;cursor:grab;
+  transition:box-shadow .12s;z-index:1
+}
+.org-node-card:hover{box-shadow:0 8px 28px rgba(0,0,0,.18);z-index:2}
+.org-node-card.dragging{cursor:grabbing;box-shadow:0 18px 44px rgba(0,0,0,.25);z-index:10;transition:none}
+.org-root-card{border-width:3px}
+.org-card-hd{padding:10px 13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.org-code{font-size:12px;font-weight:900;color:#fff;letter-spacing:1px;white-space:nowrap}
+.org-dir-badge{background:rgba(255,255,255,.22);color:#fff;font-size:8px;font-weight:800;padding:2px 7px;border-radius:9px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;flex-shrink:0}
+.org-card-bd{padding:11px 13px}
+.org-name{font-size:12px;font-weight:800;color:#1e293b;margin-bottom:6px;line-height:1.3}
+.org-spend{font-size:16px;font-weight:900;color:#1e293b;margin-bottom:2px}
+.org-meta{font-size:10.5px;color:#64748b;line-height:1.7}
+.org-pct-bar{height:3px;background:#e2e8f0;border-radius:2px;margin-top:7px;overflow:hidden}
+.org-pct-fill{height:100%;border-radius:2px}
+.org-empty{text-align:center;padding:80px;color:#94a3b8;font-size:13px}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sb-brand">
+    <a href="/merlin-eerr" style="display:inline-block;margin-bottom:8px;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="MDQ" style="height:64px;display:block;filter:brightness(0) invert(1);opacity:.93">
+    </a>
+    <div class="sb-tagline">Data Quality Platform</div>
+  </div>
+  <div class="sb-sec">Módulos</div>
+  <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
+  <a class="sb-item active" href="/merlin-eerr/salarios">💰 Salarios</a>
+  <div class="sb-divider"></div>
+  <div class="sb-sec">Administración</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">👥 Usuarios y Roles</a>
+  <a class="sb-item" id="sb-emp-abm"   onclick="openEmpDrawer()"   href="#" style="display:none;color:#6ee7b7">👤 Gestión Colaboradores</a>
+  <a class="sb-item" id="sb-areas-abm" onclick="openAreasDrawer()" href="#" style="display:none;color:#fcd34d">🏷️ Gestión de Áreas</a>
+  <a class="sb-item" id="sb-org"       onclick="openOrgDrawer()"   href="#"              style="color:#f9a8d4">📊 Organigrama</a>
+  <div class="sb-spacer"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</nav>
+
+<div id="main">
+  <div class="page-hdr">
+    <div class="page-title">💰 Salarios y Honorarios<span id="hdr-country">🇦🇷 Argentina</span></div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="fbar">
+    <span class="flabel">Filtros</span>
+    <div class="fgroup">
+      <span class="fglabel">Año:</span>
+      <span id="year-btns" style="display:flex;gap:4px"></span>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fgroup">
+      <span class="fglabel">Período:</span>
+      <select id="sel-from" class="fsel" onchange="onRangeChange()">
+        <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+        <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+        <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+        <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+      </select>
+      <span style="color:#9ca3af;font-size:12px">→</span>
+      <select id="sel-to" class="fsel" onchange="onRangeChange()">
+        <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+        <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+        <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+        <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+      </select>
+    </div>
+    <div class="fdiv"></div>
+    <div class="fgroup" style="gap:3px">
+      <button onclick="setRange(1,12)" class="btn-f" id="qb-anual">Anual</button>
+      <button onclick="setRange(1,3)"  class="btn-f" id="qb-q1">Q1</button>
+      <button onclick="setRange(4,6)"  class="btn-f" id="qb-q2">Q2</button>
+      <button onclick="setRange(7,9)"  class="btn-f" id="qb-q3">Q3</button>
+      <button onclick="setRange(10,12)"class="btn-f" id="qb-q4">Q4</button>
+    </div>
+    <div class="fdiv"></div>
+    <button class="btn-reload" id="btn-reload" onclick="reloadData()" style="display:none">↺ Actualizar datos</button>
+    <button class="btn-reload" id="btn-sync-comp" onclick="syncComplementos()"
+            style="display:none;background:#059669;margin-left:6px">⟳ Sincronizar complementos</button>
+  </div>
+
+  <div class="content">
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card" style="--kc:#1d4ed8">
+        <div class="kpi-label">Masa Salarial Total</div>
+        <div class="kpi-val" id="kpi-masa">—<small>ARS</small></div>
+        <div class="kpi-sub" id="kpi-masa-sub">—</div>
+      </div>
+      <div class="kpi-card" style="--kc:#059669">
+        <div class="kpi-label">Headcount</div>
+        <div class="kpi-val" id="kpi-hc">—<small>personas</small></div>
+        <div class="kpi-sub" id="kpi-hc-sub">—</div>
+      </div>
+      <div class="kpi-card" style="--kc:#7c3aed">
+        <div class="kpi-label">Costo Promedio / Colaborador</div>
+        <div class="kpi-val" id="kpi-avg">—<small>ARS</small></div>
+        <div class="kpi-sub" id="kpi-avg-sub">—</div>
+      </div>
+      <div class="kpi-card" style="--kc:#d97706">
+        <div class="kpi-label">Variación vs Mes Anterior</div>
+        <div class="kpi-val" id="kpi-var">—</div>
+        <div class="kpi-sub" id="kpi-var-sub">—</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Distribución por Área <span id="chart-area-lbl"></span></div>
+        <div class="chart-wrap"><canvas id="chart-area"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Evolución Masa Salarial <span>últimos 12 meses · ARS</span></div>
+        <div class="chart-wrap"><canvas id="chart-hist"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ── Tabla Áreas ── -->
+    <div class="table-card">
+      <div class="table-hdr">
+        <div class="table-hdr-title">Resumen por Área</div>
+        <div style="font-size:11px;color:#64748b" id="period-lbl-tbl"></div>
+      </div>
+      <div class="table-overflow">
+        <table class="sal-tbl" id="area-tbl">
+          <colgroup>
+            <col id="ac0" style="width:160px">
+            <col id="ac1" style="width:54px">
+            <col id="ac2" style="width:130px">
+            <col id="ac3" style="width:120px">
+            <col id="ac4" style="width:130px">
+            <col id="ac5" style="width:120px">
+            <col id="ac6" style="width:130px">
+            <col id="ac7" style="width:140px">
+          </colgroup>
+          <thead id="area-thead"><tr>
+            <th class="th-left sortable sort-none" data-col="area_name" onclick="sortArea(this)">
+              Área<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="td-center sortable sort-none" data-col="headcount" onclick="sortArea(this)">
+              HC<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="total_bruto" onclick="sortArea(this)">
+              Bruto<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="total_no_rem" onclick="sortArea(this)">
+              No Rem.<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="total_complemento" onclick="sortArea(this)">
+              Complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="total_sac" onclick="sortArea(this)">
+              SAC / Bono<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="total" onclick="sortArea(this)">
+              Total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="pct" onclick="sortArea(this)" style="min-width:120px">
+              % del Total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+          </tr></thead>
+          <tbody id="area-tbody"></tbody>
+          <tfoot id="area-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Tabla Colaboradores ── -->
+    <div class="table-card">
+      <div class="table-hdr">
+        <div class="table-hdr-title">Detalle por Colaborador</div>
+        <div class="table-hdr-right">
+          <div id="area-pills" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+          <input class="table-search" id="emp-search" type="text" placeholder="Buscar colaborador..." oninput="applyEmpFilters()">
+          <span class="tbl-count" id="emp-count"></span>
+        </div>
+      </div>
+      <div class="table-overflow">
+        <table class="sal-tbl" id="emp-tbl">
+          <colgroup>
+            <col id="ec0" style="width:230px">
+            <col id="ec1" style="width:72px">
+            <col id="ec2" style="width:120px">
+            <col id="ec3" style="width:105px">
+            <col id="ec4" style="width:115px">
+            <col id="ec5" style="width:110px">
+            <col id="ec6" style="width:120px">
+          </colgroup>
+          <thead><tr>
+            <th class="th-left sortable sort-none" data-col="employee_name" onclick="sortEmp(this)">
+              Colaborador<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="td-center sortable sort-none" data-col="area" onclick="sortEmp(this)">
+              Área<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_bruto" onclick="sortEmp(this)">
+              Bruto<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_no_rem" onclick="sortEmp(this)">
+              No Rem.<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_complemento" onclick="sortEmp(this)">
+              Complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_sac" onclick="sortEmp(this)">
+              SAC / Bono<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="_total_real" onclick="sortEmp(this)">
+              Total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+          </tr></thead>
+          <tbody id="emp-tbody"></tbody>
+          <tfoot id="emp-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Employee ABM Drawer ──────────────────────────────────────── -->
+<div class="emp-drawer-bg" id="emp-drawer-bg" onclick="bgCloseDrawer(event)">
+  <div class="emp-drawer">
+    <div class="drawer-hdr">
+      <h2>👥 Gestión de Colaboradores</h2>
+      <button class="drawer-close" onclick="closeEmpDrawer()">✕</button>
+    </div>
+    <div class="drawer-toolbar" style="flex-wrap:wrap;gap:8px">
+      <input type="text" id="emp-abm-search" placeholder="Buscar colaborador..."
+             style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit;outline:none;width:190px;flex-shrink:0"
+             oninput="applyEmpAbmFilter()">
+      <!-- Status filter -->
+      <div style="display:flex;gap:3px;flex-shrink:0;background:#f1f5f9;border-radius:7px;padding:2px">
+        <button class="btn-f active" id="sf-all"      onclick="setAbmStatusFilter('all')"
+                style="padding:3px 11px;font-size:11.5px;border-radius:5px">Todos</button>
+        <button class="btn-f"        id="sf-active"   onclick="setAbmStatusFilter('active')"
+                style="padding:3px 11px;font-size:11.5px;border-radius:5px">● Activos</button>
+        <button class="btn-f"        id="sf-inactive" onclick="setAbmStatusFilter('inactive')"
+                style="padding:3px 11px;font-size:11.5px;border-radius:5px">○ Inactivos</button>
+      </div>
+      <div id="emp-abm-pills" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+      <span class="drawer-count" id="emp-abm-count" style="margin-left:0"></span>
+      <button class="btn-reload" onclick="openNewCollabModal()" style="margin-left:auto;font-size:12px;padding:5px 14px;flex-shrink:0">＋ Nuevo colaborador</button>
+    </div>
+    <div class="drawer-body">
+      <div class="emp-tbl-wrap">
+        <table id="emp-abm-tbl">
+          <colgroup>
+            <col id="abm0" style="width:200px">
+            <col id="abm1" style="width:140px">
+            <col id="abm2" style="width:90px">
+            <col id="abm3" style="width:210px">
+            <col id="abm4" style="width:70px">
+            <col id="abm5" style="width:80px">
+            <col id="abm6" style="width:80px">
+            <col id="abm7" style="width:170px">
+          </colgroup>
+          <thead><tr>
+            <th data-col="employee_name" onclick="sortAbm(this)">
+              Colaborador<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="area" onclick="sortAbm(this)">
+              Área actual<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="is_active" onclick="sortAbm(this)" style="text-align:center">
+              Estado<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="proveedor_complemento" onclick="sortAbm(this)">
+              Proveedor complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="months_count" onclick="sortAbm(this)" style="text-align:right">
+              Períodos<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="first_ym" onclick="sortAbm(this)" style="text-align:right">
+              Desde<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="last_ym" onclick="sortAbm(this)" style="text-align:right">
+              Hasta<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="th-nosort" style="text-align:center">Acciones</th>
+          </tr></thead>
+          <tbody id="emp-abm-tbody"></tbody>
+          <tfoot id="emp-abm-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Edit Employee Modal ──────────────────────────────────────── -->
+<div class="emp-modal-bg" id="emp-edit-modal">
+  <div class="emp-modal">
+    <input type="hidden" id="em-old-name">
+    <input type="hidden" id="em-old-area">
+
+    <!-- Header -->
+    <div class="em-header">
+      <div class="em-header-label">Modificar colaborador</div>
+      <div class="em-header-name" id="em-header-name">—</div>
+      <div class="em-header-area">
+        <span id="em-header-area-badge" class="emp-area-tag" style="font-size:10px;padding:1px 7px"></span>
+        <span id="em-header-area-name"></span>
+      </div>
+    </div>
+
+    <div class="em-body">
+
+      <!-- Area selector -->
+      <div class="em-section">
+        <div class="em-section-label">Nueva área</div>
+        <div class="em-area-grid" id="em-area-grid"></div>
+      </div>
+
+      <!-- Scope -->
+      <div class="em-section">
+        <div class="em-section-label">Aplicar a</div>
+        <div class="em-scope-opts">
+          <label class="em-scope-opt selected" id="em-scope-all" onclick="setScope('all')">
+            <input type="radio" name="em-scope" value="all" checked>
+            <div class="em-scope-opt-body">
+              <div class="em-scope-opt-title">Todos los períodos</div>
+              <div class="em-scope-opt-sub">Actualiza el área en todos los meses registrados</div>
+            </div>
+          </label>
+          <label class="em-scope-opt" id="em-scope-from" onclick="setScope('from')">
+            <input type="radio" name="em-scope" value="from">
+            <div class="em-scope-opt-body">
+              <div class="em-scope-opt-title">A partir de un período</div>
+              <div class="em-scope-opt-sub">Solo actualiza desde el mes que elijas</div>
+              <div class="em-from-selects" id="em-from-row" style="display:none">
+                <select id="em-from-month">
+                  <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                  <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                  <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                  <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+                </select>
+                <select id="em-from-year"></select>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="emp-modal-err" id="em-err"></div>
+    </div>
+
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeEmpModal()">Cancelar</button>
+      <button class="btn-save" id="em-save-btn" onclick="saveEmpEdit()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Areas ABM Drawer ──────────────────────────────────────────── -->
+<div class="emp-drawer-bg" id="areas-drawer-bg" onclick="bgCloseAreasDrawer(event)">
+  <div class="emp-drawer">
+    <div class="drawer-hdr">
+      <h2>🏷️ Gestión de Áreas</h2>
+      <button class="drawer-close" onclick="closeAreasDrawer()">✕</button>
+    </div>
+    <div class="drawer-toolbar">
+      <button class="btn-reload" onclick="openAreaModal(null)" style="font-size:12px;padding:5px 14px">+ Nueva área</button>
+      <span class="drawer-count" id="areas-count"></span>
+    </div>
+    <div class="drawer-body">
+      <div class="emp-tbl-wrap">
+        <table class="areas-tbl" id="areas-tbl">
+          <colgroup>
+            <col style="width:110px">
+            <col style="width:200px">
+            <col style="width:160px">
+            <col style="width:130px">
+            <col style="width:90px">
+            <col style="width:175px">
+          </colgroup>
+          <thead><tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Área padre</th>
+            <th>Color</th>
+            <th style="text-align:right">Colabs.</th>
+            <th style="text-align:center">Acciones</th>
+          </tr></thead>
+          <tbody id="areas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Organigrama Drawer ─────────────────────────────────────────── -->
+<div class="emp-drawer-bg" id="org-drawer-bg" onclick="bgCloseOrgDrawer(event)">
+  <div class="emp-drawer" id="org-drawer">
+    <div class="drawer-hdr">
+      <h2>📊 Organigrama de Áreas</h2>
+      <button class="drawer-close" onclick="closeOrgDrawer()">✕</button>
+    </div>
+    <div class="drawer-toolbar">
+      <span id="org-period-info" style="font-size:11.5px;color:#64748b;font-weight:600">—</span>
+      <button class="btn-reload" onclick="_resetOrgLayout()" style="margin-left:auto;font-size:11px;padding:4px 12px">↺ Reset layout</button>
+    </div>
+    <div class="drawer-body org-chart-wrap" id="org-chart-scroll">
+      <div id="org-chart"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Area Edit Modal ───────────────────────────────────────────── -->
+<div class="emp-modal-bg" id="area-edit-modal">
+  <div class="emp-modal">
+    <input type="hidden" id="ar-old-code">
+    <div class="em-header" id="ar-header">
+      <div class="em-header-label" id="ar-header-label">Nueva área</div>
+      <div class="em-header-name" id="ar-header-name">—</div>
+      <div class="em-header-area" style="margin-top:8px">
+        <span id="ar-preview-badge" class="emp-area-tag" style="font-size:12px;padding:2px 10px">—</span>
+      </div>
+    </div>
+    <div class="em-body">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Código</div>
+          <input type="text" id="ar-code" maxlength="8" placeholder="Ej: MKT"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:14px;font-weight:800;font-family:inherit;outline:none;text-transform:uppercase;letter-spacing:1px"
+                 oninput="this.value=this.value.toUpperCase();updateAreaPreview()">
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Nombre</div>
+          <input type="text" id="ar-name" placeholder="Ej: Marketing"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none"
+                 oninput="updateAreaPreview()">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Área padre <span style="font-weight:400;color:#94a3b8;text-transform:none">(opcional — para crear sub-áreas)</span></div>
+        <select id="ar-parent" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="" class="parent-select-opt opt-none">— Sin área padre (nivel raíz) —</option>
+        </select>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Tipo de área</div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="ar-type-btn selected" id="ar-type-op"  onclick="setArType(0)">⚙️ Operativa</button>
+          <button class="ar-type-btn ar-type-dir" id="ar-type-dir" onclick="setArType(1)">👔 Dirección</button>
+        </div>
+      </div>
+      <div class="em-section">
+        <div class="em-section-label">Color</div>
+        <div class="color-swatches" id="ar-swatches"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <input type="color" id="ar-color-picker" value="#64748b" oninput="onColorPicker(this.value)"
+                 style="width:36px;height:36px;border:none;background:none;cursor:pointer;padding:0">
+          <span style="font-size:11px;color:#64748b">O elegí un color personalizado</span>
+        </div>
+      </div>
+      <div class="emp-modal-err" id="ar-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeAreaModal()">Cancelar</button>
+      <button class="btn-save" id="ar-save-btn" onclick="saveArea()">Guardar área</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Nuevo Colaborador Modal ───────────────────────────────────── -->
+<div class="emp-modal-bg" id="new-collab-modal">
+  <div class="emp-modal">
+    <div class="em-header" style="background:linear-gradient(135deg,#065f46,#059669)">
+      <div class="em-header-label">Alta de colaborador</div>
+      <div class="em-header-name">Nuevo colaborador</div>
+    </div>
+    <div class="em-body">
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Nombre completo</div>
+        <input type="text" id="nc-name" placeholder="Ej: GARCÍA, JUAN PABLO"
+               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;text-transform:uppercase"
+               oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Área</div>
+        <select id="nc-area" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b"></select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Mes de inicio</div>
+          <select id="nc-month" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc">
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Año</div>
+          <input type="number" id="nc-year" min="2020" max="2035"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Proveedor complemento <span style="font-weight:400;color:#94a3b8">(opcional)</span></div>
+        <input type="text" id="nc-proveedor" placeholder="Ej: APONTE CARRE, CLAIRETH VERÓNICA"
+               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;text-transform:uppercase"
+               oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="emp-modal-err" id="nc-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeNewCollabModal()">Cancelar</button>
+      <button class="btn-save" id="nc-save-btn" onclick="saveNewCollab()" style="background:#059669">Dar de alta</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const MONTHS = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTHS_SHORT = ['','Ene','Feb','Mar','Abr','May','Jun',
+                       'Jul','Ago','Sep','Oct','Nov','Dic'];
+const AREA_COLORS = { ADM:'#1d4ed8', COM:'#059669', DES:'#7c3aed', SOP:'#d97706' };
+let _allAreas = []; // loaded from /api/areas
+
+let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null };
+let _allEmployees = [];
+let _areaSort     = { col:null, dir:'asc' };
+let _empSort      = { col:'_total_real', dir:'desc' };
+let _empAreaFilter = new Set(['ADM','COM','DES','SOP']);
+
+// ── Areas (dynamic) ───────────────────────────────────────────────────────────
+async function loadAreas() {
+  const r = await fetch('/api/areas');
+  const d = await r.json();
+  _allAreas = d.areas || [];
+  _orgPositions = {};   // reset org chart layout on any area change
+  _allAreas.forEach(a => {
+    AREA_COLORS[a.code]      = a.color;
+    AREA_NAMES_LOCAL[a.code] = a.name;
+  });
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch('/api/users/me');
+    if (r.status === 401) { location.href = '/login?next=/merlin-eerr/salarios'; return; }
+    if (!r.ok) { showToast('Error al cargar sesión (' + r.status + ')'); return; }
+    const me = await r.json();
+    await loadAreas();
+    renderSidebar(me);
+    buildAreaPills();
+    initColResize(document.getElementById('area-tbl'), 'ac');
+    initColResize(document.getElementById('emp-tbl'),  'ec');
+    await loadPeriods();
+  } catch(e) {
+    console.error('Init error:', e);
+    location.href = '/login?next=/merlin-eerr/salarios';
+  }
+}
+
+function renderSidebar(me) {
+  const el = document.getElementById('sb-user');
+  const initials = (me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  el.innerHTML = `<div class="sb-avatar">${me.picture?`<img src="${me.picture}" alt="">`:initials}</div>
+    <div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div>
+    <button class="sb-logout" onclick="logout()">Salir</button>`;
+  if (me.role==='superadmin'||me.role==='admin') {
+    document.getElementById('sb-admin-link').style.display='';
+    document.getElementById('btn-reload').style.display='';
+    document.getElementById('btn-sync-comp').style.display='';
+    document.getElementById('sb-emp-abm').style.display='';
+    document.getElementById('sb-areas-abm').style.display='';
+  }
+}
+async function logout(){ await fetch('/logout',{method:'POST'}); location.href='/login'; }
+
+// ── Area filter pills ─────────────────────────────────────────────────────────
+function buildAreaPills() {
+  _empAreaFilter = new Set(_allAreas.map(a => a.code));
+  document.getElementById('area-pills').innerHTML = _allAreas.map(a => `
+    <span class="area-filter-pill active" data-area="${a.code}"
+          style="background:${a.color}"
+          onclick="toggleAreaPill('${a.code}')">${a.name}</span>`).join('');
+}
+
+function toggleAreaPill(a) {
+  if (_empAreaFilter.has(a)) {
+    if (_empAreaFilter.size === 1) return; // keep at least one
+    _empAreaFilter.delete(a);
+  } else {
+    _empAreaFilter.add(a);
+  }
+  document.querySelectorAll('.area-filter-pill').forEach(p => {
+    const active = _empAreaFilter.has(p.dataset.area);
+    p.classList.toggle('active', active);
+    p.style.background = active ? AREA_COLORS[p.dataset.area] : '';
+  });
+  applyEmpFilters();
+}
+
+// ── Column resize ─────────────────────────────────────────────────────────────
+function initColResize(tbl, colPrefix) {
+  tbl.querySelectorAll('thead th').forEach((th, i) => {
+    const handle = th.querySelector('.col-resize-handle');
+    if (!handle) return;
+    handle.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      handle.classList.add('dragging');
+      const col = document.getElementById(colPrefix + i);
+      const startX = e.pageX;
+      const startW = col ? parseInt(col.style.width) || th.offsetWidth : th.offsetWidth;
+      const onMove = e => {
+        const w = Math.max(48, startW + e.pageX - startX);
+        if (col) col.style.width = w + 'px';
+        else th.style.width = w + 'px';
+      };
+      const onUp = () => {
+        handle.classList.remove('dragging');
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+  });
+}
+
+// ── Period helpers ────────────────────────────────────────────────────────────
+function formatPeriod(year, from, to) {
+  if (from === to) return `${MONTHS[from]} ${year}`;
+  if (from === 1 && to === 12) return `Año ${year}`;
+  return `${MONTHS_SHORT[from]} – ${MONTHS_SHORT[to]} ${year}`;
+}
+
+function _syncSelects() {
+  document.getElementById('sel-from').value = S.monthFrom;
+  document.getElementById('sel-to').value   = S.monthTo;
+}
+
+function _updateQuickBtns() {
+  const map = { 'qb-anual':[1,12], 'qb-q1':[1,3], 'qb-q2':[4,6], 'qb-q3':[7,9], 'qb-q4':[10,12] };
+  Object.entries(map).forEach(([id,[f,t]]) => {
+    document.getElementById(id)?.classList.toggle('active', S.monthFrom===f && S.monthTo===t);
+  });
+}
+
+// ── Year & range setters ──────────────────────────────────────────────────────
+function setYear(y) {
+  S.year = y;
+  document.querySelectorAll('#year-btns .btn-f').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.year) === y);
+  });
+  loadMonthly();
+}
+
+function setRange(from, to) {
+  S.monthFrom = from; S.monthTo = to;
+  _syncSelects();
+  _updateQuickBtns();
+  loadMonthly();
+}
+
+function onRangeChange() {
+  let from = parseInt(document.getElementById('sel-from').value);
+  let to   = parseInt(document.getElementById('sel-to').value);
+  if (from > to) to = from; // clamp
+  S.monthFrom = from; S.monthTo = to;
+  _syncSelects();
+  _updateQuickBtns();
+  loadMonthly();
+}
+
+// ── Periods ───────────────────────────────────────────────────────────────────
+async function loadPeriods() {
+  const r = await fetch('/api/salaries/periods');
+  const d = await r.json();
+  const periods = d.periods || [];
+  if (!periods.length) {
+    document.getElementById('area-tbody').innerHTML = '<tr><td colspan="7" class="no-data">Sin datos cargados</td></tr>';
+    return;
+  }
+  // Build year buttons
+  const years = [...new Set(periods.map(p => p.year))].sort((a,b) => b-a);
+  const latest = periods[0]; // most recent period
+  S.year = latest.year;
+  S.monthFrom = S.monthTo = latest.month;
+  document.getElementById('year-btns').innerHTML = years.map(y =>
+    `<button class="btn-f${y===S.year?' active':''}" data-year="${y}" onclick="setYear(${y})">${y}</button>`
+  ).join('');
+  _syncSelects();
+  _updateQuickBtns();
+  await Promise.all([loadHistory(), loadMonthly()]);
+}
+
+// ── Data load ─────────────────────────────────────────────────────────────────
+async function loadMonthly() {
+  const {year:y, monthFrom:mf, monthTo:mt} = S;
+  const r = await fetch(`/api/salaries/monthly?year=${y}&month_from=${mf}&month_to=${mt}`);
+  const d = await r.json();
+  S.data = d;
+  const lbl = formatPeriod(y, mf, mt);
+  renderKPIs(d);
+  renderAreaChart(d);
+  renderAreaTable(d);
+  _allEmployees = (d.employees || []).map(e => ({
+    ...e,
+    _total_real: (e.amount_total||0) + (e.amount_complemento||0)
+  }));
+  applyEmpFilters();
+  document.getElementById('period-lbl-tbl').textContent = lbl;
+  document.getElementById('chart-area-lbl').textContent = lbl;
+}
+
+async function loadHistory() {
+  const r = await fetch('/api/salaries/history');
+  const d = await r.json();
+  S.history = d;
+  renderHistChart(d);
+}
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+function ars(n){ return Math.round(n||0).toLocaleString('es-AR'); }
+
+function renderKPIs(d) {
+  const t = d.totals||{};
+  const total = t.total||0, hc = t.headcount||0, avg = hc ? total/hc : 0;
+  document.getElementById('kpi-masa').innerHTML = `${ars(total)}<small>ARS</small>`;
+  document.getElementById('kpi-hc').innerHTML   = `${hc}<small>personas</small>`;
+  document.getElementById('kpi-avg').innerHTML  = `${ars(avg)}<small>ARS</small>`;
+  document.getElementById('kpi-masa-sub').innerHTML = `<span style="color:#64748b">Bruto: ${ars(t.bruto||0)}</span>`;
+  document.getElementById('kpi-hc-sub').innerHTML   = `<span style="color:#64748b">${(d.by_area||[]).length} áreas</span>`;
+  document.getElementById('kpi-avg-sub').innerHTML  = `<span style="color:#64748b">Bruto prom: ${ars(hc?(t.bruto||0)/hc:0)}</span>`;
+  calcVariation(d.year, d.month_from, d.month_to, total, hc);
+}
+
+function calcVariation(year, mFrom, mTo, curTotal, curHC) {
+  if (!S.history) return;
+  const allMonths = S.history.months || [];
+
+  // Determine previous comparison period
+  let prevYear = year, prevFrom = mFrom, prevTo = mTo;
+  if (mFrom === 1 && mTo === 12) {
+    prevYear = year - 1;                             // annual → previous year
+  } else if (mFrom === mTo) {
+    if (mFrom === 1) { prevYear = year - 1; prevFrom = prevTo = 12; }
+    else             { prevFrom = prevTo = mFrom - 1; }  // previous month
+  } else {
+    prevYear = year - 1;                             // quarter/range → same range prev year
+  }
+
+  const prevSlice = allMonths.filter(m => m.year === prevYear && m.month >= prevFrom && m.month <= prevTo);
+  if (!prevSlice.length) {
+    document.getElementById('kpi-var').innerHTML = '—';
+    document.getElementById('kpi-var-sub').textContent = 'Sin período anterior';
+    return;
+  }
+  const prevTotal = prevSlice.reduce((s,m) => s + Object.values(m.areas||{}).reduce((a,x)=>a+(x.total||0),0), 0);
+  if (!prevTotal) return;
+
+  const pct = ((curTotal - prevTotal) / prevTotal) * 100;
+  const cls = pct > 0 ? 'kpi-up' : pct < 0 ? 'kpi-dn' : 'kpi-neu';
+  document.getElementById('kpi-var').innerHTML =
+    `<span class="${cls}">${pct > 0 ? '+' : ''}${pct.toFixed(1)}%</span>`;
+
+  const prevLbl = formatPeriod(prevYear, prevFrom, prevTo);
+  if (mFrom === mTo) {
+    const prevHC = prevSlice.reduce((s,m) => s + Object.values(m.areas||{}).reduce((a,x)=>a+(x.headcount||0),0), 0);
+    const diffHC = curHC - prevHC;
+    document.getElementById('kpi-var-sub').innerHTML =
+      `vs ${prevLbl} · HC: <span class="${diffHC>0?'kpi-up':diffHC<0?'kpi-dn':'kpi-neu'}">${diffHC>0?'+':''}${diffHC}</span>`;
+  } else {
+    document.getElementById('kpi-var-sub').textContent = `vs ${prevLbl}`;
+  }
+}
+
+// ── Charts ────────────────────────────────────────────────────────────────────
+function renderAreaChart(d) {
+  const areas = d.by_area||[];
+  const ctx = document.getElementById('chart-area').getContext('2d');
+  if (S.chartArea) S.chartArea.destroy();
+  S.chartArea = new Chart(ctx, {
+    type:'bar',
+    data:{ labels: areas.map(a=>a.area_name),
+      datasets:[
+        {label:'Bruto',    data:areas.map(a=>a.total_bruto),  backgroundColor:areas.map(a=>AREA_COLORS[a.area]||'#1d4ed8'), borderRadius:4},
+        {label:'No Rem.',  data:areas.map(a=>a.total_no_rem), backgroundColor:areas.map(a=>(AREA_COLORS[a.area]||'#1d4ed8')+'55'), borderRadius:4},
+        {label:'SAC/Bono', data:areas.map(a=>a.total_sac),    backgroundColor:areas.map(a=>(AREA_COLORS[a.area]||'#1d4ed8')+'88'), borderRadius:4},
+      ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12,padding:10}}},
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{font:{family:'Montserrat',size:11},callback:v=>v>=1e6?`${(v/1e6).toFixed(1)}M`:v>=1e3?`${(v/1e3).toFixed(0)}K`:v}},
+        y:{stacked:true,grid:{color:'#f1f5f9'},ticks:{font:{family:'Montserrat',size:11}}},
+      }}
+  });
+}
+
+function renderHistChart(d) {
+  const months = (d.months||[]).slice(-12);
+  const ctx = document.getElementById('chart-hist').getContext('2d');
+  if (S.chartHist) S.chartHist.destroy();
+  S.chartHist = new Chart(ctx, {
+    type:'bar',
+    data:{ labels: months.map(m=>`${MONTHS_SHORT[m.month]} ${String(m.year).slice(-2)}`),
+      datasets: Object.keys(AREA_COLORS).map(a=>({
+        label:(d.area_names||{})[a]||a,
+        data: months.map(m=>(m.areas[a]||{}).total||0),
+        backgroundColor:(AREA_COLORS[a]||'#64748b')+'cc',
+        borderColor:AREA_COLORS[a]||'#64748b', borderWidth:1, borderRadius:3,
+      }))},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12,padding:10}}},
+      scales:{
+        x:{stacked:true,grid:{display:false},ticks:{font:{family:'Montserrat',size:11}}},
+        y:{stacked:true,grid:{color:'#f1f5f9'},ticks:{font:{family:'Montserrat',size:11},callback:v=>v>=1e6?`${(v/1e6).toFixed(0)}M`:v>=1e3?`${(v/1e3).toFixed(0)}K`:v}},
+      }}
+  });
+}
+
+// ── Area Table (sortable + resizable + tfoot) ─────────────────────────────────
+function sortArea(th) {
+  const col = th.dataset.col;
+  if (_areaSort.col === col) {
+    _areaSort.dir = _areaSort.dir==='asc' ? 'desc' : 'asc';
+  } else {
+    _areaSort.col = col;
+    _areaSort.dir = col==='area_name' ? 'asc' : 'desc';
+  }
+  document.querySelectorAll('#area-tbl thead th').forEach(t => {
+    t.classList.remove('sort-asc','sort-desc','sort-none');
+    const si = t.querySelector('.sort-icon');
+    if (t.dataset.col === col) {
+      t.classList.add(_areaSort.dir==='asc'?'sort-asc':'sort-desc');
+      if (si) si.textContent = _areaSort.dir==='asc' ? '↑' : '↓';
+    } else {
+      t.classList.add('sort-none');
+      if (si) si.textContent = '⇅';
+    }
+  });
+  renderAreaTable(S.data);
+}
+
+function renderAreaTable(d) {
+  if (!d) return;
+  let areas = [...(d.by_area||[])];
+  const total = (d.totals||{}).total || 1;
+
+  // Sort
+  if (_areaSort.col) {
+    areas.sort((a,b) => {
+      const av = a[_areaSort.col]??0, bv = b[_areaSort.col]??0;
+      if (typeof av === 'string') return _areaSort.dir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      return _areaSort.dir==='asc' ? av-bv : bv-av;
+    });
+  }
+
+  document.getElementById('area-tbody').innerHTML = areas.map(a => {
+    const pct = (a.total/total*100).toFixed(1);
+    const col = AREA_COLORS[a.area]||'#64748b';
+    return `<tr>
+      <td class="td-left"><span class="area-dot" style="background:${col}"></span><strong>${a.area_name}</strong></td>
+      <td class="td-center"><strong>${a.headcount}</strong></td>
+      <td>${ars(a.total_bruto)}</td>
+      <td>${ars(a.total_no_rem)}</td>
+      <td>${a.total_complemento>0 ? ars(a.total_complemento) : '<span style="color:#cbd5e1">—</span>'}</td>
+      <td>${a.total_sac>0 ? ars(a.total_sac) : '<span style="color:#cbd5e1">—</span>'}</td>
+      <td><strong>${ars(a.total)}</strong></td>
+      <td><div class="pct-bar-wrap">
+        <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${pct}%;--bc:${col}"></div></div>
+        <div class="pct-txt">${pct}%</div>
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  // tfoot — always shows grand total
+  const t = d.totals||{};
+  document.getElementById('area-tfoot').innerHTML = `<tr>
+    <td class="td-left">TOTAL EMPRESA</td>
+    <td class="td-center">${t.headcount||0}</td>
+    <td>${ars(t.bruto||0)}</td>
+    <td>${ars(t.no_rem||0)}</td>
+    <td>${(t.complemento||0)>0 ? ars(t.complemento) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${(t.sac||0)>0 ? ars(t.sac) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${ars(t.total||0)}</td>
+    <td></td>
+  </tr>`;
+}
+
+// ── Employee Table (sortable + filterable + resizable + tfoot) ────────────────
+function sortEmp(th) {
+  const col = th.dataset.col;
+  if (_empSort.col === col) {
+    _empSort.dir = _empSort.dir==='asc' ? 'desc' : 'asc';
+  } else {
+    _empSort.col = col;
+    _empSort.dir = (col==='employee_name'||col==='area') ? 'asc' : 'desc';
+  }
+  document.querySelectorAll('#emp-tbl thead th').forEach(t => {
+    t.classList.remove('sort-asc','sort-desc','sort-none');
+    const si = t.querySelector('.sort-icon');
+    if (t.dataset.col === col) {
+      t.classList.add(_empSort.dir==='asc'?'sort-asc':'sort-desc');
+      if (si) si.textContent = _empSort.dir==='asc' ? '↑' : '↓';
+    } else {
+      t.classList.add('sort-none');
+      if (si) si.textContent = '⇅';
+    }
+  });
+  applyEmpFilters();
+}
+
+function applyEmpFilters() {
+  const q = (document.getElementById('emp-search').value||'').toLowerCase().trim();
+  let rows = _allEmployees.filter(e => {
+    if (!_empAreaFilter.has(e.area)) return false;
+    if (q && !e.employee_name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  // Sort
+  if (_empSort.col) {
+    rows.sort((a,b) => {
+      const av = a[_empSort.col]??'', bv = b[_empSort.col]??'';
+      if (typeof av === 'string') return _empSort.dir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      return _empSort.dir==='asc' ? av-bv : bv-av;
+    });
+  }
+
+  renderEmpRows(rows);
+  renderEmpSummary(rows);
+  document.getElementById('emp-count').textContent = `${rows.length} colaborador${rows.length!==1?'es':''}`;
+}
+
+function renderEmpRows(rows) {
+  const tbody = document.getElementById('emp-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="no-data">Sin resultados</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(e => {
+    const col  = AREA_COLORS[e.area]||'#64748b';
+    const esc  = v => String(v).replace(/'/g, "\\'");
+    const comp = e.amount_complemento || 0;
+    return `<tr>
+      <td class="td-left">${e.employee_name}</td>
+      <td class="td-center"><span class="emp-area-tag" style="background:${col}">${e.area}</span></td>
+      <td>${ars(e.amount_bruto)}</td>
+      <td>${ars(e.amount_no_rem)}</td>
+      <td class="comp-cell" title="Clic para editar complemento"
+          data-emp="${esc(e.employee_name)}" data-area="${e.area}" data-val="${comp}"
+          onclick="editComplementoCell(this)">
+        ${comp>0 ? ars(comp) : '<span class="comp-dash">— editar</span>'}
+      </td>
+      <td>${e.amount_sac>0 ? ars(e.amount_sac) : '<span style="color:#cbd5e1">—</span>'}</td>
+      <td><strong>${ars((e.amount_total||0)+(e.amount_complemento||0))}</strong></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderEmpSummary(rows) {
+  if (!rows.length) { document.getElementById('emp-tfoot').innerHTML=''; return; }
+  const sumB  = rows.reduce((s,e)=>s+(e.amount_bruto||0),0);
+  const sumNR = rows.reduce((s,e)=>s+(e.amount_no_rem||0),0);
+  const sumC  = rows.reduce((s,e)=>s+(e.amount_complemento||0),0);
+  const sumS  = rows.reduce((s,e)=>s+(e.amount_sac||0),0);
+  const sumT  = rows.reduce((s,e)=>s+(e.amount_total||0)+(e.amount_complemento||0),0);
+  document.getElementById('emp-tfoot').innerHTML = `<tr>
+    <td class="td-left">SUBTOTAL (${rows.length} emp.)</td>
+    <td></td>
+    <td>${ars(sumB)}</td>
+    <td>${ars(sumNR)}</td>
+    <td>${sumC>0 ? ars(sumC) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${sumS>0 ? ars(sumS) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${ars(sumT)}</td>
+  </tr>`;
+}
+
+// ── Sync complementos from transactions ───────────────────────────────────────
+async function syncComplementos() {
+  const btn = document.getElementById('btn-sync-comp');
+  btn.disabled = true; btn.textContent = '⟳ Sincronizando…';
+  try {
+    const r = await fetch('/api/salaries/synccomplementos', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ country_code: 'AR' }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      showToast(`✓ ${d.updated} registros actualizados con complemento`);
+      await loadMonthly();  // refresh the view
+    } else {
+      showToast('⚠ ' + (d.error || 'Error al sincronizar'));
+    }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled = false; btn.textContent = '⟳ Sincronizar complementos'; }
+}
+
+// ── Reload ────────────────────────────────────────────────────────────────────
+async function reloadData() {
+  const btn = document.getElementById('btn-reload');
+  btn.disabled=true; btn.textContent='↻ Cargando…';
+  try {
+    const r = await fetch('/api/salaries/load',{method:'POST'});
+    const d = await r.json();
+    d.ok ? showToast(`✓ ${d.records} registros cargados`) : showToast('⚠ '+( d.error||'error'));
+    if (d.ok) await loadPeriods();
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled=false; btn.textContent='↺ Actualizar'; }
+}
+
+// ── Employee ABM ──────────────────────────────────────────────────────────────
+const AREA_NAMES_LOCAL = { ADM:'Administración', COM:'Comercial', DES:'Desarrollo', SOP:'Soporte' };
+let _abmRows = [];
+let _abmAreaFilter = new Set();
+let _abmSort = { col: 'area', dir: 'asc' };
+let _abmResizeDone = false;
+
+function openEmpDrawer() {
+  document.getElementById('emp-drawer-bg').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  if (!_abmResizeDone) {
+    initColResize(document.getElementById('emp-abm-tbl'), 'abm');
+    _abmResizeDone = true;
+  }
+  loadEmployees();
+}
+
+function sortAbm(th) {
+  const col = th.dataset.col;
+  if (_abmSort.col === col) {
+    _abmSort.dir = _abmSort.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    _abmSort.col = col;
+    _abmSort.dir = (col === 'employee_name' || col === 'area' || col === 'is_active') ? 'asc' : 'desc';
+  }
+  document.querySelectorAll('#emp-abm-tbl thead th').forEach(t => {
+    t.classList.remove('sort-asc', 'sort-desc', 'sort-none');
+    const si = t.querySelector('.sort-icon');
+    if (t.dataset.col === col) {
+      t.classList.add(_abmSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      if (si) si.textContent = _abmSort.dir === 'asc' ? '↑' : '↓';
+    } else {
+      t.classList.add('sort-none');
+      if (si) si.textContent = '⇅';
+    }
+  });
+  applyEmpAbmFilter();
+}
+function closeEmpDrawer() {
+  document.getElementById('emp-drawer-bg').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function bgCloseDrawer(e) {
+  if (e.target === document.getElementById('emp-drawer-bg')) closeEmpDrawer();
+}
+
+function _buildAbmPills() {
+  // Init filter with all known areas
+  _abmAreaFilter = new Set(_allAreas.map(a => a.code));
+  const pillsEl = document.getElementById('emp-abm-pills');
+  pillsEl.innerHTML =
+    `<span class="area-filter-pill active" id="abm-pill-todos" data-area="__todos__"
+           style="background:#1d4ed8" onclick="toggleAbmPill('__todos__')">Todos</span>` +
+    _allAreas.map(a =>
+      `<span class="area-filter-pill active" data-area="${a.code}"
+             style="background:${a.color}" onclick="toggleAbmPill('${a.code}')">${a.name}</span>`
+    ).join('');
+}
+
+function _syncTodosPill() {
+  const allCodes = _allAreas.map(a => a.code);
+  const allOn    = allCodes.every(c => _abmAreaFilter.has(c));
+  const todos    = document.getElementById('abm-pill-todos');
+  if (todos) {
+    todos.classList.toggle('active', allOn);
+    todos.style.background = allOn ? '#1d4ed8' : '';
+  }
+}
+
+function toggleAbmPill(a) {
+  if (a === '__todos__') {
+    // Select all
+    _allAreas.forEach(x => _abmAreaFilter.add(x.code));
+    document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
+      p.classList.add('active');
+      if (p.dataset.area !== '__todos__') p.style.background = AREA_COLORS[p.dataset.area] || '';
+      else p.style.background = '#1d4ed8';
+    });
+  } else {
+    if (_abmAreaFilter.has(a)) {
+      if (_abmAreaFilter.size === 1) return;  // keep at least one
+      _abmAreaFilter.delete(a);
+    } else {
+      _abmAreaFilter.add(a);
+    }
+    document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
+      if (p.dataset.area === '__todos__') return;
+      const on = _abmAreaFilter.has(p.dataset.area);
+      p.classList.toggle('active', on);
+      p.style.background = on ? AREA_COLORS[p.dataset.area] || '' : '';
+    });
+    _syncTodosPill();
+  }
+  applyEmpAbmFilter();
+}
+
+async function loadEmployees() {
+  const r = await fetch('/api/employees/list');
+  const d = await r.json();
+  _abmRows = d.employees || [];
+  _buildAbmPills();
+  // Apply initial sort indicator
+  document.querySelectorAll('#emp-abm-tbl thead th').forEach(t => {
+    t.classList.remove('sort-asc', 'sort-desc', 'sort-none');
+    const si = t.querySelector('.sort-icon');
+    if (t.dataset.col === _abmSort.col) {
+      t.classList.add(_abmSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      if (si) si.textContent = _abmSort.dir === 'asc' ? '↑' : '↓';
+    } else if (si) {
+      t.classList.add('sort-none');
+      si.textContent = '⇅';
+    }
+  });
+  applyEmpAbmFilter();
+}
+
+function _fmtYM(ym) {
+  if (!ym) return '—';
+  const yr = Math.floor(ym / 100), mo = ym % 100;
+  return `${MONTHS_SHORT[mo]} ${yr}`;
+}
+
+let _abmStatusFilter = 'all';
+
+function setAbmStatusFilter(v) {
+  _abmStatusFilter = v;
+  ['all', 'active', 'inactive'].forEach(k => {
+    document.getElementById('sf-' + k)?.classList.toggle('active', k === v);
+  });
+  applyEmpAbmFilter();
+}
+
+function applyEmpAbmFilter() {
+  const q = (document.getElementById('emp-abm-search').value || '').toLowerCase().trim();
+  let rows = _abmRows.filter(e => {
+    if (!_abmAreaFilter.has(e.area)) return false;
+    if (q && !e.employee_name.toLowerCase().includes(q)) return false;
+    if (_abmStatusFilter === 'active'   && e.is_active === 0) return false;
+    if (_abmStatusFilter === 'inactive' && e.is_active !== 0) return false;
+    return true;
+  });
+
+  // Sort
+  if (_abmSort.col) {
+    rows = [...rows].sort((a, b) => {
+      const av = a[_abmSort.col] ?? '', bv = b[_abmSort.col] ?? '';
+      if (typeof av === 'string') return _abmSort.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      return _abmSort.dir === 'asc' ? av - bv : bv - av;
+    });
+  }
+
+  const nInactive = rows.filter(e => e.is_active === 0).length;
+  const suffix = nInactive > 0 ? ` · ${nInactive} inactivo${nInactive !== 1 ? 's' : ''}` : '';
+  document.getElementById('emp-abm-count').textContent = `${rows.length} registro${rows.length !== 1 ? 's' : ''}${suffix}`;
+  const tbody = document.getElementById('emp-abm-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="no-data">Sin resultados</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(e => {
+    const col    = AREA_COLORS[e.area] || '#64748b';
+    const esc    = v => String(v).replace(/'/g, "\\'");
+    const active = e.is_active !== 0;
+    const prov   = e.proveedor_complemento || '';
+    return `<tr class="${active ? '' : 'emp-inactive-row'}">
+      <td title="${e.employee_name}">${e.employee_name}</td>
+      <td><span class="emp-area-tag" style="background:${col}">${e.area}</span>
+          <span style="font-size:11px;color:#64748b;margin-left:5px">${AREA_NAMES_LOCAL[e.area] || ''}</span></td>
+      <td style="text-align:center">
+        <button class="emp-status-badge ${active ? 'emp-status-active' : 'emp-status-inactive'}"
+                onclick="toggleEmpStatus('${esc(e.employee_name)}', ${active})"
+                title="Clic para ${active ? 'desactivar' : 'activar'}">
+          ${active ? '● Activo' : '○ Inactivo'}
+        </button>
+      </td>
+      <td class="prov-cell" title="${prov ? 'Clic para editar' : 'Clic para agregar proveedor'}"
+          onclick="editProveedorCell(this,'${esc(e.employee_name)}')">
+        ${prov
+          ? `<span class="prov-name">${prov}</span>`
+          : `<span class="prov-empty">＋ agregar</span>`}
+      </td>
+      <td style="text-align:right">${e.months_count}</td>
+      <td style="text-align:right"><span class="period-tag">${_fmtYM(e.first_ym)}</span></td>
+      <td style="text-align:right"><span class="period-tag">${_fmtYM(e.last_ym)}</span></td>
+      <td class="td-actions">
+        <button class="btn-sm btn-edit-sm" onclick="openEmpModal('${esc(e.employee_name)}','${e.area}')">✏️ Editar</button>
+        <button class="btn-sm btn-del-sm" onclick="deleteEmp('${esc(e.employee_name)}','${e.area}')" style="margin-left:4px">🗑 Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+  renderAbmSummary(rows);
+}
+
+function renderAbmSummary(rows) {
+  const tfoot = document.getElementById('emp-abm-tfoot');
+  if (!rows.length) { tfoot.innerHTML = ''; return; }
+  const n       = rows.length;
+  const totPer  = rows.reduce((s, e) => s + (e.months_count || 0), 0);
+  const minFrom = rows.reduce((m, e) => Math.min(m, e.first_ym || 999999), 999999);
+  const maxTo   = rows.reduce((m, e) => Math.max(m, e.last_ym  || 0),      0);
+  tfoot.innerHTML = `<tr>
+    <td class="td-left">TOTAL (${n} colaborador${n !== 1 ? 'es' : ''})</td>
+    <td></td><td></td><td></td>
+    <td style="text-align:right">${totPer}</td>
+    <td style="text-align:right"><span class="period-tag">${_fmtYM(minFrom === 999999 ? 0 : minFrom)}</span></td>
+    <td style="text-align:right"><span class="period-tag">${_fmtYM(maxTo)}</span></td>
+    <td></td>
+  </tr>`;
+}
+
+function selectArea(a) {
+  document.querySelectorAll('.em-area-btn').forEach(b => {
+    const active = b.dataset.area === a;
+    b.classList.toggle('selected', active);
+    b.style.background  = active ? AREA_COLORS[b.dataset.area] : '';
+    b.style.color       = active ? '#fff' : '';
+    b.style.borderColor = active ? AREA_COLORS[b.dataset.area] : 'transparent';
+  });
+}
+
+function setScope(v) {
+  document.querySelector(`input[name="em-scope"][value="${v}"]`).checked = true;
+  document.getElementById('em-scope-all').classList.toggle('selected', v === 'all');
+  document.getElementById('em-scope-from').classList.toggle('selected', v === 'from');
+  document.getElementById('em-from-row').style.display = v === 'from' ? 'flex' : 'none';
+}
+
+function openEmpModal(name, area) {
+  document.getElementById('em-old-name').value = name;
+  document.getElementById('em-old-area').value = area;
+  // Header
+  document.getElementById('em-header-name').textContent = name;
+  const badge = document.getElementById('em-header-area-badge');
+  badge.textContent = area;
+  badge.style.background = AREA_COLORS[area] || '#64748b';
+  document.getElementById('em-header-area-name').textContent = AREA_NAMES_LOCAL[area] || area;
+  // Build area buttons from dynamic list
+  document.getElementById('em-area-grid').innerHTML = _allAreas.map(a =>
+    `<button type="button" class="em-area-btn" data-area="${a.code}" onclick="selectArea('${a.code}')">
+       <span class="area-code">${a.code}</span>${a.name}
+     </button>`).join('');
+  selectArea(area);
+  // Scope — reset to "all"
+  setScope('all');
+  // Year select
+  const years = [...new Set(_abmRows.flatMap(r => [
+    Math.floor(r.first_ym / 100), Math.floor(r.last_ym / 100)
+  ]))].sort((a, b) => a - b);
+  const yr = document.getElementById('em-from-year');
+  yr.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  yr.value = years[years.length - 1] || new Date().getFullYear();
+  document.getElementById('em-err').style.display = 'none';
+  document.getElementById('em-save-btn').disabled = false;
+  document.getElementById('emp-edit-modal').classList.add('show');
+}
+
+function closeEmpModal() {
+  document.getElementById('emp-edit-modal').classList.remove('show');
+}
+
+async function saveEmpEdit() {
+  const btn = document.getElementById('em-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const scope    = document.querySelector('input[name="em-scope"]:checked').value;
+  const from_ym  = scope === 'from'
+    ? parseInt(document.getElementById('em-from-year').value) * 100 + parseInt(document.getElementById('em-from-month').value)
+    : 0;
+  const selectedAreaBtn = document.querySelector('.em-area-btn.selected');
+  const new_area = selectedAreaBtn ? selectedAreaBtn.dataset.area : '';
+  if (!new_area) {
+    const err = document.getElementById('em-err');
+    err.textContent = 'Seleccioná un área'; err.style.display = '';
+    btn.disabled = false; btn.textContent = 'Guardar cambios'; return;
+  }
+  const payload = {
+    employee_name: document.getElementById('em-old-name').value,
+    old_area:      document.getElementById('em-old-area').value,
+    new_area,
+    from_ym,
+  };
+  try {
+    const r = await fetch('/api/employees/update', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      closeEmpModal();
+      showToast(`✓ ${d.affected} registro${d.affected !== 1 ? 's' : ''} actualizados`);
+      await loadEmployees();
+      await loadMonthly();
+    } else {
+      const err = document.getElementById('em-err');
+      err.textContent = d.error || 'Error al guardar';
+      err.style.display = '';
+    }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled = false; btn.textContent = 'Guardar cambios'; }
+}
+
+function editComplementoCell(td) {
+  if (td.querySelector('.comp-input')) return;
+  const empName = td.dataset.emp;
+  const area    = td.dataset.area;
+  const current = parseFloat(td.dataset.val) || 0;
+  const nMonths = (S.monthTo - S.monthFrom + 1) || 1;
+  const hint    = nMonths > 1 ? ` (÷${nMonths} meses)` : '';
+
+  td.innerHTML = `<input class="comp-input" type="number" value="${current||''}"
+    placeholder="Total período${hint}" min="0" step="1000">`;
+  const inp = td.querySelector('.comp-input');
+  inp.focus(); if (current) inp.select();
+
+  async function commit() {
+    const val = parseFloat(inp.value) || 0;
+    if (val === current) {
+      td.innerHTML = current>0 ? ars(current) : '<span class="comp-dash">— editar</span>';
+      return;
+    }
+    const r = await fetch('/api/salaries/setcomplemento', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        employee_name: empName, area,
+        year: S.year, month_from: S.monthFrom, month_to: S.monthTo,
+        amount: val, country_code: 'AR',
+      }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      td.dataset.val = val;
+      td.innerHTML   = val>0 ? ars(val) : '<span class="comp-dash">— editar</span>';
+      // Update in-memory data so footer recalcs
+      const emp = _allEmployees.find(e => e.employee_name===empName && e.area===area);
+      if (emp) { emp.amount_complemento = val; emp._total_real = (emp.amount_total||0) + val; }
+      const label = nMonths>1 ? ` (${ars(d.per_month)}/mes)` : '';
+      showToast(`✓ Complemento guardado${label}`);
+      renderEmpSummary(_allEmployees.filter(e => _empAreaFilter.has(e.area)));
+    } else {
+      showToast('⚠ ' + (d.error||'Error'));
+      td.innerHTML = current>0 ? ars(current) : '<span class="comp-dash">— editar</span>';
+    }
+  }
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', ev => {
+    if (ev.key==='Enter') { ev.preventDefault(); inp.blur(); }
+    if (ev.key==='Escape') {
+      td.innerHTML = current>0 ? ars(current) : '<span class="comp-dash">— editar</span>';
+    }
+  });
+}
+
+function editProveedorCell(td, empName) {
+  if (td.querySelector('.prov-input')) return; // already editing
+  const current = td.querySelector('.prov-name')?.textContent || '';
+  td.innerHTML = `<input class="prov-input" value="${current}" placeholder="Nombre del proveedor" maxlength="120">`;
+  const inp = td.querySelector('.prov-input');
+  inp.focus(); inp.select();
+  async function commit() {
+    const val = inp.value.trim().toUpperCase();
+    const r = await fetch('/api/employees/setprovider', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ employee_name: empName, proveedor_complemento: val, country_code: 'AR' }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const row = _abmRows.find(e => e.employee_name === empName);
+      if (row) row.proveedor_complemento = val || null;
+      td.innerHTML = val
+        ? `<span class="prov-name">${val}</span>`
+        : `<span class="prov-empty">＋ agregar</span>`;
+    } else {
+      showToast('⚠ ' + (d.error || 'Error'));
+      td.innerHTML = current
+        ? `<span class="prov-name">${current}</span>`
+        : `<span class="prov-empty">＋ agregar</span>`;
+    }
+  }
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape') {
+      td.innerHTML = current
+        ? `<span class="prov-name">${current}</span>`
+        : `<span class="prov-empty">＋ agregar</span>`;
+    }
+  });
+}
+
+async function toggleEmpStatus(name, currentlyActive) {
+  const newActive = !currentlyActive;
+  const r = await fetch('/api/employees/setstatus', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ employee_name: name, is_active: newActive, country_code: 'AR' }),
+  });
+  const d = await r.json();
+  if (d.ok) {
+    showToast(newActive ? '✓ Colaborador activado' : '○ Colaborador desactivado');
+    await loadEmployees();
+  } else {
+    showToast('⚠ ' + (d.error || 'Error'));
+  }
+}
+
+function openNewCollabModal() {
+  // Populate area selector
+  const sel = document.getElementById('nc-area');
+  sel.innerHTML = _allAreas.map(a =>
+    `<option value="${a.code}" style="background:${a.color};color:#fff">${a.code} — ${a.name}</option>`
+  ).join('');
+  // Default month/year to current period or today
+  const now = new Date();
+  document.getElementById('nc-month').value = S.monthFrom || (now.getMonth() + 1);
+  document.getElementById('nc-year').value  = S.year      || now.getFullYear();
+  document.getElementById('nc-name').value      = '';
+  document.getElementById('nc-proveedor').value = '';
+  document.getElementById('nc-err').style.display = 'none';
+  const btn = document.getElementById('nc-save-btn');
+  btn.disabled = false; btn.textContent = 'Dar de alta';
+  document.getElementById('new-collab-modal').classList.add('show');
+  setTimeout(() => document.getElementById('nc-name').focus(), 80);
+}
+function closeNewCollabModal() {
+  document.getElementById('new-collab-modal').classList.remove('show');
+}
+
+async function saveNewCollab() {
+  const name     = document.getElementById('nc-name').value.trim();
+  const area     = document.getElementById('nc-area').value;
+  const month    = parseInt(document.getElementById('nc-month').value);
+  const year     = parseInt(document.getElementById('nc-year').value);
+  const proveedor = document.getElementById('nc-proveedor').value.trim();
+  const err   = document.getElementById('nc-err');
+  err.style.display = 'none';
+  if (!name) { err.textContent = 'El nombre es requerido'; err.style.display = ''; return; }
+  if (!area) { err.textContent = 'Seleccioná un área'; err.style.display = ''; return; }
+  const btn = document.getElementById('nc-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  try {
+    const r = await fetch('/api/employees/create', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ employee_name: name, area, year, month, country_code: 'AR',
+                             proveedor_complemento: proveedor || null }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      closeNewCollabModal();
+      showToast('✓ Colaborador dado de alta');
+      await loadEmployees();
+    } else {
+      err.textContent = d.error || 'Error al crear';
+      err.style.display = '';
+    }
+  } catch(e) { err.textContent = 'Error de red'; err.style.display = ''; }
+  finally { btn.disabled = false; btn.textContent = 'Dar de alta'; }
+}
+
+async function deleteEmp(name, area) {
+  if (!confirm(`¿Eliminar todos los registros de "${name}" (${area})?\nEsta acción no se puede deshacer.`)) return;
+  const r = await fetch('/api/employees/delete', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ employee_name: name, area }),
+  });
+  const d = await r.json();
+  if (d.ok) {
+    showToast(`✓ Colaborador eliminado`);
+    await loadEmployees();
+    await loadMonthly();
+  } else {
+    showToast('⚠ ' + (d.error || 'Error al eliminar'));
+  }
+}
+
+// ── Areas ABM ─────────────────────────────────────────────────────────────────
+const PRESET_COLORS = [
+  '#1d4ed8','#2563eb','#0284c7','#0891b2',
+  '#059669','#16a34a','#65a30d','#ca8a04',
+  '#d97706','#ea580c','#dc2626','#db2777',
+  '#7c3aed','#9333ea','#6d28d9','#475569',
+];
+
+function openAreasDrawer() {
+  document.getElementById('areas-drawer-bg').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  loadAreasTable();
+}
+function closeAreasDrawer() {
+  document.getElementById('areas-drawer-bg').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function bgCloseAreasDrawer(e) {
+  if (e.target === document.getElementById('areas-drawer-bg')) closeAreasDrawer();
+}
+
+// ── Organigrama ───────────────────────────────────────────────────────────────
+function openOrgDrawer() {
+  document.getElementById('org-drawer-bg').classList.add('show');
+  document.body.style.overflow = 'hidden';
+  renderOrgChart();
+}
+function closeOrgDrawer() {
+  document.getElementById('org-drawer-bg').classList.remove('show');
+  document.body.style.overflow = '';
+  _orgCleanupDrag();
+}
+function bgCloseOrgDrawer(e) {
+  if (e.target === document.getElementById('org-drawer-bg')) closeOrgDrawer();
+}
+
+// ── Org chart engine ─────────────────────────────────────────────────────────
+const ORG_CARD_W = 204, ORG_CARD_H = 130, ORG_H_GAP = 56, ORG_V_GAP = 88;
+let _orgPositions   = {};   // { code: {x,y} }
+let _orgDragging    = null;
+let _orgDragCleanup = null;
+let _orgSpendByArea = {};
+let _orgGrandTotal  = 0;
+
+function renderOrgChart() {
+  const periodLabel = S.year ? formatPeriod(S.year, S.monthFrom, S.monthTo) : '(sin datos)';
+  document.getElementById('org-period-info').textContent =
+    `Período: ${periodLabel} · Gasto real por área`;
+
+  _orgSpendByArea = {};
+  if (S.data?.by_area) S.data.by_area.forEach(a => { _orgSpendByArea[a.area] = a; });
+  _orgGrandTotal = S.data?.totals?.total || 0;
+
+  if (!_allAreas.length) {
+    document.getElementById('org-chart').innerHTML =
+      '<div class="org-empty">No hay áreas definidas. Creá áreas en Gestión de Áreas.</div>';
+    return;
+  }
+
+  if (!Object.keys(_orgPositions).length) _initOrgLayout();
+
+  document.getElementById('org-chart').innerHTML =
+    `<div id="org-canvas">
+       <svg id="org-svg" style="position:absolute;top:0;left:0;pointer-events:none;overflow:visible"></svg>
+       <div id="org-nodes"></div>
+     </div>`;
+
+  _renderOrgNodes();
+  requestAnimationFrame(() => { _renderOrgLines(); _updateOrgCanvasSize(); });
+  _initOrgDrag();
+}
+
+function _calcSubtreeW(code) {
+  const ch = _areasByParent[code] || [];
+  if (!ch.length) return ORG_CARD_W;
+  return Math.max(ORG_CARD_W,
+    ch.reduce((s, c, i) => s + _calcSubtreeW(c.code) + (i ? ORG_H_GAP : 0), 0));
+}
+
+function _placeSubtree(code, left, top) {
+  const ch = _areasByParent[code] || [];
+  const sw = _calcSubtreeW(code);
+  _orgPositions[code] = { x: left + (sw - ORG_CARD_W) / 2, y: top };
+  let cx = left;
+  ch.forEach(c => {
+    const cw = _calcSubtreeW(c.code);
+    _placeSubtree(c.code, cx, top + ORG_CARD_H + ORG_V_GAP);
+    cx += cw + ORG_H_GAP;
+  });
+}
+
+function _initOrgLayout() {
+  _orgPositions = {};
+  const roots   = _allAreas.filter(a => !a.parent_code);
+  const orphans = _allAreas.filter(a => a.parent_code && !_allAreas.find(x => x.code === a.parent_code));
+  let startX = 48;
+  [...roots, ...orphans].forEach(r => {
+    const w = _calcSubtreeW(r.code);
+    _placeSubtree(r.code, startX, 48);
+    startX += w + ORG_H_GAP;
+  });
+}
+
+function _resetOrgLayout() { _orgPositions = {}; renderOrgChart(); }
+
+function _renderOrgNodes() {
+  const el = document.getElementById('org-nodes');
+  if (!el) return;
+  el.innerHTML = _allAreas.map(a => {
+    const pos = _orgPositions[a.code] || { x: 0, y: 0 };
+    const sp  = _orgSpendByArea[a.code];
+    const tot = sp?.total || 0;
+    const hc  = sp?.headcount || 0;
+    const pct = _orgGrandTotal > 0 ? (tot / _orgGrandTotal * 100) : 0;
+    const dir = a.is_direction ? `<span class="org-dir-badge">Dirección</span>` : '';
+    return `<div class="org-node-card${!a.parent_code ? ' org-root-card' : ''}"
+                 data-code="${a.code}"
+                 style="left:${pos.x}px;top:${pos.y}px;border-color:${a.color}">
+      <div class="org-card-hd" style="background:${a.color}">
+        <span class="org-code">${a.code}</span>${dir}
+      </div>
+      <div class="org-card-bd">
+        <div class="org-name">${a.name}</div>
+        <div class="org-spend">${_fmtARS(tot)}</div>
+        <div class="org-meta">${pct.toFixed(1)}% del total · ${hc} emp.</div>
+        <div class="org-pct-bar"><div class="org-pct-fill" style="width:${Math.min(pct,100)}%;background:${a.color}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function _renderOrgLines() {
+  const svg = document.getElementById('org-svg');
+  if (!svg) return;
+  svg.innerHTML = _allAreas.filter(a => a.parent_code).map(a => {
+    const par = _allAreas.find(x => x.code === a.parent_code);
+    if (!par) return '';
+    const pp = _orgPositions[par.code], cp = _orgPositions[a.code];
+    if (!pp || !cp) return '';
+    const parCard = document.querySelector(`.org-node-card[data-code="${par.code}"]`);
+    const ph = parCard ? parCard.offsetHeight : ORG_CARD_H;
+    const x1 = pp.x + ORG_CARD_W / 2, y1 = pp.y + ph;
+    const x2 = cp.x + ORG_CARD_W / 2, y2 = cp.y;
+    const my = (y1 + y2) / 2;
+    return `<path d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"
+                  fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>`;
+  }).join('');
+}
+
+function _updateOrgCanvasSize() {
+  const canvas = document.getElementById('org-canvas');
+  if (!canvas) return;
+  let maxX = 400, maxY = 300;
+  _allAreas.forEach(a => {
+    const pos = _orgPositions[a.code]; if (!pos) return;
+    const card = document.querySelector(`.org-node-card[data-code="${a.code}"]`);
+    const h = card ? card.offsetHeight : ORG_CARD_H;
+    maxX = Math.max(maxX, pos.x + ORG_CARD_W + 60);
+    maxY = Math.max(maxY, pos.y + h + 60);
+  });
+  canvas.style.width  = maxX + 'px';
+  canvas.style.height = maxY + 'px';
+  const svg = document.getElementById('org-svg');
+  if (svg) { svg.setAttribute('width', maxX); svg.setAttribute('height', maxY); }
+}
+
+function _initOrgDrag() {
+  _orgCleanupDrag();
+  function onDown(e) {
+    const card = e.target.closest('.org-node-card');
+    if (!card) return;
+    e.preventDefault();
+    const code = card.dataset.code;
+    _orgDragging = {
+      code,
+      sx: e.clientX, sy: e.clientY,
+      ox: _orgPositions[code]?.x || 0,
+      oy: _orgPositions[code]?.y || 0,
+    };
+    card.classList.add('dragging');
+  }
+  function onMove(e) {
+    if (!_orgDragging) return;
+    e.preventDefault();
+    const nx = Math.max(0, _orgDragging.ox + e.clientX - _orgDragging.sx);
+    const ny = Math.max(0, _orgDragging.oy + e.clientY - _orgDragging.sy);
+    _orgPositions[_orgDragging.code] = { x: nx, y: ny };
+    const card = document.querySelector(`.org-node-card[data-code="${_orgDragging.code}"]`);
+    if (card) { card.style.left = nx + 'px'; card.style.top = ny + 'px'; }
+    _renderOrgLines();
+    _updateOrgCanvasSize();
+  }
+  function onUp() {
+    if (!_orgDragging) return;
+    document.querySelector(`.org-node-card[data-code="${_orgDragging.code}"]`)
+      ?.classList.remove('dragging');
+    _orgDragging = null;
+  }
+  document.addEventListener('mousedown', onDown);
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup',   onUp);
+  _orgDragCleanup = () => {
+    document.removeEventListener('mousedown', onDown);
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup',   onUp);
+  };
+}
+function _orgCleanupDrag() { if (_orgDragCleanup) { _orgDragCleanup(); _orgDragCleanup = null; } }
+
+function _fmtARS(v) {
+  if (!v) return '$ 0';
+  if (Math.abs(v) >= 1_000_000) return '$ ' + (v / 1_000_000).toFixed(1) + ' M';
+  if (Math.abs(v) >= 1_000)    return '$ ' + Math.round(v / 1_000) + ' K';
+  return '$ ' + Math.round(v).toLocaleString('es-AR');
+}
+
+async function loadAreasTable() {
+  await loadAreas();
+  renderAreasTree();
+}
+
+let _areasByParent = {};
+
+// Build tree: roots first, then children indented
+function renderAreasTree() {
+  const n = _allAreas.length;
+  document.getElementById('areas-count').textContent = `${n} área${n !== 1 ? 's' : ''}`;
+  const tbody = document.getElementById('areas-tbody');
+  if (!n) { tbody.innerHTML = '<tr><td colspan="6" class="no-data">Sin áreas definidas</td></tr>'; return; }
+
+  _areasByParent = {};
+  _allAreas.forEach(a => {
+    const p = a.parent_code || '';
+    (_areasByParent[p] = _areasByParent[p] || []).push(a);
+  });
+  const byParent = _areasByParent;
+  const roots = byParent[''] || [];
+
+  let rows = '';
+  roots.forEach(a => {
+    const children = byParent[a.code] || [];
+    const hasChildren = children.length > 0;
+    rows += _areaRow(a, false, hasChildren, null);
+    children.forEach(c => { rows += _areaRow(c, true, false, a); });
+  });
+  // Orphans: areas whose parent doesn't exist
+  _allAreas.filter(a => a.parent_code && !_allAreas.find(x => x.code === a.parent_code))
+           .forEach(a => { rows += _areaRow(a, false, false, null); });
+
+  tbody.innerHTML = rows;
+}
+
+function _areaRow(a, isChild, hasChildren, parent) {
+  const esc = v => String(v).replace(/'/g, "\\'");
+  const canDelete = (a.employee_count ?? 0) === 0 && !(_areasByParent[a.code]?.length);
+  const parentLabel = parent
+    ? `<span class="emp-area-tag" style="background:${parent.color};font-size:10px;padding:1px 6px">${parent.code}</span>
+       <span style="font-size:11px;color:#64748b;margin-left:4px">${parent.name}</span>`
+    : `<span style="font-size:11px;color:#94a3b8">—</span>`;
+  const toggleBtn = hasChildren
+    ? `<button class="toggle-btn" onclick="toggleChildren(this,'${esc(a.code)}')" title="Expandir/colapsar">▼</button>`
+    : '';
+  return `<tr class="${isChild ? 'row-child' : 'row-parent'}" data-code="${a.code}" data-parent="${a.parent_code || ''}">
+    <td><span class="emp-area-tag" style="background:${a.color};font-size:11px">${a.code}</span>${toggleBtn}</td>
+    <td style="font-weight:${isChild ? '500' : '700'}">
+      ${isChild ? '<span class="tree-connector"></span>' : ''}${a.name}${a.is_direction ? '<span class="dir-badge-tbl">Dir</span>' : ''}
+    </td>
+    <td>${parentLabel}</td>
+    <td><div style="display:flex;align-items:center;gap:7px">
+          <div style="width:18px;height:18px;border-radius:4px;background:${a.color};flex-shrink:0;border:1px solid rgba(0,0,0,.1)"></div>
+          <span style="font-size:10.5px;color:#64748b;font-family:monospace">${a.color}</span>
+        </div></td>
+    <td style="text-align:right">${a.employee_count ?? 0}</td>
+    <td class="td-actions">
+      <button class="btn-sm btn-edit-sm" onclick="openAreaModal('${esc(a.code)}')">✏️ Editar</button>
+      <button class="btn-sm btn-del-sm" onclick="deleteArea('${esc(a.code)}')" style="margin-left:4px"
+        ${!canDelete ? `disabled title="${(a.employee_count ?? 0) > 0 ? 'Tiene empleados' : 'Tiene sub-áreas'}"` : ''}>🗑</button>
+    </td>
+  </tr>`;
+}
+
+function toggleChildren(btn, parentCode) {
+  const rows = document.querySelectorAll(`#areas-tbody tr[data-parent="${parentCode}"]`);
+  const hiding = btn.textContent === '▼';
+  rows.forEach(r => r.style.display = hiding ? 'none' : '');
+  btn.textContent = hiding ? '▶' : '▼';
+  btn.title = hiding ? 'Expandir' : 'Colapsar';
+}
+
+let _arCurrentColor = '#64748b';
+
+function _buildSwatches(selected) {
+  _arCurrentColor = selected || PRESET_COLORS[0];
+  document.getElementById('ar-swatches').innerHTML = PRESET_COLORS.map(c =>
+    `<div class="color-swatch${c === _arCurrentColor ? ' selected' : ''}"
+          style="background:${c}" data-color="${c}"
+          onclick="onSwatchClick('${c}')"></div>`).join('');
+  document.getElementById('ar-color-picker').value = _arCurrentColor;
+}
+
+function onSwatchClick(c) {
+  _arCurrentColor = c;
+  document.querySelectorAll('.color-swatch').forEach(s =>
+    s.classList.toggle('selected', s.dataset.color === c));
+  document.getElementById('ar-color-picker').value = c;
+  updateAreaPreview();
+}
+
+function onColorPicker(c) {
+  _arCurrentColor = c;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  updateAreaPreview();
+}
+
+function updateAreaPreview() {
+  const code = document.getElementById('ar-code').value.trim() || '—';
+  const name = document.getElementById('ar-name').value.trim() || 'Sin nombre';
+  document.getElementById('ar-header-name').textContent = name;
+  const badge = document.getElementById('ar-preview-badge');
+  badge.textContent = code;
+  badge.style.background = _arCurrentColor;
+}
+
+function _buildParentSelect(editingCode, currentParent) {
+  const sel = document.getElementById('ar-parent');
+  sel.innerHTML = `<option value="" class="parent-select-opt opt-none">— Sin área padre (nivel raíz) —</option>`;
+  // Roots only as parents (prevent multi-level loops in simple UI)
+  _allAreas.filter(a => !a.parent_code && a.code !== editingCode).forEach(a => {
+    const opt = document.createElement('option');
+    opt.value = a.code;
+    opt.className = 'parent-select-opt';
+    opt.textContent = `${a.code}  —  ${a.name}`;
+    if (a.code === currentParent) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+let _arIsDirection = 0;
+function setArType(v) {
+  _arIsDirection = v;
+  document.getElementById('ar-type-op').classList.toggle('selected', v === 0);
+  document.getElementById('ar-type-dir').classList.toggle('selected', v === 1);
+}
+
+function openAreaModal(code) {
+  const existing = code ? _allAreas.find(a => a.code === code) : null;
+  document.getElementById('ar-old-code').value   = code || '';
+  document.getElementById('ar-header-label').textContent = existing ? 'Editar área' : 'Nueva área';
+  document.getElementById('ar-code').value        = existing?.code  || '';
+  document.getElementById('ar-code').readOnly     = !!existing;
+  document.getElementById('ar-code').style.background = existing ? '#f1f5f9' : '';
+  document.getElementById('ar-name').value        = existing?.name  || '';
+  _buildSwatches(existing?.color || PRESET_COLORS[0]);
+  _buildParentSelect(code || '', existing?.parent_code || '');
+  setArType(existing?.is_direction ? 1 : 0);
+  updateAreaPreview();
+  document.getElementById('ar-err').style.display = 'none';
+  document.getElementById('ar-save-btn').disabled = false;
+  document.getElementById('ar-save-btn').textContent = 'Guardar área';
+  document.getElementById('area-edit-modal').classList.add('show');
+}
+function closeAreaModal() {
+  document.getElementById('area-edit-modal').classList.remove('show');
+}
+
+async function saveArea() {
+  const btn = document.getElementById('ar-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const payload = {
+    code:         document.getElementById('ar-code').value.trim().toUpperCase(),
+    name:         document.getElementById('ar-name').value.trim(),
+    color:        _arCurrentColor,
+    old_code:     document.getElementById('ar-old-code').value.trim().toUpperCase(),
+    parent_code:  document.getElementById('ar-parent').value || '',
+    is_direction: !!_arIsDirection,
+    country_code: 'AR',
+  };
+  try {
+    const r = await fetch('/api/areas/save', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      closeAreaModal();
+      showToast('✓ Área guardada');
+      await loadAreasTable();
+      buildAreaPills();
+    } else {
+      const err = document.getElementById('ar-err');
+      err.textContent = d.error || 'Error al guardar';
+      err.style.display = '';
+    }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled = false; btn.textContent = 'Guardar área'; }
+}
+
+async function deleteArea(code) {
+  const a = _allAreas.find(x => x.code === code);
+  if (!confirm(`¿Eliminar el área "${a?.name || code}"?\nEsta acción no se puede deshacer.`)) return;
+  const r = await fetch('/api/areas/delete', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ code, country_code: 'AR' }),
+  });
+  const d = await r.json();
+  if (d.ok) {
+    showToast('✓ Área eliminada');
+    delete AREA_COLORS[code];
+    delete AREA_NAMES_LOCAL[code];
+    await loadAreasTable();
+    buildAreaPills();
+  } else {
+    showToast('⚠ ' + (d.error || 'Error'));
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let _tt;
+function showToast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+init();
+</script>
+</body>
+</html>

@@ -66,6 +66,10 @@ h1{font-size:20px;font-weight:800;color:#1e293b;margin-bottom:6px}
 <script>
 const p = new URLSearchParams(location.search);
 const err = p.get('error');
+const nextUrl = p.get('next') || '';
+if (nextUrl) {
+  document.getElementById('btn-google').href = '/auth/start?next=' + encodeURIComponent(nextUrl);
+}
 const configured = !document.getElementById('btn-google').href.includes('NOT_CONFIGURED');
 
 if (err) {
