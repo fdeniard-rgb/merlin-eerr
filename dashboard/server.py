@@ -1420,8 +1420,16 @@ class Handler(SimpleHTTPRequestHandler):
                        'complemento':  sum(a['total_complemento']  for a in by_area),
                        'total':        sum(a['total']              for a in by_area),
                        'headcount':    sum(a['headcount']          for a in by_area)}
+            # Exchange rate: average ARS/USD for the period
+            rate_rows = con.execute(
+                "SELECT AVG(rate) FROM exchange_rates"
+                " WHERE currency_from='ARS' AND year=? AND month BETWEEN ? AND ?",
+                (year, month_from, month_to)
+            ).fetchone()
+            exchange_rate = round(rate_rows[0], 2) if rate_rows and rate_rows[0] else 1
             self._json({'year': year, 'month_from': month_from, 'month_to': month_to,
-                        'by_area': by_area, 'employees': employees, 'totals': totals})
+                        'by_area': by_area, 'employees': employees, 'totals': totals,
+                        'exchange_rate': exchange_rate})
             return True
 
         if p == '/api/areas':

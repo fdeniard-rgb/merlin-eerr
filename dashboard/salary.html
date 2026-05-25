@@ -403,6 +403,18 @@ tr.collapsed+tr.row-child{display:none}
     <button class="btn-reload" id="btn-reload" onclick="reloadData()" style="display:none">↺ Actualizar datos</button>
     <button class="btn-reload" id="btn-sync-comp" onclick="syncComplementos()"
             style="display:none;background:#059669;margin-left:6px">⟳ Sincronizar complementos</button>
+    <div style="flex:1"></div>
+    <!-- Currency toggle -->
+    <div style="display:flex;gap:3px;align-items:center">
+      <button class="btn-f active" id="cur-ars" onclick="setCurrency('ARS')">$ ARS</button>
+      <button class="btn-f"        id="cur-usd" onclick="setCurrency('USD')">$ USD</button>
+    </div>
+    <div class="fdiv"></div>
+    <!-- Language toggle -->
+    <div style="display:flex;gap:3px;align-items:center">
+      <button class="btn-f active" id="lang-es" onclick="setLang('es')">🇦🇷 ES</button>
+      <button class="btn-f"        id="lang-en" onclick="setLang('en')">🇺🇸 EN</button>
+    </div>
   </div>
 
   <div class="content">
@@ -845,7 +857,8 @@ const MONTHS_SHORT = ['','Ene','Feb','Mar','Abr','May','Jun',
 const AREA_COLORS = { ADM:'#1d4ed8', COM:'#059669', DES:'#7c3aed', SOP:'#d97706' };
 let _allAreas = []; // loaded from /api/areas
 
-let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null };
+let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null,
+          lang:'es', currency:'ARS', exchangeRate:1 };
 let _allEmployees = [];
 let _areaSort     = { col:null, dir:'asc' };
 let _empSort      = { col:'_total_real', dir:'desc' };
@@ -1014,6 +1027,7 @@ async function loadPeriods() {
   _syncSelects();
   _updateQuickBtns();
   await Promise.all([loadHistory(), loadMonthly()]);
+  applyTranslations();
 }
 
 // ── Data load ─────────────────────────────────────────────────────────────────
@@ -1042,18 +1056,130 @@ async function loadHistory() {
   renderHistChart(d);
 }
 
+// ── i18n & currency ──────────────────────────────────────────────────────────
+const TR = {
+  es: {
+    pageTitle:'Salarios y Honorarios', filterLabel:'Filtros', yearLabel:'Año:',
+    periodLabel:'Período:', annual:'Anual',
+    kpiMasa:'Masa Salarial Total', kpiHC:'Headcount', kpiAvg:'Costo Promedio / Colaborador',
+    kpiVar:'Variación vs Mes Anterior', people:'personas', areas:'áreas',
+    brutoProm:'Bruto prom', brutoSub:'Bruto',
+    distArea:'Distribución por Área', evol:'Evolución Masa Salarial', last12:'últimos 12 meses',
+    resumeArea:'Resumen por Área', detalleColab:'Detalle por Colaborador',
+    colArea:'ÁREA', colHC:'HC', colBruto:'BRUTO', colNoRem:'NO REM.',
+    colComp:'COMPLEMENTO', colSAC:'SAC / BONO', colTotal:'TOTAL', colPct:'% DEL TOTAL',
+    colColab:'COLABORADOR', totalEmp:'TOTAL EMPRESA',
+    subtotal:'SUBTOTAL', colabs:'colaboradores', colab:'colaborador',
+    searchPlaceholder:'Buscar colaborador...',
+    currLabel:'ARS', currLabelUSD:'USD',
+  },
+  en: {
+    pageTitle:'Salaries & Fees', filterLabel:'Filters', yearLabel:'Year:',
+    periodLabel:'Period:', annual:'Annual',
+    kpiMasa:'Total Payroll', kpiHC:'Headcount', kpiAvg:'Avg Cost / Employee',
+    kpiVar:'Change vs Prior Month', people:'people', areas:'areas',
+    brutoProm:'Base avg', brutoSub:'Base',
+    distArea:'Distribution by Area', evol:'Payroll Evolution', last12:'last 12 months',
+    resumeArea:'Summary by Area', detalleColab:'Employee Detail',
+    colArea:'AREA', colHC:'HC', colBruto:'GROSS', colNoRem:'NON-REM.',
+    colComp:'SUPPLEMENT', colSAC:'BONUS / VAC', colTotal:'TOTAL', colPct:'% OF TOTAL',
+    colColab:'EMPLOYEE', totalEmp:'COMPANY TOTAL',
+    subtotal:'SUBTOTAL', colabs:'employees', colab:'employee',
+    searchPlaceholder:'Search employee...',
+    currLabel:'ARS', currLabelUSD:'USD',
+  }
+};
+
+function t(k){ return (TR[S.lang]||TR.es)[k] || k; }
+
+function ars(n) {
+  const v = S.currency === 'USD' ? (n||0) / S.exchangeRate : Math.round(n||0);
+  if (S.currency === 'USD') {
+    return v.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+  }
+  return Math.round(v).toLocaleString('es-AR');
+}
+
+function currSymbol() { return S.currency === 'USD' ? 'USD' : 'ARS'; }
+
+function setCurrency(cur) {
+  S.currency = cur;
+  document.getElementById('cur-ars').classList.toggle('active', cur==='ARS');
+  document.getElementById('cur-usd').classList.toggle('active', cur==='USD');
+  if (S.data) { renderKPIs(S.data); renderAreaTable(S.data); applyEmpFilters(); }
+}
+
+function setLang(lang) {
+  S.lang = lang;
+  document.getElementById('lang-es').classList.toggle('active', lang==='es');
+  document.getElementById('lang-en').classList.toggle('active', lang==='en');
+  applyTranslations();
+  if (S.data) { renderKPIs(S.data); renderAreaTable(S.data); applyEmpFilters(); }
+}
+
+function applyTranslations() {
+  // Page header
+  document.querySelector('.page-title').childNodes[0].textContent = '💰 ' + t('pageTitle');
+  // Filter bar labels
+  const flabel = document.querySelector('.flabel');
+  if (flabel) flabel.textContent = t('filterLabel');
+  // Filter group labels
+  const fglabels = document.querySelectorAll('.fglabel');
+  if (fglabels[0]) fglabels[0].textContent = t('yearLabel');
+  if (fglabels[1]) fglabels[1].textContent = t('periodLabel');
+  // Quick buttons
+  const qbAn = document.getElementById('qb-anual'); if (qbAn) qbAn.textContent = t('annual');
+  // KPI labels
+  document.querySelectorAll('.kpi-label').forEach((el,i) => {
+    const keys = ['kpiMasa','kpiHC','kpiAvg','kpiVar'];
+    if (keys[i]) el.textContent = t(keys[i]);
+  });
+  // Chart titles
+  const ct = document.querySelectorAll('.chart-title');
+  if (ct[0]) ct[0].childNodes[0].textContent = t('distArea') + ' ';
+  if (ct[1]) ct[1].childNodes[0].textContent = t('evol') + ' ';
+  if (ct[1]) { const sp=ct[1].querySelector('span'); if(sp) sp.textContent = t('last12')+' · '+currSymbol(); }
+  // Table section titles
+  const thTitles = document.querySelectorAll('.table-hdr-title');
+  if (thTitles[0]) thTitles[0].textContent = t('resumeArea');
+  if (thTitles[1]) thTitles[1].textContent = t('detalleColab');
+  // Area table headers
+  const ath = document.querySelectorAll('#area-thead th');
+  const akeys = ['colArea','colHC','colBruto','colNoRem','colComp','colSAC','colTotal','colPct'];
+  ath.forEach((th,i) => {
+    if (akeys[i]) {
+      const si = th.querySelector('.sort-icon'); const rh = th.querySelector('.col-resize-handle');
+      th.childNodes[0].textContent = t(akeys[i]);
+      if (si) th.appendChild(si); if (rh) th.appendChild(rh);
+    }
+  });
+  // Emp table headers
+  const eth = document.querySelectorAll('#emp-tbl thead th');
+  const ekeys = ['colColab','colArea','colBruto','colNoRem','colComp','colSAC','colTotal'];
+  eth.forEach((th,i) => {
+    if (ekeys[i]) {
+      const si = th.querySelector('.sort-icon'); const rh = th.querySelector('.col-resize-handle');
+      th.childNodes[0].textContent = t(ekeys[i]);
+      if (si) th.appendChild(si); if (rh) th.appendChild(rh);
+    }
+  });
+  // Search placeholder
+  const srch = document.getElementById('emp-search'); if(srch) srch.placeholder = t('searchPlaceholder');
+}
+
 // ── KPIs ──────────────────────────────────────────────────────────────────────
-function ars(n){ return Math.round(n||0).toLocaleString('es-AR'); }
 
 function renderKPIs(d) {
-  const t = d.totals||{};
-  const total = t.total||0, hc = t.headcount||0, avg = hc ? total/hc : 0;
-  document.getElementById('kpi-masa').innerHTML = `${ars(total)}<small>ARS</small>`;
-  document.getElementById('kpi-hc').innerHTML   = `${hc}<small>personas</small>`;
-  document.getElementById('kpi-avg').innerHTML  = `${ars(avg)}<small>ARS</small>`;
-  document.getElementById('kpi-masa-sub').innerHTML = `<span style="color:#64748b">Bruto: ${ars(t.bruto||0)}</span>`;
-  document.getElementById('kpi-hc-sub').innerHTML   = `<span style="color:#64748b">${(d.by_area||[]).length} áreas</span>`;
-  document.getElementById('kpi-avg-sub').innerHTML  = `<span style="color:#64748b">Bruto prom: ${ars(hc?(t.bruto||0)/hc:0)}</span>`;
+  if (d.exchange_rate) S.exchangeRate = d.exchange_rate;
+  const tot = d.totals||{};
+  const total = tot.total||0, hc = tot.headcount||0, avg = hc ? total/hc : 0;
+  const cur = currSymbol();
+  document.getElementById('kpi-masa').innerHTML = `${ars(total)}<small>${cur}</small>`;
+  document.getElementById('kpi-hc').innerHTML   = `${hc}<small>${t('people')}</small>`;
+  document.getElementById('kpi-avg').innerHTML  = `${ars(avg)}<small>${cur}</small>`;
+  document.getElementById('kpi-masa-sub').innerHTML = `<span style="color:#64748b">${t('brutoSub')}: ${ars(tot.bruto||0)}</span>`;
+  document.getElementById('kpi-hc-sub').innerHTML   = `<span style="color:#64748b">${(d.by_area||[]).length} ${t('areas')}</span>`;
+  document.getElementById('kpi-avg-sub').innerHTML  = `<span style="color:#64748b">${t('brutoProm')}: ${ars(hc?(tot.bruto||0)/hc:0)}</span>`;
   calcVariation(d.year, d.month_from, d.month_to, total, hc);
 }
 
@@ -1199,7 +1325,7 @@ function renderAreaTable(d) {
   // tfoot — always shows grand total
   const t = d.totals||{};
   document.getElementById('area-tfoot').innerHTML = `<tr>
-    <td class="td-left">TOTAL EMPRESA</td>
+    <td class="td-left">${t('totalEmp')}</td>
     <td class="td-center">${t.headcount||0}</td>
     <td>${ars(t.bruto||0)}</td>
     <td>${ars(t.no_rem||0)}</td>
@@ -1252,7 +1378,7 @@ function applyEmpFilters() {
 
   renderEmpRows(rows);
   renderEmpSummary(rows);
-  document.getElementById('emp-count').textContent = `${rows.length} colaborador${rows.length!==1?'es':''}`;
+  document.getElementById('emp-count').textContent = `${rows.length} ${rows.length!==1?t('colabs'):t('colab')}`;
 }
 
 function renderEmpRows(rows) {
@@ -1289,7 +1415,7 @@ function renderEmpSummary(rows) {
   const sumS  = rows.reduce((s,e)=>s+(e.amount_sac||0),0);
   const sumT  = rows.reduce((s,e)=>s+(e.amount_total||0)+(e.amount_complemento||0),0);
   document.getElementById('emp-tfoot').innerHTML = `<tr>
-    <td class="td-left">SUBTOTAL (${rows.length} emp.)</td>
+    <td class="td-left">${t('subtotal')} (${rows.length} emp.)</td>
     <td></td>
     <td>${ars(sumB)}</td>
     <td>${ars(sumNR)}</td>
