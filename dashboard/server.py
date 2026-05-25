@@ -18,6 +18,10 @@ import crypto
 import auth_config
 import salary_parser
 
+# ── Dev mode: set True to bypass login (re-enable before production) ──────────
+DEV_MODE = True
+_DEV_SESSION = {'email': 'dev@local', 'username': 'Dev', 'role': 'superadmin',
+                'user_id': 0, 'name': 'Dev'}
 
 def _send_welcome_email(to_email: str, to_name: str, added_by: str):
     """Send welcome email in a background thread — never raises."""
@@ -1165,6 +1169,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'error': 'not found'}, 404)
 
     def _session(self):
+        if DEV_MODE: return _DEV_SESSION
         con = db.connect()
         sess = auth.get_session(self.headers.get('Cookie', ''), con)
         con.close()
@@ -1172,6 +1177,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _require_auth(self, min_role='user'):
         """Return session dict if authenticated and authorized, else respond and return None."""
+        if DEV_MODE: return _DEV_SESSION
         sess = self._session()
         if not sess:
             if self.path.startswith('/api/'):
@@ -1190,8 +1196,9 @@ class Handler(SimpleHTTPRequestHandler):
         p = self.path.split('?')[0]
 
         if p in ('/', '/merlin-eerr', '/merlin-eerr/'):
-            sess = self._session()
-            if not sess: self._redirect('/login'); return True
+            if not DEV_MODE:
+                sess = self._session()
+                if not sess: self._redirect('/login'); return True
             self._html('merlin.html'); return True
 
         if p == '/login':
