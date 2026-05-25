@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Organigrama</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:13px;color:#1e293b;background:#f1f5f9;height:100vh;overflow:hidden}
+#app{display:flex;height:100vh}
+
+/* ── Sidebar ── */
+#sidebar{width:210px;min-width:210px;background:#1e3a8a;color:#fff;display:flex;flex-direction:column;overflow-y:auto}
+.sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-tagline{font-size:10px;opacity:.5;margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+.sb-sec{padding:14px 16px 5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;opacity:.4}
+.sb-item{display:flex;align-items:center;gap:9px;padding:10px 16px;font-size:13.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none;transition:all .12s}
+.sb-item:hover{background:rgba(255,255,255,.1)}
+.sb-item.active{background:rgba(255,255,255,.14);border-left-color:#60a5fa;color:#bfdbfe}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+.sb-spacer{flex:1}
+.sb-footer{padding:10px 16px;font-size:9px;opacity:.3;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:12px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:33px;height:33px;border-radius:50%;background:#3b5fc0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.5;text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:3px 7px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff;white-space:nowrap}
+.sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 60%,#3b82f6 100%);color:#fff;padding:18px 30px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:19px;font-weight:900;letter-spacing:-.3px}
+.topbar-sub{font-size:11px;opacity:.6;margin-top:2px}
+.topbar-right{display:flex;gap:14px;align-items:center}
+.stats-pill{background:rgba(255,255,255,.15);border-radius:8px;padding:5px 14px;font-size:11px;font-weight:700;display:flex;gap:16px;flex-wrap:wrap}
+.stats-pill span{opacity:.75}
+.stats-pill strong{opacity:1}
+.zoom-ctrl{display:flex;gap:6px;align-items:center}
+.zoom-btn{background:rgba(255,255,255,.2);border:none;color:#fff;font-size:14px;font-weight:700;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zoom-btn:hover{background:rgba(255,255,255,.35)}
+.zoom-lbl{font-size:11px;font-weight:700;opacity:.85;min-width:36px;text-align:center}
+
+/* ── Scroll canvas ── */
+#org-scroll{flex:1;overflow:auto;padding:28px 32px 60px;cursor:grab}
+#org-scroll.dragging{cursor:grabbing}
+#org-wrap{transform-origin:top left;display:inline-block;min-width:100%}
+
+/* ── Node cards ── */
+.node{background:#fff;border-radius:9px;padding:9px 13px;box-shadow:0 2px 7px rgba(0,0,0,.1);text-align:center;min-width:120px;display:inline-block}
+.node-name{font-size:11px;font-weight:700;color:#1e293b;line-height:1.35}
+.node-role{font-size:9.5px;color:#64748b;font-weight:500;margin-top:2px;line-height:1.3}
+
+/* Node variants */
+.node-board{background:linear-gradient(135deg,#fef9c3,#fde68a);border:2px solid #f59e0b;max-width:300px;min-width:220px}
+.node-board .node-name{font-size:12px;font-weight:800;color:#78350f}
+.node-board .node-role{color:#b45309;font-size:10px}
+
+.node-ceo{background:linear-gradient(135deg,#dbeafe,#bfdbfe);border:2px solid #3b82f6;min-width:150px}
+.node-ceo .node-name{font-size:14px;font-weight:900;color:#1e3a8a}
+.node-ceo .node-role{color:#1d4ed8;font-weight:700;font-size:11px}
+
+.node-dir{border:2px solid;min-width:148px}
+.node-dir .node-name{font-size:12px;font-weight:800}
+.node-dir-tag{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+
+.node-emp{max-width:148px;min-width:120px}
+.node-emp .node-name{font-size:10.5px}
+.node-emp .node-role{font-size:9px}
+.node-vacant{border:1px dashed #cbd5e1;background:#f8fafc}
+.node-vacant .node-name{color:#94a3b8;font-style:italic}
+.node-vacant .node-role{color:#cbd5e1}
+
+/* ── Vertical connector ── */
+.v-stem{width:2px;background:#cbd5e1;margin:0 auto}
+
+/* ── Tree layout ── */
+.tree-node{display:flex;flex-direction:column;align-items:center}
+
+/* Top section */
+.top-section{display:flex;flex-direction:column;align-items:center;gap:0}
+.top-branch{display:flex;gap:14px;position:relative;padding-top:20px;margin-top:0}
+.top-branch::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#cbd5e1}
+.top-branch-item{display:flex;flex-direction:column;align-items:center;position:relative}
+.top-branch-item::before{content:'';position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:2px;height:20px;background:#cbd5e1}
+
+/* Three dirs row */
+.dirs-row{display:flex;gap:18px;align-items:flex-start;margin-top:0}
+
+/* Direction block */
+.dir-block{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.dir-block.op  {background:#d1fae5;border:2px solid #6ee7b7}
+.dir-block.tech{background:#dbeafe;border:2px solid #93c5fd}
+.dir-block.biz {background:#fef9c3;border:2px solid #fde68a}
+
+.dir-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;text-align:center}
+.dir-block.op   .dir-label{color:#065f46}
+.dir-block.tech .dir-label{color:#1e3a8a}
+.dir-block.biz  .dir-label{color:#78350f}
+.dir-sublabel{font-size:9px;font-style:italic;text-align:center;opacity:.6;margin-top:-6px}
+
+/* Director node styles by division */
+.dir-block.op   .node-dir{border-color:#059669;background:#a7f3d0;color:#065f46}
+.dir-block.op   .node-dir .node-name{color:#065f46}
+.dir-block.op   .node-dir .node-role{color:#059669}
+.dir-block.op   .node-dir-tag{background:#059669;color:#fff}
+
+.dir-block.tech .node-dir{border-color:#2563eb;background:#bfdbfe}
+.dir-block.tech .node-dir .node-name{color:#1e3a8a}
+.dir-block.tech .node-dir .node-role{color:#2563eb}
+.dir-block.tech .node-dir-tag{background:#2563eb;color:#fff}
+
+.dir-block.biz  .node-dir{border-color:#d97706;background:#fde68a}
+.dir-block.biz  .node-dir .node-name{color:#78350f}
+.dir-block.biz  .node-dir .node-role{color:#d97706}
+.dir-block.biz  .node-dir-tag{background:#d97706;color:#fff}
+
+/* Centers row */
+.centers-row{display:flex;gap:10px;align-items:flex-start}
+
+/* Center column */
+.center-col{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:138px;max-width:155px}
+.center-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;text-align:center;padding:4px 8px;border-radius:5px;color:#fff;width:100%}
+.dir-block.op   .center-title{background:#059669}
+.dir-block.tech .center-title{background:#2563eb}
+.dir-block.biz  .center-title{background:#d97706}
+.center-box{background:rgba(255,255,255,.55);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+
+/* Loading / error */
+#loading{position:fixed;inset:0;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#64748b;z-index:100}
+</style>
+</head>
+<body>
+<div id="loading">Cargando organigrama…</div>
+<div id="app" style="display:none">
+
+<!-- Sidebar -->
+<nav id="sidebar">
+  <div class="sb-brand">
+    <a href="/merlin-eerr" style="display:inline-block;margin-bottom:6px;text-decoration:none">
+      <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin" style="height:64px;display:block;filter:brightness(0) invert(1);opacity:.93">
+    </a>
+    <div class="sb-tagline">Data Quality Platform</div>
+  </div>
+  <div class="sb-sec">Módulos</div>
+  <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
+  <a class="sb-item" href="/merlin-eerr/salarios">💰 Salarios</a>
+  <a class="sb-item active" href="/merlin-eerr/organigrama">🏢 Organigrama</a>
+  <div class="sb-divider"></div>
+  <div class="sb-sec">Administración</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">👥 Usuarios y Roles</a>
+  <div class="sb-spacer"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</nav>
+
+<!-- Main -->
+<div id="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Organigrama</div>
+      <div class="topbar-sub" id="period-lbl">Estructura organizacional — Merlin Data Quality</div>
+    </div>
+    <div class="topbar-right">
+      <div class="stats-pill" id="stats-pill"></div>
+      <div class="zoom-ctrl">
+        <button class="zoom-btn" onclick="doZoom(-0.1)">−</button>
+        <div class="zoom-lbl" id="zoom-lbl">100%</div>
+        <button class="zoom-btn" onclick="doZoom(+0.1)">+</button>
+        <button class="zoom-btn" onclick="resetZoom()" title="Reset">⟳</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="org-scroll">
+    <div id="org-wrap"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function fmtName(raw) {
+  // "DENIARD , FERNANDO LUIS" → "Fernando Luis Deniard"  (Last, First → First Last)
+  const parts = raw.split(',');
+  if (parts.length === 2) {
+    const last  = parts[0].trim();
+    const first = parts[1].trim();
+    const toTitle = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    return toTitle(first) + ' ' + toTitle(last);
+  }
+  return raw.trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// ── Zoom ─────────────────────────────────────────────────────────────────────
+let _zoom = 0.85;
+function doZoom(d){ _zoom = Math.min(2, Math.max(0.3, _zoom+d)); applyZoom(); }
+function resetZoom(){ _zoom = 0.85; applyZoom(); }
+function applyZoom(){
+  document.getElementById('org-wrap').style.transform = `scale(${_zoom})`;
+  document.getElementById('zoom-lbl').textContent = Math.round(_zoom*100)+'%';
+}
+document.addEventListener('keydown', e => {
+  if (e.key==='+' || e.key==='=') doZoom(+0.1);
+  if (e.key==='-') doZoom(-0.1);
+  if (e.key==='0') resetZoom();
+});
+
+// ── Drag to pan ──────────────────────────────────────────────────────────────
+const scr = document.getElementById('org-scroll');
+let drag = null;
+scr.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  drag = { sx: e.clientX, sy: e.clientY, sl: scr.scrollLeft, st: scr.scrollTop };
+  scr.classList.add('dragging');
+});
+document.addEventListener('mousemove', e => {
+  if (!drag) return;
+  scr.scrollLeft = drag.sl - (e.clientX - drag.sx);
+  scr.scrollTop  = drag.st - (e.clientY - drag.sy);
+});
+document.addEventListener('mouseup', () => { drag = null; scr.classList.remove('dragging'); });
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function nodeEmp(emp) {
+  const cls = emp.is_active ? 'node node-emp' : 'node node-emp node-vacant';
+  return `<div class="${cls}">
+    <div class="node-name">${esc(fmtName(emp.name))}</div>
+  </div>`;
+}
+
+function renderCenter(area) {
+  const emps = area.employees.map(nodeEmp).join('');
+  return `<div class="center-col">
+    <div class="center-title">${esc(area.name)}</div>
+    <div class="center-box">${emps}</div>
+  </div>`;
+}
+
+function renderDivision(div) {
+  const centers = div.areas.map(renderCenter).join('');
+  const dirName = div.director_emp ? fmtName(div.director_emp) : '—';
+  return `<div class="dir-block ${esc(div.color_class)}">
+    <div class="dir-label">${esc(div.name)}</div>
+    <div class="dir-sublabel">${esc(div.subtitle||'')}</div>
+    <div class="node node-dir">
+      <div class="node-name">${esc(dirName)}</div>
+      <div class="node-role">${esc(div.director_title||'')}</div>
+      <span class="node-dir-tag">${esc(div.director_title||'')}</span>
+    </div>
+    <div class="centers-row">${centers}</div>
+  </div>`;
+}
+
+function render(data) {
+  const MONTHS_ES = MONTHS;
+
+  // Stats
+  let totalActive = 0, totalVacant = 0;
+  data.divisions.forEach(div => div.areas.forEach(a => {
+    a.employees.forEach(e => { if (e.is_active) totalActive++; else totalVacant++; });
+  }));
+  totalActive += (data.dir_employees||[]).filter(e=>e.is_active).length;
+
+  document.getElementById('stats-pill').innerHTML =
+    `<span>Colaboradores activos <strong>${totalActive}</strong></span>
+     <span>Inactivos <strong>${totalVacant}</strong></span>
+     <span>Período <strong>${MONTHS_ES[(data.period.month||1)-1]} ${data.period.year}</strong></span>`;
+
+  document.getElementById('period-lbl').textContent =
+    `Estructura organizacional — ${MONTHS_ES[(data.period.month||1)-1]} ${data.period.year}`;
+
+  // CEO & board
+  const dirEmps = (data.dir_employees||[]);
+  const ceo     = dirEmps[0] || {name:'Fernando Deniard', is_active:true};
+
+  // Direct reports below CEO (the other DIR employees)
+  const dirReports = dirEmps.slice(1);
+  const drHtml = dirReports.length
+    ? `<div class="v-stem" style="height:20px"></div>
+       <div class="top-branch">
+         ${dirReports.map(e=>`
+           <div class="top-branch-item">
+             <div class="node node-emp">
+               <div class="node-name">${esc(fmtName(e.name))}</div>
+             </div>
+           </div>`).join('')}
+       </div>
+       <div class="v-stem" style="height:20px"></div>`
+    : '<div class="v-stem" style="height:24px"></div>';
+
+  const divsHtml = data.divisions.map(renderDivision).join('');
+
+  document.getElementById('org-wrap').innerHTML = `
+    <div class="top-section">
+      <!-- Board -->
+      <div class="tree-node">
+        <div class="node node-board">
+          <div class="node-name">Directorio de Accionistas</div>
+          <div class="node-role">Fernando Deniard · Walter Roman · Marcelo Wirth · Marcelo Matto</div>
+        </div>
+        <div class="v-stem" style="height:20px"></div>
+      </div>
+      <!-- CEO -->
+      <div class="tree-node">
+        <div class="node node-ceo">
+          <div class="node-name">${esc(fmtName(ceo.name))}</div>
+          <div class="node-role">CEO</div>
+        </div>
+        ${drHtml}
+      </div>
+    </div>
+    <!-- Three directions -->
+    <div class="dirs-row">${divsHtml}</div>`;
+
+  applyZoom();
+}
+
+// ── Auth + load ───────────────────────────────────────────────────────────────
+(async () => {
+  try {
+    const me = await fetch('/api/me');
+    if (!me.ok) { location.href='/merlin-eerr/login'; return; }
+    const u = await me.json();
+    const av = document.getElementById('sb-user');
+    if (av) {
+      const init = (u.username||'?')[0].toUpperCase();
+      av.innerHTML = `<div class="sb-avatar">${init}</div>
+        <div class="sb-uinfo">
+          <div class="sb-uname">${u.username}</div>
+          <div class="sb-urole">${u.role}</div>
+        </div>
+        <button class="sb-logout" onclick="logout()">Salir</button>`;
+    }
+    if (u.role==='admin'||u.role==='superadmin') {
+      const el = document.getElementById('sb-users-link');
+      if (el) el.style.display='flex';
+    }
+
+    const r = await fetch('/api/org?country=AR');
+    if (!r.ok) throw new Error('API error');
+    const data = await r.json();
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display     = 'flex';
+    render(data);
+
+  } catch(e) {
+    document.getElementById('loading').textContent = 'Error cargando organigrama. ' + e.message;
+  }
+})();
+
+async function logout() {
+  await fetch('/api/logout', {method:'POST'});
+  location.href = '/merlin-eerr/login';
+}
+</script>
+</body>
+</html>

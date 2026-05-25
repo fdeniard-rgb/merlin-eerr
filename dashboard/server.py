@@ -1446,6 +1446,99 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'areas': areas})
             return True
 
+        if p == '/api/org':
+            if not self._require_auth('user'): return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', ['AR'])[0]
+            con     = db.connect()
+
+            # Most recent year/month with data
+            latest = con.execute(
+                "SELECT year, month FROM salary_details WHERE country_code=?"
+                " ORDER BY year DESC, month DESC LIMIT 1", (country,)
+            ).fetchone()
+            yr, mo = (latest['year'], latest['month']) if latest else (2026, 1)
+
+            # Org divisions (defines directors)
+            div_rows = con.execute(
+                "SELECT code,name,subtitle,color_class,director_emp,director_title,sort_order"
+                " FROM org_divisions WHERE country_code=? ORDER BY sort_order", (country,)
+            ).fetchall()
+
+            # Collect all director names to exclude them from area employee lists
+            directors = {d['director_emp'] for d in div_rows if d['director_emp']}
+
+            # All employees for the period
+            emp_rows = con.execute(
+                "SELECT sd.employee_name, sd.area,"
+                " COALESCE(se.is_active,1) AS is_active"
+                " FROM salary_details sd"
+                " LEFT JOIN salary_employees se"
+                "   ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code"
+                " WHERE sd.country_code=? AND sd.year=? AND sd.month=?"
+                " ORDER BY sd.area, sd.employee_name",
+                (country, yr, mo)
+            ).fetchall()
+
+            # Areas with division mapping
+            area_rows = con.execute(
+                "SELECT code, name, color, division_code FROM salary_areas"
+                " WHERE country_code=? ORDER BY sort_order, code", (country,)
+            ).fetchall()
+            area_map = {r['code']: dict(r) for r in area_rows}
+
+            # CEO = first employee in DIR area that is not a division director
+            ceo = None
+            for e in emp_rows:
+                if e['area'] == 'DIR' and e['employee_name'] not in directors:
+                    ceo = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
+                    break
+
+            # Build division → {area → [employees]} — exclude CEO and all directors
+            excluded = directors | ({ceo['name']} if ceo else set())
+            div_areas = {r['code']: {} for r in div_rows}
+
+            for e in emp_rows:
+                if e['employee_name'] in excluded: continue
+                if e['area'] == 'DIR': continue  # remaining DIR members not shown separately
+                area = e['area']
+                a    = area_map.get(area, {})
+                div  = a.get('division_code') or ''
+                emp  = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
+                if div and div in div_areas:
+                    div_areas[div].setdefault(area, []).append(emp)
+
+            divisions = []
+            for d in div_rows:
+                dc        = d['code']
+                areas_out = []
+                for acode, emps in div_areas[dc].items():
+                    a = area_map.get(acode, {})
+                    areas_out.append({
+                        'code':  acode,
+                        'name':  a.get('name', acode),
+                        'color': a.get('color', '#64748b'),
+                        'employees': emps,
+                    })
+                areas_out.sort(key=lambda x: x['name'])
+                divisions.append({
+                    'code':          dc,
+                    'name':          d['name'],
+                    'subtitle':      d['subtitle'],
+                    'color_class':   d['color_class'],
+                    'director_emp':  d['director_emp'],
+                    'director_title':d['director_title'],
+                    'areas':         areas_out,
+                })
+
+            con.close()
+            self._json({
+                'period':    {'year': yr, 'month': mo},
+                'ceo':       ceo,
+                'divisions': divisions,
+            })
+            return True
+
         if p == '/api/employees/list':
             if not self._require_auth('user'): return True
             con = db.connect()
@@ -1780,6 +1873,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('users.html')
         elif self.path == '/merlin-eerr/salarios':
             self._html('salary.html')
+        elif self.path == '/merlin-eerr/organigrama':
+            self._redirect('/merlin-eerr/salarios', 302)
         # ── Redirects from old URLs ───────────────────────────────────────────
         elif self.path in ('/presupuesto', '/dashboard/presupuesto.html'):
             self._redirect('/merlin-eerr/presupuesto', 301)

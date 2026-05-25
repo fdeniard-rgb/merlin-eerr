@@ -138,6 +138,20 @@ CREATE TABLE IF NOT EXISTS salary_areas (
     PRIMARY KEY (code, country_code)
 );
 
+-- ── Org divisions ────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS org_divisions (
+    code           TEXT NOT NULL,
+    country_code   TEXT NOT NULL DEFAULT 'AR',
+    name           TEXT NOT NULL,
+    subtitle       TEXT,
+    color_class    TEXT NOT NULL DEFAULT 'op',
+    director_emp   TEXT,
+    director_title TEXT,
+    sort_order     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (code, country_code)
+);
+
 -- ── Salary employees (status) ────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS salary_employees (
@@ -410,6 +424,7 @@ def init_db():
         ('salary_areas',     'is_direction',         'INTEGER NOT NULL DEFAULT 0'),
         ('salary_details',   'amount_complemento',   'REAL NOT NULL DEFAULT 0'),
         ('salary_employees', 'proveedor_complemento','TEXT'),
+        ('salary_areas',     'division_code',        'TEXT'),
     ]
     for tbl, col, defn in migrations:
         try:
@@ -430,6 +445,32 @@ def init_db():
             "INSERT OR IGNORE INTO salary_areas (code, name, color, country_code) VALUES (?,?,?,?)",
             defaults)
         con.commit()
+
+    # Seed org_divisions if empty
+    if con.execute("SELECT COUNT(*) FROM org_divisions").fetchone()[0] == 0:
+        con.executemany(
+            "INSERT OR IGNORE INTO org_divisions"
+            " (code,country_code,name,subtitle,color_class,director_emp,director_title,sort_order)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            [
+                ('OPERACION', 'AR', 'Operación y Producto',   'Innovación de producto y procesos',   'op',   'DI SANTI, PEDRO MARCELO',    'CCIO', 1),
+                ('TECNOLOGIA','AR', 'Producción y Tecnología','Innovación de tecnología',             'tech', 'GONCALVES DE ABREU, ELVIS',  'CTO',  2),
+                ('NEGOCIO',   'AR', 'Negocio',                'Commercial & Marketing Direction',     'biz',  'LAMAZARES , SABRINA NOEMI',  'CSMO', 3),
+            ])
+        con.commit()
+
+    # Assign division_code to salary_areas if not set
+    div_area_map = {
+        'OPERACION':  ['BA', 'SOP', 'PRO', 'TES', 'OPE', 'IT'],
+        'TECNOLOGIA': ['DES', 'INF', 'BIG'],
+        'NEGOCIO':    ['COM', 'ADM'],
+    }
+    for div, area_codes in div_area_map.items():
+        for ac in area_codes:
+            con.execute(
+                "UPDATE salary_areas SET division_code=? WHERE code=? AND (division_code IS NULL OR division_code='')",
+                (div, ac))
+    con.commit()
 
     # Add name_en to accounts if missing
     try:

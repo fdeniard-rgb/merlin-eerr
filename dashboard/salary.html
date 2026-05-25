@@ -263,6 +263,71 @@ tr.collapsed+tr.row-child{display:none}
 .org-pct-bar{height:3px;background:#e2e8f0;border-radius:2px;margin-top:7px;overflow:hidden}
 .org-pct-fill{height:100%;border-radius:2px}
 .org-empty{text-align:center;padding:80px;color:#94a3b8;font-size:13px}
+
+/* ── View switcher ── */
+.view-tabs{display:flex;gap:0;padding:0 28px;background:#1e3a8a;border-top:1px solid rgba(255,255,255,.12)}
+.view-tab{padding:10px 22px;font-size:13px;font-weight:700;color:rgba(255,255,255,.55);cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;user-select:none}
+.view-tab:hover{color:rgba(255,255,255,.85)}
+.view-tab.active{color:#fff;border-bottom-color:#60a5fa}
+#view-salary{display:flex;flex-direction:column;flex:1;overflow-y:auto;min-height:0}
+#view-org{display:none;flex:1;overflow:hidden;flex-direction:column}
+
+/* ── Org chart panel ── */
+#org-canvas{flex:1;overflow:auto;padding:28px 32px 60px;cursor:grab}
+#org-canvas.dragging{cursor:grabbing}
+#org-inner{transform-origin:top left;display:inline-block;min-width:100%}
+.org-topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 28px;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.org-stats{font-size:11px;font-weight:700;color:#475569;display:flex;gap:18px}
+.org-stats span strong{color:#1e293b}
+.org-zoom{display:flex;gap:6px;align-items:center}
+.org-zoom-btn{background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:700;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.org-zoom-btn:hover{background:#e2e8f0}
+.org-zoom-lbl{font-size:11px;font-weight:700;color:#64748b;min-width:36px;text-align:center}
+
+/* ── Org nodes ── */
+.on{background:#fff;border-radius:9px;padding:9px 13px;box-shadow:0 2px 7px rgba(0,0,0,.1);text-align:center;display:inline-block}
+.on-name{font-size:11px;font-weight:700;color:#1e293b;line-height:1.35}
+.on-role{font-size:9.5px;color:#64748b;font-weight:500;margin-top:2px}
+.on-board{background:linear-gradient(135deg,#fef9c3,#fde68a);border:2px solid #f59e0b;min-width:220px;max-width:300px}
+.on-board .on-name{font-size:12px;font-weight:800;color:#78350f}
+.on-board .on-role{color:#b45309;font-size:10px}
+.on-ceo{background:linear-gradient(135deg,#dbeafe,#bfdbfe);border:2px solid #3b82f6;min-width:150px}
+.on-ceo .on-name{font-size:13px;font-weight:900;color:#1e3a8a}
+.on-ceo .on-role{color:#1d4ed8;font-weight:700;font-size:11px}
+.on-dir{border:2px solid;min-width:148px}
+.on-dir-tag{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.on-emp{max-width:148px;min-width:120px}
+.on-emp .on-name{font-size:10.5px}
+.on-vacant{border:1px dashed #cbd5e1;background:#f8fafc}
+.on-vacant .on-name{color:#94a3b8;font-style:italic}
+
+/* ── Org layout ── */
+.ov-stem{width:2px;background:#cbd5e1;margin:0 auto}
+.ov-tree{display:flex;flex-direction:column;align-items:center}
+.ov-branch{display:flex;gap:14px;position:relative;padding-top:20px}
+.ov-branch::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#cbd5e1}
+.ov-branch-item{display:flex;flex-direction:column;align-items:center;position:relative}
+.ov-branch-item::before{content:'';position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:2px;height:20px;background:#cbd5e1}
+.ov-dirs{display:flex;gap:18px;align-items:flex-start}
+.ov-div{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ov-div.op  {background:#d1fae5;border:2px solid #6ee7b7}
+.ov-div.tech{background:#dbeafe;border:2px solid #93c5fd}
+.ov-div.biz {background:#fef9c3;border:2px solid #fde68a}
+.ov-div-lbl{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;text-align:center}
+.ov-div.op   .ov-div-lbl{color:#065f46}
+.ov-div.tech .ov-div-lbl{color:#1e3a8a}
+.ov-div.biz  .ov-div-lbl{color:#78350f}
+.ov-div-sub{font-size:9px;font-style:italic;text-align:center;opacity:.6;margin-top:-6px}
+.ov-div.op   .on-dir{border-color:#059669;background:#a7f3d0}.ov-div.op   .on-dir .on-name{color:#065f46}.ov-div.op   .on-dir .on-role{color:#059669}.ov-div.op   .on-dir-tag{background:#059669;color:#fff}
+.ov-div.tech .on-dir{border-color:#2563eb;background:#bfdbfe}.ov-div.tech .on-dir .on-name{color:#1e3a8a}.ov-div.tech .on-dir .on-role{color:#2563eb}.ov-div.tech .on-dir-tag{background:#2563eb;color:#fff}
+.ov-div.biz  .on-dir{border-color:#d97706;background:#fde68a}.ov-div.biz  .on-dir .on-name{color:#78350f}.ov-div.biz  .on-dir .on-role{color:#d97706}.ov-div.biz  .on-dir-tag{background:#d97706;color:#fff}
+.ov-centers{display:flex;gap:10px;align-items:flex-start}
+.ov-area-col{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:130px;max-width:150px}
+.ov-area-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;text-align:center;padding:4px 8px;border-radius:5px;color:#fff;width:100%}
+.ov-div.op   .ov-area-title{background:#059669}
+.ov-div.tech .ov-area-title{background:#2563eb}
+.ov-div.biz  .ov-area-title{background:#d97706}
+.ov-area-box{background:rgba(255,255,255,.55);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
 </style>
 </head>
 <body>
@@ -284,7 +349,7 @@ tr.collapsed+tr.row-child{display:none}
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">👥 Usuarios y Roles</a>
   <a class="sb-item" id="sb-emp-abm"   onclick="openEmpDrawer()"   href="#" style="display:none;color:#6ee7b7">👤 Gestión Colaboradores</a>
   <a class="sb-item" id="sb-areas-abm" onclick="openAreasDrawer()" href="#" style="display:none;color:#fcd34d">🏷️ Gestión de Áreas</a>
-  <a class="sb-item" id="sb-org"       onclick="openOrgDrawer()"   href="#"              style="color:#f9a8d4">📊 Organigrama</a>
+  <a class="sb-item" id="sb-org"       onclick="setView('org')"    href="#"              style="color:#f9a8d4">🏢 Organigrama</a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
   <div class="sb-user" id="sb-user"></div>
@@ -294,7 +359,14 @@ tr.collapsed+tr.row-child{display:none}
   <div class="page-hdr">
     <div class="page-title">💰 Salarios y Honorarios<span id="hdr-country">🇦🇷 Argentina</span></div>
   </div>
+  <!-- View tabs -->
+  <div class="view-tabs">
+    <div class="view-tab active" id="tab-sal" onclick="setView('salary')">📊 Salarios</div>
+    <div class="view-tab"        id="tab-org" onclick="setView('org')">🏢 Organigrama</div>
+  </div>
 
+  <!-- ═══════════ SALARY VIEW ═══════════ -->
+  <div id="view-salary">
   <!-- Filter bar -->
   <div class="fbar">
     <span class="flabel">Filtros</span>
@@ -457,7 +529,25 @@ tr.collapsed+tr.row-child{display:none}
     </div>
 
   </div>
-</div>
+  </div><!-- /view-salary -->
+
+  <!-- ═══════════ ORG VIEW ═══════════ -->
+  <div id="view-org">
+    <div class="org-topbar">
+      <div class="org-stats" id="org-stats"></div>
+      <div class="org-zoom">
+        <button class="org-zoom-btn" onclick="orgZoom(-0.1)">−</button>
+        <div class="org-zoom-lbl" id="org-zoom-lbl">85%</div>
+        <button class="org-zoom-btn" onclick="orgZoom(+0.1)">+</button>
+        <button class="org-zoom-btn" onclick="orgResetZoom()" title="Reset">⟳</button>
+      </div>
+    </div>
+    <div id="org-canvas">
+      <div id="org-inner"><div style="padding:60px;text-align:center;color:#94a3b8;font-size:13px">Cargando organigrama…</div></div>
+    </div>
+  </div><!-- /view-org -->
+
+</div><!-- /main -->
 
 <!-- ── Employee ABM Drawer ──────────────────────────────────────── -->
 <div class="emp-drawer-bg" id="emp-drawer-bg" onclick="bgCloseDrawer(event)">
@@ -2139,6 +2229,134 @@ function showToast(msg) {
 }
 
 init();
+
+// ── View switcher ─────────────────────────────────────────────────────────────
+let _orgLoaded = false;
+let _orgZoom   = 0.85;
+
+function setView(v) {
+  document.getElementById('view-salary').style.display = v==='salary' ? 'flex' : 'none';
+  document.getElementById('view-org').style.display    = v==='org'    ? 'flex' : 'none';
+  document.getElementById('tab-sal').classList.toggle('active', v==='salary');
+  document.getElementById('tab-org').classList.toggle('active', v==='org');
+  document.getElementById('sb-org').classList.toggle('active', v==='org');
+  if (v==='org' && !_orgLoaded) loadOrgChart();
+}
+
+// ── Org chart zoom & drag ─────────────────────────────────────────────────────
+function orgZoom(d){ _orgZoom = Math.min(2, Math.max(0.3, _orgZoom+d)); applyOrgZoom(); }
+function orgResetZoom(){ _orgZoom = 0.85; applyOrgZoom(); }
+function applyOrgZoom(){
+  document.getElementById('org-inner').style.transform = `scale(${_orgZoom})`;
+  document.getElementById('org-zoom-lbl').textContent  = Math.round(_orgZoom*100)+'%';
+}
+
+(function(){
+  const canvas = document.getElementById('org-canvas');
+  let drag = null;
+  canvas.addEventListener('mousedown', e => {
+    if (e.button!==0) return;
+    drag = {sx:e.clientX, sy:e.clientY, sl:canvas.scrollLeft, st:canvas.scrollTop};
+    canvas.classList.add('dragging');
+  });
+  document.addEventListener('mousemove', e => {
+    if (!drag) return;
+    canvas.scrollLeft = drag.sl-(e.clientX-drag.sx);
+    canvas.scrollTop  = drag.st-(e.clientY-drag.sy);
+  });
+  document.addEventListener('mouseup', ()=>{ drag=null; canvas.classList.remove('dragging'); });
+})();
+
+// ── Org chart render ──────────────────────────────────────────────────────────
+function orgFmtName(raw){
+  const p = (raw||'').split(',');
+  const toTit = s => s.trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  return p.length===2 ? toTit(p[1])+' '+toTit(p[0]) : toTit(raw);
+}
+
+function orgNodeEmp(emp){
+  const cls = emp.is_active ? 'on on-emp' : 'on on-emp on-vacant';
+  return `<div class="${cls}"><div class="on-name">${orgFmtName(emp.name)}</div></div>`;
+}
+
+function orgRenderDiv(div){
+  const dirName = div.director_emp ? orgFmtName(div.director_emp) : '—';
+  const areas = div.areas.map(a=>`
+    <div class="ov-area-col">
+      <div class="ov-area-title">${a.name}</div>
+      <div class="ov-area-box">${a.employees.map(orgNodeEmp).join('')}</div>
+    </div>`).join('');
+  return `<div class="ov-div ${div.color_class}">
+    <div class="ov-div-lbl">${div.name}</div>
+    <div class="ov-div-sub">${div.subtitle||''}</div>
+    <div class="on on-dir">
+      <div class="on-name">${dirName}</div>
+      <div class="on-role">${div.director_title||''}</div>
+      <span class="on-dir-tag">${div.director_title||''}</span>
+    </div>
+    <div class="ov-centers">${areas}</div>
+  </div>`;
+}
+
+async function loadOrgChart(){
+  try {
+    const r = await fetch('/api/org?country=AR');
+    if (!r.ok) throw new Error('API error');
+    const d = await r.json();
+    _orgLoaded = true;
+
+    const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    let totalA=0, totalV=0;
+    d.divisions.forEach(div=>div.areas.forEach(a=>a.employees.forEach(e=>{
+      if(e.is_active) totalA++; else totalV++;
+    })));
+    totalA += (d.dir_employees||[]).filter(e=>e.is_active).length;
+
+    document.getElementById('org-stats').innerHTML =
+      `<span>Colaboradores <strong>${totalA}</strong></span>
+       <span>Período <strong>${MONTHS[(d.period.month||1)-1]} ${d.period.year}</strong></span>`;
+
+    const ceo    = d.ceo || {name:'Fernando Deniard', is_active:true};
+    // Directors of each division shown as direct reports under CEO
+    const divDirs = d.divisions.filter(dv=>dv.director_emp).map(dv=>({
+      name: dv.director_emp, title: dv.director_title, color_class: dv.color_class
+    }));
+    const dirColors = {op:'#059669', tech:'#2563eb', biz:'#d97706'};
+    const drHtml = divDirs.length
+      ? `<div class="ov-stem" style="height:20px"></div>
+         <div class="ov-branch">${divDirs.map(dr=>`
+           <div class="ov-branch-item">
+             <div class="on on-emp" style="border:2px solid ${dirColors[dr.color_class]||'#64748b'};background:#f8fafc">
+               <div class="on-name" style="color:#1e293b">${orgFmtName(dr.name)}</div>
+               <div class="on-role" style="color:${dirColors[dr.color_class]||'#64748b'};font-weight:700">${dr.title}</div>
+             </div>
+           </div>`).join('')}</div>
+         <div class="ov-stem" style="height:20px"></div>`
+      : '<div class="ov-stem" style="height:24px"></div>';
+
+    document.getElementById('org-inner').innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="ov-tree">
+          <div class="on on-board">
+            <div class="on-name">Directorio de Accionistas</div>
+            <div class="on-role">Fernando Deniard · Juan Cruz Deniard · Mateo Deniard</div>
+          </div>
+          <div class="ov-stem" style="height:20px"></div>
+          <div class="on on-ceo">
+            <div class="on-name">${orgFmtName(ceo.name)}</div>
+            <div class="on-role">CEO</div>
+          </div>
+          ${drHtml}
+        </div>
+        <div class="ov-dirs">${d.divisions.map(orgRenderDiv).join('')}</div>
+      </div>`;
+
+    applyOrgZoom();
+  } catch(e) {
+    document.getElementById('org-inner').innerHTML =
+      `<div style="padding:60px;text-align:center;color:#dc2626">Error cargando organigrama: ${e.message}</div>`;
+  }
+}
 </script>
 </body>
 </html>
