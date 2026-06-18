@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Merlin Data Quality — Investment Teaser | LATAM Expansion 2026–2031</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--blue:#3475FB;--blue2:#2432E3;--cyan:#2DC3F7;--purple:#5328FD;--coral:#FF9388;--green:#16a34a;--gray:#808080;--dark:#0f172a;--dark2:#1e293b;--text:#1e293b;--slate:#64748b;--bg:#dde3ee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:12px;background:var(--bg);color:var(--text)}
+
+/* TOOLBAR */
+.toolbar{position:fixed;top:0;left:0;right:0;z-index:999;background:var(--dark2);height:46px;display:flex;align-items:center;padding:0 20px;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.tb-title{color:#fff;font-weight:700;font-size:13px}
+.tb-actions{margin-left:auto;display:flex;gap:8px}
+.tb-btn{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:12px;cursor:pointer}
+.tb-btn:hover{background:#2460e0}
+.tb-btn.sec{background:transparent;border:1px solid #475569;color:#94a3b8}
+.tb-btn.sec:hover{border-color:var(--blue);color:var(--blue)}
+
+/* SLIDES */
+.slides{padding:62px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.slide{width:297mm;min-height:210mm;background:#fff;position:relative;overflow:hidden;box-shadow:0 4px 28px rgba(0,0,0,.18);border-radius:3px}
+
+/* PRINT */
+@media print{
+  body{background:#fff}
+  .toolbar,.no-print{display:none!important}
+  .slides{padding:0;gap:0}
+  .slide{box-shadow:none;border-radius:0;page-break-after:always;break-after:page;width:100%;min-height:100vh;margin:0}
+}
+@page{size:A4 landscape;margin:0}
+
+/* FOOTER */
+.sf{position:absolute;bottom:0;left:0;right:0;height:22px;background:var(--dark);display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+.sf-l{font-size:6px;color:#475569;letter-spacing:.5px;text-transform:uppercase}
+.sf-r{font-size:8px;color:var(--blue);font-weight:800}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:stretch;height:46px;position:relative}
+.sh-bar{width:5px;background:var(--blue);flex-shrink:0}
+.sh-text{flex:1;padding:6px 16px;display:flex;flex-direction:column;justify-content:center}
+.sh-num{font-size:7px;color:var(--blue);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.sh-title{font-size:12.5px;font-weight:800;color:var(--dark);line-height:1.2}
+.sh-logo{width:110px;background:var(--dark);display:flex;align-items:center;justify-content:center;padding:6px}
+.sh-logo img{height:20px;filter:brightness(0) invert(1)}
+
+/* CONTENT */
+.sc{position:absolute;top:46px;left:0;right:0;bottom:22px;padding:11px 18px;overflow:hidden}
+.cols{display:flex;gap:14px;height:100%}
+.c40{width:40%;flex-shrink:0}.c45{width:45%;flex-shrink:0}.c50{width:50%;flex-shrink:0}.c55{width:55%;flex-shrink:0}.c60{width:60%;flex-shrink:0}
+
+/* TYPOGRAPHY */
+.sec-ttl{font-size:7.5px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:3px;margin-bottom:6px}
+.blist{list-style:none;display:flex;flex-direction:column;gap:3.5px}
+.blist li{font-size:7.5px;color:var(--text);padding-left:10px;position:relative;line-height:1.4}
+.blist li::before{content:'▶';position:absolute;left:0;color:var(--blue);font-size:5px;top:2px}
+.blist li strong{color:var(--dark)}
+
+/* TX BOX */
+.tx-box{background:#f8fafc;border-radius:6px;padding:8px 10px;border:1px solid #e2e8f0}
+.tx-row{display:flex;justify-content:space-between;font-size:7px;padding:2px 0;border-bottom:1px dotted #e2e8f0}
+.tx-row:last-child{border:none}
+.tx-l{color:var(--slate)}.tx-v{font-weight:700;color:var(--text)}
+
+/* KPI ROW */
+.krow{display:flex;gap:6px}
+.kpi{flex:1;background:var(--blue);border-radius:5px;padding:7px 6px;text-align:center}
+.kpi-v{font-size:14px;font-weight:900;color:#fff}
+.kpi-l{font-size:6px;color:rgba(255,255,255,.7);margin-top:1px}
+.kpi.dark{background:var(--dark)}
+.kpi.green{background:#166534}
+
+/* CHART BOX */
+.cbox{background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:9px}
+.cttl{font-size:7.5px;font-weight:700;color:var(--text);margin-bottom:5px}
+
+/* ══ SLIDE 1: COVER ════════════════════════════════════════ */
+.s1{background:linear-gradient(135deg,#080d1a 0%,#0f172a 35%,#1e3a8a 75%,#3475FB 100%)}
+.s1-d1{position:absolute;top:-80px;right:-80px;width:350px;height:350px;border-radius:50%;background:rgba(52,117,251,.2)}
+.s1-d2{position:absolute;bottom:20px;right:20px;width:200px;height:200px;border-radius:50%;background:rgba(45,195,247,.1)}
+.s1-d3{position:absolute;top:55px;right:110px;width:110px;height:110px;border-radius:50%;background:rgba(83,40,253,.18)}
+.s1-bar{position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--cyan),var(--blue),var(--purple))}
+.s1-left{position:absolute;left:48px;top:42px;right:305px}
+.s1-logo{margin-bottom:44px}
+.s1-logo img{height:30px;filter:brightness(0) invert(1)}
+.s1-tag{font-size:7px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.s1-h1{font-size:38px;font-weight:900;color:#fff;line-height:1.05;margin-bottom:12px}
+.s1-sub{font-size:11.5px;color:rgba(255,255,255,.6);margin-bottom:26px;line-height:1.5}
+.s1-div{width:48px;height:3px;background:var(--cyan);margin-bottom:18px}
+.s1-meta{display:flex;flex-direction:column;gap:4px}
+.s1-mr{font-size:7.5px;color:rgba(255,255,255,.4);display:flex;gap:5px}
+.s1-mr strong{color:rgba(255,255,255,.7);font-weight:600}
+.s1-right{position:absolute;right:30px;top:32px;bottom:22px;width:262px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.s1-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);border-radius:8px;padding:11px 14px}
+.s1-bv{font-size:21px;font-weight:900;color:#fff}
+.s1-bl{font-size:6.5px;color:var(--cyan);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.s1-bs{font-size:7px;color:rgba(255,255,255,.4);margin-top:3px}
+
+/* ══ SLIDE 2: EXEC SUMMARY ════════════════════════════════ */
+/* uses generic sc + cols */
+
+/* ══ SLIDE 3: MARKET ══════════════════════════════════════ */
+.tam-box{background:rgba(52,117,251,.18);border:1px solid rgba(52,117,251,.38);border-radius:7px;padding:9px 12px}
+.tam-l{font-size:6.5px;color:var(--cyan);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.tam-v{font-size:20px;font-weight:900;color:#fff;margin:2px 0}
+.tam-s{font-size:7px;color:rgba(255,255,255,.45);line-height:1.4}
+.ctable{width:100%;border-collapse:collapse;font-size:7px}
+.ctable th{background:var(--blue);color:#fff;padding:4px 7px;text-align:left;font-weight:700;font-size:6.5px;letter-spacing:.3px}
+.ctable td{padding:3.5px 7px;border-bottom:1px solid #f1f5f9;color:var(--text)}
+.ctable tr:nth-child(even) td{background:#f8fafc}
+.db{display:inline-block;padding:1px 4px;border-radius:3px;font-size:6.5px;font-weight:700}
+.db-C{background:#fee2e2;color:#991b1b}.db-H{background:#fef3c7;color:#92400e}.db-M{background:#e0f2fe;color:#075985}
+
+/* ══ SLIDE 4: COMPANY + WHY ══════════════════════════════ */
+.prod-card{border-radius:0 5px 5px 0;padding:5px 8px;margin-bottom:4px}
+.pc-blue{background:#eff6ff;border-left:3px solid var(--blue)}
+.pc-green{background:#f0fdf4;border-left:3px solid var(--green)}
+.pc-yel{background:#fefce8;border-left:3px solid #ca8a04}
+.pc-pur{background:#fdf4ff;border-left:3px solid #9333ea}
+.pc-t{font-size:8px;font-weight:700;color:var(--text)}
+.pc-s{font-size:6.5px;color:var(--slate);margin-top:1px}
+.why-mini{display:flex;flex-direction:column;gap:5px}
+.wm-card{display:flex;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:7px 9px}
+.wm-i{font-size:14px;flex-shrink:0;line-height:1}
+.wm-t{font-size:8px;font-weight:700;color:var(--text);margin-bottom:2px}
+.wm-s{font-size:7px;color:var(--slate);line-height:1.3}
+
+/* ══ SLIDE 5: COMPETITIVE ════════════════════════════════ */
+.comp{width:100%;border-collapse:collapse;font-size:7.5px}
+.comp th{background:var(--dark);color:#fff;padding:5px 8px;text-align:center;font-size:7px}
+.comp th.mc{background:var(--blue)}
+.comp td{padding:4px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:var(--text)}
+.comp tr:nth-child(even) td{background:#f8fafc}
+.comp td.fc{text-align:left;font-weight:600;border-right:2px solid #e2e8f0;color:var(--text)}
+.comp td.mv{background:rgba(52,117,251,.1);font-weight:700;color:var(--blue)}
+.chk{color:var(--green);font-weight:700}.crs{color:#dc2626}.prt{color:#f59e0b}
+
+/* ══ SLIDE 6: FINANCIALS + EXIT ══════════════════════════ */
+.ft{width:100%;border-collapse:collapse;font-size:7px}
+.ft th{background:var(--dark);color:#fff;padding:3.5px 7px;text-align:center;font-size:6.5px}
+.ft td{padding:3px 7px;border-bottom:1px solid #f1f5f9;text-align:center;color:var(--text)}
+.ft .y25{background:#eff6ff;font-weight:700}
+.ft .bold{font-weight:800}
+.ft .ph{font-style:italic;color:var(--blue)}
+.esc-card{border-radius:7px;overflow:hidden;margin-bottom:6px}
+.esc-h{padding:7px 10px;text-align:center}
+.esc-n{font-size:8px;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.8px}
+.esc-b{font-size:6.5px;color:rgba(255,255,255,.65);margin-top:1px}
+.esc-body{border-width:2px;border-style:solid;border-top:none;border-radius:0 0 7px 7px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center}
+.esc-big{font-size:18px;font-weight:900}
+.esc-lbl{font-size:6px;color:var(--slate)}
+.esc-ev{font-size:13px;font-weight:900;text-align:right}
+.esc-ev-s{font-size:6px;color:var(--slate)}
+.e-cons .esc-h{background:#475569}.e-cons .esc-body{border-color:#475569}.e-cons .esc-big,.e-cons .esc-ev{color:#475569}
+.e-base .esc-h{background:var(--blue)}.e-base .esc-body{border-color:var(--blue)}.e-base .esc-big,.e-base .esc-ev{color:var(--blue)}
+.e-opt .esc-h{background:var(--green)}.e-opt .esc-body{border-color:var(--green)}.e-opt .esc-big,.e-opt .esc-ev{color:var(--green)}
+.valio{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:6px 10px;font-size:6.5px;color:var(--slate);line-height:1.6}
+.valio strong{color:var(--blue)}
+
+/* ══ CERTIFICATIONS ══════════════════════════════════════ */
+.cert-row{display:flex;gap:8px;margin-top:7px}
+.cert-badge{flex:1;display:flex;align-items:center;gap:9px;border-radius:7px;padding:8px 11px;border:1.5px solid}
+.cert-badge.iso27{background:#eff6ff;border-color:#bfdbfe}
+.cert-badge.iso9{background:#f0fdf4;border-color:#bbf7d0}
+.cert-badge.aws{background:#fff8ed;border-color:#fed7aa}
+.cert-icon{font-size:22px;flex-shrink:0;line-height:1}
+.cert-std{font-size:9px;font-weight:900;color:var(--dark)}
+.cert-name{font-size:6.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+.cert-desc{font-size:6px;color:var(--slate);margin-top:2px;line-height:1.4}
+.cert-badge .cert-tick{display:inline-block;background:var(--green);color:#fff;font-size:7px;font-weight:800;border-radius:3px;padding:1px 5px;margin-top:3px}
+
+/* ══ CLIENT PORTFOLIO ════════════════════════════════════ */
+.sect-pills{display:flex;gap:7px;margin-bottom:8px}
+.sect-pill{flex:1;display:flex;align-items:center;gap:5px;background:rgba(52,117,251,.07);border:1px solid rgba(52,117,251,.18);border-radius:6px;padding:5px 8px}
+.sect-pill-i{font-size:13px;line-height:1}
+.sect-pill-l{font-size:6.5px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.5px}
+.sect-pill-n{font-size:6px;color:var(--slate);margin-left:auto;font-weight:600}
+.logo-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
+.li{height:30px;border:1px solid #e8ecf0;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#fff;padding:3px 5px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.li img{max-height:22px;max-width:100%;object-fit:contain}
+.li .fb{display:none;font-size:6px;font-weight:800;color:var(--text);text-align:center;line-height:1.2;letter-spacing:-.2px}
+.trust-bar{background:var(--dark);border-radius:7px;padding:7px 14px;display:flex;align-items:center;gap:10px;margin-top:7px}
+.trust-item{display:flex;align-items:center;gap:4px;font-size:6.5px;color:rgba(255,255,255,.65)}
+.trust-item strong{color:#fff;font-weight:800}
+.trust-sep{width:1px;height:18px;background:rgba(255,255,255,.15)}
+
+/* ══ SLIDE 7 (ex-8): TEAM ════════════════════════════════ */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:100%}
+.team-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
+.team-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.team-card.c-blue::before{background:var(--blue)}
+.team-card.c-cyan::before{background:var(--cyan)}
+.team-card.c-pur::before{background:var(--purple)}
+.team-card.c-green::before{background:var(--green)}
+.team-card.c-yel::before{background:#ca8a04}
+.team-card.c-coral::before{background:var(--coral)}
+.team-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-bottom:2px}
+.team-name{font-size:10px;font-weight:800;color:var(--dark)}
+.team-role{font-size:8px;font-weight:700;color:var(--blue);margin-top:1px}
+.team-area{font-size:7px;color:var(--slate);margin-top:1px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.team-desc{font-size:7px;color:var(--slate);line-height:1.4;margin-top:3px}
+.team-tag{display:inline-block;background:rgba(52,117,251,.1);color:var(--blue);font-size:6px;font-weight:700;padding:1px 5px;border-radius:3px;margin-top:3px}
+
+/* ══ INDEX SLIDE ══════════════════════════════════════════ */
+.s-idx{background:linear-gradient(135deg,#06091a 0%,#0d1535 45%,#162454 100%)}
+.idx-item{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:9px 13px;transition:.15s}
+.idx-item:hover{background:rgba(255,255,255,.07);border-color:rgba(52,117,251,.35)}
+.idx-num{font-size:20px;font-weight:900;color:var(--blue);opacity:.45;flex-shrink:0;line-height:1;width:24px;text-align:right}
+.idx-vline{width:1px;height:24px;background:rgba(255,255,255,.11);flex-shrink:0}
+.idx-tit{font-size:8.5px;font-weight:800;color:#fff;margin-bottom:2px}
+.idx-sbb{font-size:6px;color:rgba(255,255,255,.35);line-height:1.4}
+
+/* ══ LANG BUTTON ══════════════════════════════════════════ */
+.tb-lang{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#94a3b8;border-radius:6px;padding:5px 14px;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:12px;cursor:pointer;letter-spacing:.5px}
+.tb-lang:hover{background:rgba(255,255,255,.16)}
+.l-act{color:var(--cyan)}
+.l-sep{color:rgba(255,255,255,.2);margin:0 4px;font-weight:300}
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <div class="tb-title">Merlin Data Quality — Investment Teaser · LATAM Expansion 2026–2031</div>
+  <div class="tb-actions">
+    <button class="tb-lang no-print" onclick="toggleLang()"><span id="l-es" class="l-act">ES</span><span class="l-sep">|</span><span id="l-en">EN</span></button>
+    <button class="tb-btn sec" id="btn-back" onclick="window.history.length>1?history.back():window.location='/merlin-eerr/latam-market'">← Dashboard</button>
+    <button class="tb-btn" id="btn-pdf" onclick="window.print()">⬇ Descargar PDF</button>
+  </div>
+</div>
+
+<div class="slides">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     01 · COVER
+════════════════════════════════════════════════════════════════ -->
+<div class="slide s1" id="sl1">
+  <div class="s1-d1"></div><div class="s1-d2"></div><div class="s1-d3"></div>
+  <div class="s1-bar"></div>
+
+  <div class="s1-left">
+    <div class="s1-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin Data Quality"></div>
+    <div class="s1-tag">Investment Teaser · Private &amp; Confidential</div>
+    <div class="s1-h1">Expansión<br>LATAM</div>
+    <div class="s1-sub">Plataforma SaaS líder en Data Quality, KYC y Compliance<br>para verticales de alto volumen en 9 países de LATAM</div>
+    <div class="s1-div"></div>
+    <div class="s1-meta">
+      <div class="s1-mr"><strong>Holding:</strong> Ases Consulting SA (AR) · Data Quality Mexico SAPI de CV · Data Quality USA LLC</div>
+      <div class="s1-mr"><strong>Ingresos actuales:</strong> 🇦🇷 Argentina · 🇲🇽 México · 🇺🇸 USA · 🇵🇪 Perú</div>
+      <div class="s1-mr"><strong>Expansión target:</strong> BR · CO · CL · EC · UY · PY + escala AR · MX · PE</div>
+      <div class="s1-mr"><strong>Fecha:</strong> Junio 2026 &nbsp;|&nbsp; <strong>Versión:</strong> v1.0</div>
+    </div>
+  </div>
+
+  <div class="s1-right">
+    <div class="s1-box">
+      <div class="s1-bl">Revenue 2025 — Holding Consolidado</div>
+      <div class="s1-bv" id="cv-rev">$3.57M</div>
+      <div class="s1-bs">USD · EBITDA 22.3% · 74 clientes activos</div>
+    </div>
+    <div class="s1-box">
+      <div class="s1-bl">Revenue Target 2031</div>
+      <div class="s1-bv">$29.7M</div>
+      <div class="s1-bs">CAGR 43% · 8.3× crecimiento sobre 2025</div>
+    </div>
+    <div class="s1-box">
+      <div class="s1-bl">Enterprise Value — Escenario Base</div>
+      <div class="s1-bv" id="cv-ev">$152M</div>
+      <div class="s1-bs">16× EBITDA 2031 · Comprador Estratégico</div>
+    </div>
+    <div class="s1-box">
+      <div class="s1-bl">Posición de Mercado</div>
+      <div class="s1-bv">~80% AR · 20+ años</div>
+      <div class="s1-bs">Líder Argentina · 9 países target · 7 verticales</div>
+    </div>
+  </div>
+
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential · www.merlindataquality.com</span>
+    <span class="sf-r">01</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     00 · TABLE OF CONTENTS (INDEX)
+════════════════════════════════════════════════════════════════ -->
+<div class="slide s-idx" id="sl-idx">
+  <div class="s1-bar"></div>
+  <div class="s1-d1"></div>
+  <div class="s1-d2"></div>
+  <div style="position:absolute;inset:0;padding:26px 32px 28px 37px;display:flex;flex-direction:column">
+
+    <!-- Header row -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div style="font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);margin-bottom:7px" id="idx-eyebrow">ÍNDICE — TABLA DE CONTENIDOS</div>
+        <div style="font-size:21px;font-weight:900;color:#fff;line-height:1.05">Investment Teaser</div>
+        <div style="font-size:8.5px;color:rgba(255,255,255,.38);margin-top:5px" id="idx-sub">Expansión LATAM 2026–2031 · Merlin Data Quality</div>
+      </div>
+      <img src="/datos/Logo Merlin Data Quality.png" style="height:26px;filter:brightness(0) invert(1);opacity:.9" alt="Merlin">
+    </div>
+
+    <!-- Accent line -->
+    <div style="height:1px;background:linear-gradient(90deg,var(--blue),rgba(45,195,247,.3),transparent);margin-bottom:14px"></div>
+
+    <!-- 2-column × 5-row grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;flex:1;align-content:start">
+
+      <div class="idx-item">
+        <div class="idx-num">01</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t01">Cover</div><div class="idx-sbb" id="idx-s01">Holding · Revenue 2025 · EV objetivo · Posición de mercado</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">06</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t06">Integration Ecosystem</div><div class="idx-sbb" id="idx-s06">CRM · ERP · eCommerce · Data Warehouse · APIs</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">02</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t02">Executive Summary</div><div class="idx-sbb" id="idx-s02">20 años · 74 clientes · Track record · Expansión LATAM</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">07</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t07">Competitive Landscape</div><div class="idx-sbb" id="idx-s07">vs. Experian · D&amp;B · Equifax · Ventaja diferencial Merlin</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">03</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t03">Market Opportunity</div><div class="idx-sbb" id="idx-s03">TAM $2.4B · 9 países · 700M personas · 7 verticales</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">08</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t08">Data Observability</div><div class="idx-sbb" id="idx-s08">Oportunidad estratégica · Next frontier Data Management</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">04</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t04">Company &amp; Investment Thesis</div><div class="idx-sbb" id="idx-s04">Productos · Certificaciones · 8 razones para invertir</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">09</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t09">Financials &amp; Exit Valuation</div><div class="idx-sbb" id="idx-s09">Revenue 8.3× · CAGR 43% · EV $114M–$190M 2031</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">05</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t05">Client Portfolio</div><div class="idx-sbb" id="idx-s05">Banca · Seguros · Fintech · Salud · Retail · Telco</div></div>
+      </div>
+
+      <div class="idx-item">
+        <div class="idx-num">10</div><div class="idx-vline"></div>
+        <div><div class="idx-tit" id="idx-t10">Management Team</div><div class="idx-sbb" id="idx-s10">CEO · CTO · CFO · VP Commercial · Head of Product</div></div>
+      </div>
+
+    </div><!-- /grid -->
+  </div>
+
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r" style="color:rgba(255,255,255,.2)">—</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     02 · EXECUTIVE SUMMARY
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl2">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">01 — Executive Summary</div>
+      <div class="sh-title">SaaS de Data Quality líder en Argentina, con 20 años de track record, listo para capturar LATAM</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+  <div class="sc">
+    <div class="cols">
+      <!-- LEFT -->
+      <div class="c50" style="display:flex;flex-direction:column;gap:8px">
+        <div>
+          <div class="sec-ttl">La Compañía</div>
+          <ul class="blist">
+            <li>Plataforma SaaS de <strong>Data Quality, KYC y AML</strong> — Normalización, Validación, Enriquecimiento, Deduplicación y Onboarding digital regulatorio</li>
+            <li>Fundada hace <strong>20+ años</strong> en Argentina · Operaciones consolidadas como holding AR + MX</li>
+            <li>Líder en Argentina con <strong>~80% market share</strong> en soluciones de calidad de datos enterprise</li>
+            <li><strong>74 clientes activos</strong> · 53 facturados en 2025 · 7 verticales · churn estructural &lt;5%</li>
+            <li>Expansión MX ya operativa — <strong>Data Quality Mexico SAPI de CV</strong> — playbook validado</li>
+            <li>Verticales target: <strong>Banca, Fintech, Seguros, Salud, Retail, Telco, Logística</strong></li>
+          </ul>
+        </div>
+        <div>
+          <div class="sec-ttl">Transaction Overview</div>
+          <div class="tx-box">
+            <div class="tx-row"><span class="tx-l">Tipo de transacción</span><span class="tx-v">Growth Capital / Strategic Partnership</span></div>
+            <div class="tx-row"><span class="tx-l">Uso de fondos</span><span class="tx-v">GTM LATAM · Talento · Infraestructura Cloud</span></div>
+            <div class="tx-row"><span class="tx-l">Horizonte de inversión</span><span class="tx-v">5 años (2026–2031)</span></div>
+            <div class="tx-row"><span class="tx-l">EV objetivo — Escenario Base</span><span class="tx-v">USD 152M (16× EBITDA 2031)</span></div>
+            <div class="tx-row"><span class="tx-l">EV rango completo</span><span class="tx-v">USD 114M – 190M (12× → 20×)</span></div>
+            <div class="tx-row"><span class="tx-l">EBITDA 2031 target</span><span class="tx-v">USD 9.51M · Margen 32%</span></div>
+          </div>
+        </div>
+        <div class="krow">
+          <div class="kpi"><div class="kpi-v">43%</div><div class="kpi-l">Rev CAGR 2026–2031</div></div>
+          <div class="kpi dark"><div class="kpi-v">32%</div><div class="kpi-l">EBITDA margin 2031</div></div>
+          <div class="kpi green"><div class="kpi-v" id="es-ev">$152M</div><div class="kpi-l">EV Base (16× EV/EBITDA)</div></div>
+        </div>
+      </div>
+      <!-- RIGHT: Chart -->
+      <div class="c50">
+        <div class="cbox" style="height:100%;display:flex;flex-direction:column">
+          <div class="cttl">Revenue &amp; EBITDA 2026–2031 (USD M)</div>
+          <div style="flex:1;position:relative;min-height:0"><canvas id="execChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">02</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     03 · MARKET OPPORTUNITY
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl3">
+  <div style="height:48px;background:var(--blue);display:flex;align-items:center;padding:0 22px;gap:14px">
+    <div id="sl3-hn" style="font-size:7px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.55);text-transform:uppercase">02 — Market Opportunity</div>
+    <div id="sl3-ht" style="font-size:14px;font-weight:800;color:#fff">LATAM: 9 mercados · 700M personas · USD 2.4B TAM en Data Quality</div>
+  </div>
+  <div style="position:absolute;top:48px;left:0;right:0;bottom:22px;display:flex">
+    <div style="width:186px;background:var(--dark);padding:11px 13px;display:flex;flex-direction:column;gap:6px">
+      <div class="tam-box">
+        <div class="tam-l">TAM</div>
+        <div class="tam-v" id="mkt-tam">$2.4B</div>
+        <div class="tam-s">Total Addressable Market<br>Data Quality LATAM 2025</div>
+      </div>
+      <div class="tam-box">
+        <div class="tam-l">SAM</div>
+        <div class="tam-v" id="mkt-sam">$420M</div>
+        <div class="tam-s">Serviceable · 9 países core<br>7 verticales Merlin</div>
+      </div>
+      <div class="tam-box">
+        <div class="tam-l">SOM 2031</div>
+        <div class="tam-v" id="mkt-som">$29.7M</div>
+        <div class="tam-s">Revenue capturable 2031<br>6.3% del SAM</div>
+      </div>
+      <div style="font-size:6px;color:#475569;margin-top:2px;line-height:1.5">Fuente: IDC LATAM · Gartner 2025 · Estimación interna sobre densidad corporativa por sector y país</div>
+    </div>
+    <div style="flex:1;padding:9px 14px;overflow:hidden">
+      <div style="font-size:7.5px;font-weight:700;color:var(--text);margin-bottom:5px">Mercados Target — Driver Regulatorio, Densidad Corporativa &amp; Ticket Promedio</div>
+      <table class="ctable">
+        <thead>
+          <tr><th>País</th><th>Población</th><th>Verticales Clave</th><th>Driver Regulatorio</th><th>Densidad</th><th>Ticket Prom.</th><th>CAGR DQ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>🇦🇷 Argentina</td><td>46M</td><td>Banca, Fintech, Seguros</td><td>AFIP · BCRA · ARCA</td><td><span class="db db-C">CRITICAL</span></td><td>$40K</td><td>18%</td></tr>
+          <tr><td>🇧🇷 Brasil</td><td>215M</td><td>Neobanks, Retail, Insurtech</td><td>LGPD · ANPD · BACEN</td><td><span class="db db-C">CRITICAL</span></td><td>$72K</td><td>22%</td></tr>
+          <tr><td>🇲🇽 México</td><td>130M</td><td>Retail, Telco, Fintech</td><td>CNBV · Ley Fintech · Banxico</td><td><span class="db db-H">HIGH</span></td><td>$65K</td><td>20%</td></tr>
+          <tr><td>🇨🇴 Colombia</td><td>52M</td><td>Financiero, Telco, Salud</td><td>SFC · Ley 1581</td><td><span class="db db-H">HIGH</span></td><td>$38K</td><td>16%</td></tr>
+          <tr><td>🇨🇱 Chile</td><td>19M</td><td>Retail, Banca, Isapres</td><td>CMF · Ley Fintech CL</td><td><span class="db db-H">HIGH</span></td><td>$52K</td><td>17%</td></tr>
+          <tr><td>🇵🇪 Perú</td><td>33M</td><td>Banca, Microfinanzas, Retail</td><td>SBS · SUNAT</td><td><span class="db db-M">MEDIUM</span></td><td>$28K</td><td>14%</td></tr>
+          <tr><td>🇺🇾 Uruguay</td><td>3.5M</td><td>Tech Hubs, Fintech, Salud</td><td>AGESIC · BCU</td><td><span class="db db-M">MEDIUM</span></td><td>$42K</td><td>15%</td></tr>
+          <tr><td>🇪🇨 Ecuador</td><td>18M</td><td>Cooperativas, Retail, Logística</td><td>Superintendencia de Bancos</td><td><span class="db db-M">MEDIUM</span></td><td>$22K</td><td>12%</td></tr>
+          <tr><td>🇵🇾 Paraguay</td><td>7M</td><td>Banca, Telco, Consumo Masivo</td><td>BCP · SEPRELAD</td><td><span class="db db-M">MEDIUM</span></td><td>$16K</td><td>11%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">03</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     04 · COMPANY OVERVIEW + INVESTMENT THESIS
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl4">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">03 — Company Overview &amp; Investment Thesis</div>
+      <div class="sh-title">20 años de infraestructura de datos enterprise + 8 razones para invertir ahora</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+  <div class="sc">
+    <div class="cols">
+      <!-- LEFT: Products + clients -->
+      <div class="c45" style="display:flex;flex-direction:column;gap:8px">
+        <div>
+          <div class="sec-ttl">Productos Core</div>
+          <div class="prod-card pc-blue"><div class="pc-t">Data Quality Suite</div><div class="pc-s">Normalización · Validación · Enriquecimiento · Deduplicación — personas, empresas, domicilios</div></div>
+          <div class="prod-card pc-green"><div class="pc-t">KYC / Onboarding Digital</div><div class="pc-s">Verificación de identidad · Listas negras · Onboarding regulatorio Fintech y Banca — API-first</div></div>
+          <div class="prod-card pc-yel"><div class="pc-t">Compliance AML</div><div class="pc-s">Prevención lavado de activos · Screening PEP/OFAC · Alertas automáticas regulatorias</div></div>
+          <div class="prod-card pc-pur"><div class="pc-t">Data Segmentation &amp; Prospecting</div><div class="pc-s">Segmentación inteligente · Enriquecimiento de leads · APIs de prospección B2B y B2C</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+          <div style="background:var(--dark);border-radius:5px;padding:6px;text-align:center"><div style="font-size:17px;font-weight:900;color:var(--blue)">74</div><div style="font-size:5.5px;color:#94a3b8;text-transform:uppercase;margin-top:1px">Clientes activos</div></div>
+          <div style="background:var(--dark);border-radius:5px;padding:6px;text-align:center"><div style="font-size:17px;font-weight:900;color:var(--cyan)">53</div><div style="font-size:5.5px;color:#94a3b8;text-transform:uppercase;margin-top:1px">Facturados 2025</div></div>
+          <div style="background:var(--dark);border-radius:5px;padding:6px;text-align:center"><div style="font-size:17px;font-weight:900;color:var(--purple)">7</div><div style="font-size:5.5px;color:#94a3b8;text-transform:uppercase;margin-top:1px">Verticales</div></div>
+          <div style="background:var(--dark);border-radius:5px;padding:6px;text-align:center"><div style="font-size:17px;font-weight:900;color:var(--coral)">~80%</div><div style="font-size:5.5px;color:#94a3b8;text-transform:uppercase;margin-top:1px">Market share AR</div></div>
+        </div>
+        <div class="sec-ttl" style="margin-top:2px">Certificaciones &amp; Reconocimientos</div>
+        <div class="cert-row">
+          <div class="cert-badge iso27">
+            <div class="cert-icon">🛡️</div>
+            <div>
+              <div class="cert-std">ISO/IEC 27001</div>
+              <div class="cert-name">Information Security Management</div>
+              <div class="cert-desc">Sistema de gestión de seguridad de la información certificado. Garantía de protección de datos sensibles de clientes en todos los procesos de DQ y KYC.</div>
+              <span class="cert-tick">✓ Certified</span>
+            </div>
+          </div>
+          <div class="cert-badge iso9">
+            <div class="cert-icon">🏅</div>
+            <div>
+              <div class="cert-std">ISO 9001:2015</div>
+              <div class="cert-name">Quality Management System</div>
+              <div class="cert-desc">Sistema de gestión de calidad certificado. Procesos estandarizados de desarrollo, entrega y soporte que garantizan consistencia y mejora continua.</div>
+              <span class="cert-tick">✓ Certified</span>
+            </div>
+          </div>
+          <div class="cert-badge aws">
+            <div class="cert-icon">☁️</div>
+            <div>
+              <div class="cert-std">AWS ISV Partner</div>
+              <div class="cert-name">Amazon Web Services · Partner Network</div>
+              <div class="cert-desc">Reconocimiento como Independent Software Vendor por Amazon Web Services. Plataforma certificada en infraestructura cloud AWS de nivel enterprise.</div>
+              <span class="cert-tick" style="background:#e67e22">✓ AWS ISV</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT: Why invest -->
+      <div class="c55" style="display:flex;flex-direction:column;gap:0">
+        <div class="sec-ttl" style="margin-bottom:7px">¿Por qué invertir en Merlin?</div>
+        <div class="why-mini">
+          <div class="wm-card">
+            <div class="wm-i">🏆</div>
+            <div><div class="wm-t">Liderazgo de mercado con 20 años de track record</div><div class="wm-s">~80% market share en Argentina. Relaciones enterprise con los bancos, aseguradoras y retailers más grandes del país.</div></div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-i">📋</div>
+            <div><div class="wm-t">Viento de cola regulatorio garantizado</div><div class="wm-s">LGPD, Ley Fintech MX, CNBV, SFC y CMF obligan a KYC/AML robusto. Mercado captivo que crece con cada nueva regulación.</div></div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-i">🔒</div>
+            <div><div class="wm-t">Alta retención — clientes cautivos estructurales</div><div class="wm-s">Integración profunda en procesos core (onboarding, CRM, campañas). Churn &lt;5%. Contratos anuales renovables.</div></div>
+          </div>
+          <div class="wm-card">
+            <div class="wm-i">⚡</div>
+            <div><div class="wm-t">Plataforma API-first scalable + playbook LATAM validado</div><div class="wm-s">Arquitectura cloud-native. Expansión MX ya probada. Marginal cost de onboarding nuevo país = bajo. CAGR 43% 2026–2031.</div></div>
+          </div>
+          <div class="wm-card" style="background:var(--blue);border-color:var(--blue)">
+            <div class="wm-i" style="filter:brightness(0) invert(1)">🎯</div>
+            <div><div class="wm-t" style="color:#fff">Exit M&amp;A validado — Valio Ventures 2025</div><div class="wm-s" style="color:rgba(255,255,255,.8)">Software EV/EBITDA público 2025: 19.01×. LATAM tech M&amp;A +24% YoY. Fintech/SaaS &gt;50% del volumen. Rango Merlin: USD 114M–190M.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">04</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     05 · CLIENTES
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl5">
+  <div style="height:48px;background:var(--blue);display:flex;align-items:center;padding:0 22px;gap:14px">
+    <div id="sl5-hn" style="font-size:7px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.55);text-transform:uppercase">05 — Portfolio de Clientes</div>
+    <div id="sl5-ht" style="font-size:14px;font-weight:800;color:#fff">Empresas líderes de Argentina y LATAM confían en Merlin Data Quality</div>
+    <div style="margin-left:auto"><img src="/datos/Logo Merlin Data Quality.png" style="height:20px;filter:brightness(0) invert(1)" alt="Merlin"></div>
+  </div>
+  <div style="position:absolute;top:48px;left:0;right:0;bottom:22px;padding:9px 18px;overflow:hidden">
+
+    <!-- Sector pills -->
+    <div class="sect-pills">
+      <div class="sect-pill"><div class="sect-pill-i">🏦</div><div class="sect-pill-l">Bancos</div><div class="sect-pill-n">28 clientes</div></div>
+      <div class="sect-pill"><div class="sect-pill-i">🛡️</div><div class="sect-pill-l">Seguros</div><div class="sect-pill-n">18 clientes</div></div>
+      <div class="sect-pill"><div class="sect-pill-i">📱</div><div class="sect-pill-l">Fintech</div><div class="sect-pill-n">12 clientes</div></div>
+      <div class="sect-pill"><div class="sect-pill-i">🏥</div><div class="sect-pill-l">Salud</div><div class="sect-pill-n">7 clientes</div></div>
+      <div class="sect-pill"><div class="sect-pill-i">📡</div><div class="sect-pill-l">Telcos</div><div class="sect-pill-n">4 clientes</div></div>
+      <div class="sect-pill"><div class="sect-pill-i">🛒</div><div class="sect-pill-l">Retail</div><div class="sect-pill-n">5 clientes</div></div>
+    </div>
+
+    <!-- Logo wall -->
+    <div class="logo-grid">
+      <div class="li"><img src="https://logo.clearbit.com/hsbc.com" alt="HSBC" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">HSBC</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/bbva.com" alt="BBVA" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">BBVA</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/santander.com" alt="Santander" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Santander</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/itau.com.br" alt="Itaú" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Itaú</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/galicia.com.ar" alt="Galicia" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Galicia</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/macro.com.ar" alt="Banco Macro" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Macro</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/supervielle.com.ar" alt="Supervielle" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Supervielle</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/bancoprovincia.com.ar" alt="Banco Provincia" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Bco Provincia</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/comafi.com.ar" alt="COMAFI" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">COMAFI</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/bpn.com.ar" alt="BPN" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">BPN</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/credicoop.com.ar" alt="Credicoop" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Credicoop</span></div>
+
+      <div class="li"><img src="https://logo.clearbit.com/mapfre.com" alt="MAPFRE" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">MAPFRE</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/allianz.com" alt="Allianz" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Allianz</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/zurich.com" alt="Zurich" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Zurich</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/metlife.com" alt="MetLife" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">MetLife</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/hdi.com" alt="HDI" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">HDI</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/sancorseguros.com.ar" alt="Sancor Seguros" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Sancor Seg.</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/federacionpatronalse.com.ar" alt="Fed. Patronal" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Fed. Patronal</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/verisure.com" alt="Verisure" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Verisure</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/segurosrivadavia.com" alt="Seg. Rivadavia" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Seg. Rivadavia</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/prevencionart.com.ar" alt="Prevención ART" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Prev. ART</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/laequitativadeplata.com.ar" alt="La Equitativa" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">La Equitativa</span></div>
+
+      <div class="li"><img src="https://logo.clearbit.com/osde.com.ar" alt="OSDE" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">OSDE</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/swissmedical.com.ar" alt="Swiss Medical" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Swiss Medical</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/jerarquicos.com.ar" alt="Jerárquicos" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Jerárquicos</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/federadasalud.com.ar" alt="Federada Salud" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Federada Salud</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/naranjax.com" alt="Naranja X" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Naranja X</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/nubi.com.ar" alt="Nubi" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Nubi</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/bind.com.ar" alt="BIND" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">BIND</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/payway.com.ar" alt="Payway" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Payway</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/rapipago.com.ar" alt="Rapipago" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Rapipago</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/gire.com.ar" alt="Gire" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Gire</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/lapos.com.ar" alt="LAPOS" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">LAPOS</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/banelco.com" alt="Banelco" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Banelco</span></div>
+
+      <div class="li"><img src="https://logo.clearbit.com/telefonica.com" alt="Telefónica" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Telefónica</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/directv.com" alt="DIRECTV" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">DIRECTV</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/visa.com" alt="VISA" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">VISA</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/cencosud.com" alt="Cencosud" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Cencosud</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/mercedes-benz.com" alt="Mercedes-Benz" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Mercedes-Benz</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/clarin.com" alt="Clarín" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Clarín</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/musimundo.com" alt="Musimundo" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Musimundo</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/diarco.com" alt="Diarco" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Diarco</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/scienza.com.ar" alt="Scienza" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Scienza</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/lseg.com" alt="LSEG" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">LSEG</span></div>
+      <div class="li"><img src="https://logo.clearbit.com/konfio.mx" alt="Konfío" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span class="fb">Konfío</span></div>
+    </div>
+
+    <div class="trust-bar">
+      <div class="trust-item"><strong>74+</strong> Clientes activos</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item"><strong>6</strong> Verticales</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item"><strong>&lt;5%</strong> Churn anual</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item"><strong>20+</strong> Años de relaciones enterprise</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">🛡️ <strong>ISO 27001</strong></div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">🏅 <strong>ISO 9001</strong></div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">☁️ <strong>AWS ISV Partner</strong></div>
+    </div>
+
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">05</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     06 · INTEGRATION ECOSYSTEM
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl6">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">06 — Integration Ecosystem</div>
+      <div class="sh-title">Merlin se conecta con cualquier plataforma del ecosistema digital enterprise — CRM, ERP, eCommerce, Banking y Data — vía API Online, Batch o Automático</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+
+  <div style="position:absolute;top:48px;left:0;right:0;bottom:22px;padding:9px 18px;display:flex;flex-direction:column;gap:7px;overflow:hidden">
+
+    <!-- Integration modes row -->
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #93c5fd;border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:18px;line-height:1">🌐</div>
+        <div>
+          <div id="sl6-m0" style="font-size:7.5px;font-weight:900;color:#1d4ed8;text-transform:uppercase;letter-spacing:.5px">Web Services — Online</div>
+          <div style="font-size:6px;color:#3b82f6;margin-top:1px">API REST / SOAP · Integración en tiempo real · &lt;200ms · 99.9% SLA</div>
+        </div>
+      </div>
+      <div style="flex:1;background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:1.5px solid #c4b5fd;border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:18px;line-height:1">📦</div>
+        <div>
+          <div id="sl6-m1" style="font-size:7.5px;font-weight:900;color:#6d28d9;text-transform:uppercase;letter-spacing:.5px">Batch — Procesamiento Masivo</div>
+          <div style="font-size:6px;color:#7c3aed;margin-top:1px">SFTP · FTP · S3 · procesamiento de millones de registros por job</div>
+        </div>
+      </div>
+      <div style="flex:1;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7;border-radius:8px;padding:7px 11px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:18px;line-height:1">⚡</div>
+        <div>
+          <div id="sl6-m2" style="font-size:7.5px;font-weight:900;color:#065f46;text-transform:uppercase;letter-spacing:.5px">Automático — Triggers y Eventos</div>
+          <div style="font-size:6px;color:#059669;margin-top:1px">Webhooks · event-driven · enriquecimiento on-insert en pipelines de datos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;flex:1">
+
+      <!-- CRM & Sales -->
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:7px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid var(--blue);padding-bottom:4px;margin-bottom:2px">📋 CRM &amp; Sales</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/salesforce.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Salesforce CRM</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/microsoft.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">MS Dynamics 365</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/hubspot.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">HubSpot</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/oracle.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Oracle CX / Siebel</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/zoho.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Zoho CRM</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERP -->
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:7px;font-weight:900;color:var(--purple);text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid var(--purple);padding-bottom:4px;margin-bottom:2px">⚙️ ERP &amp; Operaciones</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/sap.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">SAP S/4HANA &amp; ECC</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/oracle.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Oracle ERP Cloud</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/microsoft.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">MS Dynamics 365 F&amp;O</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/totvs.com.br" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">TOTVS</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/odoo.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Odoo ERP</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#d1fae5;color:#065f46;border-radius:3px;padding:1px 4px;font-weight:700">Auto</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- eCommerce & Retail -->
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:7px;font-weight:900;color:#b45309;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #f59e0b;padding-bottom:4px;margin-bottom:2px">🛒 eCommerce &amp; App Móvil</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/shopify.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Shopify</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/vtex.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">VTEX</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/magento.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Magento / Adobe Commerce</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <span style="font-size:13px">📱</span>
+            <span style="font-size:6.5px;font-weight:700;color:#334155">App Móvil (iOS / Android)</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <span style="font-size:13px">🔗</span>
+            <span style="font-size:6.5px;font-weight:700;color:#334155">APIs Propietarias Enterprise</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#d1fae5;color:#065f46;border-radius:3px;padding:1px 4px;font-weight:700">Auto</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banking & Data -->
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:5px">
+        <div style="font-size:7px;font-weight:900;color:#0f766e;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #14b8a6;padding-bottom:4px;margin-bottom:2px">🏦 Banking &amp; Data Warehouse</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <span style="font-size:13px">🏠</span>
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Home Banking APIs</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#dbeafe;color:#1d4ed8;border-radius:3px;padding:1px 4px;font-weight:700">Online</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/snowflake.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Snowflake</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/microsoft.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Azure Synapse / SQL Server</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/amazon.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">Amazon S3 / Redshift</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;background:#f8fafc;border-radius:5px;padding:3px 6px">
+            <img src="https://logo.clearbit.com/google.com" style="height:14px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+            <span style="font-size:6.5px;font-weight:700;color:#334155">BigQuery / GCP</span>
+            <span style="margin-left:auto;font-size:5.5px;background:#ede9fe;color:#6d28d9;border-radius:3px;padding:1px 4px;font-weight:700">Batch</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom stats -->
+    <div class="trust-bar">
+      <div class="trust-item">🔌 <strong>25+</strong> Conectores certificados</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">⚡ <strong>&lt;200ms</strong> Respuesta API Online</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">📦 <strong>Millones</strong> de registros por job Batch</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">☁️ <strong>99.9%</strong> SLA garantizado</div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">🛡️ Transferencia cifrada <strong>ISO 27001</strong></div>
+      <div class="trust-sep"></div>
+      <div class="trust-item">🏆 <strong>AWS ISV Partner</strong> — integración nativa cloud</div>
+    </div>
+
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">06</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     07 · COMPETITIVE LANDSCAPE
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl7">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">07 — Competitive Landscape</div>
+      <div class="sh-title">Merlin combina la profundidad técnica de los globales con el conocimiento regulatorio y pricing LATAM-native que ninguno puede igualar</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+  <div class="sc" style="overflow:auto">
+    <table class="comp" style="margin-bottom:9px">
+      <thead>
+        <tr>
+          <th style="text-align:left;width:22%">Capacidad</th>
+          <th class="mc">Merlin DQ</th>
+          <th>Experian</th>
+          <th>Dun &amp; Bradstreet</th>
+          <th>Equifax LATAM</th>
+          <th>TOTVS / Neoway</th>
+          <th>Niche local</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="fc">LATAM-native (9+ países)</td><td class="mv"><span class="chk">✓ Nativo</span></td><td><span class="prt">△ Parcial</span></td><td><span class="prt">△ Limitado</span></td><td><span class="prt">△ CR/MX/BR</span></td><td><span class="crs">✗ Solo BR</span></td><td><span class="crs">✗ 1 país</span></td></tr>
+        <tr><td class="fc">Data Quality personas &amp; empresas</td><td class="mv"><span class="chk">✓ Full-stack</span></td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td><td><span class="prt">△</span></td><td><span class="crs">✗</span></td><td><span class="prt">△</span></td></tr>
+        <tr><td class="fc">KYC / Onboarding digital API</td><td class="mv"><span class="chk">✓ API-first</span></td><td><span class="chk">✓</span></td><td><span class="crs">✗</span></td><td><span class="chk">✓</span></td><td><span class="prt">△</span></td><td><span class="prt">△</span></td></tr>
+        <tr><td class="fc">AML / Screening PEP-OFAC</td><td class="mv"><span class="chk">✓</span></td><td><span class="chk">✓</span></td><td><span class="prt">△</span></td><td><span class="chk">✓</span></td><td><span class="crs">✗</span></td><td><span class="crs">✗</span></td></tr>
+        <tr><td class="fc">Deduplicación avanzada BtoB / BtoC</td><td class="mv"><span class="chk">✓ Avanzada</span></td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td><td><span class="prt">△</span></td><td><span class="crs">✗</span></td><td><span class="prt">△</span></td></tr>
+        <tr><td class="fc">Pricing accesible LATAM</td><td class="mv"><span class="chk">✓ Nativo</span></td><td><span class="crs">✗ Premium USD</span></td><td><span class="crs">✗ Premium USD</span></td><td><span class="crs">✗ Premium</span></td><td><span class="chk">✓</span></td><td><span class="chk">✓</span></td></tr>
+        <tr><td class="fc">Track record 20+ años enterprise</td><td class="mv"><span class="chk">✓ LATAM</span></td><td><span class="chk">✓ Global</span></td><td><span class="chk">✓ Global</span></td><td><span class="chk">✓</span></td><td><span class="prt">△ 15yr BR</span></td><td><span class="crs">✗ Startups</span></td></tr>
+        <tr><td class="fc">Integración ERPs LATAM (SAP / Oracle)</td><td class="mv"><span class="chk">✓</span></td><td><span class="prt">△</span></td><td><span class="prt">△</span></td><td><span class="prt">△</span></td><td><span class="chk">✓ Nativo</span></td><td><span class="crs">✗</span></td></tr>
+      </tbody>
+    </table>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:7px 11px;font-size:7px;color:#1e3a8a">
+      <strong>Ventaja diferencial de Merlin:</strong> única solución con (1) profundidad técnica de los globales, (2) pricing y conocimiento regulatorio LATAM-native, y (3) 20 años de track record enterprise. Los globales son inflexibles y caros. Los locales son frágiles y uni-país. Merlin es el único que cierra la brecha — con playbook de expansión ya probado en México.
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">07</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     08 · DATA OBSERVABILITY — STRATEGIC EVOLUTION
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl8">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">08 — Oportunidad Estratégica</div>
+      <div class="sh-title">De Data Quality a Data Observability: Merlin lidera la próxima frontera de la gestión de datos en América Latina</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+
+  <div style="position:absolute;top:48px;left:0;right:0;bottom:22px;padding:8px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden">
+
+    <!-- Section 1: DQ vs DO compact comparison -->
+    <div style="display:flex;gap:0;align-items:stretch;border-radius:9px;overflow:hidden;border:1px solid #e2e8f0;flex-shrink:0">
+
+      <div style="flex:1;padding:8px 13px;background:#f8fafc">
+        <div style="font-size:6.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:5px">📁 Data Quality — Estado Actual</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px">
+          <div style="font-size:6px;color:#475569;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#94a3b8;border-radius:50%;flex-shrink:0"></span><strong>Data at Rest</strong> — datos en reposo</div>
+          <div style="font-size:6px;color:#475569;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#94a3b8;border-radius:50%;flex-shrink:0"></span><strong>Reactivo</strong> — corrige errores ya ocurridos</div>
+          <div style="font-size:6px;color:#475569;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#94a3b8;border-radius:50%;flex-shrink:0"></span><strong>Corrección manual</strong> post-impacto</div>
+          <div style="font-size:6px;color:#475569;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#94a3b8;border-radius:50%;flex-shrink:0"></span><strong>Vista puntual</strong> — un sistema a la vez</div>
+        </div>
+        <div style="margin-top:5px;background:#fef3c7;border-radius:4px;padding:4px 7px;font-size:5.5px;color:#92400e">⚠️ Costo: <strong>10%–30% de los ingresos anuales</strong> — detectado cuando el daño ya ocurrió</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 12px;background:#f1f5f9;flex-shrink:0;gap:2px">
+        <div style="font-size:6px;font-weight:800;color:var(--blue)">Evolución</div>
+        <div style="font-size:20px;line-height:1;color:var(--blue)">→</div>
+        <div style="font-size:5.5px;color:#64748b">2026–2028</div>
+      </div>
+
+      <div style="flex:1;padding:8px 13px;background:linear-gradient(135deg,#eff6ff,#eef2ff);border-left:3px solid var(--blue)">
+        <div style="font-size:6.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:#1d4ed8;margin-bottom:5px">🔭 Data Observability — Visión Merlin</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px">
+          <div style="font-size:6px;color:#1e3a8a;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#3475FB;border-radius:50%;flex-shrink:0"></span><strong>Data in Motion</strong> — pipelines en tiempo real</div>
+          <div style="font-size:6px;color:#1e3a8a;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#3475FB;border-radius:50%;flex-shrink:0"></span><strong>Proactivo</strong> — previene antes del impacto</div>
+          <div style="font-size:6px;color:#1e3a8a;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#3475FB;border-radius:50%;flex-shrink:0"></span><strong>Root cause automático</strong> — auto-resolución</div>
+          <div style="font-size:6px;color:#1e3a8a;display:flex;align-items:center;gap:4px"><span style="width:5px;height:5px;background:#3475FB;border-radius:50%;flex-shrink:0"></span><strong>Data Trust Score</strong> — confianza auditable</div>
+        </div>
+        <div style="margin-top:5px;background:#dbeafe;border-radius:4px;padding:4px 7px;font-size:5.5px;color:#1d4ed8">✅ Reduce <strong>hasta 70% el tiempo de resolución</strong> de incidentes — de apagar incendios a generar valor</div>
+      </div>
+
+    </div>
+
+    <!-- Section 2: The 8 Pillars of DO -->
+    <div style="flex-shrink:0">
+      <div style="font-size:6.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin-bottom:5px">Los 8 Pilares de la Observabilidad de Datos</div>
+      <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px">
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #3475FB">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🕐</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Freshness</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Qué tan actualizados están los datos y cuándo se renovaron por última vez</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #7c3aed">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">📊</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Distribution</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Valores dentro del rango esperado; desviaciones indican errores en la fuente</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #0f766e">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🔓</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Accesibilidad</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Datos disponibles para usuarios autorizados sin barreras ni retrasos</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #dc2626">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🛡️</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Fiabilidad</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Disponibilidad constante y estable en sistemas críticos de la organización</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #b45309">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🔄</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Replicación</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Sincronización precisa en sistemas distribuidos para mantener coherencia</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #0e7490">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">📦</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Volumen</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Cantidad de datos en el pipeline dentro de umbrales esperados por tabla</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #5328FD">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🏗️</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Schema</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Cambios de estructura (campos añadidos, eliminados, modificados) detectados proactivamente</div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:6px 5px;text-align:center;border-top:2px solid #2DC3F7">
+          <div style="font-size:14px;line-height:1;margin-bottom:3px">🗺️</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1e293b;margin-bottom:2px">Lineage</div>
+          <div style="font-size:5.5px;color:#64748b;line-height:1.3">Trayecto del dato desde origen hasta consumo — root cause y análisis de impacto</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section 3: 6 Business Benefits -->
+    <div style="flex-shrink:0">
+      <div style="font-size:6.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin-bottom:5px">Beneficios Estratégicos para el Negocio</div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">
+
+        <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">🎯</div>
+          <div style="font-size:6.5px;font-weight:800;color:#1d4ed8;margin-bottom:2px">Confianza en Datos</div>
+          <div style="font-size:5.5px;color:#1e3a8a;line-height:1.3">Decisiones de negocio basadas en información de alta calidad y auditada</div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border:1px solid #fca5a5;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">⏱️</div>
+          <div style="font-size:6.5px;font-weight:800;color:#dc2626;margin-bottom:2px">Reducción Downtime</div>
+          <div style="font-size:5.5px;color:#7f1d1d;line-height:1.3">Detección temprana, alertas inteligentes y root cause reducen el MTTR</div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">⚡</div>
+          <div style="font-size:6.5px;font-weight:800;color:#16a34a;margin-bottom:2px">Eficiencia Equipos</div>
+          <div style="font-size:5.5px;color:#14532d;line-height:1.3">Elimina el 30% del tiempo que los data teams dedican a resolver incidentes</div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fcd34d;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">💰</div>
+          <div style="font-size:6.5px;font-weight:800;color:#b45309;margin-bottom:2px">Optimización Costos</div>
+          <div style="font-size:5.5px;color:#78350f;line-height:1.3">Identifica cuellos de botella en pipelines y optimiza uso de recursos cloud</div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#fdf4ff,#f3e8ff);border:1px solid #d8b4fe;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">🤝</div>
+          <div style="font-size:6.5px;font-weight:800;color:#7c3aed;margin-bottom:2px">Colaboración</div>
+          <div style="font-size:5.5px;color:#4c1d95;line-height:1.3">Dashboards compartidos entre ingeniería, analítica y negocio — una sola fuente de verdad</div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#ecfeff,#cffafe);border:1px solid #67e8f9;border-radius:7px;padding:6px 7px">
+          <div style="font-size:12px;margin-bottom:2px">🤖</div>
+          <div style="font-size:6.5px;font-weight:800;color:#0e7490;margin-bottom:2px">Habilitación IA</div>
+          <div style="font-size:5.5px;color:#164e63;line-height:1.3">La fiabilidad de los modelos de IA depende directamente de la salud del dato que los alimenta</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section 4: Merlin strategic positioning -->
+    <div style="background:linear-gradient(135deg,var(--dark),#1e293b);border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:14px;flex-shrink:0">
+      <div style="font-size:20px;flex-shrink:0">🚀</div>
+      <div style="flex:1">
+        <div style="font-size:7.5px;font-weight:900;color:#fff;margin-bottom:2px">Merlin: Primer Mover en Data Observability para LATAM — Roadmap 2026–2028</div>
+        <div style="font-size:6px;color:rgba(255,255,255,.75);line-height:1.5">Con 20+ años en DQ y 74+ clientes enterprise, <strong style="color:#2DC3F7">la plataforma API-first de Merlin ya captura datos en movimiento</strong>. El roadmap incorpora: Anomaly Detection · Data Lineage automatizado · Pipeline Monitoring · Data Trust Score nativo — todo orientado al sector financiero, seguros y retail de LATAM, donde ningún competidor local ofrece hoy una solución de DO.</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <div style="background:rgba(52,117,251,.25);border:1px solid rgba(52,117,251,.5);border-radius:6px;padding:5px 9px;text-align:center">
+          <div style="font-size:11px;font-weight:900;color:#2DC3F7">CAGR 31%</div>
+          <div style="font-size:5px;color:rgba(255,255,255,.6)">DO global market</div>
+        </div>
+        <div style="background:rgba(83,40,253,.25);border:1px solid rgba(83,40,253,.5);border-radius:6px;padding:5px 9px;text-align:center">
+          <div style="font-size:11px;font-weight:900;color:#a78bfa">USD 3.8B</div>
+          <div style="font-size:5px;color:rgba(255,255,255,.6)">TAM global 2028</div>
+        </div>
+        <div style="background:rgba(45,195,247,.2);border:1px solid rgba(45,195,247,.4);border-radius:6px;padding:5px 9px;text-align:center">
+          <div style="font-size:11px;font-weight:900;color:#fff">0</div>
+          <div style="font-size:5px;color:rgba(255,255,255,.6)">competidores DO en LATAM</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">08</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     09 · FINANCIALS & EXIT VALUATION
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl9">
+  <div class="sh">
+    <div class="sh-bar"></div>
+    <div class="sh-text">
+      <div class="sh-num">09 — Financials &amp; Exit Valuation</div>
+      <div class="sh-title">Revenue 8.3× · EBITDA margin 22% → 32% · CAGR 43% · EV target USD 114M–190M en 2031</div>
+    </div>
+    <div class="sh-logo"><img src="/datos/Logo Merlin Data Quality.png" alt="Merlin"></div>
+  </div>
+  <div class="sc">
+    <div class="cols">
+      <!-- LEFT: Chart + table -->
+      <div class="c55" style="display:flex;flex-direction:column;gap:7px">
+        <div class="cbox" style="flex:1;display:flex;flex-direction:column">
+          <div class="cttl">Revenue &amp; EBITDA USD M — Proyección 2025–2031</div>
+          <div style="flex:1;position:relative;min-height:0"><canvas id="finChart"></canvas></div>
+        </div>
+        <table class="ft">
+          <thead>
+            <tr><th>Año</th><th>Revenue</th><th>EBITDA</th><th>Margen</th><th>S&amp;M %</th><th>Fase</th></tr>
+          </thead>
+          <tbody id="finTbody">
+            <tr class="y25"><td>2025</td><td>$3.57M</td><td>$0.80M</td><td>22.3%</td><td>11%</td><td class="ph">Base</td></tr>
+            <tr><td>2026</td><td>$4.68M</td><td>$0.56M</td><td>12.0%</td><td>22%</td><td class="ph">GTM LATAM</td></tr>
+            <tr><td>2027</td><td>$7.00M</td><td>$0.98M</td><td>14.0%</td><td>25%</td><td class="ph">Expansión</td></tr>
+            <tr><td>2028</td><td>$10.93M</td><td>$2.08M</td><td>19.0%</td><td>22%</td><td class="ph">Escalada</td></tr>
+            <tr><td>2029</td><td>$15.87M</td><td>$3.81M</td><td>24.0%</td><td>18%</td><td class="ph">Posición</td></tr>
+            <tr><td>2030</td><td>$21.90M</td><td>$6.13M</td><td>28.0%</td><td>15%</td><td class="ph">Cosecha</td></tr>
+            <tr class="bold"><td>2031</td><td>$29.73M</td><td>$9.51M</td><td>32.0%</td><td>14%</td><td class="ph bold">Exit-ready</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- RIGHT: Exit scenarios -->
+      <div class="c45" style="display:flex;flex-direction:column;gap:6px">
+        <div class="sec-ttl">Exit Scenarios 2031 (EBITDA: USD 9.51M)</div>
+
+        <div class="esc-card e-cons">
+          <div class="esc-h"><div class="esc-n">Conservador</div><div class="esc-b">Financial Buyer · PE Fund</div></div>
+          <div class="esc-body">
+            <div><div class="esc-big">12×</div><div class="esc-lbl">EV/EBITDA</div></div>
+            <div style="text-align:right"><div class="esc-ev" style="color:#475569">USD 114M</div><div class="esc-ev-s">D&amp;B PE buyout (Blackstone 2019) = 12× referencia</div></div>
+          </div>
+        </div>
+
+        <div class="esc-card e-base">
+          <div class="esc-h"><div class="esc-n">Base ★</div><div class="esc-b">Strategic Buyer · Experian / TOTVS / Equifax</div></div>
+          <div class="esc-body">
+            <div><div class="esc-big">16×</div><div class="esc-lbl">EV/EBITDA</div></div>
+            <div style="text-align:right"><div class="esc-ev" style="color:var(--blue)">USD 152M</div><div class="esc-ev-s">TOTVS ← Neoway 2021 = 15× · Experian ← Compuscan 2019 = 14×</div></div>
+          </div>
+        </div>
+
+        <div class="esc-card e-opt">
+          <div class="esc-h"><div class="esc-n">Optimista</div><div class="esc-b">Bidding War · ≥2 Oferentes Estratégicos</div></div>
+          <div class="esc-body">
+            <div><div class="esc-big">20×</div><div class="esc-lbl">EV/EBITDA</div></div>
+            <div style="text-align:right"><div class="esc-ev" style="color:var(--green)">USD 190M</div><div class="esc-ev-s">LexisNexis ← ThreatMetrix 2018 = 18–20× referencia</div></div>
+          </div>
+        </div>
+
+        <div class="valio">
+          <strong>Validación — Valio Ventures Tech M&amp;A 2025:</strong>
+          Software EV/EBITDA público 2025: <strong>19.01× horizontal · 18.20× vertical</strong> (Tracxn/S&amp;P) ·
+          Descuento privado –30% → PE floor <strong>13.3×</strong> ·
+          LATAM tech M&amp;A: <strong>3,061 deals · USD 119.8B · +24% YoY</strong> ·
+          Fintech/SaaS = <strong>&gt;50%</strong> del volumen Q4 2025.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential</span>
+    <span class="sf-r">09</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     10 · MANAGEMENT TEAM
+════════════════════════════════════════════════════════════════ -->
+<div class="slide" id="sl10">
+  <div style="height:48px;background:var(--dark);display:flex;align-items:center;padding:0 22px;gap:14px">
+    <div id="sl10-hn" style="font-size:7px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.45);text-transform:uppercase">10 — Management Team</div>
+    <div id="sl10-ht" style="font-size:14px;font-weight:800;color:#fff">Un equipo de profesionales con experiencia en tecnología, finanzas y expansión LATAM</div>
+    <div style="margin-left:auto"><img src="/datos/Logo Merlin Data Quality.png" style="height:20px;filter:brightness(0) invert(1)" alt="Merlin"></div>
+  </div>
+  <div style="position:absolute;top:48px;left:0;right:0;bottom:22px;padding:12px 18px">
+    <div class="team-grid">
+
+      <!-- CEO -->
+      <div class="team-card c-blue">
+        <div class="team-avatar" style="background:#eff6ff">💼</div>
+        <div class="team-name">[CEO / Fundador]</div>
+        <div class="team-role">Chief Executive Officer &amp; Founder</div>
+        <div class="team-area">Estrategia · Producto · Visión</div>
+        <div class="team-desc">20+ años liderando la industria de Data Quality en LATAM. Arquitecto del modelo de expansión regional. Track record de crecimiento orgánico sostenido desde la fundación.</div>
+        <span class="team-tag">20+ años industria</span>
+      </div>
+
+      <!-- CTO -->
+      <div class="team-card c-purple">
+        <div class="team-avatar" style="background:#fdf4ff">⚙️</div>
+        <div class="team-name">[CTO / Head of Engineering]</div>
+        <div class="team-role">Chief Technology Officer</div>
+        <div class="team-area">Arquitectura · Cloud · APIs · ML</div>
+        <div class="team-desc">Responsable de la plataforma API-first cloud-native de Merlin. Lideró la migración a arquitectura multitenancy y las integraciones enterprise con SAP, Oracle y Salesforce en Argentina y México.</div>
+        <span class="team-tag">SaaS · Cloud · Integraciones</span>
+      </div>
+
+      <!-- CFO -->
+      <div class="team-card c-green">
+        <div class="team-avatar" style="background:#f0fdf4">📊</div>
+        <div class="team-name">[CFO / Director Financiero]</div>
+        <div class="team-role">Chief Financial Officer</div>
+        <div class="team-area">Finanzas · M&amp;A · Fundraising</div>
+        <div class="team-desc">Gestión financiera consolidada del holding AR + MX. Experiencia en due diligence, estructuración de inversión y procesos M&amp;A con fondos de PE y compradores estratégicos en LATAM.</div>
+        <span class="team-tag">M&amp;A · PE · Due Diligence</span>
+      </div>
+
+      <!-- VP Comercial -->
+      <div class="team-card c-cyan">
+        <div class="team-avatar" style="background:#ecfeff">🌎</div>
+        <div class="team-name">[VP Commercial &amp; Alliances LATAM]</div>
+        <div class="team-role">VP Commercial</div>
+        <div class="team-area">GTM LATAM · Partnerships · Ventas</div>
+        <div class="team-desc">Responsable del go-to-market en los 9 países target. Lideró la apertura de México y el desarrollo del canal de integradores y alianzas con Big4 y consultoras regionales. Pipeline activo en BR, CO y CL.</div>
+        <span class="team-tag">GTM · Channel · Enterprise Sales</span>
+      </div>
+
+      <!-- Head of Product -->
+      <div class="team-card c-yel">
+        <div class="team-avatar" style="background:#fefce8">🔬</div>
+        <div class="team-name">[Head of Product &amp; Data Science]</div>
+        <div class="team-role">Head of Product</div>
+        <div class="team-area">Roadmap · KYC · DQ · Regulatorio</div>
+        <div class="team-desc">Responsable del roadmap de productos DQ, KYC/AML y Segmentación. Experto en metodologías de calidad de datos, marcos regulatorios LATAM (LGPD, CNBV, SFC) y machine learning aplicado a compliance.</div>
+        <span class="team-tag">KYC · AML · Compliance · ML</span>
+      </div>
+
+      <!-- Head of Delivery -->
+      <div class="team-card c-coral">
+        <div class="team-avatar" style="background:#fff1f0">🚀</div>
+        <div class="team-name">[Head of Delivery &amp; Customer Success]</div>
+        <div class="team-role">Head of Operations</div>
+        <div class="team-area">Delivery · CS · Implementación</div>
+        <div class="team-desc">Responsable de la implementación enterprise y customer success en el portfolio de 74 clientes activos. Garante del churn &lt;5% y la retención de contratos anuales. Lideró más de 120 proyectos de integración DQ.</div>
+        <span class="team-tag">Delivery · Customer Success · SLA</span>
+      </div>
+
+    </div>
+  </div>
+  <div class="sf">
+    <span class="sf-l">© Merlin Data Quality 2026 · Private &amp; Confidential · www.merlindataquality.com · info@merlindataquality.com</span>
+    <span class="sf-r">10</span>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<script>
+const BASE_REV = 3574217;
+const MODEL_SEED = [
+  {year:2025,rev_mult:1.00,ebitda_margin:22.3,sm_pct:11.0,phase:'Base'},
+  {year:2026,rev_mult:1.31,ebitda_margin:12.0,sm_pct:22.0,phase:'GTM LATAM'},
+  {year:2027,rev_mult:1.96,ebitda_margin:14.0,sm_pct:25.0,phase:'Expansión'},
+  {year:2028,rev_mult:3.06,ebitda_margin:19.0,sm_pct:22.0,phase:'Escalada'},
+  {year:2029,rev_mult:4.44,ebitda_margin:24.0,sm_pct:18.0,phase:'Posición'},
+  {year:2030,rev_mult:6.13,ebitda_margin:28.0,sm_pct:15.0,phase:'Cosecha'},
+  {year:2031,rev_mult:8.32,ebitda_margin:32.0,sm_pct:14.0,phase:'Exit-ready'},
+];
+
+function calcRows(base, model) {
+  return model.map(m=>({year:m.year,rev:Math.round(base*m.rev_mult),ebitda:Math.round(base*m.rev_mult*m.ebitda_margin/100),ebitda_margin:m.ebitda_margin,sm_pct:m.sm_pct||0,phase:m.phase}));
+}
+function fmtM(v){return '$'+(v/1e6).toFixed(2)+'M'}
+function fmtMs(v){return '$'+(v/1e6).toFixed(1)+'M'}
+
+let _ci=false;
+function initCharts(rows){
+  if(_ci)return; _ci=true;
+  const lbs=rows.map(r=>r.year);
+  const revs=rows.map(r=>+(r.rev/1e6).toFixed(2));
+  const ebs=rows.map(r=>+(r.ebitda/1e6).toFixed(2));
+  const mgs=rows.map(r=>r.ebitda_margin);
+  const fo={family:'Montserrat',size:8};
+  const tip={callbacks:{label:c=>c.dataset.yAxisID==='y2'?c.parsed.y.toFixed(1)+'%':'$'+c.parsed.y.toFixed(2)+'M'}};
+  const sc={
+    y:{ticks:{font:fo,callback:v=>'$'+v+'M'},grid:{color:'#f1f5f9'}},
+    y2:{position:'right',ticks:{font:fo,callback:v=>v+'%'},grid:{display:false},min:0,max:40},
+    x:{ticks:{font:fo}}
+  };
+  const ds=[
+    {type:'bar',label:'Revenue (USD M)',data:revs,backgroundColor:'rgba(52,117,251,.78)',borderRadius:3,yAxisID:'y'},
+    {type:'bar',label:'EBITDA (USD M)',data:ebs,backgroundColor:'rgba(45,195,247,.78)',borderRadius:3,yAxisID:'y'},
+    {type:'line',label:'Margen EBITDA %',data:mgs,borderColor:'#FF9388',backgroundColor:'transparent',pointRadius:3,borderWidth:2,yAxisID:'y2'},
+  ];
+  const lg={labels:{font:{family:'Montserrat',size:8},boxWidth:10}};
+
+  const e=document.getElementById('execChart');
+  if(e) new Chart(e,{data:{labels:lbs,datasets:ds},options:{responsive:true,maintainAspectRatio:true,aspectRatio:2.2,plugins:{legend:lg,tooltip:tip},scales:sc}});
+
+  const f=document.getElementById('finChart');
+  if(f) new Chart(f,{data:{labels:lbs,datasets:[
+    {type:'bar',label:'Revenue (USD M)',data:revs,backgroundColor:lbs.map((_,i)=>i===0?'rgba(52,117,251,.35)':'rgba(52,117,251,.8)'),borderRadius:3,yAxisID:'y'},
+    {type:'bar',label:'EBITDA (USD M)',data:ebs,backgroundColor:lbs.map((_,i)=>i===0?'rgba(45,195,247,.35)':'rgba(45,195,247,.85)'),borderRadius:3,yAxisID:'y'},
+    {type:'line',label:'Margen EBITDA %',data:mgs,borderColor:'#FF9388',backgroundColor:'rgba(255,147,136,.1)',pointRadius:4,borderWidth:2.5,tension:.35,fill:true,yAxisID:'y2'},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:lg,tooltip:tip},scales:sc}});
+}
+
+function populateFin(rows){
+  const tb=document.getElementById('finTbody');
+  if(!tb)return;
+  tb.innerHTML=rows.map(r=>{
+    const is25=r.year===2025,is31=r.year===2031;
+    const cls=is25?'y25':is31?'bold':'';
+    return `<tr class="${cls}"><td>${r.year}</td><td>${fmtM(r.rev)}</td><td>${fmtM(r.ebitda)}</td><td>${r.ebitda_margin.toFixed(1)}%</td><td>${(r.sm_pct||0).toFixed(0)}%</td><td class="ph">${r.phase}</td></tr>`;
+  }).join('');
+}
+
+async function loadData(){
+  let rows=calcRows(BASE_REV,MODEL_SEED);
+  try{
+    const[valR,sumR]=await Promise.allSettled([fetch('/api/latam/ebitda-valuation'),fetch('/api/latam/summary')]);
+    if(valR.status==='fulfilled'&&valR.value.ok){
+      const d=await valR.value.json();
+      if(d.projection&&d.projection.years){
+        const p=d.projection;
+        rows=p.years.map((yr,i)=>({year:yr,rev:p.revenue[i],ebitda:p.ebitda[i],ebitda_margin:p.ebitda_margin[i],sm_pct:p.sm_pct[i]||0,phase:p.phase[i]}));
+      }
+      const b=d.base_2025||{};
+      if(b.revenue_usd){const el=document.getElementById('cv-rev');if(el)el.textContent=fmtMs(b.revenue_usd);}
+      const sc=(d.exit_scenarios||[]).find(s=>s.multiple===16||s.label==='Base');
+      if(sc&&sc.ev){['cv-ev','es-ev'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='$'+Math.round(sc.ev/1e6)+'M';});}
+    }
+    if(sumR.status==='fulfilled'&&sumR.value.ok){
+      const s=await sumR.value.json();
+      const t=s.totals||{};
+      const tamEl=document.getElementById('mkt-tam'),samEl=document.getElementById('mkt-sam'),somEl=document.getElementById('mkt-som');
+      if(tamEl&&t.tam)tamEl.textContent=t.tam>=1e9?'$'+(t.tam/1e9).toFixed(1)+'B':'$'+(t.tam/1e6).toFixed(0)+'M';
+      if(samEl&&t.sam)samEl.textContent=t.sam>=1e9?'$'+(t.sam/1e9).toFixed(1)+'B':'$'+(t.sam/1e6).toFixed(0)+'M';
+      if(somEl&&rows.length)somEl.textContent=fmtMs(rows[rows.length-1].rev);
+    }
+  }catch(e){console.warn('API unavailable, using seed data:',e.message);}
+  populateFin(rows);
+  initCharts(rows);
+}
+loadData();
+
+/* ══════════════════════════════════════════════════════════════
+   TRANSLATION SYSTEM — ES (default) ↔ EN
+══════════════════════════════════════════════════════════════ */
+const T_EN = [
+  /* TOOLBAR */
+  { sel:'#btn-back', html:'← Dashboard' },
+  { sel:'#btn-pdf', html:'⬇ Download PDF' },
+
+  /* INDEX SLIDE */
+  { sel:'#idx-eyebrow', html:'INDEX — TABLE OF CONTENTS' },
+  { sel:'#idx-sub', html:'LATAM Expansion 2026–2031 · Merlin Data Quality' },
+  { sel:'#idx-s01', html:'Holding · Revenue 2025 · Target EV · Market Position' },
+  { sel:'#idx-s02', html:'20yr track record · 74 clients · LATAM expansion' },
+  { sel:'#idx-s03', html:'TAM $2.4B · 9 countries · 700M people · 7 verticals' },
+  { sel:'#idx-s04', html:'Products · Certifications · 8 reasons to invest' },
+  { sel:'#idx-s05', html:'Banking · Insurance · Fintech · Health · Retail · Telco' },
+  { sel:'#idx-s06', html:'CRM · ERP · eCommerce · Data Warehouse · APIs' },
+  { sel:'#idx-s07', html:'vs. Experian · D&amp;B · Equifax · Merlin differential advantage' },
+  { sel:'#idx-s08', html:'Strategic opportunity · Next frontier Data Management' },
+  { sel:'#idx-s09', html:'Revenue 8.3× · CAGR 43% · EV $114M–$190M 2031' },
+  { sel:'#idx-s10', html:'CEO · CTO · CFO · VP Commercial · Head of Product' },
+
+  /* SLIDE 1 — COVER */
+  { sel:'#sl1 .s1-h1', html:'LATAM<br>Expansion' },
+  { sel:'#sl1 .s1-sub', html:'Leading SaaS Platform for Data Quality, KYC &amp; Compliance<br>for high-volume verticals across 9 LATAM countries' },
+  { sel:'#sl1 .s1-bl', idx:0, html:'Revenue 2025 — Consolidated Holding' },
+  { sel:'#sl1 .s1-bs', idx:0, html:'USD · EBITDA 22.3% · 74 active clients' },
+  { sel:'#sl1 .s1-bs', idx:1, html:'CAGR 43% · 8.3× growth over 2025' },
+  { sel:'#sl1 .s1-bl', idx:2, html:'Enterprise Value — Base Case' },
+  { sel:'#sl1 .s1-bs', idx:2, html:'16× EBITDA 2031 · Strategic Buyer' },
+  { sel:'#sl1 .s1-bl', idx:3, html:'Market Position' },
+  { sel:'#sl1 .s1-bs', idx:3, html:'Argentina Leader · 9 target countries · 7 verticals' },
+
+  /* SLIDE 2 — EXECUTIVE SUMMARY */
+  { sel:'#sl2 .sh-num', html:'01 — Executive Summary' },
+  { sel:'#sl2 .sh-title', html:'Market-leading Data Quality SaaS in Argentina, with 20+ years of track record, poised to expand across LATAM' },
+
+  /* SLIDE 3 — MARKET OPPORTUNITY */
+  { sel:'#sl3-hn', html:'02 — Market Opportunity' },
+  { sel:'#sl3-ht', html:'LATAM: 9 markets · 700M people · USD 2.4B TAM in Data Quality' },
+
+  /* SLIDE 4 — COMPANY & INVESTMENT THESIS */
+  { sel:'#sl4 .sh-num', html:'03 — Company Overview &amp; Investment Thesis' },
+  { sel:'#sl4 .sh-title', html:'20 years of enterprise data infrastructure + 8 reasons to invest now' },
+
+  /* SLIDE 5 — CLIENT PORTFOLIO */
+  { sel:'#sl5-hn', html:'05 — Client Portfolio' },
+  { sel:'#sl5-ht', html:'Leading companies in Argentina and LATAM trust Merlin Data Quality' },
+
+  /* SLIDE 6 — INTEGRATION ECOSYSTEM */
+  { sel:'#sl6 .sh-num', html:'06 — Integration Ecosystem' },
+  { sel:'#sl6 .sh-title', html:'Merlin connects with any enterprise digital ecosystem — CRM, ERP, eCommerce, Banking and Data — via Online API, Batch or Automatic' },
+  { sel:'#sl6-m0', html:'Web Services — Online' },
+  { sel:'#sl6-m1', html:'Batch — Mass Processing' },
+  { sel:'#sl6-m2', html:'Automatic — Triggers &amp; Events' },
+
+  /* SLIDE 7 — COMPETITIVE LANDSCAPE */
+  { sel:'#sl7 .sh-num', html:'07 — Competitive Landscape' },
+  { sel:'#sl7 .sh-title', html:'Merlin combines the technical depth of global vendors with LATAM-native regulatory knowledge and pricing that none of them can match' },
+
+  /* SLIDE 8 — DATA OBSERVABILITY */
+  { sel:'#sl8 .sh-num', html:'08 — Strategic Opportunity' },
+  { sel:'#sl8 .sh-title', html:'From Data Quality to Data Observability: Merlin leads the next frontier of data management in Latin America' },
+
+  /* SLIDE 9 — FINANCIALS */
+  { sel:'#sl9 .sh-num', html:'09 — Financials &amp; Exit Valuation' },
+  { sel:'#sl9 .sh-title', html:'Revenue 8.3× · EBITDA margin 22% → 32% · CAGR 43% · EV target USD 114M–190M in 2031' },
+  { sel:'#sl9 .sec-ttl', html:'Exit Scenarios 2031 (EBITDA: USD 9.51M)' },
+  { sel:'#sl9 .esc-n', idx:0, html:'Conservative' },
+  { sel:'#sl9 .esc-n', idx:2, html:'Optimistic' },
+
+  /* SLIDE 10 — MANAGEMENT TEAM */
+  { sel:'#sl10-hn', html:'10 — Management Team' },
+  { sel:'#sl10-ht', html:'A team of professionals with expertise in technology, finance and LATAM expansion' },
+  { sel:'#sl10 .team-area', idx:0, html:'Strategy · Product · Vision' },
+  { sel:'#sl10 .team-desc', idx:0, html:'20+ years leading the Data Quality industry in LATAM. Architect of the regional expansion model. Track record of sustained organic growth since founding.' },
+  { sel:'#sl10 .team-area', idx:1, html:'Architecture · Cloud · APIs · ML' },
+  { sel:'#sl10 .team-desc', idx:1, html:'Responsible for Merlin\'s cloud-native API-first platform. Led the migration to multitenancy architecture and enterprise integrations with SAP, Oracle and Salesforce in Argentina and Mexico.' },
+  { sel:'#sl10 .team-area', idx:2, html:'Finance · M&amp;A · Fundraising' },
+  { sel:'#sl10 .team-desc', idx:2, html:'Consolidated financial management of the AR + MX holding. Experience in due diligence, investment structuring and M&amp;A processes with PE funds and strategic buyers in LATAM.' },
+  { sel:'#sl10 .team-area', idx:3, html:'GTM LATAM · Partnerships · Sales' },
+  { sel:'#sl10 .team-desc', idx:3, html:'Responsible for go-to-market in the 9 target countries. Led Mexico market opening and development of integrator channel and alliances with Big4 and regional consultancies. Active pipeline in BR, CO and CL.' },
+  { sel:'#sl10 .team-area', idx:4, html:'Roadmap · KYC · DQ · Regulatory' },
+  { sel:'#sl10 .team-desc', idx:4, html:'Responsible for DQ, KYC/AML and Segmentation product roadmap. Expert in data quality methodologies, LATAM regulatory frameworks (LGPD, CNBV, SFC) and machine learning applied to compliance.' },
+  { sel:'#sl10 .team-area', idx:5, html:'Delivery · CS · Implementation' },
+  { sel:'#sl10 .team-desc', idx:5, html:'Responsible for enterprise implementation and customer success across the portfolio of 74 active clients. Guarantor of churn &lt;5% and annual contract retention. Led 120+ DQ integration projects.' },
+];
+
+let _lang='es';
+const _orig={};
+
+function _elFor(t){
+  const els=document.querySelectorAll(t.sel);
+  return t.idx!==undefined ? els[t.idx] : els[0];
+}
+
+function initTrans(){
+  T_EN.forEach(t=>{
+    const el=_elFor(t);
+    if(el) _orig[t.sel+(t.idx??'')] = el.innerHTML;
+  });
+}
+
+function setLang(lang){
+  _lang=lang;
+  T_EN.forEach(t=>{
+    const el=_elFor(t);
+    if(!el) return;
+    const key=t.sel+(t.idx??'');
+    el.innerHTML = lang==='en' ? t.html : (_orig[key]||el.innerHTML);
+  });
+  document.getElementById('l-es').className = lang==='es'?'l-act':'';
+  document.getElementById('l-en').className = lang==='en'?'l-act':'';
+}
+
+function toggleLang(){ setLang(_lang==='es'?'en':'es'); }
+
+document.addEventListener('DOMContentLoaded', initTrans);
+</script>
+</body>
+</html>

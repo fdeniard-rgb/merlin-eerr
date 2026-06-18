@@ -23,6 +23,19 @@ DEV_MODE = True
 _DEV_SESSION = {'email': 'dev@local', 'username': 'Dev', 'role': 'superadmin',
                 'user_id': 0, 'name': 'Dev'}
 
+# Ticket promedio anual (USD) por contrato Merlin según mercado — ancla: Argentina $40K real 2025
+AVG_TICKET_USD = {
+    'Argentina': 40000,   # ancla real — contratos activos 2025
+    'Brazil':    72000,   # mercado enterprise más maduro; bancos y neobanks pagan premium
+    'Mexico':    65000,   # Ley Fintech eleva demanda de DQ/KYC; tickets similares a Brasil
+    'Colombia':  38000,   # economía comparable a Argentina; presupuestos similares
+    'Chile':     52000,   # GDP per cápita más alto de la región; retail/seguros sofisticados
+    'Peru':      28000,   # mercado emergente; más sensible al precio
+    'Ecuador':   22000,   # dolarizado pero mercado enterprise pequeño
+    'Uruguay':   42000,   # tech-forward; similar a Argentina en ticket, menor volumen
+    'Paraguay':  16000,   # mercado naciente; inicio con tickets bajos
+}
+
 def _send_welcome_email(to_email: str, to_name: str, added_by: str):
     """Send welcome email in a background thread — never raises."""
     def _send():
@@ -409,22 +422,28 @@ MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
 MONTHS_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
 
 # Dolar BNA Billete Vendedor — último día hábil de cada mes
+# 2022: gestión Massa; crawling peg hasta ago, luego salto a ~170
+RATES_2022 = [103.3, 106.7, 111.0, 115.5, 120.1, 124.8, 132.4, 141.8, 147.5, 154.5, 163.9, 177.2]
+# 2023: crawling; devaluación PASO ago (+22%), shock Milei dic (+118%)
+RATES_2023 = [186.7, 196.5, 206.4, 216.9, 228.4, 241.7, 265.0, 353.8, 367.5, 372.1, 376.4, 808.5]
 # 2024: crawling peg ~2% mensual desde base dic-2023 ~808
 RATES_2024 = [824.0, 840.0, 857.0, 875.0, 893.0, 911.0, 929.0, 948.0, 967.0, 987.0, 1007.0, 1064.0]
 # 2025: crawling peg hasta abr, luego banda flotante (salto jul)
 RATES_2025 = [1073.5, 1084.25, 1093.5, 1190.0, 1195.0, 1215.0, 1380.0, 1360.0, 1400.0, 1475.0, 1475.0, 1480.0]
-# 2026: completar con los valores reales del BNA cada fin de mes
-RATES_2026_ACTUAL = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+# 2026: BNA billete vendedor último día hábil — actualizar mensualmente
+RATES_2026_ACTUAL = [0.0, 0.0, 0.0, 1415.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 RATE_2026_FALLBACK = 1500.0
 
-# Banxico FIX — MXN/USD último día hábil del mes (aproximado; actualizar desde banxico.org.mx)
+# Banxico FIX — MXN/USD último día hábil del mes (actualizar mensualmente desde banxico.org.mx)
 RATES_MXN_USD_2025 = [20.56, 20.27, 20.40, 19.72, 19.47, 18.86, 17.71, 19.51, 19.64, 20.04, 20.32, 20.27]
-RATES_MXN_USD_2026 = [20.45, 20.56, 20.75, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00]
+RATES_MXN_USD_2026 = [20.45, 20.56, 20.75, 17.47, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00, 21.00]
 
 # IPC INDEC — variación mensual (%)
+IPC_2022 = [3.9,  4.7,  6.7,  6.0, 5.1, 5.3, 7.4, 7.0, 6.2, 6.3, 4.9, 5.1]
+IPC_2023 = [6.0,  6.6,  7.7,  8.4, 7.8, 6.0, 6.3, 12.4, 12.7, 8.3, 12.8, 25.5]
 IPC_2024 = [20.6, 13.2, 11.0, 8.8, 4.2, 4.6, 4.0, 4.2, 3.5, 2.4, 2.4, 2.7]
 IPC_2025 = [2.3,  2.4,  3.7,  3.3, 3.3, 3.7, 2.7, 2.5, 3.5, 2.9, 2.4, 2.7]
-IPC_2026 = [2.2,  2.4,  3.7,  0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # completar mensualmente
+IPC_2026 = [2.2,  2.4,  3.7,  2.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # actualizar mensualmente
 
 # ──────────── PDF Parsing ────────────
 def parse_num(s):
@@ -960,6 +979,186 @@ def read_ppto_from_db(country_code, year):
         print(f"read_ppto_from_db({country_code},{year}) error: {e}")
         return None
 
+def _build_us26_ing():
+    """Monthly USD income for EEUU 2026 from us_license_sales table."""
+    con = db.connect()
+    rows = con.execute(
+        'SELECT month, SUM(amount_usd) AS total FROM us_license_sales WHERE year=2026 GROUP BY month'
+    ).fetchall()
+    con.close()
+    arr = [0.0] * 12
+    for r in rows:
+        arr[r['month'] - 1] = r['total'] or 0.0
+    return arr
+
+def _build_us26_det():
+    """Details dict for EEUU 2026 income, one entry per client/description."""
+    con = db.connect()
+    rows = con.execute(
+        'SELECT month, client, description, amount_usd FROM us_license_sales WHERE year=2026 ORDER BY month'
+    ).fetchall()
+    con.close()
+    if not rows:
+        return {}
+    vals = [0.0] * 12
+    for r in rows:
+        vals[r['month'] - 1] += r['amount_usd'] or 0.0
+    return {'00_1': {'license_sales_us': {
+        'name': 'Ventas de Licencias', 'name_en': 'License Sales', 'vals_ars': vals
+    }}}
+
+def _merlin_analytics(year, entity=None):
+    con = db.connect()
+    ent_filter = 'AND s.entity=?' if entity else ''
+    ent_args   = (entity,) if entity else ()
+    rows = con.execute(f'''
+        SELECT s.id, s.year, s.month, s.invoice_date, s.entity,
+               s.product_type, s.description, s.currency,
+               s.amount_local, s.invoice_number, s.is_recurring,
+               s.client_id, c.name AS client_name, c.country_code AS client_country,
+               c.industry, c.segment,
+               CASE
+                   WHEN s.currency='ARS' AND e.rate IS NOT NULL AND e.rate > 0
+                   THEN ROUND(s.amount_local / e.rate)
+                   ELSE s.amount_usd
+               END AS amount_usd
+        FROM merlin_sales s
+        JOIN merlin_clients c ON c.id = s.client_id
+        LEFT JOIN exchange_rates e ON e.currency_from='ARS' AND e.currency_to='USD'
+            AND e.year=s.year AND e.month=s.month
+        WHERE s.year=? {ent_filter} ORDER BY s.month, s.id
+    ''', (year,) + ent_args).fetchall()
+    prev_rows = con.execute(f'''
+        SELECT s.month,
+               SUM(CASE WHEN s.currency='ARS' AND e.rate IS NOT NULL AND e.rate > 0
+                        THEN ROUND(s.amount_local / e.rate)
+                        ELSE s.amount_usd END) AS t
+        FROM merlin_sales s
+        LEFT JOIN exchange_rates e ON e.currency_from='ARS' AND e.currency_to='USD'
+            AND e.year=s.year AND e.month=s.month
+        WHERE s.year=? {ent_filter} GROUP BY s.month
+    ''', (year - 1,) + ent_args).fetchall()
+    clients_all = con.execute('SELECT id, name, country_code, industry, segment, is_active FROM merlin_clients ORDER BY name').fetchall()
+    con.close()
+
+    prev_monthly = {r['month']: r['t'] or 0 for r in prev_rows}
+    EMPTY = {'total_ytd':0,'mrr':0,'arr':0,'active_clients':0,'retention_rate':0,
+             'recurring_pct':0,'avg_ticket':0,'mom_growth':0,'total_sales':0}
+
+    if not rows:
+        return {
+            'year': year, 'kpis': EMPTY,
+            'monthly': [{'month':m,'total':0,'recurring':0,'one_time':0,'clients':0,'prev_year':prev_monthly.get(m,0)} for m in range(1,13)],
+            'by_client':[], 'by_industry':[], 'by_product':[], 'by_entity':[],
+            'heatmap':{}, 'concentration':{'top1_pct':0,'top3_pct':0,'top5_pct':0},
+            'recurrence':[], 'clients_list':[dict(c) for c in clients_all],
+        }
+
+    total_ytd  = sum(r['amount_usd'] for r in rows)
+    recurring  = sum(r['amount_usd'] for r in rows if r['is_recurring'])
+    rec_pct    = round(recurring / total_ytd * 100, 1) if total_ytd else 0
+
+    # Monthly buckets
+    mbkt = {}
+    for r in rows:
+        m = r['month']
+        if m not in mbkt:
+            mbkt[m] = {'total':0,'recurring':0,'one_time':0,'clients':set()}
+        mbkt[m]['total']    += r['amount_usd']
+        mbkt[m]['recurring' if r['is_recurring'] else 'one_time'] += r['amount_usd']
+        mbkt[m]['clients'].add(r['client_id'])
+    monthly = [{'month':m,'total':round(mbkt[m]['total'],2) if m in mbkt else 0,
+                'recurring':round(mbkt[m]['recurring'],2) if m in mbkt else 0,
+                'one_time':round(mbkt[m]['one_time'],2) if m in mbkt else 0,
+                'clients':len(mbkt[m]['clients']) if m in mbkt else 0,
+                'prev_year':round(prev_monthly.get(m,0),2)} for m in range(1,13)]
+
+    months_w = [m for m in monthly if m['total'] > 0]
+    mrr = months_w[-1]['total'] if months_w else 0
+    mom_growth = 0
+    if len(months_w) >= 2:
+        last, prev = months_w[-1]['total'], months_w[-2]['total']
+        mom_growth = round((last - prev) / prev * 100, 1) if prev else 0
+
+    # Retention: % clients from month N still in month N+1
+    ret_rates = []
+    for i in range(len(months_w) - 1):
+        m1, m2 = months_w[i]['month'], months_w[i+1]['month']
+        c1 = {r['client_id'] for r in rows if r['month'] == m1}
+        c2 = {r['client_id'] for r in rows if r['month'] == m2}
+        if c1:
+            ret_rates.append(len(c1 & c2) / len(c1) * 100)
+    retention = round(sum(ret_rates) / len(ret_rates), 1) if ret_rates else 100.0
+
+    # By client
+    cbkt = {}
+    for r in rows:
+        cid = r['client_id']
+        if cid not in cbkt:
+            cbkt[cid] = {'client_id':cid,'client_name':r['client_name'],
+                         'client_country':r['client_country'],'industry':r['industry'],
+                         'segment':r['segment'],'total':0,'months':set(),'cnt':0}
+        cbkt[cid]['total'] += r['amount_usd']
+        cbkt[cid]['months'].add(r['month'])
+        cbkt[cid]['cnt']   += 1
+    by_client = []
+    for d in sorted(cbkt.values(), key=lambda x: -x['total']):
+        by_client.append({'client_id':d['client_id'],'client_name':d['client_name'],
+            'client_country':d['client_country'],'industry':d['industry'],'segment':d['segment'],
+            'total':round(d['total'],2),'pct':round(d['total']/total_ytd*100,1) if total_ytd else 0,
+            'months_active':len(d['months']),'avg_ticket':round(d['total']/d['cnt'],2),
+            'sales_count':d['cnt'],'first_month':min(d['months']),'last_month':max(d['months'])})
+
+    # By industry / product / entity
+    def _group(key_fn):
+        g = {}
+        for r in rows:
+            k = key_fn(r) or 'other'
+            g[k] = g.get(k,0) + r['amount_usd']
+        return [{'key':k,'total':round(v,2),'pct':round(v/total_ytd*100,1) if total_ytd else 0}
+                for k,v in sorted(g.items(), key=lambda x:-x[1])]
+    by_industry = _group(lambda r: r['industry'])
+    by_product  = _group(lambda r: r['product_type'])
+    by_entity   = _group(lambda r: r['entity'])
+
+    # Heatmap client_id → month → amount
+    heatmap = {}
+    for r in rows:
+        cid, m = str(r['client_id']), str(r['month'])
+        if cid not in heatmap: heatmap[cid] = {}
+        heatmap[cid][m] = round(heatmap[cid].get(m,0) + r['amount_usd'], 2)
+
+    # Concentration
+    top = [d['total'] for d in by_client]
+    t1  = sum(top[:1]); t3 = sum(top[:3]); t5 = sum(top[:5])
+    concentration = {'top1_pct':round(t1/total_ytd*100,1) if total_ytd else 0,
+                     'top3_pct':round(t3/total_ytd*100,1) if total_ytd else 0,
+                     'top5_pct':round(t5/total_ytd*100,1) if total_ytd else 0}
+
+    # Recurrence per month (new / retained / churned)
+    recurrence, prev_c = [], set()
+    for m in sorted(mbkt.keys()):
+        curr = {r['client_id'] for r in rows if r['month'] == m}
+        new_c  = curr - prev_c
+        ret_c  = curr & prev_c if prev_c else set()
+        churn  = prev_c - curr if prev_c else set()
+        recurrence.append({'month':m,'new':len(new_c),'retained':len(ret_c),
+                           'churned':len(churn),'total':len(curr)})
+        prev_c = curr
+
+    return {
+        'year': year,
+        'kpis': {'total_ytd':round(total_ytd,2),'mrr':round(mrr,2),'arr':round(mrr*12,2),
+                 'active_clients':len(cbkt),'retention_rate':retention,'recurring_pct':rec_pct,
+                 'avg_ticket':round(total_ytd/len(rows),2) if rows else 0,
+                 'mom_growth':mom_growth,'total_sales':len(rows)},
+        'monthly':monthly,'by_client':by_client,'by_industry':by_industry,
+        'by_product':by_product,'by_entity':by_entity,'heatmap':heatmap,
+        'concentration':concentration,'recurrence':recurrence,
+        'clients_list':[dict(c) for c in clients_all],
+    }
+
+
 def build_data():
     print("[Merlin] Building data...")
     # PPTO 2026 — parse Excel for exchange rates, then override budget values from DB
@@ -981,6 +1180,75 @@ def build_data():
     if _db_us:
         ppto_eeuu.update(_db_us)
         print(f"[Budget] US 2026 from DB  ing={sum(_db_us['ingresos']):,.0f}  gas={sum(_db_us['gastos']):,.0f}")
+
+    # ARG 2022 — archivos MM-2022-BP.pdf
+    ing22_ars=[]; gas22_ars=[]; det22={}
+    for i in range(12):
+        d = extract_pdf(str(AR_DIR / f'{str(i+1).zfill(2)}-2022-BP.pdf'))
+        if d:
+            ing22_ars.append(d['ingresos']); gas22_ars.append(d['gastos'])
+            for sec, codes in d['det'].items():
+                if sec not in det22: det22[sec] = {}
+                for code, info in codes.items():
+                    if code not in det22[sec]: det22[sec][code] = {'name':info['name'],'vals_ars':[0.0]*12}
+                    det22[sec][code]['vals_ars'][i] = info['val']
+        else: ing22_ars.append(0); gas22_ars.append(0)
+
+    for i in range(12):
+        _may_path = str(AR_DIR / f'{str(i+1).zfill(2)}-2022-Mayores.pdf')
+        _adj = parse_mayores_account(_may_path, '4.1.1/01/01', ['devengar'])
+        if _adj is not None and '00_1' in det22 and '4.1.1/01/01' in det22['00_1']:
+            _old = det22['00_1']['4.1.1/01/01']['vals_ars'][i]
+            if abs(_old - _adj) > 1:
+                det22['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
+                ing22_ars[i] = ing22_ars[i] - _old + _adj
+                print(f"  [2022 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+
+    # ARG 2023 — archivos MM-2023-BP.pdf
+    ing23_ars=[]; gas23_ars=[]; det23={}
+    for i in range(12):
+        d = extract_pdf(str(AR_DIR / f'{str(i+1).zfill(2)}-2023-BP.pdf'))
+        if d:
+            ing23_ars.append(d['ingresos']); gas23_ars.append(d['gastos'])
+            for sec, codes in d['det'].items():
+                if sec not in det23: det23[sec] = {}
+                for code, info in codes.items():
+                    if code not in det23[sec]: det23[sec][code] = {'name':info['name'],'vals_ars':[0.0]*12}
+                    det23[sec][code]['vals_ars'][i] = info['val']
+        else: ing23_ars.append(0); gas23_ars.append(0)
+
+    for i in range(12):
+        _may_path = str(AR_DIR / f'{str(i+1).zfill(2)}-2023-Mayores.pdf')
+        _adj = parse_mayores_account(_may_path, '4.1.1/01/01', ['devengar'])
+        if _adj is not None and '00_1' in det23 and '4.1.1/01/01' in det23['00_1']:
+            _old = det23['00_1']['4.1.1/01/01']['vals_ars'][i]
+            if abs(_old - _adj) > 1:
+                det23['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
+                ing23_ars[i] = ing23_ars[i] - _old + _adj
+                print(f"  [2023 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+
+    # ARG 2024 — archivos MM-2024-BP.pdf
+    ing24_ars=[]; gas24_ars=[]; det24={}
+    for i in range(12):
+        d = extract_pdf(str(AR_DIR / f'{str(i+1).zfill(2)}-2024-BP.pdf'))
+        if d:
+            ing24_ars.append(d['ingresos']); gas24_ars.append(d['gastos'])
+            for sec, codes in d['det'].items():
+                if sec not in det24: det24[sec] = {}
+                for code, info in codes.items():
+                    if code not in det24[sec]: det24[sec][code] = {'name':info['name'],'vals_ars':[0.0]*12}
+                    det24[sec][code]['vals_ars'][i] = info['val']
+        else: ing24_ars.append(0); gas24_ars.append(0)
+
+    for i in range(12):
+        _may_path = str(AR_DIR / f'{str(i+1).zfill(2)}-2024-Mayores.pdf')
+        _adj = parse_mayores_account(_may_path, '4.1.1/01/01', ['devengar'])
+        if _adj is not None and '00_1' in det24 and '4.1.1/01/01' in det24['00_1']:
+            _old = det24['00_1']['4.1.1/01/01']['vals_ars'][i]
+            if abs(_old - _adj) > 1:
+                det24['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
+                ing24_ars[i] = ing24_ars[i] - _old + _adj
+                print(f"  [2024 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
 
     # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
@@ -1029,7 +1297,7 @@ def build_data():
         _name_en_map = {r['name_es']: r['en'] for r in _nrows}
     except Exception:
         _name_en_map = {}
-    for _det in (det25, det26):
+    for _det in (det22, det23, det24, det25, det26):
         for _sec in _det:
             for _code in _det[_sec]:
                 _n = _det[_sec][_code]['name']
@@ -1075,16 +1343,19 @@ def build_data():
 
     data = {
         'ppto_2026': ppto.get('det', {}),
+        'arg2022': build_country_entry('Argentina 2022', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing22_ars, gas22_ars, [round(x/r) for x,r in zip(ing22_ars, RATES_2022)], [round(x/r) for x,r in zip(gas22_ars, RATES_2022)], det22, RATES_2022),
+        'arg2023': build_country_entry('Argentina 2023', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing23_ars, gas23_ars, [round(x/r) for x,r in zip(ing23_ars, RATES_2023)], [round(x/r) for x,r in zip(gas23_ars, RATES_2023)], det23, RATES_2023),
+        'arg2024': build_country_entry('Argentina 2024', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing24_ars, gas24_ars, [round(x/r) for x,r in zip(ing24_ars, RATES_2024)], [round(x/r) for x,r in zip(gas24_ars, RATES_2024)], det24, RATES_2024),
         'arg2025': build_country_entry('Argentina 2025', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing25_ars, gas25_ars, [round(x/r) for x,r in zip(ing25_ars, RATES_2025)], [round(x/r) for x,r in zip(gas25_ars, RATES_2025)], det25, RATES_2025),
 
         'arg2026': build_country_entry('Argentina 2026', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#6366f1', ing26_r_ars, gas26_r_ars, ppto['ingresos'], ppto['gastos'], det26, r26_bna, ppto['areas']),
         'mx2025': build_country_entry('México 2025', mx_flag, mx_color, mx25_ing, mx25_gas, [0]*12, [0]*12, mx25_det, RATES_MXN_USD_2025),
         'mx2026': build_country_entry('México 2026', mx_flag, mx_color, mx26_ing, mx26_gas, ppto_mx['ingresos'], ppto_mx['gastos'], mx26_det, RATES_MXN_USD_2026),
         'eeuu2025': build_country_entry('EEUU 2025', us_flag, us_color, us25_ing, us25_gas, [0]*12, [0]*12, us25_det, [1.0]*12),
-        'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, [0]*12, [0]*12, ppto_eeuu['ingresos'], ppto_eeuu['gastos'], {}, [1.0]*12),
-        'rates':     {'2024': RATES_2024, '2025': RATES_2025, '2026': r26},
+        'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, _build_us26_ing(), [0]*12, ppto_eeuu['ingresos'], ppto_eeuu['gastos'], _build_us26_det(), [1.0]*12),
+        'rates':     {'2022': RATES_2022, '2023': RATES_2023, '2024': RATES_2024, '2025': RATES_2025, '2026': r26},
         'rates_mxn': {'2025': RATES_MXN_USD_2025, '2026': RATES_MXN_USD_2026},
-        'ipc':       {'2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
+        'ipc':       {'2022': IPC_2022,   '2023': IPC_2023,   '2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
         'insights': []
     }
 
@@ -1142,6 +1413,19 @@ def build_data():
         data['salary_details'] = getattr(generar_dash_analisis, 'SALARY_DETAILS', {})
     except Exception as e:
         print(f"Error importing generar_dash_analisis: {e}")
+
+    # Persist P&L exchange rates to DB so ventas module uses the same rates
+    try:
+        _rcon = db.connect()
+        for _m, _rate in enumerate(RATES_2025, 1):
+            db.upsert_exchange_rate(_rcon, 'ARS', 2025, _m, _rate, 'RATES_2025-pl')
+        for _m, _rate in enumerate(r26_bna, 1):
+            if _rate and _rate > 0:
+                db.upsert_exchange_rate(_rcon, 'ARS', 2026, _m, _rate, 'PPTO-r26bna')
+        _rcon.commit()
+        _rcon.close()
+    except Exception as _ex:
+        print(f'[rates] Error persisting exchange rates: {_ex}')
 
     return clean_json(data)
 
@@ -1290,7 +1574,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _handle_users_get(self):
         p = self.path.split('?')[0]
 
-        if p == '/api/users/me':
+        if p in ('/api/users/me', '/api/me'):
             sess = self._require_auth('user')
             if not sess: return True
             con   = db.connect()
@@ -1405,7 +1689,6 @@ class Handler(SimpleHTTPRequestHandler):
                    ORDER BY area, amount_total DESC''',
                 (year, month_from, month_to),
             ).fetchall()
-            con.close()
             employees = [dict(r) for r in rows]
             area_map = {}
             for e in employees:
@@ -1433,6 +1716,7 @@ class Handler(SimpleHTTPRequestHandler):
                 " WHERE currency_from='ARS' AND year=? AND month BETWEEN ? AND ?",
                 (year, month_from, month_to)
             ).fetchone()
+            con.close()
             exchange_rate = round(rate_rows[0], 2) if rate_rows and rate_rows[0] else 1
             self._json({'year': year, 'month_from': month_from, 'month_to': month_to,
                         'by_area': by_area, 'employees': employees, 'totals': totals,
@@ -1573,6 +1857,88 @@ class Handler(SimpleHTTPRequestHandler):
             ).fetchall()
             con.close()
             self._json({'employees': [dict(r) for r in rows]})
+            return True
+
+        if p == '/api/us/sales':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', [2026])[0])
+            con  = db.connect()
+            rows = con.execute(
+                'SELECT id, year, month, client, description, amount_usd, invoice_number, created_at, updated_at'
+                ' FROM us_license_sales WHERE year=? ORDER BY month, id',
+                (year,)
+            ).fetchall()
+            # Monthly totals
+            totals_rows = con.execute(
+                'SELECT month, SUM(amount_usd) AS total, COUNT(*) AS count'
+                ' FROM us_license_sales WHERE year=? GROUP BY month',
+                (year,)
+            ).fetchall()
+            con.close()
+            monthly = {r['month']: {'total': r['total'] or 0, 'count': r['count']} for r in totals_rows}
+            self._json({
+                'entries': [dict(r) for r in rows],
+                'monthly': monthly,
+                'year_total': sum(m['total'] for m in monthly.values()),
+                'months_with_data': len(monthly),
+            })
+            return True
+
+        # ── Merlin Sales Analytics ────────────────────────────────────────────
+        if p == '/api/merlin/analytics':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs     = parse_qs(urlparse(self.path).query)
+            year   = int(qs.get('year', [2026])[0])
+            entity = qs.get('entity', [None])[0] or None
+            self._json(_merlin_analytics(year, entity))
+            return True
+
+        if p == '/api/merlin/industries':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute('SELECT * FROM merlin_industries ORDER BY name_es').fetchall()
+            con.close()
+            self._json({'industries': [dict(r) for r in rows]})
+            return True
+
+        if p == '/api/merlin/clients':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute('SELECT * FROM merlin_clients ORDER BY name').fetchall()
+            con.close()
+            self._json({'clients': [dict(r) for r in rows]})
+            return True
+
+        if p == '/api/merlin/sales':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', [2026])[0])
+            con  = db.connect()
+            rows = con.execute('''
+                SELECT s.id, s.year, s.month, s.invoice_date, s.entity, s.client_id,
+                       s.product_type, s.description, s.currency,
+                       s.amount_local, s.invoice_number, s.is_recurring,
+                       s.created_at, s.updated_at,
+                       c.name AS client_name, c.industry, c.country_code AS client_country,
+                       CASE
+                           WHEN s.currency='ARS' AND e.rate IS NOT NULL AND e.rate > 0
+                           THEN ROUND(s.amount_local / e.rate)
+                           ELSE s.amount_usd
+                       END AS amount_usd
+                FROM merlin_sales s
+                JOIN merlin_clients c ON c.id=s.client_id
+                LEFT JOIN exchange_rates e ON e.currency_from='ARS' AND e.currency_to='USD'
+                    AND e.year=s.year AND e.month=s.month
+                WHERE s.year=? ORDER BY s.month, s.id
+            ''', (year,)).fetchall()
+            con.close()
+            self._json({'sales': [dict(r) for r in rows]})
             return True
 
         if p.startswith('/api/salaries/history'):
@@ -1888,6 +2254,14 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('users.html')
         elif self.path == '/merlin-eerr/salarios':
             self._html('salary.html')
+        elif self.path == '/merlin-eerr/us-ventas':
+            self._html('us_ventas.html')
+        elif self.path == '/merlin-eerr/ventas-merlin':
+            self._html('ventas_merlin.html')
+        elif self.path == '/merlin-eerr/latam-market':
+            self._html('latam_market.html')
+        elif self.path == '/merlin-eerr/teaser':
+            self._html('teaser.html')
         elif self.path == '/merlin-eerr/organigrama':
             self._redirect('/merlin-eerr/salarios', 302)
         # ── Redirects from old URLs ───────────────────────────────────────────
@@ -2122,6 +2496,454 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json({'ok': True, 'inserted': inserted})
 
+        # ── LATAM Market Intelligence ─────────────────────────────────────────
+        elif p == '/api/latam/summary':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            # market_intelligence aggregates
+            mi_rows = con.execute(
+                'SELECT country, industry_vertical, company_count_in_vertical, '
+                'estimated_data_density_score, market_cagr_next_5_years, data_sources_json, '
+                'avg_ticket_usd, COALESCE(sam_pct, 30) as sam_pct '
+                'FROM market_intelligence ORDER BY country, industry_vertical'
+            ).fetchall()
+            ci_count = con.execute('SELECT country, COUNT(*) as cnt FROM competitor_intelligence GROUP BY country').fetchall()
+            ps_count = con.execute('SELECT country, COUNT(*) as cnt FROM partner_scouting GROUP BY country').fetchall()
+            con.close()
+            # TAM = company_count × avg_ticket_usd (DB value, fallback to country dict)
+            countries_map = {}
+            for r in mi_rows:
+                co = r['country']
+                ticket = r['avg_ticket_usd'] or AVG_TICKET_USD.get(co, 40000)
+                if co not in countries_map:
+                    countries_map[co] = {
+                        'country': co, 'verticals': [], 'tam': 0, 'sam': 0, 'som': 0,
+                        'companies': 0, 'cagr': r['market_cagr_next_5_years'],
+                        'competitors': 0, 'partners': 0,
+                        'avg_ticket_usd': ticket,
+                    }
+                sam_pct_v = r['sam_pct'] or 30
+                tam_v = r['company_count_in_vertical'] * ticket
+                sam_v = round(tam_v * (sam_pct_v / 100))
+                countries_map[co]['tam']       += tam_v
+                countries_map[co]['sam']       += sam_v
+                countries_map[co]['som']       += round(sam_v * 0.05)
+                countries_map[co]['companies'] += r['company_count_in_vertical']
+                countries_map[co]['verticals'].append({
+                    'vertical':       r['industry_vertical'],
+                    'companies':      r['company_count_in_vertical'],
+                    'density':        r['estimated_data_density_score'],
+                    'tam':            tam_v,
+                    'sam':            sam_v,
+                    'sam_pct':        sam_pct_v,
+                    'avg_ticket_usd': ticket,
+                })
+            for r in ci_count:
+                if r['country'] in countries_map:
+                    countries_map[r['country']]['competitors'] = r['cnt']
+            for r in ps_count:
+                if r['country'] in countries_map:
+                    countries_map[r['country']]['partners'] = r['cnt']
+            summaries = list(countries_map.values())
+            total_tam = sum(s['tam'] for s in summaries)
+            total_sam = sum(s['sam'] for s in summaries)
+            total_companies = sum(s['companies'] for s in summaries)
+            avg_cagr = round(sum(s['cagr'] for s in summaries) / len(summaries), 2) if summaries else 0
+            avg_sam_pct = round(total_sam / total_tam * 100, 1) if total_tam else 30
+            self._json({
+                'countries': summaries,
+                'totals': {
+                    'tam': total_tam, 'sam': total_sam,
+                    'avg_sam_pct': avg_sam_pct,
+                    'som_y1': round(total_sam * 0.05),
+                    'companies': total_companies,
+                    'avg_cagr': avg_cagr,
+                    'countries_count': len(summaries),
+                    'projected_tam_2031': round(total_tam * (1 + avg_cagr/100) ** 5),
+                }
+            })
+            return True
+
+        elif p == '/api/latam/market-intelligence':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', [None])[0]
+            con     = db.connect()
+            if country and country != 'all':
+                rows = con.execute(
+                    'SELECT * FROM market_intelligence WHERE country=? ORDER BY country, industry_vertical',
+                    (country,)
+                ).fetchall()
+            else:
+                rows = con.execute(
+                    'SELECT * FROM market_intelligence ORDER BY country, industry_vertical'
+                ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        elif p == '/api/latam/competitors':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', [None])[0]
+            con     = db.connect()
+            if country and country != 'all':
+                rows = con.execute(
+                    'SELECT * FROM competitor_intelligence WHERE country=? ORDER BY competitor_name',
+                    (country,)
+                ).fetchall()
+            else:
+                rows = con.execute(
+                    'SELECT * FROM competitor_intelligence ORDER BY country, competitor_name'
+                ).fetchall()
+            con.close()
+            result = []
+            for r in rows:
+                row = dict(r)
+                row['avg_ticket_usd'] = AVG_TICKET_USD.get(row.get('country',''), 40000)
+                result.append(row)
+            self._json(result)
+            return True
+
+        elif p == '/api/latam/projection-params':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            cfg_rows = con.execute(
+                'SELECT * FROM latam_projection_config ORDER BY param_group, sort_order'
+            ).fetchall()
+            mdl_rows = con.execute(
+                'SELECT * FROM latam_projection_model ORDER BY year'
+            ).fetchall()
+            # Client summary from live tables
+            clients_active = con.execute(
+                'SELECT COUNT(*) FROM merlin_clients WHERE is_active=1'
+            ).fetchone()[0]
+            clients_billed = con.execute(
+                'SELECT COUNT(DISTINCT client_id) FROM merlin_sales WHERE year=2025'
+            ).fetchone()[0]
+            clients_by_industry = con.execute(
+                'SELECT industry, COUNT(*) as cnt FROM merlin_clients WHERE is_active=1 GROUP BY industry ORDER BY cnt DESC'
+            ).fetchall()
+            clients_by_country = con.execute(
+                'SELECT country_code, COUNT(*) as cnt FROM merlin_clients WHERE is_active=1 GROUP BY country_code ORDER BY cnt DESC'
+            ).fetchall()
+            con.close()
+            self._json({
+                'config': [dict(r) for r in cfg_rows],
+                'model':  [dict(r) for r in mdl_rows],
+                'clients_live': {
+                    'active_total': clients_active,
+                    'billed_2025': clients_billed,
+                    'by_industry': [dict(r) for r in clients_by_industry],
+                    'by_country': [dict(r) for r in clients_by_country],
+                }
+            })
+            return True
+
+        elif p == '/api/latam/partners':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', [None])[0]
+            con     = db.connect()
+            if country and country != 'all':
+                rows = con.execute(
+                    'SELECT * FROM partner_scouting WHERE country=? ORDER BY partner_name',
+                    (country,)
+                ).fetchall()
+            else:
+                rows = con.execute(
+                    'SELECT * FROM partner_scouting ORDER BY country, partner_name'
+                ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        # ── EBITDA & Valuation model ──────────────────────────────────────────
+        elif p == '/api/latam/ebitda-valuation':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+
+            # ── Load base params from projection_config table ─────────────────
+            # Priority: DB params (user-editable) override computed P&L values
+            cfg_rows = con.execute(
+                'SELECT param_key, param_value FROM latam_projection_config'
+            ).fetchall()
+            cfg = {r['param_key']: r['param_value'] for r in cfg_rows}
+
+            # Consolidated 2025 actuals (from params — corrected by management)
+            revenue_2025  = cfg.get('revenue_2025_usd', 3574217.0)
+            ebitda_2025   = cfg.get('ebitda_2025_usd',   797151.0)
+            ebitda_margin = cfg.get('ebitda_margin_2025',    22.3)
+            sm_pct_2025   = cfg.get('sm_pct_2025',           11.0)
+            sm_2025       = round(revenue_2025 * sm_pct_2025 / 100)
+            rd_2025       = 0  # no longer computed separately
+
+            clients_active = int(cfg.get('clients_active_2025', 74))
+            clients_billed = int(cfg.get('clients_billed_2025', 53))
+            ar_growth_pct  = cfg.get('ar_client_growth_pct', 12.0)
+
+            # Avg tickets from params (fallback to module-level dict)
+            avg_tickets_from_cfg = {
+                k.replace('avg_ticket_','').title(): int(v)
+                for k, v in cfg.items() if k.startswith('avg_ticket_')
+            }
+            # Normalize country keys
+            _name_fix = {'Argentina':'Argentina','Brazil':'Brazil','Mexico':'Mexico',
+                         'Colombia':'Colombia','Chile':'Chile','Peru':'Peru',
+                         'Ecuador':'Ecuador','Uruguay':'Uruguay','Paraguay':'Paraguay'}
+            TICKETS = {_name_fix.get(k,k): v for k,v in avg_tickets_from_cfg.items()}
+
+            # Capture rates from params
+            CAPTURE_RATES_FROM_CFG = []
+            for yr in range(2026, 2032):
+                cr = cfg.get(f'capture_rate_{yr}', 1.5) / 100  # stored as pct
+                CAPTURE_RATES_FROM_CFG.append(cr)
+
+            # ── Projection model from DB ──────────────────────────────────────
+            mdl_rows = con.execute(
+                'SELECT * FROM latam_projection_model ORDER BY year'
+            ).fetchall()
+            con.close()
+
+            years, revs, ebitdas, margins, sm_pcts, multiples, evs, phases = [], [], [], [], [], [], [], []
+            for m in mdl_rows:
+                rev   = round(revenue_2025 * m['rev_mult'])
+                ebit  = round(rev * m['ebitda_margin'] / 100)
+                ev    = ebit * m['ev_multiple']
+                years.append(m['year']); revs.append(rev); ebitdas.append(ebit)
+                margins.append(m['ebitda_margin']); sm_pcts.append(m['sm_pct'])
+                multiples.append(m['ev_multiple']); evs.append(ev); phases.append(m['phase'])
+
+            # ── Comparable companies ─────────────────────────────────────────
+            # ── Public market comparables (referencia de valuación sectorial) ──
+            COMPS = [
+                {'company':'Dun & Bradstreet','ticker':'DNB','market':'Global DQ / Credit',
+                 'revenue_m':2200,'ebitda_margin_pct':35,'ev_ebitda':18,
+                 'notes':'NYSE. DQ + Credit global. Múltiplo de mercado público — no aplicable directo a Merlin por escala y liquidez'},
+                {'company':'TransUnion','ticker':'TRU','market':'Credit / Identity',
+                 'revenue_m':4100,'ebitda_margin_pct':28,'ev_ebitda':17,
+                 'notes':'NYSE. Identity verification + analytics. Prima de liquidez ~30% sobre M&A privado'},
+                {'company':'Equifax','ticker':'EFX','market':'Credit / Analytics',
+                 'revenue_m':5500,'ebitda_margin_pct':26,'ev_ebitda':20,
+                 'notes':'NYSE. Mayor exposición LATAM entre los tres bureaus globales. Referencia de múltiplo sector'},
+                {'company':'Verisk Analytics','ticker':'VRSK','market':'Data Analytics',
+                 'revenue_m':3000,'ebitda_margin_pct':45,'ev_ebitda':27,
+                 'notes':'NASDAQ. Prima de margen excepcional (45%). No comparable directo — Verisk opera en seguros/energía con datos propietarios únicos'},
+                {'company':'Informatica','ticker':'INFA','market':'DQ Software / SaaS',
+                 'revenue_m':1620,'ebitda_margin_pct':22,'ev_ebitda':24,
+                 'notes':'NYSE. DQ enterprise SaaS. Comparable en producto pero scale y mercado muy distinto. Prima de US market'},
+                {'company':'Neoway (TOTVS)','ticker':'TOTVS3','market':'LATAM DQ / Analytics',
+                 'revenue_m':None,'ebitda_margin_pct':20,'ev_ebitda':15,
+                 'notes':'B3 Brasil. Adquirida por TOTVS en 2021 por BRL 1.1B (~USD 200M). El comparable LATAM más relevante para Merlin'},
+                {'company':'Merlin DQ 2031 (target)','ticker':'—','market':'LATAM DQ / KYC',
+                 'revenue_m':round(revs[-1]/1e6,1),'ebitda_margin_pct':32,'ev_ebitda':16,
+                 'notes':'Escenario base de exit. Múltiplo ajustado por: (1) mercado LATAM vs. EV/US, (2) tamaño mid-market, (3) tipo de comprador estratégico'},
+            ]
+
+            # ── M&A transaction comparables (operaciones cerradas) ────────────
+            MA_COMPS = [
+                {
+                    'deal':'TOTVS adquiere Neoway',
+                    'year':2021, 'ev_usd_m':200, 'ev_ebitda_implied':15,
+                    'buyer':'TOTVS (B3: TOTVS3)', 'seller':'Neoway',
+                    'geography':'Brasil', 'segment':'Data analytics / scoring',
+                    'rationale':'El deal más comparable a Merlin. Neoway era líder en DQ e inteligencia de mercado en Brasil. TOTVS pagó BRL 1.1B (aprox USD 200M). Implied EV/EBITDA ~15x sobre margen ~20%. Referencia directa para escenario conservador.',
+                    'source':'TOTVS IR — Fato Relevante Nov 2021',
+                },
+                {
+                    'deal':'Blackstone adquiere Dun & Bradstreet',
+                    'year':2019, 'ev_usd_m':6900, 'ev_ebitda_implied':12,
+                    'buyer':'Blackstone / CC Capital / Cannae', 'seller':'D&B (público)',
+                    'geography':'USA', 'segment':'Data quality / credit / business identity',
+                    'rationale':'PE buyout de un ícono del sector DQ. EV/EBITDA de salida ~12x — comprador financiero puro. Establece el floor de múltiplo para empresas DQ maduras sin prima estratégica. Referencia para escenario conservador de Merlin.',
+                    'source':'Bloomberg, WSJ — Feb 2019. D&B proxy statement.',
+                },
+                {
+                    'deal':'TransUnion adquiere Callcredit',
+                    'year':2018, 'ev_usd_m':1065, 'ev_ebitda_implied':13,
+                    'buyer':'TransUnion (NYSE: TRU)', 'seller':'Callcredit (UK)',
+                    'geography':'Reino Unido', 'segment':'Credit bureau / identity',
+                    'rationale':'Compra estratégica de un bureau de crédito regional por parte de un player global buscando expansión geográfica — exactamente el tipo de operación que podría ocurrir con Merlin en LATAM. EV/EBITDA ~13x. Referencia para escenario base.',
+                    'source':'TransUnion 8-K filing, Mar 2018. FT, Reuters.',
+                },
+                {
+                    'deal':'Experian adquiere Compuscan',
+                    'year':2019, 'ev_usd_m':340, 'ev_ebitda_implied':14,
+                    'buyer':'Experian (LSE: EXPN)', 'seller':'Compuscan (Sudáfrica)',
+                    'geography':'Sudáfrica / África Sub-sahariana', 'segment':'Credit bureau / DQ',
+                    'rationale':'Experian expandiéndose a mercados emergentes comprando un bureau regional líder. Geografía emergente similar a LATAM. EV/EBITDA ~14x con prima por posición de liderazgo regional. Referencia directa para escenario base de Merlin.',
+                    'source':'Experian PLC Annual Report 2019. Regulatory announcement LSE.',
+                },
+                {
+                    'deal':'LexisNexis adquiere ThreatMetrix',
+                    'year':2018, 'ev_usd_m':820, 'ev_ebitda_implied':18,
+                    'buyer':'RELX / LexisNexis Risk', 'seller':'ThreatMetrix',
+                    'geography':'USA', 'segment':'Identity / KYC / fraud prevention',
+                    'rationale':'Adquisición de plataforma de identidad digital y KYC por parte de un player global de datos. Prima alta por liderazgo en producto de alta demanda regulatoria (similar al posicionamiento KYC de Merlin). Referencia para escenario optimista.',
+                    'source':'RELX Group press release, Jan 2018. Financial Times.',
+                },
+                {
+                    'deal':'GS / Vista adquieren Idwall',
+                    'year':2022, 'ev_usd_m':None, 'ev_ebitda_implied':16,
+                    'buyer':'Goldman Sachs / Vista Equity (PE)', 'seller':'Idwall (Brasil)',
+                    'geography':'Brasil', 'segment':'KYC / identity verification LATAM',
+                    'rationale':'Inversión de PE en empresa brasileña de KYC e identidad digital. Implied multiple estimado ~16x EBITDA sobre base de valuación de ronda. El comparable LATAM más reciente en el segmento KYC — exactamente el mercado de Merlin. Referencia para escenario base/optimista.',
+                    'source':'Reuters, Bloomberg — Sep 2022. Fuente: pitch deck público Idwall.',
+                },
+            ]
+
+            # ── Exit scenarios — calibrados con Valio Ventures Tech M&A 2025 ──
+            # Ancla: Software EV/EBITDA público 2025 = 18.2–19.0x (Tracxn vía Valio Ventures)
+            # Descuento público→privado: –30% EV/EBITDA (Pitchbook vía Valio Ventures, p.17)
+            # → Implied PE (financial buyer) floor: 19x × 0.70 = 13.3x
+            # Prima estratégica (strategic buyer con sinergias): +20–30% sobre PE floor → 16–17x
+            # Proceso competitivo (≥2 oferentes): +20–25% sobre bilateral → 19–21x (techo real)
+            ebitda_2031 = ebitdas[-1]
+            SCENARIOS = [
+                {
+                    'label':'Conservador', 'multiple':12, 'ev':ebitda_2031*12, 'color':'#64748b',
+                    'buyer_type':'Comprador financiero (PE Fund)',
+                    'desc':'Private Equity sin sinergias operativas. Por debajo del floor teórico (13.3×) incorporando descuento adicional por: (1) tamaño mid-market EBITDA <$15M, (2) concentración geográfica LATAM, (3) menor liquidez vs deal bilateral.',
+                    'justification': [
+                        'Valio Ventures 2025: software EV/EBITDA público = 18.2–19.0× · descuento privado –30% → floor PE = 13.3×',
+                        'Merlin ajuste adicional: EBITDA <$15M → descuento mid-market –2/–3 puntos vs large-cap → 10–11×',
+                        'Con moderada prima por DQ/KYC vs software genérico: +1–2 puntos → 12× conservador',
+                        'D&B PE buyout (Blackstone, 2019): 12× EBITDA — referencia floor para DQ maduro',
+                        'LAVCA PE exits LATAM software rentable 2020–2024: rango 8–14× EBITDA',
+                    ],
+                },
+                {
+                    'label':'Base', 'multiple':16, 'ev':ebitda_2031*16, 'color':'#1d4ed8',
+                    'buyer_type':'Comprador estratégico (Experian / TOTVS / Equifax LATAM)',
+                    'desc':'Adquisición por player global buscando posición en DQ/KYC LATAM. Prima por sinergias de cross-sell, aceleración geográfica y acceso a base de clientes recurrentes con alto NPS. Múltiplo consistente con el rango Valio para adquisiciones estratégicas de software vertical.',
+                    'justification': [
+                        'Valio Ventures 2025: EV/EBITDA vertical software público = 18.2× · descuento –30% = 12.7× PE → prima estratégica +25% = 15.9× ≈ 16×',
+                        'TOTVS ← Neoway (2021): ~15× EBITDA — deal LATAM DQ más comparable, mismo segmento',
+                        'Experian ← Compuscan (2019): 14× EBITDA — expansión a mercado emergente líder, precedente directo',
+                        'TransUnion ← CallCredit (2018): 13× EBITDA — compra de bureau regional por player global',
+                        'Valio 2025 LATAM: AI/Data & IT Services ganaron relevancia en Q4 2025, sector en expansión activa',
+                    ],
+                },
+                {
+                    'label':'Optimista', 'multiple':20, 'ev':ebitda_2031*20, 'color':'#059669',
+                    'buyer_type':'Proceso competitivo — ≥2 oferentes estratégicos',
+                    'desc':'Subasta con múltiples oferentes (ej. Experian vs Equifax LATAM). Merlin como activo escaso: plataforma KYC certificada y activa en 9 países. El múltiplo alcanza el equivalente del benchmark público de software sin descuento — solo viable con fuerte competencia entre compradores.',
+                    'justification': [
+                        'Valio Ventures 2025: EV/EBITDA horizontal software público = 19.01× — ceiling teórico sin descuento de liquidez',
+                        'Valio 2026 outlook: "upside limitado a premium assets" y "multiple expansion contained" — 20× es el techo realista, no el piso',
+                        'Valio 2025: Fintech & Insurtech + SaaS = +50% del LatAm tech M&A en Q4 2025 → alta demanda por activos del sector',
+                        'Prima proceso competitivo: +20–25% sobre deal bilateral (16× base) → 19.2–20× en subasta con 2+ oferentes',
+                        'LexisNexis ← ThreatMetrix (2018): 18–20× EBITDA — KYC/identity con posición dominante, referencia para techo',
+                        'Condición: Merlin debe demostrar liderazgo indiscutido en ≥3 países LATAM y margen EBITDA ≥30% en 2031',
+                    ],
+                },
+            ]
+
+            # ── Valio Ventures key data points (para display en UI) ───────────
+            VALIO_DATA = {
+                'source': 'Valio Ventures – Tech M&A Full Year Report 2025',
+                'software_ev_ebitda_horizontal': 19.01,
+                'software_ev_ebitda_vertical':   18.20,
+                'private_public_discount_pct':   30,
+                'implied_pe_floor_horizontal':   round(19.01 * 0.70, 1),
+                'implied_pe_floor_vertical':     round(18.20 * 0.70, 1),
+                'latam_tech_ma_growth_2025':     24,
+                'latam_fintech_saas_share_pct':  50,
+                'latam_total_transactions_2025': 3061,
+                'latam_total_value_usdm_2025':   119793,
+                'outlook_2026': 'Valuations stabilize with upside limited to premium assets. Multiple expansion expected to remain contained.',
+                'merlin_multiple_range_implied':  '12–20× (PE floor: 13.3× → strategic: 16× → competitive: 20×)',
+            }
+
+            # ── Per-country revenue breakdown (uses DB params) ────────────────
+            LATAM_YEARS = list(range(2026, 2032))
+            # Use capture rates loaded from DB params
+            CR = CAPTURE_RATES_FROM_CFG  # already loaded above
+
+            con3 = db.connect()
+            ce_rows = con3.execute(
+                'SELECT country, SUM(company_count_in_vertical) as total FROM market_intelligence GROUP BY country'
+            ).fetchall()
+            con3.close()
+
+            country_breakdown = []
+            for ce in ce_rows:
+                co     = ce['country']
+                ticket = TICKETS.get(co) or AVG_TICKET_USD.get(co, 40000)
+                total  = ce['total']
+                tam    = total * ticket
+                sam    = round(tam * 0.30)
+                annual_rev     = [round(sam * cr) for cr in CR]
+                annual_clients = [round(sam / ticket * cr) for cr in CR] if ticket else [0]*6
+                country_breakdown.append({
+                    'country':        co,
+                    'avg_ticket_usd': ticket,
+                    'entity_count':   total,
+                    'tam_usd':        tam,
+                    'sam_usd':        sam,
+                    'som_y1_clients': annual_clients[0] if annual_clients else 0,
+                    'latam_years':    LATAM_YEARS,
+                    'annual_revenue': annual_rev,
+                    'annual_clients': annual_clients,
+                    'total_rev_2031': sum(annual_rev),
+                })
+            country_breakdown.sort(key=lambda x: x['tam_usd'], reverse=True)
+
+            # ── Client growth projection (bottom-up) ──────────────────────────
+            # AR organic: clients_billed × (1 + ar_growth)^yr  × ar_ticket
+            ar_ticket = TICKETS.get('Argentina', 40000)
+            client_growth = []
+            cumulative_latam = 0
+            for i, yr in enumerate(LATAM_YEARS):
+                yrs_from_base = yr - 2025
+                ar_cli = round(clients_billed * ((1 + ar_growth_pct/100) ** yrs_from_base))
+                new_latam_cli = sum(
+                    c['annual_clients'][i] for c in country_breakdown if c['country'] != 'Argentina'
+                )
+                cumulative_latam += new_latam_cli
+                total_cli = ar_cli + cumulative_latam
+                blended_ticket = (ar_cli * ar_ticket + cumulative_latam * 48000) / total_cli if total_cli else ar_ticket
+                client_growth.append({
+                    'year': yr, 'ar_clients': ar_cli,
+                    'new_latam_clients': new_latam_cli,
+                    'cumulative_latam': cumulative_latam,
+                    'total_clients': total_cli,
+                    'blended_ticket_usd': round(blended_ticket),
+                    'client_based_revenue': round(total_cli * blended_ticket),
+                })
+
+            self._json({
+                'base_2025': {
+                    'revenue_usd':       round(revenue_2025),
+                    'ebitda_usd':        round(ebitda_2025),
+                    'ebitda_margin_pct': ebitda_margin,
+                    'sm_spend_usd':      round(sm_2025),
+                    'sm_pct':            sm_pct_2025,
+                    'clients_active':    clients_active,
+                    'clients_billed':    clients_billed,
+                    'ar_growth_pct':     ar_growth_pct,
+                },
+                'projection': {
+                    'years': years, 'revenue': revs, 'ebitda': ebitdas,
+                    'ebitda_margin': margins, 'sm_pct': sm_pcts,
+                    'ev_multiple': multiples, 'ev': evs, 'phase': phases,
+                },
+                'comparable_companies': COMPS,
+                'ma_transactions': MA_COMPS,
+                'exit_scenarios': SCENARIOS,
+                'country_breakdown': country_breakdown,
+                'avg_tickets': TICKETS,
+                'client_growth': client_growth,
+                'valio_validation': VALIO_DATA,
+            })
+            return True
+
         else: super().do_GET()
 
     def do_POST(self):
@@ -2181,6 +3003,149 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
                              '/api/users/update', '/api/permissions/save'):
                 self._handle_users_post(body); return
+
+            # ── US License Sales ABM ──────────────────────────────────────
+            if self.path == '/api/us/sales/save':
+                if not self._require_auth('admin'): return
+                row_id  = body.get('id')
+                year    = int(body.get('year', 2026))
+                month   = int(body.get('month', 1))
+                client  = (body.get('client') or '').strip()
+                desc    = (body.get('description') or '').strip()
+                amt     = float(body.get('amount_usd') or 0)
+                inv_num = (body.get('invoice_number') or '').strip()
+                con = db.connect()
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                if row_id:
+                    con.execute(
+                        'UPDATE us_license_sales SET year=?,month=?,client=?,description=?,amount_usd=?,invoice_number=?,updated_at=? WHERE id=?',
+                        (year, month, client, desc, amt, inv_num, now, row_id)
+                    )
+                else:
+                    con.execute(
+                        'INSERT INTO us_license_sales(year,month,client,description,amount_usd,invoice_number,updated_at) VALUES(?,?,?,?,?,?,?)',
+                        (year, month, client, desc, amt, inv_num, now)
+                    )
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            if self.path == '/api/us/sales/delete':
+                if not self._require_auth('admin'): return
+                row_id = body.get('id')
+                if not row_id:
+                    self._json({'error': 'id requerido'}, 400); return
+                con = db.connect()
+                con.execute('DELETE FROM us_license_sales WHERE id=?', (row_id,))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Merlin Sales ABM ──────────────────────────────────────────
+            if self.path == '/api/merlin/industries/save':
+                if not self._require_auth('admin'): return
+                rid     = body.get('id')
+                code    = (body.get('code') or '').strip().lower()
+                name_es = (body.get('name_es') or '').strip()
+                name_en = (body.get('name_en') or '').strip()
+                color   = (body.get('color') or '#94a3b8').strip()
+                active  = int(body.get('is_active', 1))
+                if not code or not name_es:
+                    self._json({'error':'code y nombre requeridos'}, 400); return
+                con = db.connect()
+                if rid:
+                    con.execute('UPDATE merlin_industries SET code=?,name_es=?,name_en=?,color=?,is_active=? WHERE id=?',
+                                (code, name_es, name_en, color, active, rid))
+                else:
+                    cur = con.execute('INSERT INTO merlin_industries(code,name_es,name_en,color,is_active) VALUES(?,?,?,?,?)',
+                                      (code, name_es, name_en, color, active))
+                    rid = cur.lastrowid
+                con.commit(); con.close()
+                self._json({'ok': True, 'id': rid}); return
+
+            if self.path == '/api/merlin/industries/delete':
+                if not self._require_auth('admin'): return
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'}, 400); return
+                con = db.connect()
+                in_use = con.execute('SELECT COUNT(*) FROM merlin_clients WHERE industry=(SELECT code FROM merlin_industries WHERE id=?)', (rid,)).fetchone()[0]
+                if in_use:
+                    con.close()
+                    self._json({'error': f'No se puede eliminar: {in_use} cliente(s) usan esta industria'}, 409); return
+                con.execute('DELETE FROM merlin_industries WHERE id=?', (rid,))
+                con.commit(); con.close()
+                self._json({'ok': True}); return
+
+            if self.path == '/api/merlin/clients/save':
+                if not self._require_auth('admin'): return
+                rid    = body.get('id')
+                name   = (body.get('name') or '').strip()
+                if not name: self._json({'error':'Nombre requerido'},400); return
+                ind    = (body.get('industry') or 'other').strip()
+                seg    = (body.get('segment') or '').strip()
+                cc     = (body.get('country_code') or '').strip().upper()
+                notes  = (body.get('notes') or '').strip()
+                active = int(body.get('is_active', 1))
+                con = db.connect()
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                if rid:
+                    con.execute('UPDATE merlin_clients SET name=?,country_code=?,industry=?,segment=?,is_active=?,notes=? WHERE id=?',
+                                (name, cc, ind, seg, active, notes, rid))
+                else:
+                    cur = con.execute('INSERT INTO merlin_clients(name,country_code,industry,segment,is_active,notes) VALUES(?,?,?,?,?,?)',
+                                      (name, cc, ind, seg, active, notes))
+                    rid = cur.lastrowid
+                con.commit(); con.close()
+                self._json({'ok': True, 'id': rid}); return
+
+            if self.path == '/api/merlin/clients/delete':
+                if not self._require_auth('admin'): return
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con = db.connect()
+                con.execute('DELETE FROM merlin_clients WHERE id=?', (rid,))
+                con.commit(); con.close()
+                self._json({'ok': True}); return
+
+            if self.path == '/api/merlin/sales/save':
+                if not self._require_auth('admin'): return
+                rid      = body.get('id')
+                year     = int(body.get('year', 2026))
+                month    = int(body.get('month', 1))
+                client_id= int(body.get('client_id', 0))
+                if not client_id: self._json({'error':'cliente requerido'},400); return
+                entity   = (body.get('entity') or 'US').strip()
+                pt       = (body.get('product_type') or 'license_payg').strip()
+                desc     = (body.get('description') or '').strip()
+                currency = (body.get('currency') or 'USD').strip()
+                amt_l    = float(body.get('amount_local') or 0)
+                amt_usd  = float(body.get('amount_usd') or 0)
+                inv_num  = (body.get('invoice_number') or '').strip()
+                inv_date = (body.get('invoice_date') or '').strip()
+                is_rec   = int(body.get('is_recurring', 1))
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                con = db.connect()
+                if rid:
+                    con.execute('''UPDATE merlin_sales SET year=?,month=?,invoice_date=?,entity=?,
+                        client_id=?,product_type=?,description=?,currency=?,amount_local=?,
+                        amount_usd=?,invoice_number=?,is_recurring=?,updated_at=? WHERE id=?''',
+                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,inv_num,is_rec,now,rid))
+                else:
+                    con.execute('''INSERT INTO merlin_sales(year,month,invoice_date,entity,client_id,
+                        product_type,description,currency,amount_local,amount_usd,invoice_number,is_recurring,updated_at)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,inv_num,is_rec,now))
+                con.commit(); con.close()
+                self._json({'ok': True}); return
+
+            if self.path == '/api/merlin/sales/delete':
+                if not self._require_auth('admin'): return
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con = db.connect()
+                con.execute('DELETE FROM merlin_sales WHERE id=?', (rid,))
+                con.commit(); con.close()
+                self._json({'ok': True}); return
 
             # ── Salaries: reload from Excel ───────────────────────────────
             if self.path == '/api/salaries/load':
@@ -2747,6 +3712,18 @@ class Handler(SimpleHTTPRequestHandler):
                 else:  # anthropic
                     self._json({'answer': call_llm_chat(q, context)}); return
 
+            # ── LATAM Market Intelligence ABM ─────────────────────────────
+            if self.path in ('/api/latam/market-intelligence/save',
+                             '/api/latam/market-intelligence/delete',
+                             '/api/latam/market-intelligence/bulk-ticket',
+                             '/api/latam/market-intelligence/bulk-sam',
+                             '/api/latam/competitors/save',
+                             '/api/latam/competitors/delete',
+                             '/api/latam/partners/save',
+                             '/api/latam/partners/delete',
+                             '/api/latam/projection-params/save'):
+                self._handle_latam_abm_post(body); return
+
             # ── ABM de tablas ─────────────────────────────────────────────
             tbl  = body.get('table','')
             if tbl not in ADMIN_WRITE:
@@ -2785,6 +3762,167 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception as e:
             import traceback
             self._json({'error':str(e),'trace':traceback.format_exc()},500)
+
+    def _handle_latam_abm_post(self, body):
+        if not self._require_auth('admin'): return
+        p   = self.path
+        now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')
+        con = db.connect()
+        try:
+            if p == '/api/latam/projection-params/save':
+                now_ts = __import__('datetime').datetime.utcnow().isoformat()
+                sess   = self._require_auth('admin')
+                if not sess: return
+                if 'param_key' in body and 'param_value' in body:
+                    try:
+                        val = float(body['param_value'])
+                    except (ValueError, TypeError):
+                        self._json({'error':'param_value must be numeric'}, 400); return
+                    con.execute('UPDATE latam_projection_config SET param_value=?,updated_at=?,updated_by=? WHERE param_key=?',
+                                (val, now_ts, sess['email'], body['param_key']))
+                elif 'year' in body:
+                    year   = int(body['year'])
+                    fields = {f: body[f] for f in ['rev_mult','ebitda_margin','sm_pct','ev_multiple','phase'] if f in body and body[f] is not None}
+                    if fields:
+                        sets = ', '.join(f'{k}=?' for k in fields)
+                        con.execute(f'UPDATE latam_projection_model SET {sets},updated_at=?,updated_by=? WHERE year=?',
+                                    list(fields.values()) + [now_ts, sess['email'], year])
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/market-intelligence/save':
+                rid     = body.get('id')
+                country = (body.get('country') or '').strip()
+                vertical= (body.get('industry_vertical') or '').strip()
+                pop     = int(body.get('current_population') or 0)
+                count   = int(body.get('company_count_in_vertical') or 0)
+                density = (body.get('estimated_data_density_score') or 'MEDIUM').strip()
+                cagr    = float(body.get('market_cagr_next_5_years') or 0)
+                ticket_raw = body.get('avg_ticket_usd')
+                ticket  = int(ticket_raw) if ticket_raw not in (None, '', 0, '0') else None
+                sam_pct_raw = body.get('sam_pct')
+                sam_pct = float(sam_pct_raw) if sam_pct_raw not in (None, '', '0', 0) else 30.0
+                dsrc    = body.get('data_sources_json') or '{}'
+                if isinstance(dsrc, dict): dsrc = json.dumps(dsrc, ensure_ascii=False)
+                if rid:
+                    con.execute('UPDATE market_intelligence SET country=?,current_population=?,industry_vertical=?,'
+                                'company_count_in_vertical=?,estimated_data_density_score=?,market_cagr_next_5_years=?,'
+                                'data_sources_json=?,avg_ticket_usd=?,sam_pct=?,updated_at=? WHERE id=?',
+                                (country,pop,vertical,count,density,cagr,dsrc,ticket,sam_pct,now,rid))
+                else:
+                    con.execute('INSERT INTO market_intelligence(country,current_population,industry_vertical,'
+                                'company_count_in_vertical,estimated_data_density_score,market_cagr_next_5_years,'
+                                'data_sources_json,avg_ticket_usd,sam_pct,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                                (country,pop,vertical,count,density,cagr,dsrc,ticket,sam_pct,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/market-intelligence/bulk-ticket':
+                btype  = (body.get('type') or '').strip()   # 'vertical' | 'country'
+                bvalue = (body.get('value') or '').strip()
+                bticket_raw = body.get('ticket')
+                bticket = int(bticket_raw) if bticket_raw not in (None,'','0',0) else None
+                if not bvalue or not bticket:
+                    self._json({'error': 'value y ticket son requeridos'}, 400); return
+                if btype == 'vertical':
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET avg_ticket_usd=?,updated_at=? WHERE industry_vertical=?',
+                        (bticket, now, bvalue))
+                elif btype == 'country':
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET avg_ticket_usd=?,updated_at=? WHERE country=?',
+                        (bticket, now, bvalue))
+                else:
+                    self._json({'error': 'type debe ser "vertical" o "country"'}, 400); return
+                con.commit()
+                self._json({'ok': True, 'updated': cur.rowcount, 'type': btype, 'value': bvalue, 'ticket': bticket})
+
+            elif p == '/api/latam/market-intelligence/bulk-sam':
+                btype  = (body.get('type') or '').strip()
+                bvalue = (body.get('value') or '').strip()
+                bpct_raw = body.get('sam_pct')
+                bpct = float(bpct_raw) if bpct_raw not in (None,'','0',0) else None
+                if not bvalue or bpct is None:
+                    self._json({'error': 'value y sam_pct son requeridos'}, 400); return
+                if btype == 'vertical':
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET sam_pct=?,updated_at=? WHERE industry_vertical=?',
+                        (bpct, now, bvalue))
+                elif btype == 'country':
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET sam_pct=?,updated_at=? WHERE country=?',
+                        (bpct, now, bvalue))
+                else:
+                    self._json({'error': 'type debe ser "vertical" o "country"'}, 400); return
+                con.commit()
+                self._json({'ok': True, 'updated': cur.rowcount, 'type': btype, 'value': bvalue, 'sam_pct': bpct})
+
+            elif p == '/api/latam/market-intelligence/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM market_intelligence WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/competitors/save':
+                rid     = body.get('id')
+                country = (body.get('country') or '').strip()
+                name    = (body.get('competitor_name') or '').strip()
+                url     = (body.get('website_url') or '').strip()
+                svcs    = (body.get('core_services') or '').strip()
+                execs   = body.get('key_executives_json') or '{}'
+                clients = body.get('local_clients_and_cases_json') or '{}'
+                if isinstance(execs, dict):   execs   = json.dumps(execs,   ensure_ascii=False)
+                if isinstance(clients, dict): clients = json.dumps(clients, ensure_ascii=False)
+                if rid:
+                    con.execute('UPDATE competitor_intelligence SET country=?,competitor_name=?,website_url=?,'
+                                'core_services=?,key_executives_json=?,local_clients_and_cases_json=?,updated_at=? WHERE id=?',
+                                (country,name,url,svcs,execs,clients,now,rid))
+                else:
+                    con.execute('INSERT INTO competitor_intelligence(country,competitor_name,website_url,core_services,'
+                                'key_executives_json,local_clients_and_cases_json,updated_at) VALUES(?,?,?,?,?,?,?)',
+                                (country,name,url,svcs,execs,clients,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/competitors/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM competitor_intelligence WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/partners/save':
+                rid      = body.get('id')
+                country  = (body.get('country') or '').strip()
+                name     = (body.get('partner_name') or '').strip()
+                url      = (body.get('website_url') or '').strip()
+                brands   = (body.get('represented_brands') or '').strip()
+                segments = (body.get('target_segments_served') or '').strip()
+                contact  = body.get('key_alliance_contact_json') or '{}'
+                prop     = (body.get('partnership_value_proposition') or '').strip()
+                if isinstance(contact, dict): contact = json.dumps(contact, ensure_ascii=False)
+                if rid:
+                    con.execute('UPDATE partner_scouting SET country=?,partner_name=?,website_url=?,'
+                                'represented_brands=?,target_segments_served=?,key_alliance_contact_json=?,'
+                                'partnership_value_proposition=?,updated_at=? WHERE id=?',
+                                (country,name,url,brands,segments,contact,prop,now,rid))
+                else:
+                    con.execute('INSERT INTO partner_scouting(country,partner_name,website_url,represented_brands,'
+                                'target_segments_served,key_alliance_contact_json,partnership_value_proposition,updated_at)'
+                                ' VALUES(?,?,?,?,?,?,?,?)',
+                                (country,name,url,brands,segments,contact,prop,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/partners/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM partner_scouting WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+        except Exception as e:
+            import traceback
+            self._json({'error':str(e),'trace':traceback.format_exc()},500)
+        finally:
+            con.close()
 
 if __name__ == '__main__':
     # ── DB init ───────────────────────────────────────────────────────────────
