@@ -212,6 +212,66 @@ CREATE TABLE IF NOT EXISTS file_integrity (
     encrypted        INTEGER NOT NULL DEFAULT 0
 );
 
+-- ── USA License Sales (manual monthly income entry) ─────────────────────────
+
+CREATE TABLE IF NOT EXISTS us_license_sales (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    year           INTEGER NOT NULL,
+    month          INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    client         TEXT    NOT NULL DEFAULT '',
+    description    TEXT    NOT NULL DEFAULT '',
+    amount_usd     REAL    NOT NULL DEFAULT 0,
+    invoice_number TEXT    NOT NULL DEFAULT '',
+    created_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_us_sales_period ON us_license_sales(year, month);
+
+-- ── Merlin Industries ────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS merlin_industries (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    code       TEXT    NOT NULL UNIQUE,
+    name_es    TEXT    NOT NULL,
+    name_en    TEXT    NOT NULL DEFAULT '',
+    color      TEXT    NOT NULL DEFAULT '#94a3b8',
+    is_active  INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+-- ── Merlin Product Sales ─────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS merlin_clients (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT NOT NULL,
+    country_code TEXT NOT NULL DEFAULT '',
+    industry     TEXT NOT NULL DEFAULT 'other',
+    segment      TEXT NOT NULL DEFAULT '',
+    is_active    INTEGER NOT NULL DEFAULT 1,
+    notes        TEXT NOT NULL DEFAULT '',
+    created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+CREATE TABLE IF NOT EXISTS merlin_sales (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    year           INTEGER NOT NULL,
+    month          INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    invoice_date   TEXT NOT NULL DEFAULT '',
+    entity         TEXT NOT NULL DEFAULT 'US',
+    client_id      INTEGER NOT NULL REFERENCES merlin_clients(id),
+    product_type   TEXT NOT NULL DEFAULT 'license_payg',
+    description    TEXT NOT NULL DEFAULT '',
+    currency       TEXT NOT NULL DEFAULT 'USD',
+    amount_local   REAL NOT NULL DEFAULT 0,
+    amount_usd     REAL NOT NULL DEFAULT 0,
+    invoice_number TEXT NOT NULL DEFAULT '',
+    is_recurring   INTEGER NOT NULL DEFAULT 1,
+    created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_merlin_sales_period ON merlin_sales(year, month);
+CREATE INDEX IF NOT EXISTS idx_merlin_sales_client  ON merlin_sales(client_id);
+
 -- ── Consolidated P&L groups ───────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS cons_groups (
@@ -425,6 +485,7 @@ def init_db():
         ('salary_details',   'amount_complemento',   'REAL NOT NULL DEFAULT 0'),
         ('salary_employees', 'proveedor_complemento','TEXT'),
         ('salary_areas',     'division_code',        'TEXT'),
+        ('us_license_sales', 'invoice_number',       "TEXT NOT NULL DEFAULT ''"),
     ]
     for tbl, col, defn in migrations:
         try:
@@ -456,6 +517,25 @@ def init_db():
                 ('OPERACION', 'AR', 'Operación y Producto',   'Innovación de producto y procesos',   'op',   'DI SANTI, PEDRO MARCELO',    'CCIO', 1),
                 ('TECNOLOGIA','AR', 'Producción y Tecnología','Innovación de tecnología',             'tech', 'GONCALVES DE ABREU, ELVIS',  'CTO',  2),
                 ('NEGOCIO',   'AR', 'Negocio',                'Commercial & Marketing Direction',     'biz',  'LAMAZARES , SABRINA NOEMI',  'CSMO', 3),
+            ])
+        con.commit()
+
+    # Seed merlin_industries if empty
+    if con.execute("SELECT COUNT(*) FROM merlin_industries").fetchone()[0] == 0:
+        con.executemany(
+            "INSERT OR IGNORE INTO merlin_industries(code,name_es,name_en,color) VALUES(?,?,?,?)",
+            [
+                ('automotive', 'Automotriz',          'Automotive',   '#f97316'),
+                ('banking',    'Banca',                'Banking',      '#3b82f6'),
+                ('fintech',    'Fintech',              'Fintech',      '#8b5cf6'),
+                ('health',     'Salud',                'Health',       '#10b981'),
+                ('healthcare', 'Salud / Healthcare',   'Healthcare',   '#059669'),
+                ('insurance',  'Seguros',              'Insurance',    '#06b6d4'),
+                ('media',      'Medios',               'Media',        '#f59e0b'),
+                ('other',      'Otros',                'Other',        '#94a3b8'),
+                ('retail',     'Retail',               'Retail',       '#ec4899'),
+                ('telecom',    'Telecomunicaciones',   'Telecom',      '#6366f1'),
+                ('utilities',  'Utilities',            'Utilities',    '#84cc16'),
             ])
         con.commit()
 

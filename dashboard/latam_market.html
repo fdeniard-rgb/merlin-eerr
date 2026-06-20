@@ -100,12 +100,12 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .btn-src-mi:hover{opacity:1;transform:scale(1.2)}
 /* source detail modal */
 .src-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;display:flex;align-items:center;justify-content:center}
-.src-modal{background:#fff;border-radius:16px;padding:0;width:520px;max-width:96vw;box-shadow:0 24px 60px rgba(0,0,0,.2);overflow:hidden}
-.src-modal-hdr{background:#1e293b;color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between}
+.src-modal{background:#fff;border-radius:16px;padding:0;width:520px;max-width:96vw;max-height:88vh;box-shadow:0 24px 60px rgba(0,0,0,.2);overflow:hidden;display:flex;flex-direction:column}
+.src-modal-hdr{background:#1e293b;color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .src-modal-title{font-size:14px;font-weight:800}
 .src-modal-close{background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;padding:0}
 .src-modal-close:hover{color:#fff}
-.src-modal-body{padding:20px 22px}
+.src-modal-body{padding:20px 22px;overflow-y:auto;flex:1}
 .src-kv{display:flex;flex-direction:column;gap:14px}
 .src-kv-row{display:flex;flex-direction:column;gap:4px}
 .src-kv-label{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8}
@@ -165,7 +165,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 /* ── Modal ── */
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:none;align-items:center;justify-content:center}
 .modal-overlay.open{display:flex}
-.modal{background:#fff;border-radius:18px;padding:32px;width:580px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2)}
+.modal{background:#fff;border-radius:18px;padding:32px;width:700px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2);resize:vertical}
 .modal-title{font-size:17px;font-weight:900;color:#1e293b;margin-bottom:24px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form-field{display:flex;flex-direction:column;gap:6px}
@@ -261,6 +261,121 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .exp-invest-bar{height:18px;border-radius:9px;overflow:hidden;display:flex;margin:10px 0}
 .invest-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .invest-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px}
+/* Research panel */
+.research-panel{background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;padding:14px 16px;margin-top:10px}
+.research-panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.research-panel-title{font-size:11px;font-weight:800;color:#0369a1;display:flex;align-items:center;gap:6px}
+.research-params-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;padding:10px 12px;background:#e0f2fe;border-radius:8px}
+.research-param{display:flex;flex-direction:column;gap:3px}
+.research-param label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#0369a1}
+.research-param select,.research-param input{font-size:10.5px;font-family:'Montserrat',sans-serif;border:1px solid #bae6fd;border-radius:5px;padding:4px 6px;background:#fff;color:#1e293b;outline:none}
+.research-query-box{width:100%;box-sizing:border-box;font-size:11px;font-family:'Montserrat',sans-serif;border:1.5px solid #bae6fd;border-radius:7px;padding:8px 10px;color:#1e293b;background:#fff;resize:vertical;min-height:64px;outline:none;line-height:1.5}
+.research-query-box:focus{border-color:#0284c7}
+.btn-perplexity{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0369a1,#0284c7);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;cursor:pointer;margin-top:8px;transition:.15s}
+.btn-perplexity:hover{background:linear-gradient(135deg,#075985,#0369a1)}
+.btn-perplexity:disabled{opacity:.5;cursor:not-allowed}
+/* Save company from research */
+.research-save-company{background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.research-save-company-title{font-size:9.5px;font-weight:800;color:#15803d;text-transform:uppercase;letter-spacing:.5px}
+.sc-company-item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d1fae5;border-radius:6px;padding:6px 10px;font-size:11px}
+.sc-company-item input[type=checkbox]{accent-color:#16a34a;width:14px;height:14px;flex-shrink:0;cursor:pointer}
+.sc-company-name{font-weight:700;color:#1e293b;flex:1}
+.sc-company-meta{font-size:10px;color:#64748b;white-space:nowrap}
+.sc-company-web{font-size:10px;color:#3475fb;text-decoration:none}
+.sc-saved-badge{font-size:9px;background:#dcfce7;color:#16a34a;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap}
+.btn-enrich{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:9.5px;font-weight:800;cursor:pointer;font-family:'Montserrat',sans-serif;white-space:nowrap;transition:.15s}
+.btn-enrich:hover{background:linear-gradient(135deg,#6d28d9,#5b21b6)}
+.btn-enrich:disabled{opacity:.5;cursor:not-allowed}
+.enrich-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1200;display:flex;align-items:center;justify-content:center}
+.enrich-modal{background:#fff;border-radius:16px;width:560px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25)}
+.enrich-modal-hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.enrich-modal-body{padding:18px 20px;overflow-y:auto;flex:1}
+.dm-card{background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:14px;margin-bottom:10px}
+.dm-name{font-size:14px;font-weight:900;color:#4c1d95}
+.dm-title{font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:8px}
+.dm-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dm-link{font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:6px;text-decoration:none}
+.dm-link-li{background:#0077b5;color:#fff}
+.dm-link-email{background:#f1f5f9;color:#1e293b;border:1px solid #e2e8f0}
+.research-save-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.research-save-row.three{grid-template-columns:1fr 1fr 1fr}
+.research-save-field{display:flex;flex-direction:column;gap:3px}
+.research-save-field label{font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase}
+.research-save-field input{font-size:11px;font-family:'Montserrat',sans-serif;border:1px solid #d1fae5;border-radius:5px;padding:5px 8px;background:#fff;color:#1e293b;outline:none}
+/* Module KPI bars — Market / Competitors / Partners */
+.mod-kpi-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin:14px 0 20px}
+.mod-kpi-card{background:#fff;border:1.5px solid #f1f5f9;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:.15s}
+.mod-kpi-card:hover{border-color:#e2e8f0;box-shadow:0 3px 10px rgba(0,0,0,.09)}
+.mod-kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mod-kpi-label{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.mod-kpi-icon{font-size:17px;line-height:1}
+.mod-kpi-val{font-size:24px;font-weight:900;color:#1e293b;line-height:1.1;margin-bottom:4px}
+.mod-kpi-sub{font-size:10px;color:#94a3b8;font-weight:500}
+/* Marketing KPI bar */
+.mkt-kpi-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.mkt-kpi-card{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px;min-width:0}
+.mkt-kpi-wide{grid-column:span 2}
+.mkt-kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.mkt-kpi-body{min-width:0;flex:1}
+.mkt-kpi-val{font-size:22px;font-weight:900;color:#1e293b;line-height:1.1}
+.mkt-kpi-lbl{font-size:10.5px;color:#64748b;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-vert-bar{display:flex;flex-direction:column;gap:5px;width:100%}
+.kpi-vert-item{display:flex;align-items:center;gap:8px;font-size:11px}
+.kpi-vert-name{color:#334155;font-weight:600;width:80px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-vert-track{flex:1;height:7px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.kpi-vert-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#3475fb,#7c3aed);transition:width .4s ease}
+.kpi-vert-count{color:#64748b;font-weight:700;font-size:10px;width:22px;text-align:right;flex-shrink:0}
+/* Marketing tab */
+.mkt-section{background:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:18px}
+.mkt-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.mkt-section-title{font-size:13px;font-weight:800;color:#1e293b}
+.persona-card{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:.15s}
+.persona-card:hover{border-color:#3475fb;box-shadow:0 2px 10px rgba(52,117,251,.1)}
+.persona-role{font-size:14px;font-weight:900;color:#1e293b}
+.persona-meta{display:flex;gap:6px;flex-wrap:wrap}
+.persona-badge{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:20px}
+.pb-dm{background:#fef3c7;color:#92400e}
+.pb-inf{background:#ede9fe;color:#5b21b6}
+.pb-user{background:#f0fdf4;color:#15803d}
+.pb-dept{background:#f1f5f9;color:#475569}
+.pb-vert{background:#eff6ff;color:#1d4ed8}
+.persona-section{display:flex;flex-direction:column;gap:3px}
+/* Toggle switch */
+.toggle-switch{position:relative;display:inline-block;width:34px;height:18px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;border-radius:34px;transition:.2s}
+.toggle-slider:before{content:'';position:absolute;width:12px;height:12px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle-switch input:checked + .toggle-slider{background:#3475fb}
+.toggle-switch input:checked + .toggle-slider:before{transform:translateX(16px)}
+/* data-table for ICP section */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table thead tr{background:#f8fafc}
+.data-table th{padding:9px 12px;text-align:left;font-weight:700;color:#475569;border-bottom:2px solid #e2e8f0}
+.data-table td{padding:9px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#334155}
+.data-table tbody tr:hover{background:#f8fafc}
+.persona-section-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8}
+.persona-section-val{font-size:11px;color:#475569;line-height:1.5}
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.tc-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tc-filters select{font-size:11px;font-family:'Montserrat',sans-serif;border:1px solid #e2e8f0;border-radius:6px;padding:5px 8px;background:#fff;color:#1e293b;outline:none}
+/* Modal buyer persona */
+.form-field textarea{width:100%;box-sizing:border-box;font-family:'Montserrat',sans-serif;font-size:12px;border:1.5px solid #e2e8f0;border-radius:8px;padding:8px 10px;resize:vertical;min-height:60px;outline:none;color:#1e293b}
+.form-field textarea:focus{border-color:#3475fb}
+.research-results{margin-top:12px;padding-top:12px;border-top:1px solid #bae6fd}
+.research-count-box{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #0284c7;border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.research-count-num{font-size:22px;font-weight:900;color:#0284c7}
+.research-conf{font-size:9px;font-weight:800;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+.research-conf.high{background:#dcfce7;color:#166534}
+.research-conf.medium{background:#fef9c3;color:#92400e}
+.research-conf.low{background:#fce7f3;color:#9d174d}
+.research-notes{font-size:10.5px;color:#475569;line-height:1.5;margin-bottom:8px}
+.research-sources{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.research-source-tag{font-size:9.5px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:4px;font-weight:600;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.research-raw{font-size:9.5px;color:#64748b;background:#f8fafc;border-radius:6px;padding:8px;max-height:120px;overflow-y:auto;margin-top:8px;line-height:1.5;border:1px solid #e2e8f0}
+.btn-use-count{background:#0284c7;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:'Montserrat',sans-serif;white-space:nowrap;transition:.15s}
+.btn-use-count:hover{background:#0369a1}
+.btn-research-open{background:none;border:1px solid #0284c7;border-radius:5px;padding:2px 8px;font-size:9.5px;font-weight:700;color:#0284c7;cursor:pointer;font-family:'Montserrat',sans-serif;margin-left:6px;transition:.15s}
+.btn-research-open:hover{background:#e0f2fe}
 .cap-rev{font-weight:800;color:#1d4ed8}
 .cap-cli{font-weight:700;color:#0f172a}
 .cap-new{color:#16a34a;font-weight:800}
@@ -342,11 +457,11 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 /* ── Enhanced Grid Table ── */
 .grid-wrapper{overflow-x:auto;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .grid-table{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed}
-.grid-table th,.grid-table td{border:1.5px solid #374151;padding:9px 11px;color:#1e293b;vertical-align:middle}
-.grid-table thead tr:first-child th{background:#1e293b;color:#fff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;position:relative;user-select:none;cursor:default;border-color:#1e293b}
+.grid-table th,.grid-table td{border:1.5px solid #374151;padding:9px 11px;color:#1e293b;vertical-align:middle;text-align:center}
+.grid-table thead tr:first-child th{background:#1e293b;color:#fff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap;position:relative;user-select:none;cursor:default;border-color:#1e293b;text-align:center}
 .grid-table thead tr:first-child th.sortable:hover{background:#334155}
 .grid-table thead tr.grid-filter-row th{background:#374151;padding:4px 6px;border-color:#4b5563}
-.grid-table tbody td{font-size:12.5px}
+.grid-table tbody td{font-size:12.5px;text-align:center}
 .grid-table tbody tr:hover td{background:#eff6ff}
 .grid-table tbody tr:nth-child(even) td{background:#f8fafc}
 .grid-table tbody tr:nth-child(even):hover td{background:#eff6ff}
@@ -371,6 +486,7 @@ th.sortable .th-inner:hover > span:first-child{color:#93c5fd}
 .bulk-result{font-size:11px;color:#16a34a;font-weight:700;margin-top:8px;min-height:16px}
 /* TAM refresh */
 @keyframes tam-flash{0%{background:#dbeafe;box-shadow:0 0 0 3px #3b82f6;transform:scale(1.03)}70%{background:#eff6ff}100%{background:inherit;box-shadow:none;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 .tam-updated{animation:tam-flash .9s ease-out}
 .btn-refresh-tam{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:800;cursor:pointer;letter-spacing:.3px;box-shadow:0 2px 8px rgba(29,78,216,.3);transition:.15s}
 .btn-refresh-tam:hover{background:linear-gradient(135deg,#1e40af,#1d4ed8);box-shadow:0 4px 14px rgba(29,78,216,.4)}
@@ -403,6 +519,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
   <a class="sb-item" href="/merlin-eerr/salarios">💰 Salarios</a>
   <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
   <a class="sb-item active" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
+  <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
   <div class="sb-sec">Administración</div>
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">⚙ Administración</a>
@@ -434,12 +551,12 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
   </div>
 
   <div class="tab-bar">
-    <button class="tab-btn active" id="tb-overview" onclick="setTab('overview')" data-t="tabOverview">📊 Resumen</button>
-    <button class="tab-btn" id="tb-market" onclick="setTab('market')" data-t="tabMarket">🏦 Mercado</button>
-    <button class="tab-btn" id="tb-competitors" onclick="setTab('competitors')" data-t="tabCompetitors">⚔️ Competidores</button>
-    <button class="tab-btn" id="tb-partners" onclick="setTab('partners')" data-t="tabPartners">🤝 Partners</button>
-    <button class="tab-btn" id="tb-projection" onclick="setTab('projection')" data-t="tabProjection">📈 Proyección 5 Años</button>
-    <button class="tab-btn" id="tb-valuation" onclick="setTab('valuation')" data-t="tabValuation">💼 EBITDA & Valorización</button>
+    <button class="tab-btn active" id="tb-overview"     onclick="setTab('overview')"     data-t="tabOverview">📊 Resumen</button>
+    <button class="tab-btn"        id="tb-market"       onclick="setTab('market')"       data-t="tabMarket">🏦 Mercado</button>
+    <button class="tab-btn"        id="tb-marketing"    onclick="setTab('marketing')">📣 Marketing</button>
+    <button class="tab-btn"        id="tb-competitors"  onclick="setTab('competitors')"  data-t="tabCompetitors">⚔️ Competidores</button>
+    <button class="tab-btn"        id="tb-partners"     onclick="setTab('partners')"     data-t="tabPartners">🤝 Partners</button>
+    <button class="tab-btn"        id="tb-projection"   onclick="setTab('projection')"   data-t="tabProjection">📈 Proyección 5 Años</button>
   </div>
 
   <!-- ── TAB: OVERVIEW ── -->
@@ -771,6 +888,59 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
         Esta información (72 registros: 9 países × 8 verticales) es la base del cálculo del TAM/SAM/SOM mostrado en el Resumen.
       </div>
     </div>
+
+    <!-- KPIs Mercado -->
+    <div class="mod-kpi-bar" id="market-kpi-bar">
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">TAM Total LATAM</div>
+          <div class="mod-kpi-icon" style="color:#3475fb">💰</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-tam">—</div>
+        <div class="mod-kpi-sub" id="mk-tam-sub"></div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">SAM Accesible</div>
+          <div class="mod-kpi-icon" style="color:#7c3aed">🎯</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-sam">—</div>
+        <div class="mod-kpi-sub" id="mk-sam-sub"></div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">CAGR Promedio</div>
+          <div class="mod-kpi-icon" style="color:#16a34a">📈</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-cagr">—</div>
+        <div class="mod-kpi-sub">Crecimiento anual esperado</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Empresas relevadas</div>
+          <div class="mod-kpi-icon" style="color:#0284c7">🏢</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-companies">—</div>
+        <div class="mod-kpi-sub">en 9 países × 8 verticales</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Densidad crítica</div>
+          <div class="mod-kpi-icon" style="color:#dc2626">🔥</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-critical">—</div>
+        <div class="mod-kpi-sub">verticales CRITICAL + HIGH</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Top vertical TAM</div>
+          <div class="mod-kpi-icon" style="color:#ea580c">🏆</div>
+        </div>
+        <div class="mod-kpi-val" id="mk-top-vertical" style="font-size:16px">—</div>
+        <div class="mod-kpi-sub" id="mk-top-vertical-sub"></div>
+      </div>
+    </div>
+
     <div class="legend-row">
       <div class="legend-group">
         <div class="legend-title">Data Density Score — Urgencia de necesidad DQ</div>
@@ -905,6 +1075,59 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
         Los <strong>servicios</strong> están codificados como: Normalization · Validation · Enrichment · Deduplication · KYC · AML · Segmentation · Prospecting.
       </div>
     </div>
+
+    <!-- KPIs Competidores -->
+    <div class="mod-kpi-bar" id="comp-kpi-bar">
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Total competidores</div>
+          <div class="mod-kpi-icon" style="color:#dc2626">⚔️</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-total">—</div>
+        <div class="mod-kpi-sub">relevados en LATAM</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Países cubiertos</div>
+          <div class="mod-kpi-icon" style="color:#0284c7">🌎</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-countries">—</div>
+        <div class="mod-kpi-sub">de 9 mercados LATAM</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Con KYC/AML</div>
+          <div class="mod-kpi-icon" style="color:#ea580c">🛡️</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-kyc">—</div>
+        <div class="mod-kpi-sub">compiten en compliance</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Con Enrichment/DQ</div>
+          <div class="mod-kpi-icon" style="color:#7c3aed">🔬</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-dq">—</div>
+        <div class="mod-kpi-sub">compiten en calidad de datos</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Servicio más común</div>
+          <div class="mod-kpi-icon" style="color:#16a34a">📋</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-top-service" style="font-size:14px">—</div>
+        <div class="mod-kpi-sub" id="ck-top-service-sub"></div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">País con más competidores</div>
+          <div class="mod-kpi-icon" style="color:#ca8a04">🏴</div>
+        </div>
+        <div class="mod-kpi-val" id="ck-top-country" style="font-size:14px">—</div>
+        <div class="mod-kpi-sub" id="ck-top-country-sub"></div>
+      </div>
+    </div>
+
     <div class="table-toolbar">
       <select class="filter-select" id="ci-filter-country" onchange="loadCiData()">
         <option value="all" data-t="allCountries">Todos los países</option>
@@ -928,6 +1151,59 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
         <strong>¿Qué es esta tabla?</strong> Contiene los socios estratégicos identificados en cada país: consultoras tecnológicas, Big Five (PwC, Deloitte, EY, KPMG), integradores de datos y boutiques de BI que ya representan marcas cloud (AWS, Snowflake, Salesforce, Azure) y tienen cartera activa en los verticales target de Merlin. El <strong>Tier</strong> indica la prioridad de contacto.
       </div>
     </div>
+
+    <!-- KPIs Partners -->
+    <div class="mod-kpi-bar" id="partner-kpi-bar">
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Total partners</div>
+          <div class="mod-kpi-icon" style="color:#1d4ed8">🤝</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-total">—</div>
+        <div class="mod-kpi-sub">identificados en LATAM</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Tier 1 estratégicos</div>
+          <div class="mod-kpi-icon" style="color:#7c3aed">⭐</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-tier1">—</div>
+        <div class="mod-kpi-sub">Big Five + SI globales</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Países cubiertos</div>
+          <div class="mod-kpi-icon" style="color:#0284c7">🌎</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-countries">—</div>
+        <div class="mod-kpi-sub">de 9 mercados LATAM</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Con contacto alianza</div>
+          <div class="mod-kpi-icon" style="color:#16a34a">📇</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-contacts">—</div>
+        <div class="mod-kpi-sub">decisor de alianzas mapeado</div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">Marca más representada</div>
+          <div class="mod-kpi-icon" style="color:#ea580c">🏷️</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-top-brand" style="font-size:14px">—</div>
+        <div class="mod-kpi-sub" id="pk-top-brand-sub"></div>
+      </div>
+      <div class="mod-kpi-card">
+        <div class="mod-kpi-top">
+          <div class="mod-kpi-label">País con más partners</div>
+          <div class="mod-kpi-icon" style="color:#ca8a04">📍</div>
+        </div>
+        <div class="mod-kpi-val" id="pk-top-country" style="font-size:14px">—</div>
+        <div class="mod-kpi-sub" id="pk-top-country-sub"></div>
+      </div>
+    </div>
+
     <div class="legend-row">
       <div class="legend-group">
         <div class="legend-title">Partner Tier — Prioridad de alliance outreach</div>
@@ -1000,267 +1276,131 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
       <tbody id="proj-tbody"></tbody>
     </table>
   </div>
-  <!-- ── TAB: EBITDA & VALORIZACIÓN ── -->
-  <div class="tab-content" id="tab-valuation">
-    <div class="section-header">
-      <div>
-        <div class="section-title" data-t="valSectionTitle">EBITDA & Valorización de Merlin — Expansión LATAM 2025–2031</div>
-        <div class="section-sub" data-t="valSectionSub">Modelo anclado al EBITDA real 2025 · Comparables de mercado · Escenarios de exit</div>
+
+  <!-- ── TAB: MARKETING ── -->
+  <div class="tab-content" id="tab-marketing">
+
+    <!-- KPIs Marketing -->
+    <div id="mkt-kpi-bar" class="mkt-kpi-bar">
+      <div class="mkt-kpi-card">
+        <div class="mkt-kpi-icon" style="background:#eff6ff;color:#3475fb">🏢</div>
+        <div class="mkt-kpi-body">
+          <div class="mkt-kpi-val" id="kpi-tc-total">—</div>
+          <div class="mkt-kpi-lbl">Empresas Target</div>
+        </div>
       </div>
-    </div>
-    <div class="info-banner">
-      <div class="info-banner-icon">📐</div>
-      <div class="info-banner-text">
-        <strong>Metodología del modelo:</strong> el EBITDA 2025 es el dato real extraído de la contabilidad del sistema. A partir de ese ancla, el modelo proyecta el crecimiento de revenue combinando el crecimiento orgánico de Argentina + la captura incremental de LATAM. El <strong>margen EBITDA se comprime en 2026–2027</strong> porque la mayor inversión del período es en <strong>Comercialización & Marketing</strong> para construir el canal de partners LATAM (S&M sube de 11% → 25% del revenue). A partir de 2028 el apalancamiento operativo recupera y expande el margen. La valorización se calcula aplicando múltiplos EV/EBITDA de empresas comparables del sector Data Quality / KYC.
+      <div class="mkt-kpi-card">
+        <div class="mkt-kpi-icon" style="background:#f0fdf4;color:#16a34a">🔍</div>
+        <div class="mkt-kpi-body">
+          <div class="mkt-kpi-val" id="kpi-tc-enriched">—</div>
+          <div class="mkt-kpi-lbl">Enriquecidas</div>
+        </div>
+      </div>
+      <div class="mkt-kpi-card">
+        <div class="mkt-kpi-icon" style="background:#fdf4ff;color:#9333ea">📊</div>
+        <div class="mkt-kpi-body">
+          <div class="mkt-kpi-val" id="kpi-tc-coverage">—</div>
+          <div class="mkt-kpi-lbl">Cobertura decisores</div>
+        </div>
+      </div>
+      <div class="mkt-kpi-card">
+        <div class="mkt-kpi-icon" style="background:#fff7ed;color:#ea580c">👤</div>
+        <div class="mkt-kpi-body">
+          <div class="mkt-kpi-val" id="kpi-personas-total">—</div>
+          <div class="mkt-kpi-lbl">Buyer Personas</div>
+        </div>
+      </div>
+      <div class="mkt-kpi-card">
+        <div class="mkt-kpi-icon" style="background:#fef2f2;color:#dc2626">🎯</div>
+        <div class="mkt-kpi-body">
+          <div class="mkt-kpi-val" id="kpi-icp-active">—</div>
+          <div class="mkt-kpi-lbl">Roles ICP activos</div>
+        </div>
+      </div>
+      <div class="mkt-kpi-card mkt-kpi-wide">
+        <div class="mkt-kpi-icon" style="background:#f0f9ff;color:#0284c7">📍</div>
+        <div class="mkt-kpi-body" style="flex:1">
+          <div class="mkt-kpi-lbl" style="margin-bottom:6px">Top verticales cubiertos</div>
+          <div id="kpi-verticals-bar" class="kpi-vert-bar"></div>
+        </div>
       </div>
     </div>
 
-    <!-- KPI row loaded from API -->
-    <div class="val-kpi-row" id="val-kpi-row">
-      <div class="kpi-card kpi-accent">
-        <div class="kpi-label">EBITDA 2025 (Real)</div>
-        <div class="kpi-value" id="vkpi-ebitda25">—</div>
-        <div class="kpi-sub">Base del modelo · margen <span id="vkpi-margin25">—</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Revenue 2031 (Proyectado)</div>
-        <div class="kpi-value" id="vkpi-rev31">—</div>
-        <div class="kpi-sub">8.3× el revenue 2025 base</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">EBITDA 2031 (Proyectado)</div>
-        <div class="kpi-value" id="vkpi-ebitda31">—</div>
-        <div class="kpi-sub">Margen <span id="vkpi-margin31">—</span> · escenario base</div>
-      </div>
-      <div class="kpi-card" style="background:linear-gradient(135deg,#064e3b,#059669);color:#fff">
-        <div class="kpi-label" style="color:rgba(255,255,255,.65)">Enterprise Value 2031</div>
-        <div class="kpi-value" id="vkpi-ev31" style="color:#fff">—</div>
-        <div class="kpi-sub" style="color:rgba(255,255,255,.6)">Escenario base · 25× EBITDA</div>
-      </div>
-    </div>
-
-    <!-- Chart 1: Revenue + EBITDA + Margin -->
-    <div class="section-header">
-      <div>
-        <div class="section-title">Evolución de Revenue y EBITDA 2025–2031</div>
-        <div class="section-sub">Barras: Revenue total (azul) + EBITDA (verde) · Línea: margen EBITDA % (eje derecho)</div>
-      </div>
-    </div>
-    <div class="charts-row">
-      <div class="chart-card" style="grid-column:1/-1">
-        <div class="chart-title">Revenue · EBITDA · Margen EBITDA % — Proyección 2025–2031 (USD)</div>
-        <div class="chart-dual"><canvas id="chart-ebitda"></canvas></div>
-        <div class="chart-note">El margen EBITDA se comprime en 2026–2027 por la inversión en S&M para construir el canal LATAM (S&M sube de 11% → 25% del revenue). A partir de 2028, el apalancamiento operativo expande el margen: el revenue crece más rápido que los costos fijos de producto y admin. La palanca clave es que R&D e Implementación son costos mayormente fijos mientras el revenue escala.</div>
-      </div>
-    </div>
-
-    <!-- Chart 2: S&M Investment curve -->
-    <div class="charts-row">
-      <div class="chart-card">
-        <div class="chart-title">S&M como % del Revenue — Curva de Inversión LATAM</div>
-        <div class="chart-wrap"><canvas id="chart-sm"></canvas></div>
-        <div class="chart-note">El pico de inversión en S&M (25% en 2027) coincide con la fase de construcción de red de partners Tier 1 en los 9 países. A partir de 2028, los partners generan pipeline inbound y el costo de adquisición por cliente baja, reduciendo S&M al 14% en 2031.</div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">Enterprise Value (EV) 2025–2031 — Múltiplo × EBITDA</div>
-        <div class="chart-wrap"><canvas id="chart-ev"></canvas></div>
-        <div class="chart-note">El EV cae levemente en 2026 porque el EBITDA se comprime por la inversión S&M, pero el mercado anticipa el crecimiento aplicando múltiplo 10× (descuento de etapa temprana). A partir de 2027 el múltiplo se expande junto con el EBITDA, generando un efecto doble palanca en la valorización.</div>
-      </div>
-    </div>
-
-    <!-- Exit scenarios -->
-    <div class="section-header">
-      <div>
-        <div class="section-title" data-t="exitSectionTitle">Escenarios de Exit — 2031</div>
-        <div class="section-sub" data-t="exitSectionSub">Múltiplos calibrados sobre transacciones M&A reales del sector DQ/KYC · No sobre mercado público</div>
-      </div>
-    </div>
-    <div class="info-banner">
-      <div class="info-banner-icon">⚠️</div>
-      <div class="info-banner-text">
-        <strong>Metodología de múltiplos:</strong> los múltiplos de empresas públicas (D&B 18×, Equifax 20×, Verisk 27×) incluyen una <strong>prima de liquidez de mercado del 25–40%</strong> que no aplica a una adquisición privada. Para Merlin se aplican tres descuentos adicionales: (1) <strong>tamaño mid-market</strong> — empresas con EBITDA &lt;$15M tienen múltiplos 2–4 puntos menores que large-cap; (2) <strong>geografía LATAM</strong> — descuento del 15–20% vs. EV/US por riesgo FX y marco regulatorio; (3) <strong>iliquidez</strong> — empresa privada sin mercado secundario. La referencia de base son las <strong>transacciones M&A cerradas</strong> del sector, listadas abajo.
-      </div>
-    </div>
-    <div class="exit-scenarios" id="exit-scenarios">
-      <div class="kpi-card"><div class="loading">Cargando…</div></div>
-    </div>
-
-    <!-- M&A Transaction comparables -->
-    <div class="section-header" style="margin-top:28px">
-      <div>
-        <div class="section-title" data-t="maSectionTitle">Transacciones M&A de Referencia — Deals Cerrados</div>
-        <div class="section-sub" data-t="maSectionSub">Operaciones reales del sector DQ / KYC / Credit Analytics usadas para calibrar los múltiplos de exit</div>
-      </div>
-    </div>
-    <table class="comp-table" id="ma-table">
-      <thead>
-        <tr>
-          <th data-t="maColDeal">Deal</th><th data-t="maColYear">Año</th><th data-t="maColBuyer">Comprador</th><th data-t="maColGeo">Geografía</th>
-          <th data-t="maColSeg">Segmento</th><th data-t="maColEV">EV (USD M)</th><th data-t="maColMult">EV/EBITDA</th><th data-t="maColApply">Aplicación al modelo</th>
-        </tr>
-      </thead>
-      <tbody id="ma-tbody"><tr><td colspan="8" style="text-align:center;color:#94a3b8">Cargando…</td></tr></tbody>
-    </table>
-
-    <!-- Valio Ventures validation panel -->
-    <div id="valio-panel" style="display:none;margin:24px 0;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.10)">
-      <div style="background:#0f172a;padding:16px 22px;display:flex;align-items:center;gap:12px">
-        <span style="font-size:20px">📊</span>
+    <!-- Empresas Target -->
+    <div class="mkt-section">
+      <div class="mkt-section-hdr">
         <div>
-          <div style="color:#f1f5f9;font-weight:800;font-size:14px" data-t="valioTitle">Validación de Múltiplos — Valio Ventures Tech M&A Full Year Report 2025</div>
-          <div style="color:#94a3b8;font-size:11px" id="valio-source-line">Fuente: Valio Ventures / Pitchbook / Tracxn</div>
+          <div class="mkt-section-title">🏢 Empresas Target</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">Base de datos de empresas relevadas con IA o cargadas manualmente</div>
         </div>
-        <span style="margin-left:auto;background:#059669;color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px" data-t="valioValidated">VALIDADO ✓</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="tc-filters">
+            <select id="tc-filter-country" onchange="loadTargetCompanies()">
+              <option value="all">Todos los países</option>
+              <option>Argentina</option><option>Mexico</option><option>Brazil</option>
+              <option>Colombia</option><option>Chile</option><option>Peru</option>
+              <option>Ecuador</option><option>Paraguay</option><option>Uruguay</option>
+            </select>
+            <select id="tc-filter-vertical" onchange="loadTargetCompanies()">
+              <option value="all">Todos los verticales</option>
+              <option>Banking</option><option>Fintech</option><option>Health</option>
+              <option>Insurance</option><option>Insurtech</option><option>Logistics</option>
+              <option>Retail</option><option>Telecom</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="openCompanyModal(null)">+ Nueva empresa</button>
+        </div>
       </div>
-      <div style="background:#fff;padding:20px 22px">
-        <!-- Anchor row -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px" id="valio-kpi-row">
-        </div>
-        <!-- Derivation table -->
-        <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px" data-t="valioDerivTitle">Derivación de Múltiplos: Público → Privado → Merlin</div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px">
-          <thead><tr style="background:#f8fafc">
-            <th style="padding:9px 12px;text-align:left;border:1px solid #e2e8f0;color:#475569;font-size:11px;font-weight:700" data-t="valioDerivStep">Paso</th>
-            <th style="padding:9px 12px;border:1px solid #e2e8f0;color:#475569;font-size:11px;font-weight:700" data-t="valioDerivMultiple">Múltiplo</th>
-            <th style="padding:9px 12px;text-align:left;border:1px solid #e2e8f0;color:#475569;font-size:11px;font-weight:700" data-t="valioDerivReason">Razonamiento</th>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="tc-table" style="min-width:900px">
+          <thead><tr>
+            <th>País</th><th>Vertical</th><th>Empresa / Decisor</th>
+            <th>Empleados</th><th>Clientes</th><th>Revenue USD</th>
+            <th>Fuente</th><th>Fecha</th><th>Acciones</th>
           </tr></thead>
-          <tbody id="valio-deriv-tbody"></tbody>
+          <tbody id="tc-tbody"><tr><td colspan="11" style="text-align:center;color:#94a3b8;padding:30px">Cargando…</td></tr></tbody>
         </table>
-        <!-- Outlook -->
-        <div id="valio-outlook" style="margin-top:16px;background:#fef9ec;border:1px solid #f59e0b;border-radius:10px;padding:12px 16px;font-size:12px;color:#92400e"></div>
       </div>
     </div>
 
-    <!-- Public comparable companies -->
-    <div class="section-header" style="margin-top:28px">
-      <div>
-        <div class="section-title" data-t="compsSectionTitle">Empresas Públicas Comparables — Referencia de Mercado</div>
-        <div class="section-sub" data-t="compsSectionSub">Múltiplos de mercado público (Valio Ventures 2025) — se aplica descuento de liquidez –30% para calcular múltiplo de adquisición privada</div>
+    <!-- ICP Roles -->
+    <div class="mkt-section">
+      <div class="mkt-section-hdr">
+        <div>
+          <div class="mkt-section-title">🎯 Roles Objetivo ICP — Decisores que busca Merlin</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">Estos roles se usan para guiar la búsqueda de decisores en Perplexity al enriquecer cada empresa</div>
+        </div>
+        <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="openIcpModal(null)">+ Nuevo rol</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="icp-table" style="min-width:700px">
+          <thead><tr>
+            <th style="width:32px">On</th>
+            <th>Rol / Título</th>
+            <th>Aliases (como puede aparecer en LinkedIn)</th>
+            <th>Área</th>
+            <th style="width:70px">Prioridad</th>
+            <th style="width:90px">Acciones</th>
+          </tr></thead>
+          <tbody id="icp-tbody"><tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:20px">Cargando…</td></tr></tbody>
+        </table>
       </div>
     </div>
-    <table class="comp-table" id="comp-table">
-      <thead>
-        <tr>
-          <th data-t="cmpColName">Empresa</th><th data-t="cmpColTicker">Ticker</th><th data-t="cmpColMarket">Mercado / Foco</th>
-          <th data-t="cmpColRev">Revenue (M USD)</th><th data-t="cmpColMargin">Margen EBITDA</th><th data-t="cmpColEV">EV/EBITDA público</th><th data-t="cmpColNotes">Notas de aplicabilidad</th>
-        </tr>
-      </thead>
-      <tbody id="comp-tbody"><tr><td colspan="7" style="text-align:center;color:#94a3b8">Cargando…</td></tr></tbody>
-    </table>
 
-    <!-- Projection detail table -->
-    <div class="section-header">
-      <div>
-        <div class="section-title" data-t="modelDetailTitle">Detalle del Modelo Año a Año</div>
-        <div class="section-sub" data-t="modelDetailSub">Revenue · EBITDA · Margen · S&M · Múltiplo · Enterprise Value · Fase</div>
+    <!-- Buyer Personas -->
+    <div class="mkt-section">
+      <div class="mkt-section-hdr">
+        <div>
+          <div class="mkt-section-title">👤 Perfiles Compradores de Merlin — Buyer Personas</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">Roles dentro de las empresas target con poder de compra o influencia sobre la decisión</div>
+        </div>
+        <button class="btn btn-primary" style="font-size:11px;padding:6px 14px" onclick="openPersonaModal(null)">+ Nuevo perfil</button>
+      </div>
+      <div class="persona-grid" id="persona-grid">
+        <div style="color:#94a3b8;padding:20px">Cargando perfiles…</div>
       </div>
     </div>
-    <table class="grid-table" id="val-detail-table" style="width:100%">
-      <thead id="val-detail-thead"></thead>
-      <tbody id="val-detail-tbody"></tbody>
-      <tfoot id="val-detail-tfoot"></tfoot>
-    </table>
 
-    <!-- Country breakdown by ticket -->
-    <div class="section-header" style="margin-top:32px">
-      <div>
-        <div class="section-title" data-t="cbSectionTitle">Desglose de Oportunidad por País — Ticket Promedio & Revenue Proyectado</div>
-        <div class="section-sub" data-t="cbSectionSub">TAM = entidades × ticket país · SAM = 30% del TAM · Captura anual sobre SAM</div>
-      </div>
-    </div>
-    <div class="info-banner">
-      <div class="info-banner-icon">💡</div>
-      <div class="info-banner-text">
-        <strong>¿Por qué el ticket varía por país?</strong> El ticket promedio refleja la capacidad de pago del mercado enterprise local. Argentina = $40K es el ancla real (contratos activos 2025). Brasil y México tienen empresas más grandes con presupuestos IT más altos. Perú, Ecuador y Paraguay tienen mercados enterprise más pequeños y sensibles al precio — el ingreso en esos países se hace con estructuras de precio más bajas pero con menor inversión de ventas también. Chile tiene el GDP per cápita más alto de LATAM → ticket más alto que Colombia pese a tener menos entidades.
-      </div>
-    </div>
-    <div class="charts-row">
-      <div class="chart-card" style="grid-column:1/-1">
-        <div class="chart-title" data-t="cbChartTitle">Revenue acumulado por país 2026–2031 (USD) — Captura progresiva del SAM</div>
-        <div class="chart-dual"><canvas id="chart-country-rev"></canvas></div>
-        <div class="chart-note">Barras apiladas: cada color = un país. El revenue de cada país se calcula como SAM_país × tasa_captura_año. Brasil y México dominan el mix por ticket alto + mayor cantidad de entidades. El gráfico muestra por qué la expansión a Brasil y México primero maximiza el retorno por inversión en ventas.</div>
-      </div>
-    </div>
-    <table class="comp-table" id="ticket-table" style="margin-top:8px">
-      <thead>
-        <tr>
-          <th data-t="tkColCountry">País</th>
-          <th data-t="tkColTicket">Ticket Prom. (USD)</th>
-          <th data-t="tkColEntities">Entidades Target</th>
-          <th data-t="tkColTAM">TAM Total</th>
-          <th data-t="tkColSAM">SAM (30%)</th>
-          <th data-t="tkColSOM">Clientes Y1 (SOM)</th>
-          <th data-t="tkCol26">Rev. 2026</th>
-          <th data-t="tkCol28">Rev. 2028</th>
-          <th data-t="tkCol31">Rev. 2031</th>
-          <th data-t="tkColTotal">Total 2026–2031</th>
-        </tr>
-      </thead>
-      <tbody id="ticket-tbody"><tr><td colspan="10" style="text-align:center;color:#94a3b8">Cargando…</td></tr></tbody>
-    </table>
-
-    <!-- ── Client growth projection ── -->
-    <div class="section-header" style="margin-top:36px">
-      <div>
-        <div class="section-title" data-t="cgSectionTitle">Proyección de Crecimiento de Clientes 2026–2031</div>
-        <div class="section-sub">Base: <span id="cg-base-clients">—</span> clientes facturados 2025 · Crecimiento orgánico AR + captura incremental LATAM</div>
-      </div>
-    </div>
-    <div class="info-banner">
-      <div class="info-banner-icon">👥</div>
-      <div class="info-banner-text">
-        <strong>Modelo de clientes:</strong> el crecimiento tiene dos motores. (1) <strong>Crecimiento orgánico Argentina</strong>: los <span id="cg-ar-clients">53</span> clientes facturados en 2025 crecen al <span id="cg-ar-growth">12</span>% anual mediante expansión de cartera local. (2) <strong>Captura LATAM incremental</strong>: nuevos clientes en los 8 países de expansión según la tasa de penetración del SAM por año. El <strong>ticket blended</strong> sube a medida que Brasil y México (tickets más altos) ganan peso en el mix de revenue.
-      </div>
-    </div>
-    <div class="charts-row">
-      <div class="chart-card">
-        <div class="chart-title">Clientes Totales por Año — AR orgánico vs. LATAM incremental (acumulado)</div>
-        <div class="chart-wrap"><canvas id="chart-clients"></canvas></div>
-        <div class="chart-note">Barras apiladas: azul = clientes AR (crecimiento orgánico), verde = clientes LATAM acumulados. El total de clientes multiplica ×<span id="cg-mult">—</span> en 2031 respecto a 2025.</div>
-      </div>
-      <div class="chart-card">
-        <div class="chart-title">Ticket Blended Promedio USD (ponderado por mix de países)</div>
-        <div class="chart-wrap"><canvas id="chart-blended-ticket"></canvas></div>
-        <div class="chart-note">El ticket promedio sube conforme Brasil y México ganan peso en el mix. Refleja que no todos los clientes valen igual — priorizar los mercados de alto ticket es clave para la eficiencia de ventas.</div>
-      </div>
-    </div>
-    <table class="comp-table" id="client-growth-table" style="margin-top:8px">
-      <thead>
-        <tr>
-          <th data-t="cgColYear">Año</th><th data-t="cgColAR">Clientes AR</th><th data-t="cgColNewLATAM">Nuevos LATAM/Año</th>
-          <th data-t="cgColCumLATAM">LATAM Acumulado</th><th data-t="cgColTotal">Total Clientes</th>
-          <th data-t="cgColTicket">Ticket Blended</th><th data-t="cgColBotRev">Revenue Bottom-up</th><th data-t="cgColTopRev">Revenue Top-down</th><th data-t="cgColDelta">Delta</th>
-        </tr>
-      </thead>
-      <tbody id="client-growth-tbody"><tr><td colspan="9" style="text-align:center;color:#94a3b8">Cargando…</td></tr></tbody>
-    </table>
-
-    <!-- ── Editable projection params ── -->
-    <div class="section-header" style="margin-top:36px">
-      <div>
-        <div class="section-title" data-t="paramsSectionTitle">Parámetros del Modelo — Editar Proyecciones</div>
-        <div class="section-sub" data-t="paramsSectionSub">Todos los valores se guardan en la base de datos y son la base de los cálculos · Solo admins pueden editar</div>
-      </div>
-      <button id="btn-edit-params" class="btn-primary" onclick="toggleParamsEdit()" style="display:none" data-t="paramsEditBtn">Editar Parámetros</button>
-    </div>
-    <div id="params-panel" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px">
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px" data-t="paramsBaseGroup">Base 2025 — Consolidado Holding</div>
-        <div id="params-base" class="params-group"></div>
-      </div>
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px" data-t="paramsTicketGroup">Ticket Promedio por País (USD/año)</div>
-        <div id="params-ticket" class="params-group"></div>
-      </div>
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px" data-t="paramsModelGroup">Modelo de Proyección Año a Año</div>
-        <div id="params-model" class="params-group"></div>
-      </div>
-      <div>
-        <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px" data-t="paramsCaptureGroup">Tasas de Captura SAM por Año (%)</div>
-        <div id="params-capture" class="params-group"></div>
-      </div>
-    </div>
   </div>
 
 </div><!-- #main -->
@@ -1280,16 +1420,116 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
           <option value="Banking">Banking</option>
           <option value="Fintech">Fintech</option>
           <option value="Insurance">Insurance</option>
+          <option value="Insurtech">Insurtech</option>
+          <option value="Health">Health</option>
+          <option value="Logistics">Logistics</option>
           <option value="Retail">Retail</option>
           <option value="Telecom">Telecom</option>
-          <option value="Health">Health</option>
         </select>
       </div>
       <div class="form-field"><label>Población total</label>
         <input type="number" id="mi-f-pop" placeholder="46800000">
       </div>
-      <div class="form-field"><label>Empresas en el vertical</label>
+      <div class="form-field">
+        <label style="display:flex;align-items:center;gap:0">
+          Empresas en el vertical
+          <button class="btn-research-open" onclick="toggleMiResearch()" id="btn-research-open" title="Investigar cantidad real con Perplexity AI">🔍 Investigar con IA</button>
+        </label>
         <input type="number" id="mi-f-count" placeholder="80">
+        <!-- Research panel -->
+        <div id="mi-research-panel" class="research-panel" style="display:none">
+          <div class="research-panel-hdr">
+            <div class="research-panel-title">🔍 Perplexity — Investigación de mercado en tiempo real</div>
+            <button onclick="toggleMiResearch()" style="background:none;border:none;cursor:pointer;font-size:14px;color:#64748b;line-height:1">✕</button>
+          </div>
+          <!-- Research parameters -->
+          <div class="research-params-row">
+            <div class="research-param">
+              <label>Período</label>
+              <select id="mi-rp-period">
+                <option value="2024-2025">2024-2025</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023-2024">2023-2024</option>
+              </select>
+            </div>
+            <div class="research-param">
+              <label>Empleados mínimos</label>
+              <select id="mi-rp-employees">
+                <option value="">Sin filtro</option>
+                <option value="50">+50</option>
+                <option value="100">+100</option>
+                <option value="200">+200</option>
+                <option value="500">+500</option>
+                <option value="1000">+1.000</option>
+              </select>
+            </div>
+            <div class="research-param">
+              <label>Clientes B2C mínimos</label>
+              <select id="mi-rp-clients">
+                <option value="">Sin filtro</option>
+                <option value="1000">+1.000</option>
+                <option value="10000">+10.000</option>
+                <option value="100000">+100.000</option>
+                <option value="1000000">+1.000.000</option>
+              </select>
+            </div>
+          </div>
+          <div style="font-size:10px;color:#0369a1;margin-bottom:6px">Query generado desde País + Vertical + Parámetros. Editalo antes de buscar si querés afinar.</div>
+          <textarea class="research-query-box" id="mi-research-query" placeholder="Completá País y Vertical primero…"></textarea>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button class="btn-perplexity" id="btn-perplexity-run" onclick="runMiResearch()">🔍 Buscar ahora</button>
+            <button class="btn-perplexity" id="btn-regen-query" onclick="regenResearchQuery()" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">↺ Regenerar query</button>
+            <span style="font-size:9.5px;color:#64748b" id="research-provider-label">Fuente: Perplexity sonar-pro · búsqueda web en tiempo real</span>
+          </div>
+          <div id="mi-research-results" class="research-results" style="display:none">
+            <div class="research-count-box">
+              <div>
+                <div style="font-size:9px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:2px">Empresas sugeridas</div>
+                <div class="research-count-num" id="mi-research-count">—</div>
+              </div>
+              <span class="research-conf" id="mi-research-conf"></span>
+              <div style="flex:1"></div>
+              <button class="btn-use-count" onclick="useMiResearchCount()">← Usar este dato</button>
+            </div>
+            <div class="research-notes" id="mi-research-notes"></div>
+            <div style="font-size:9.5px;font-weight:700;color:#64748b;margin-bottom:4px">Fuentes citadas</div>
+            <div class="research-sources" id="mi-research-sources"></div>
+            <details style="margin-top:8px">
+              <summary style="font-size:9.5px;color:#94a3b8;cursor:pointer;font-weight:600">Ver respuesta completa de Perplexity</summary>
+              <div class="research-raw" id="mi-research-raw"></div>
+            </details>
+            <!-- Company list from Perplexity -->
+            <div class="research-save-company" id="mi-save-company-panel" style="display:none">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+                <div class="research-save-company-title" id="mi-sc-panel-title">➕ Empresas encontradas por IA</div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-primary" style="font-size:10.5px;padding:5px 12px;background:#16a34a;border-color:#16a34a" onclick="saveAllResearchCompanies()">💾 Guardar todas</button>
+                  <button class="btn btn-ghost" style="font-size:10.5px;padding:5px 12px" onclick="toggleManualCompanyForm()">+ Agregar manual</button>
+                </div>
+              </div>
+              <!-- Dynamic company checklist -->
+              <div id="mi-sc-company-list" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow-y:auto"></div>
+              <!-- Manual entry (collapsed by default) -->
+              <div id="mi-sc-manual-form" style="display:none;margin-top:10px;border-top:1px solid #bbf7d0;padding-top:10px">
+                <div style="font-size:9.5px;font-weight:700;color:#64748b;margin-bottom:8px;text-transform:uppercase">Agregar empresa manualmente</div>
+                <div class="research-save-row">
+                  <div class="research-save-field"><label>Nombre *</label><input type="text" id="mi-sc-name" placeholder="ej. Banco Galicia"></div>
+                  <div class="research-save-field"><label>Website</label><input type="text" id="mi-sc-web" placeholder="galicia.ar"></div>
+                </div>
+                <div class="research-save-row">
+                  <div class="research-save-field"><label>LinkedIn</label><input type="text" id="mi-sc-li" placeholder="linkedin.com/company/..."></div>
+                  <div class="research-save-field"><label>Empleados</label><input type="number" id="mi-sc-emp" placeholder="5000"></div>
+                </div>
+                <div class="research-save-row">
+                  <div class="research-save-field"><label>Clientes</label><input type="number" id="mi-sc-cli" placeholder="500000"></div>
+                  <div class="research-save-field"><label>Notas</label><input type="text" id="mi-sc-notes" placeholder="opcional"></div>
+                </div>
+                <button class="btn btn-primary" style="margin-top:6px;font-size:10.5px;padding:5px 12px" onclick="saveTargetCompany()">💾 Guardar esta empresa</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="form-field"><label>Densidad de datos</label>
         <select id="mi-f-density">
@@ -1408,6 +1648,133 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closePsModal()">Cancelar</button>
       <button class="btn btn-primary" onclick="savePsEntry()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Target Company ═══ -->
+<div class="modal-overlay" id="modal-company" onclick="if(event.target===this)closeCompanyModal()">
+  <div class="modal">
+    <div class="modal-title" id="modal-company-title">Nueva empresa target</div>
+    <input type="hidden" id="co-f-id">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field">
+        <label>País</label>
+        <select id="co-f-country">
+          <option>Argentina</option><option>Mexico</option><option>Brazil</option>
+          <option>Colombia</option><option>Chile</option><option>Peru</option>
+          <option>Ecuador</option><option>Paraguay</option><option>Uruguay</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Vertical</label>
+        <select id="co-f-vertical">
+          <option>Banking</option><option>Fintech</option><option>Health</option>
+          <option>Insurance</option><option>Insurtech</option><option>Logistics</option>
+          <option>Retail</option><option>Telecom</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field"><label>Nombre de la empresa *</label><input type="text" id="co-f-name" placeholder="ej. Banco Galicia"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Website</label><input type="text" id="co-f-web" placeholder="galicia.ar"></div>
+      <div class="form-field"><label>LinkedIn URL</label><input type="text" id="co-f-li" placeholder="linkedin.com/company/..."></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-field"><label>Empleados (estimado)</label><input type="number" id="co-f-emp" placeholder="5000"></div>
+      <div class="form-field"><label>Clientes (estimado)</label><input type="number" id="co-f-cli" placeholder="500000"></div>
+      <div class="form-field"><label>Revenue anual (USD)</label><input type="number" id="co-f-rev" placeholder="50000000"></div>
+    </div>
+    <div class="form-field"><label>Notas</label><input type="text" id="co-f-notes" placeholder="comentario opcional"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCompanyModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCompanyEntry()">Guardar empresa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Buyer Persona ═══ -->
+<div class="modal-overlay" id="modal-persona" onclick="if(event.target===this)closePersonaModal()">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-title" id="modal-persona-title">Nuevo perfil comprador</div>
+    <input type="hidden" id="pe-f-id">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Cargo / Rol *</label><input type="text" id="pe-f-title" placeholder="ej. CDO"></div>
+      <div class="form-field"><label>Área / Departamento</label><input type="text" id="pe-f-dept" placeholder="ej. Datos & Analytics"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="form-field">
+        <label>Seniority</label>
+        <select id="pe-f-seniority">
+          <option>C-Level</option><option>VP</option><option>Director</option>
+          <option>Manager</option><option>Senior IC</option><option>Junior/Mid IC</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Rol de compra</label>
+        <select id="pe-f-buying-role">
+          <option>Decision Maker</option><option>Influencer</option><option>User</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Verticales foco</label><input type="text" id="pe-f-vertical" placeholder="ej. Banking,Fintech"></div>
+    </div>
+    <div class="form-field"><label>Pain Points principales</label><textarea id="pe-f-pains" placeholder="Describí los problemas que enfrenta este perfil con calidad de datos…"></textarea></div>
+    <div class="form-field"><label>KPIs que mide</label><textarea id="pe-f-kpis" placeholder="Métricas de éxito, lo que le importa…" style="min-height:48px"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Herramientas que usa</label><textarea id="pe-f-tools" style="min-height:48px" placeholder="ej. Databricks, dbt, Snowflake…"></textarea></div>
+      <div class="form-field"><label>Objeciones típicas</label><textarea id="pe-f-objections" style="min-height:48px" placeholder="¿Por qué diría que no?"></textarea></div>
+    </div>
+    <div class="form-field"><label>Notas adicionales</label><input type="text" id="pe-f-notes" placeholder="contexto adicional"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closePersonaModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePersonaEntry()">Guardar perfil</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: ICP Role ═══ -->
+<div class="modal-overlay" id="modal-icp" onclick="if(event.target===this)closeIcpModal()">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title" id="modal-icp-title">Nuevo rol ICP</div>
+    <input type="hidden" id="icp-f-id">
+    <div class="form-field"><label>Título del rol *</label><input type="text" id="icp-f-title" placeholder="ej. CDO, Chief Data Officer"></div>
+    <div class="form-field"><label>Aliases (separados por coma)</label><input type="text" id="icp-f-aliases" placeholder="ej. Chief Data Officer, Director de Datos, Head of Data"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Área / Departamento</label><input type="text" id="icp-f-dept" placeholder="ej. Datos & Analytics"></div>
+      <div class="form-field">
+        <label>Prioridad (1=máx)</label>
+        <select id="icp-f-priority">
+          <option value="1">1 — Máxima</option>
+          <option value="2">2 — Alta</option>
+          <option value="3" selected>3 — Media</option>
+          <option value="4">4 — Baja</option>
+          <option value="5">5 — Mínima</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field"><label>Notas</label><input type="text" id="icp-f-notes" placeholder="contexto adicional"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeIcpModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveIcpEntry()">Guardar rol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Enrich Company ═══ -->
+<div class="enrich-modal-backdrop" id="modal-enrich" style="display:none" onclick="if(event.target===this)closeEnrichModal()">
+  <div class="enrich-modal">
+    <div class="enrich-modal-hdr">
+      <div>
+        <div style="font-size:13px;font-weight:800" id="enrich-modal-company">Enriqueciendo empresa…</div>
+        <div style="font-size:10px;opacity:.8;margin-top:2px">Búsqueda de decisores clave vía Perplexity AI</div>
+      </div>
+      <button onclick="closeEnrichModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1">✕</button>
+    </div>
+    <div class="enrich-modal-body" id="enrich-modal-body">
+      <div style="text-align:center;padding:40px;color:#7c3aed">
+        <div style="font-size:28px;margin-bottom:10px">🔍</div>
+        <div style="font-weight:700">Consultando Perplexity…</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1653,8 +2020,6 @@ function setLang(lang) {
   if (_miData.length) renderMI();
   if (_ciData.length) renderCI();
   if (_psData.length) renderPS();
-  if (_valuationLoaded) renderValuation();
-  if (_paramsData) renderParamsPanel();
 }
 
 function applyTranslations() {
@@ -1684,6 +2049,7 @@ function applyTranslations() {
 
 let _summary = null;
 let _miData = [], _ciData = [], _psData = [];
+let _lastMiResearch = null;
 let _chartTam = null, _chartVertical = null, _chartProj = null, _chartCC = null, _chartTG = null;
 let _chartCiCountry = null, _chartCiSvc = null, _chartPsCountry = null, _chartPsBrands = null;
 let _isAdmin = false;
@@ -1708,13 +2074,15 @@ function toast(msg, type='success') {
   setTimeout(() => t.className = 'toast', 2800);
 }
 
-let _valuationLoaded = false;
+let _marketingLoaded = false;
 function setTab(name) {
-  const names = ['overview','market','competitors','partners','projection','valuation'];
-  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', names[i]===name));
+  const names = ['overview','market','marketing','competitors','partners','projection'];
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', names[i] === name)
+  );
   document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('active', el.id==='tab-'+name));
   if (name === 'projection' && _summary) renderProjection();
-  if (name === 'valuation' && !_valuationLoaded) { _valuationLoaded = true; renderValuation(); loadProjectionParams(); }
+  if (name === 'marketing' && !_marketingLoaded) { _marketingLoaded = true; loadTargetCompanies(); loadBuyerPersonas(); loadIcpRoles(); }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2082,6 +2450,9 @@ class GridManager {
     this.cFilters = {};
     this.sortKey = null;
     this.sortDir = 1;
+    // Force full re-render so filter inputs are rebuilt clean
+    const el = document.getElementById(this.id);
+    if (el) el.innerHTML = '';
     this._filter();
   }
 
@@ -2116,17 +2487,81 @@ class GridManager {
     const el = document.getElementById(this.id);
     if (!el) return;
     const rows = this.filtered;
-    if (!rows.length) {
-      el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Sin resultados</div></div>';
+
+    // If no table structure yet, or transitioning from empty state, do full render
+    if (!el.querySelector('.grid-table')) {
+      if (!rows.length) {
+        el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">Sin resultados</div></div>';
+        return;
+      }
+      this._renderFull(el, rows);
       return;
     }
+
+    // Table structure exists — only update body and footer to preserve filter input focus
+    if (!rows.length) {
+      const tb = el.querySelector('tbody');
+      if (tb) tb.innerHTML = `<tr><td colspan="${this.cols.length + (this.isAdmin && this.opts.actionsFn ? 1 : 0)}" style="text-align:center;padding:24px;color:#94a3b8">Sin resultados</td></tr>`;
+      const tf = el.querySelector('tfoot');
+      if (tf) tf.innerHTML = '';
+      this._updateSortIcons(el);
+      return;
+    }
+
+    this._renderBodyOnly(el, rows);
+    this._updateSortIcons(el);
+  }
+
+  _buildBodyHtml(rows) {
+    const showAct = this.isAdmin && this.opts.actionsFn;
+    return rows.map(r => {
+      const cells = this.cols.map(c => {
+        const v = r[c.key];
+        return `<td>${c.formatter ? c.formatter(v, r) : (v ?? '—')}</td>`;
+      }).join('');
+      return `<tr>${cells}${showAct ? `<td>${this.opts.actionsFn(r)}</td>` : ''}</tr>`;
+    }).join('');
+  }
+
+  _buildFootHtml(rows) {
+    const showAct = this.isAdmin && this.opts.actionsFn;
+    const hasTot = this.cols.some(c => c.totalFn);
+    if (!hasTot) return '';
+    return `<tr>${this.cols.map((c, i) => {
+      if (i === 0) return `<td><strong>TOTAL &mdash; ${rows.length} registros</strong></td>`;
+      if (c.totalFn) return `<td>${c.totalFn(rows)}</td>`;
+      return '<td></td>';
+    }).join('')}${showAct ? '<td></td>' : ''}</tr>`;
+  }
+
+  _renderBodyOnly(el, rows) {
+    const tb = el.querySelector('tbody');
+    if (tb) tb.innerHTML = this._buildBodyHtml(rows);
+    const tf = el.querySelector('tfoot');
+    if (tf) tf.innerHTML = this._buildFootHtml(rows);
+  }
+
+  _updateSortIcons(el) {
+    const ths = el.querySelectorAll('thead tr:first-child th');
+    ths.forEach((th, i) => {
+      if (i >= this.cols.length) return;
+      const c = this.cols[i];
+      if (c.sortable === false) return;
+      const isSorted = this.sortKey === c.key;
+      const dir = isSorted ? (this.sortDir === 1 ? '▲' : '▼') : '⇅';
+      th.classList.toggle('sort-asc', isSorted && this.sortDir === 1);
+      th.classList.toggle('sort-desc', isSorted && this.sortDir === -1);
+      const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = dir;
+    });
+  }
+
+  _renderFull(el, rows) {
     const showAct = this.isAdmin && this.opts.actionsFn;
     const sid = this.id;
 
-    // colgroup
     const cg = '<colgroup>' + this.cols.map((c, i) => `<col style="width:${this.widths[i]}px">`).join('') + (showAct ? '<col style="width:110px">' : '') + '</colgroup>';
 
-    // header row 1 — labels + sort
     const hdr1 = this.cols.map((c, i) => {
       const isSorted = this.sortKey === c.key;
       const dir = isSorted ? (this.sortDir === 1 ? '▲' : '▼') : '⇅';
@@ -2139,31 +2574,23 @@ class GridManager {
       </th>`;
     }).join('') + (showAct ? '<th style="background:#1e293b;border-color:#1e293b">Acciones</th>' : '');
 
-    // header row 2 — per-column filters
     const hdr2 = this.cols.map(c =>
       `<th>${c.filterable !== false
-        ? `<input class="col-filter" placeholder="🔍 filtrar" value="${(this.cFilters[c.key] || '').replace(/"/g,'&quot;')}" oninput="window.__grids['${sid}']._fi('${c.key}',this.value)">`
+        ? `<input class="col-filter" placeholder="🔍 filtrar" oninput="window.__grids['${sid}']._fi('${c.key}',this.value)">`
         : ''}</th>`
     ).join('') + (showAct ? '<th></th>' : '');
 
-    // body
-    const tbody = rows.map(r => {
-      const cells = this.cols.map(c => {
-        const v = r[c.key];
-        return `<td>${c.formatter ? c.formatter(v, r) : (v ?? '—')}</td>`;
-      }).join('');
-      return `<tr>${cells}${showAct ? `<td>${this.opts.actionsFn(r)}</td>` : ''}</tr>`;
-    }).join('');
-
-    // footer totals
     const hasTot = this.cols.some(c => c.totalFn);
-    const tfoot = hasTot ? `<tfoot><tr>${this.cols.map((c, i) => {
-      if (i === 0) return `<td><strong>TOTAL &mdash; ${rows.length} registros</strong></td>`;
-      if (c.totalFn) return `<td>${c.totalFn(rows)}</td>`;
-      return '<td></td>';
-    }).join('')}${showAct ? '<td></td>' : ''}</tr></tfoot>` : '';
+    const tfootTag = hasTot ? `<tfoot>${this._buildFootHtml(rows)}</tfoot>` : '';
 
-    el.innerHTML = `<div class="grid-wrapper"><table class="grid-table">${cg}<thead><tr>${hdr1}</tr><tr class="grid-filter-row">${hdr2}</tr></thead><tbody>${tbody}</tbody>${tfoot}</table></div>`;
+    el.innerHTML = `<div class="grid-wrapper"><table class="grid-table">${cg}<thead><tr>${hdr1}</tr><tr class="grid-filter-row">${hdr2}</tr></thead><tbody>${this._buildBodyHtml(rows)}</tbody>${tfootTag}</table></div>`;
+
+    // Re-attach live filter values (in case of re-render after setData)
+    this.cols.forEach(c => {
+      if (c.filterable === false || !this.cFilters[c.key]) return;
+      const inp = el.querySelector(`input.col-filter[oninput*="'${c.key}'"]`);
+      if (inp) inp.value = this.cFilters[c.key];
+    });
   }
 
   _resize(e, idx) {
@@ -2205,21 +2632,29 @@ const MI_COLS = [
       const t = rows.reduce((s,r)=>s+(+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0),0);
       return t ? `<strong style="color:#fff">${usd(t)}</strong>` : '—';
     }},
-  { key:'__sam__', label:'SAM Vertical', width:155, sortable:true, filterable:false,
+  { key:'__sam_pct__', label:'SAM %', width:80, sortable:true, filterable:false,
+    formatter: (_, r) => {
+      const pct = +r.sam_pct || 30;
+      return `<span style="color:#7c3aed;font-weight:800;font-size:12.5px">${pct}%</span>`;
+    },
+    sortValueFn: r => +r.sam_pct || 30,
+    totalFn: rows => {
+      const valid = rows.filter(r => +r.avg_ticket_usd);
+      const avg = valid.length ? (valid.reduce((s,r)=>s+(+r.sam_pct||30),0)/valid.length).toFixed(0) : 30;
+      return `<strong style="color:#fff">${avg}%</strong><span style="font-size:9px;color:#c4b5fd;margin-left:2px">prom.</span>`;
+    }},
+  { key:'__sam__', label:'SAM $', width:120, sortable:true, filterable:false,
     formatter: (_, r) => {
       const co = +r.company_count_in_vertical || 0;
       const tk = +r.avg_ticket_usd || 0;
       const pct = +r.sam_pct || 30;
-      if (!co || !tk) return '<span style="color:#94a3b8;font-size:11px">sin ticket</span>';
-      return `<span style="color:#0284c7;font-weight:900;font-size:12.5px">${usd(co*tk*(pct/100))}</span><span style="font-size:9px;color:#94a3b8;margin-left:4px">(${pct}%)</span>`;
+      if (!co || !tk) return '<span style="color:#94a3b8;font-size:11px">—</span>';
+      return `<span style="color:#0284c7;font-weight:900;font-size:12.5px">${usd(co*tk*(pct/100))}</span>`;
     },
     sortValueFn: r => (+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0)*((+r.sam_pct||30)/100),
     totalFn: rows => {
       const t = rows.reduce((s,r)=>s+(+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0)*((+r.sam_pct||30)/100),0);
-      if (!t) return '—';
-      const avgPct = rows.filter(r=>+r.avg_ticket_usd).length
-        ? (rows.reduce((s,r)=>s+(+r.sam_pct||30),0)/rows.length).toFixed(0) : 30;
-      return `<strong style="color:#fff">${usd(t)}</strong><span style="font-size:9px;color:#93c5fd;margin-left:4px">(${avgPct}% prom.)</span>`;
+      return t ? `<strong style="color:#fff">${usd(t)}</strong>` : '—';
     }},
   { key:'estimated_data_density_score', label:'Densidad DQ', width:105,
     formatter: v => `<span class="badge ${DENSITY_BADGE[v]||''}">${v||'—'}</span>` },
@@ -2285,6 +2720,7 @@ async function loadMiData() {
   _miGrid.setData(_miData);
   renderDetailTable();
   renderTamMethodology();
+  renderMarketKpis();
 }
 
 function openMiModal(row) {
@@ -2300,8 +2736,150 @@ function openMiModal(row) {
   $('mi-f-sam-pct').value     = row?.sam_pct ?? 30;
   $('mi-f-sources').value     = row?.data_sources_json || '{}';
   $('modal-mi').classList.add('open');
+  // Reset research panel and pre-generate query
+  const rr2 = $('mi-research-results'); if (rr2) rr2.style.display = 'none';
+  _lastMiResearch = null;
+  setTimeout(() => {
+    const q = _buildResearchQuery();
+    if ($('mi-research-query')) $('mi-research-query').value = q || '';
+  }, 80);
 }
-function closeMiModal() { $('modal-mi').classList.remove('open'); }
+function closeMiModal() {
+  $('modal-mi').classList.remove('open');
+  // Reset research panel
+  const rp = $('mi-research-panel'); if (rp) rp.style.display = 'none';
+  const rr = $('mi-research-results'); if (rr) rr.style.display = 'none';
+}
+
+// ─── Perplexity Research helpers ───────────────────────────────────────────
+const VERTICAL_CONTEXT_FE = {
+  Banking:'bancos comerciales, entidades financieras y cajas de ahorro reguladas por el banco central',
+  Fintech:'empresas fintech, neobancos, pagos digitales, lending online y billeteras virtuales',
+  Insurance:'compañías de seguros, aseguradoras y reaseguradoras tradicionales reguladas',
+  Insurtech:'empresas insurtech y plataformas de seguros digitales',
+  Health:'empresas del sector salud privado: prepagas, obras sociales, clínicas y hospitales privados',
+  Logistics:'empresas de logística, transporte de carga y distribución de última milla B2C',
+  Retail:'retailers, supermercados, tiendas departamentales y e-commerce con volumen B2C significativo',
+  Telecom:'operadoras de telecomunicaciones, ISPs y proveedores de servicios móviles',
+};
+
+function _buildResearchQuery() {
+  const country  = $('mi-f-country')?.value;
+  const vertical = $('mi-f-vertical')?.value;
+  if (!country || !vertical) return '';
+  const ctx      = VERTICAL_CONTEXT_FE[vertical] || vertical;
+  const period   = $('mi-rp-period')?.value || '2024-2025';
+  const minEmp   = $('mi-rp-employees')?.value;
+  const minCli   = $('mi-rp-clients')?.value;
+  let filters = [];
+  if (minEmp) filters.push(`más de ${parseInt(minEmp).toLocaleString()} empleados`);
+  if (minCli) filters.push(`más de ${parseInt(minCli).toLocaleString()} clientes B2C activos`);
+  const filterStr = filters.length ? `, filtrando solo empresas con ${filters.join(' y ')}` : '';
+  return `Investigá cuántas empresas del segmento "${vertical}" existen actualmente en ${country} ` +
+    `(datos ${period})${filterStr}. Segmento: ${ctx}. ` +
+    `Consultá reguladores oficiales, cámaras sectoriales y estadísticas gubernamentales. ` +
+    `Si no hay un dato exacto consolidado, calculá una estimación razonada sumando los subsegmentos disponibles.`;
+}
+
+function regenResearchQuery() {
+  const q = _buildResearchQuery();
+  if (q && $('mi-research-query')) {
+    $('mi-research-query').value = q;
+    $('mi-research-results').style.display = 'none';
+    _lastMiResearch = null;
+  }
+}
+
+function toggleMiResearch() {
+  const panel = $('mi-research-panel');
+  if (!panel) return;
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  if (!open) {
+    // Auto-generate query when opening
+    const q = _buildResearchQuery();
+    if (q) $('mi-research-query').value = q;
+    $('mi-research-results').style.display = 'none';
+  }
+}
+
+async function runMiResearch() {
+  const country  = $('mi-f-country')?.value;
+  const vertical = $('mi-f-vertical')?.value;
+  const query    = $('mi-research-query')?.value?.trim();
+  if (!country || !vertical) { toast('Completá País y Vertical primero', 'error'); return; }
+
+  const btn = $('btn-perplexity-run');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Buscando…'; }
+  $('mi-research-results').style.display = 'none';
+
+  try {
+    const period   = $('mi-rp-period')?.value || '2024-2025';
+    const minEmp   = $('mi-rp-employees')?.value || null;
+    const minCli   = $('mi-rp-clients')?.value || null;
+    const r = await fetch('/api/latam/market-intelligence/research', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ country, vertical, query, period,
+        min_employees: minEmp ? parseInt(minEmp) : null,
+        min_clients:   minCli ? parseInt(minCli) : null })
+    });
+    const d = await r.json();
+    if (d.error) { toast('Error: ' + d.error, 'error'); return; }
+
+    // Populate results
+    $('mi-research-count').textContent = d.count != null ? d.count.toLocaleString() : '—';
+    const confEl = $('mi-research-conf');
+    confEl.textContent = d.confidence || '—';
+    confEl.className = `research-conf ${d.confidence || 'low'}`;
+    $('mi-research-notes').textContent = d.notes || '';
+    $('mi-research-sources').innerHTML = (d.sources || []).slice(0, 6).map(s =>
+      `<span class="research-source-tag" title="${s}">${s}</span>`
+    ).join('');
+    $('mi-research-raw').textContent = d.raw_text || '';
+    // Render company list if returned
+    renderResearchCompanies(d);
+    $('mi-research-results').style.display = 'block';
+    _lastMiResearch = d;
+  } catch(e) {
+    toast('Error de conexión: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Buscar ahora'; }
+  }
+}
+
+async function useMiResearchCount() {
+  const count = $('mi-research-count')?.textContent?.replace(/[^0-9]/g, '');
+  if (!count) return;
+
+  // Set count in form input
+  $('mi-f-count').value = count;
+  $('mi-f-count').style.background = '#f0f9ff';
+  $('mi-f-count').style.borderColor = '#0284c7';
+  setTimeout(() => {
+    $('mi-f-count').style.background = '';
+    $('mi-f-count').style.borderColor = '';
+  }, 1500);
+
+  // Merge research traceability into data_sources_json
+  let src = {};
+  try { src = JSON.parse($('mi-f-sources')?.value || '{}'); } catch(e) {}
+  if (_lastMiResearch) {
+    src.count_source = {
+      provider:      _lastMiResearch.provider || 'Perplexity sonar-pro',
+      count:         parseInt(count),
+      confidence:    _lastMiResearch.confidence || '—',
+      notes:         _lastMiResearch.notes || '',
+      sources:       _lastMiResearch.sources || [],
+      query:         _lastMiResearch.query || $('mi-research-query')?.value || '',
+      researched_at: new Date().toISOString(),
+    };
+    if ($('mi-f-sources')) $('mi-f-sources').value = JSON.stringify(src);
+  }
+
+  // Auto-save immediately
+  await saveMiEntry();
+}
 
 async function saveMiEntry() {
   const payload = {
@@ -2342,6 +2920,7 @@ async function loadCiData() {
   const r = await fetch(url);
   _ciData = await r.json();
   _ciGrid.setData(_ciData);
+  renderCompKpis();
 }
 
 function openCiModal(row) {
@@ -2390,6 +2969,7 @@ async function loadPsData() {
   const r = await fetch(url);
   _psData = await r.json();
   _psGrid.setData(_psData);
+  renderPartnerKpis();
 }
 
 function openPsModal(row) {
@@ -2669,592 +3249,7 @@ function renderProjection() {
   </tr>`;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// VALUATION TAB
-// ─────────────────────────────────────────────────────────────────────────────
-let _chartEbitda = null, _chartEv = null, _chartSm = null;
-
-async function renderValuation() {
-  let d;
-  try {
-    const r = await fetch('/api/latam/ebitda-valuation');
-    if (!r.ok) { console.error('valuation endpoint', r.status); return; }
-    d = await r.json();
-  } catch(e) { console.error('renderValuation fetch', e); return; }
-
-  const b = d.base_2025;
-  const p = d.projection;
-  const usd = v => '$' + (v >= 1e6 ? (v/1e6).toFixed(1)+'M' : (v/1e3).toFixed(0)+'K');
-  const pct = v => v.toFixed(1)+'%';
-
-  // KPIs
-  if ($('vkpi-ebitda25'))  $('vkpi-ebitda25').textContent  = usd(b.ebitda_usd);
-  if ($('vkpi-margin25'))  $('vkpi-margin25').textContent  = pct(b.ebitda_margin_pct);
-  const lastIdx = p.years.length - 1;
-  if ($('vkpi-rev31'))     $('vkpi-rev31').textContent     = usd(p.revenue[lastIdx]);
-  if ($('vkpi-ebitda31'))  $('vkpi-ebitda31').textContent  = usd(p.ebitda[lastIdx]);
-  if ($('vkpi-margin31'))  $('vkpi-margin31').textContent  = pct(p.ebitda_margin[lastIdx]);
-  const baseScen = d.exit_scenarios.find(s => s.label === 'Base') || d.exit_scenarios[1];
-  const ev2031 = p.ebitda[lastIdx] * baseScen.multiple;
-  if ($('vkpi-ev31'))      $('vkpi-ev31').textContent      = usd(ev2031);
-
-  // ── Chart 1: Revenue + EBITDA bars + Margin % line (dual axis)
-  if (_chartEbitda) _chartEbitda.destroy();
-  const ctx1 = document.getElementById('chart-ebitda');
-  if (ctx1) {
-    _chartEbitda = new Chart(ctx1, {
-      data: {
-        labels: p.years.map(String),
-        datasets: [
-          {
-            type: 'bar', label: 'Revenue (USD)', data: p.revenue,
-            backgroundColor: 'rgba(37,99,235,0.75)', yAxisID: 'yUSD', order: 2,
-            borderRadius: 4, borderSkipped: false
-          },
-          {
-            type: 'bar', label: 'EBITDA (USD)', data: p.ebitda,
-            backgroundColor: 'rgba(5,150,105,0.85)', yAxisID: 'yUSD', order: 2,
-            borderRadius: 4, borderSkipped: false
-          },
-          {
-            type: 'line', label: 'Margen EBITDA %', data: p.ebitda_margin,
-            borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.15)',
-            yAxisID: 'yPct', tension: 0.4, pointRadius: 5, pointBackgroundColor: '#f59e0b',
-            borderWidth: 2.5, fill: true, order: 1
-          }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
-          tooltip: {
-            callbacks: {
-              label: ctx => {
-                const v = ctx.parsed.y;
-                if (ctx.dataset.yAxisID === 'yPct') return ` Margen: ${v.toFixed(1)}%`;
-                return ` ${ctx.dataset.label}: $${(v/1e6).toFixed(2)}M`;
-              }
-            }
-          }
-        },
-        scales: {
-          yUSD: {
-            type: 'linear', position: 'left',
-            ticks: { color:'#94a3b8', callback: v => '$'+(v/1e6).toFixed(0)+'M' },
-            grid: { color:'rgba(255,255,255,0.06)' }
-          },
-          yPct: {
-            type: 'linear', position: 'right', min: 0, max: 50,
-            ticks: { color:'#f59e0b', callback: v => v+'%' },
-            grid: { drawOnChartArea: false }
-          },
-          x: { ticks: { color:'#94a3b8' }, grid: { color:'rgba(255,255,255,0.06)' } }
-        }
-      }
-    });
-  }
-
-  // ── Chart 2: S&M % line
-  if (_chartSm) _chartSm.destroy();
-  const ctx2 = document.getElementById('chart-sm');
-  if (ctx2) {
-    _chartSm = new Chart(ctx2, {
-      type: 'line',
-      data: {
-        labels: p.years.map(String),
-        datasets: [{
-          label: 'S&M % Revenue', data: p.sm_pct,
-          borderColor: '#e879f9', backgroundColor: 'rgba(232,121,249,0.12)',
-          tension: 0.4, pointRadius: 5, pointBackgroundColor: '#e879f9',
-          borderWidth: 2.5, fill: true
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color:'#cbd5e1', font:{size:11} } },
-          tooltip: { callbacks: { label: ctx => ` S&M: ${ctx.parsed.y.toFixed(1)}% del revenue` } }
-        },
-        scales: {
-          y: { min: 0, max: 35, ticks: { color:'#94a3b8', callback: v => v+'%' }, grid:{color:'rgba(255,255,255,0.06)'} },
-          x: { ticks: { color:'#94a3b8' }, grid:{color:'rgba(255,255,255,0.06)'} }
-        }
-      }
-    });
-  }
-
-  // ── Chart 3: Enterprise Value bars (coloreados por fase)
-  const PHASE_COLORS = {
-    'Base':      '#3b82f6',
-    'GTM LATAM': '#f59e0b',
-    'Expansión': '#f97316',
-    'Escalada':  '#a78bfa',
-    'Posición':  '#06b6d4',
-    'Cosecha':   '#10b981',
-    'Exit-ready':'#22c55e'
-  };
-  const evData = p.years.map((yr,i) => p.ebitda[i] * p.ev_multiple[i]);
-  if (_chartEv) _chartEv.destroy();
-  const ctx3 = document.getElementById('chart-ev');
-  if (ctx3) {
-    _chartEv = new Chart(ctx3, {
-      type: 'bar',
-      data: {
-        labels: p.years.map((yr,i) => `${yr}\n${p.phase[i]}`),
-        datasets: [{
-          label: 'Enterprise Value (USD)',
-          data: evData,
-          backgroundColor: p.phase.map(ph => PHASE_COLORS[ph] || '#3b82f6'),
-          borderRadius: 4, borderSkipped: false
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              title: (items) => {
-                const i = items[0].dataIndex;
-                return `${p.years[i]} — ${p.phase[i]}`;
-              },
-              label: ctx => {
-                const i = ctx.dataIndex;
-                return [
-                  ` EV: $${(evData[i]/1e6).toFixed(1)}M`,
-                  ` EBITDA: $${(p.ebitda[i]/1e6).toFixed(2)}M`,
-                  ` Múltiplo: ${p.ev_multiple[i]}×`
-                ];
-              }
-            }
-          }
-        },
-        scales: {
-          y: { ticks:{color:'#94a3b8', callback: v=>'$'+(v/1e6).toFixed(0)+'M'}, grid:{color:'rgba(255,255,255,0.06)'} },
-          x: { ticks:{color:'#94a3b8',maxRotation:0,font:{size:10}}, grid:{color:'rgba(255,255,255,0.06)'} }
-        }
-      }
-    });
-  }
-
-  // ── Exit scenario cards
-  const exEl = $('exit-scenarios');
-  if (exEl) {
-    exEl.innerHTML = d.exit_scenarios.map(s => {
-      const ev = p.ebitda[lastIdx] * s.multiple;
-      const cls = s.label === 'Conservador' ? 'cons' : s.label === 'Base' ? 'base' : 'opt';
-      const icon = s.label === 'Conservador' ? '🛡️' : s.label === 'Base' ? '🎯' : '🚀';
-      const refsHtml = (s.justification||[]).map(j => `<div class="ec-ref">${j}</div>`).join('');
-      return `
-        <div class="exit-card ${cls}">
-          <div class="ec-header">
-            <div class="ec-icon">${icon}</div>
-            <div>
-              <div class="ec-label">${s.label}</div>
-              <div class="ec-mult">${usd(ev)}</div>
-              <div class="ec-ev">${s.multiple}× EBITDA · base ${usd(p.ebitda[lastIdx])}</div>
-              <div class="ec-buyer">${s.buyer_type||''}</div>
-            </div>
-          </div>
-          <div class="ec-desc">${s.desc||''}</div>
-          ${refsHtml ? `<div class="ec-refs"><div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.55;margin-bottom:2px">Referencias M&amp;A:</div>${refsHtml}</div>` : ''}
-        </div>`;
-    }).join('');
-  }
-
-  // ── M&A transaction comparables table
-  const maTbody = $('ma-tbody');
-  if (maTbody && d.ma_transactions) {
-    const MA_APPLY_COLOR = { 'Conservador':'#64748b', 'Base':'#1d4ed8', 'Optimista':'#059669' };
-    maTbody.innerHTML = d.ma_transactions.map(m => {
-      const applyLabel = m.rationale.includes('conservador') ? 'Conservador' :
-                         m.rationale.includes('optimista')   ? 'Optimista'   : 'Base';
-      return `<tr>
-        <td style="font-weight:700">${m.deal}</td>
-        <td style="color:#64748b">${m.year}</td>
-        <td>${m.buyer}</td>
-        <td>${m.geography}</td>
-        <td style="font-size:11px">${m.segment}</td>
-        <td style="font-weight:700">${m.ev_usd_m ? '$'+m.ev_usd_m+'M' : '—'}</td>
-        <td style="font-weight:800;color:#f59e0b">${m.ev_ebitda_implied}×</td>
-        <td style="font-size:10.5px;color:#475569;line-height:1.45">${m.rationale}
-          <div style="margin-top:4px;font-size:9.5px;color:#94a3b8;font-style:italic">Fuente: ${m.source}</div>
-        </td>
-      </tr>`;
-    }).join('');
-  }
-
-  // ── Comparable companies table
-  const tbody = $('comp-tbody');
-  if (tbody) {
-    tbody.innerHTML = d.comparable_companies.map(c => `
-      <tr>
-        <td style="font-weight:600">${c.company}</td>
-        <td>${c.ticker||'—'}</td>
-        <td>${c.market||'—'}</td>
-        <td>${c.revenue_m ? '$'+c.revenue_m+'M' : '—'}</td>
-        <td>${c.ebitda_margin_pct ? c.ebitda_margin_pct+'%' : '—'}</td>
-        <td style="font-weight:700;color:${c.company.includes('Merlin')?'#22c55e':'#f59e0b'}">${c.ev_ebitda}×</td>
-        <td style="font-size:.78rem;color:#94a3b8">${c.notes||''}</td>
-      </tr>`).join('');
-  }
-
-  // ── Detail table
-  const thead = $('val-detail-thead');
-  const tbodyD = $('val-detail-tbody');
-  const tfootD = $('val-detail-tfoot');
-  if (thead && tbodyD && tfootD) {
-    const cols = [t('vdColYear'),t('vdColPhase'),t('vdColRev'),t('vdColEBITDA'),t('vdColMargin'),t('vdColSM'),t('vdColEV'),t('vdColEVAmt')];
-    thead.innerHTML = '<tr>' + cols.map(c => `<th class="th-inner" style="background:#1e293b;color:#94a3b8;padding:.5rem .75rem;border:1px solid #000;text-align:left">${c}</th>`).join('') + '</tr>';
-    const PHASE_BG = {
-      'Base':'#1e3a5f','GTM LATAM':'#451a03','Expansión':'#431407',
-      'Escalada':'#2e1065','Posición':'#083344','Cosecha':'#064e3b','Exit-ready':'#052e16'
-    };
-    tbodyD.innerHTML = p.years.map((yr,i) => {
-      const bg = PHASE_BG[p.phase[i]] || '#1e293b';
-      const ev = evData[i];
-      const cells = [
-        `<strong>${yr}</strong>`,
-        `<span class="phase-pill ${{'Base':'phase-base','GTM LATAM':'phase-gtm','Expansión':'phase-exp','Escalada':'phase-scale','Posición':'phase-pos','Cosecha':'phase-harvest','Exit-ready':'phase-exit'}[p.phase[i]]||'phase-base'}">${p.phase[i]}</span>`,
-        usd(p.revenue[i]),
-        `<strong>${usd(p.ebitda[i])}</strong>`,
-        `<span style="color:${p.ebitda_margin[i]<20?'#f87171':p.ebitda_margin[i]<30?'#fbbf24':'#4ade80'}">${pct(p.ebitda_margin[i])}</span>`,
-        pct(p.sm_pct[i]),
-        `${p.ev_multiple[i]}×`,
-        `<strong style="color:#22c55e">${usd(ev)}</strong>`
-      ];
-      return `<tr style="background:${bg}">${cells.map(v=>`<td style="padding:.5rem .75rem;border:1px solid #000">${v}</td>`).join('')}</tr>`;
-    }).join('');
-    tfootD.innerHTML = `<tr style="background:#0f172a;font-weight:700">
-      <td colspan="2" style="padding:.5rem .75rem;border:1px solid #000;color:#94a3b8">CAGR 2025→2031</td>
-      <td style="padding:.5rem .75rem;border:1px solid #000;color:#60a5fa">${((Math.pow(p.revenue[lastIdx]/p.revenue[0],1/6)-1)*100).toFixed(1)}%/yr</td>
-      <td style="padding:.5rem .75rem;border:1px solid #000;color:#34d399">${((Math.pow(p.ebitda[lastIdx]/p.ebitda[0],1/6)-1)*100).toFixed(1)}%/yr</td>
-      <td style="padding:.5rem .75rem;border:1px solid #000;color:#fbbf24">+${(p.ebitda_margin[lastIdx]-p.ebitda_margin[0]).toFixed(1)}pp neto</td>
-      <td colspan="3" style="padding:.5rem .75rem;border:1px solid #000;color:#a78bfa">EV 2031 base: ${usd(ev2031)}</td>
-    </tr>`;
-  }
-
-  // ── Country breakdown chart + table ──
-  const cb = d.country_breakdown;
-  if (!cb || !cb.length) return;
-
-  const COUNTRY_COLORS = {
-    'Brazil':'#1d4ed8','Mexico':'#0284c7','Argentina':'#059669','Colombia':'#d97706',
-    'Chile':'#7c3aed','Peru':'#dc2626','Ecuador':'#0891b2','Uruguay':'#4ade80','Paraguay':'#a78bfa'
-  };
-  const cbYears = cb[0].latam_years.map(String);
-
-  // Build datasets: one per country, stacked
-  const cbDatasets = cb.map(c => ({
-    label: `${FLAGS[c.country]||'🌎'} ${c.country}`,
-    data: c.annual_revenue,
-    backgroundColor: COUNTRY_COLORS[c.country] || '#94a3b8',
-    borderRadius: 3, borderSkipped: false, stack: 'rev'
-  }));
-
-  let _chartCountryRev = null;
-  const ctx4 = document.getElementById('chart-country-rev');
-  if (ctx4) {
-    if (ctx4.__chartInstance) ctx4.__chartInstance.destroy();
-    ctx4.__chartInstance = new Chart(ctx4, {
-      type: 'bar',
-      data: { labels: cbYears, datasets: cbDatasets },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color:'#cbd5e1', font:{size:10}, boxWidth:12, padding:8 } },
-          tooltip: {
-            callbacks: {
-              label: ctx => {
-                const c = cb.find(x => x.country === ctx.dataset.label.replace(/^.{1,4}\s/,''));
-                const clients = c ? c.annual_clients[ctx.dataIndex] : '?';
-                return ` ${ctx.dataset.label}: $${(ctx.parsed.y/1e6).toFixed(2)}M · ${clients} clientes`;
-              }
-            }
-          }
-        },
-        scales: {
-          x: { stacked:true, ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,0.06)'} },
-          y: { stacked:true, ticks:{color:'#94a3b8', callback: v=>'$'+(v/1e6).toFixed(0)+'M'}, grid:{color:'rgba(255,255,255,0.06)'} }
-        }
-      }
-    });
-  }
-
-  // ── Ticket table
-  const ticketTbody = $('ticket-tbody');
-  if (ticketTbody) {
-    const grandTotalRev = cb.reduce((s,c) => s + c.total_rev_2031, 0);
-    ticketTbody.innerHTML = cb.map((c, i) => {
-      const highlight = ['Brazil','Mexico'].includes(c.country);
-      const bg = i % 2 === 0 ? '#f8fafc' : '#fff';
-      const ticketColor = c.avg_ticket_usd >= 60000 ? '#1d4ed8' : c.avg_ticket_usd >= 40000 ? '#059669' : '#64748b';
-      const pct = grandTotalRev ? ((c.total_rev_2031 / grandTotalRev)*100).toFixed(1) : '0';
-      return `<tr style="background:${highlight?'#eff6ff':bg}">
-        <td style="font-weight:700">${FLAGS[c.country]||'🌎'} ${c.country}</td>
-        <td style="font-weight:800;color:${ticketColor};font-size:13px">$${(c.avg_ticket_usd).toLocaleString()}</td>
-        <td>${c.entity_count.toLocaleString()}</td>
-        <td style="font-weight:600">$${(c.tam_usd/1e6).toFixed(1)}M</td>
-        <td>$${(c.sam_usd/1e6).toFixed(1)}M</td>
-        <td style="font-weight:600">${c.som_y1_clients}</td>
-        <td>$${(c.annual_revenue[0]/1e3).toFixed(0)}K</td>
-        <td>$${(c.annual_revenue[2]/1e3).toFixed(0)}K</td>
-        <td style="font-weight:700;color:#059669">$${(c.annual_revenue[5]/1e3).toFixed(0)}K</td>
-        <td style="font-weight:800;color:#1d4ed8">$${(c.total_rev_2031/1e6).toFixed(2)}M <small style="color:#94a3b8">(${pct}%)</small></td>
-      </tr>`;
-    }).join('');
-  }
-
-  // ── Client growth projection ──
-  const cg = d.client_growth;
-  const base = d.base_2025;
-  if (cg && cg.length) {
-    if ($('cg-base-clients')) $('cg-base-clients').textContent = base.clients_billed + ' clientes';
-    if ($('cg-ar-clients'))   $('cg-ar-clients').textContent  = base.clients_billed;
-    if ($('cg-ar-growth'))    $('cg-ar-growth').textContent   = base.ar_growth_pct;
-    const lastCg = cg[cg.length-1];
-    if ($('cg-mult')) $('cg-mult').textContent = (lastCg.total_clients / base.clients_billed).toFixed(1);
-
-    // Chart: stacked clients
-    const cgCtx = document.getElementById('chart-clients');
-    if (cgCtx) {
-      if (cgCtx.__ch) cgCtx.__ch.destroy();
-      cgCtx.__ch = new Chart(cgCtx, {
-        type: 'bar',
-        data: {
-          labels: cg.map(r => String(r.year)),
-          datasets: [
-            { label:'Clientes AR (orgánico)', data: cg.map(r=>r.ar_clients),
-              backgroundColor:'#1d4ed8', borderRadius:3, stack:'c' },
-            { label:'Clientes LATAM (acumulado)', data: cg.map(r=>r.cumulative_latam),
-              backgroundColor:'#059669', borderRadius:3, stack:'c' }
-          ]
-        },
-        options: {
-          responsive:true, maintainAspectRatio:false,
-          plugins: {
-            legend:{labels:{color:'#cbd5e1',font:{size:11}}},
-            tooltip:{callbacks:{label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} clientes`}}
-          },
-          scales:{
-            x:{stacked:true,ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,0.06)'}},
-            y:{stacked:true,ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,0.06)'}}
-          }
-        }
-      });
-    }
-
-    // Chart: blended ticket
-    const btCtx = document.getElementById('chart-blended-ticket');
-    if (btCtx) {
-      if (btCtx.__ch) btCtx.__ch.destroy();
-      btCtx.__ch = new Chart(btCtx, {
-        type:'line',
-        data:{
-          labels: cg.map(r=>String(r.year)),
-          datasets:[{
-            label:'Ticket Blended USD',
-            data: cg.map(r=>r.blended_ticket_usd),
-            borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.12)',
-            tension:0.4, pointRadius:5, pointBackgroundColor:'#f59e0b',
-            borderWidth:2.5, fill:true
-          }]
-        },
-        options:{
-          responsive:true, maintainAspectRatio:false,
-          plugins:{
-            legend:{labels:{color:'#cbd5e1',font:{size:11}}},
-            tooltip:{callbacks:{label:ctx=>` Ticket blended: $${ctx.parsed.y.toLocaleString()}`}}
-          },
-          scales:{
-            y:{ticks:{color:'#94a3b8',callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(255,255,255,0.06)'}},
-            x:{ticks:{color:'#94a3b8'},grid:{color:'rgba(255,255,255,0.06)'}}
-          }
-        }
-      });
-    }
-
-    // Table
-    const cgTbody = $('client-growth-tbody');
-    if (cgTbody) {
-      cgTbody.innerHTML = cg.map((r,i) => {
-        const topDown = p.revenue[i+1] || 0;  // +1 because index 0 is 2025
-        const delta = r.client_based_revenue - topDown;
-        const dColor = Math.abs(delta)/topDown < 0.25 ? '#4ade80' : '#fbbf24';
-        return `<tr>
-          <td style="font-weight:700">${r.year}</td>
-          <td>${r.ar_clients}</td>
-          <td style="color:#059669;font-weight:600">+${r.new_latam_clients}</td>
-          <td style="color:#059669">${r.cumulative_latam}</td>
-          <td style="font-weight:800;color:#60a5fa">${r.total_clients}</td>
-          <td style="color:#f59e0b;font-weight:700">$${r.blended_ticket_usd.toLocaleString()}</td>
-          <td>$${(r.client_based_revenue/1e6).toFixed(2)}M</td>
-          <td>$${(topDown/1e6).toFixed(2)}M</td>
-          <td style="color:${dColor};font-size:11px">${delta>=0?'+':''}${((delta/topDown)*100).toFixed(1)}%</td>
-        </tr>`;
-      }).join('');
-    }
-  }
-
-  // ── Valio Ventures validation panel ────────────────────────────────────────
-  const vv = d.valio_validation;
-  const vPanel = $('valio-panel');
-  if (vv && vPanel) {
-    vPanel.style.display = 'block';
-    const srcLine = $('valio-source-line');
-    if (srcLine) srcLine.textContent = (LANG==='en'?'Source: ':'Fuente: ') + vv.source;
-
-    // KPI cards
-    const kpiRow = $('valio-kpi-row');
-    if (kpiRow) kpiRow.innerHTML = [
-      { label:'Software EV/EBITDA público (horizontal)', value: vv.software_ev_ebitda_horizontal.toFixed(2)+'×', sub:'Tracxn / Valio 2025', color:'#1d4ed8' },
-      { label:'Software EV/EBITDA público (vertical)',   value: vv.software_ev_ebitda_vertical.toFixed(2)+'×',   sub:'Tracxn / Valio 2025', color:'#0284c7' },
-      { label:'Descuento privado vs público (EV/EBITDA)', value:'–'+vv.private_public_discount_pct+'%', sub:'Pitchbook / Valio 2025', color:'#dc2626' },
-      { label:'LATAM Tech M&A — crecimiento YoY 2025',   value:'+'+vv.latam_tech_ma_growth_2025+'%',           sub:'Valio 2025 — '+vv.latam_total_transactions_2025.toLocaleString()+' deals', color:'#059669' },
-    ].map(k => `
-      <div style="border-radius:12px;border:1.5px solid ${k.color}20;padding:14px 16px;background:${k.color}08">
-        <div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${k.label}</div>
-        <div style="font-size:22px;font-weight:900;color:${k.color}">${k.value}</div>
-        <div style="font-size:10px;color:#94a3b8;margin-top:4px">${k.sub}</div>
-      </div>`).join('');
-
-    // Derivation table
-    const derivBody = $('valio-deriv-tbody');
-    if (derivBody) {
-      const peH = vv.implied_pe_floor_horizontal;
-      const peV = vv.implied_pe_floor_vertical;
-      const strategic = (((peH+peV)/2)*1.25).toFixed(1);
-      const competitive = (((peH+peV)/2)*1.55).toFixed(1);
-      const rows = [
-        ['1. Público — software horizontal (Tracxn)',  vv.software_ev_ebitda_horizontal.toFixed(2)+'×', 'Cotización bursátil EV/EBITDA 2025 — incluye prima de liquidez de mercado abierto'],
-        ['2. Público — software vertical (Tracxn)',    vv.software_ev_ebitda_vertical.toFixed(2)+'×',   'Software especializado por sector — Merlin califica como vertical (DQ/KYC)'],
-        ['3. Descuento privado (Pitchbook via Valio)', '–'+vv.private_public_discount_pct+'% sobre público', 'Iliquidez + ausencia de price discovery continuo + tamaño mid-market'],
-        ['4. Floor PE / comprador financiero',         peH+'× – '+peV+'×', '19.01×0.70 = '+peH+'× (horiz.) · 18.20×0.70 = '+peV+'× (vert.) — sin prima estratégica'],
-        ['5. Prima estratégica (+25%)',                '~'+strategic+'×', 'Comprador con sinergias (cross-sell, geografía nueva, base de clientes complementaria)'],
-        ['6. Proceso competitivo (+55%)',              '~'+competitive+'×', '≥2 oferentes estratégicos compitiendo — precio sube al nivel del mercado público. Techo realista.'],
-        ['7. Merlin — rango modelo actual',            '12×  /  16×  /  20×', 'Conservador=PE floor ajustado mid-market · Base=estratégico · Optimista=proceso competitivo'],
-      ];
-      const rowColors = ['#f8fafc','#fff','#f8fafc','#fff','#f0fdf4','#fef9ec','#eff6ff'];
-      derivBody.innerHTML = rows.map((r,i) => `
-        <tr style="background:${rowColors[i]}">
-          <td style="padding:9px 12px;border:1px solid #e2e8f0;font-weight:${i===6?'700':'400'};font-size:12px">${r[0]}</td>
-          <td style="padding:9px 12px;border:1px solid #e2e8f0;font-weight:800;text-align:center;font-size:13px;color:${i===6?'#1d4ed8':i>=4?'#059669':'#1e293b'}">${r[1]}</td>
-          <td style="padding:9px 12px;border:1px solid #e2e8f0;font-size:11px;color:#64748b">${r[2]}</td>
-        </tr>`).join('');
-    }
-
-    // Outlook banner
-    const outlook = $('valio-outlook');
-    if (outlook) outlook.innerHTML =
-      '<strong>Outlook 2026 (Valio Ventures):</strong> "' + vv.outlook_2026 + '" — ' +
-      'Merlin alcanza EBITDA ≥30% en 2031, superando el umbral del 20% que Valio identifica como criterio de ' +
-      '<em>premium valuation recognition</em>. Fintech/Insurtech + SaaS representan +50% del M&A tech LATAM en Q4 2025 — sector en expansión activa.';
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// PROJECTION PARAMS PANEL
-// ─────────────────────────────────────────────────────────────────────────────
-let _paramsData = null;
-let _paramsEditMode = false;
-
-async function loadProjectionParams() {
-  try {
-    const r = await fetch('/api/latam/projection-params');
-    if (!r.ok) return;
-    _paramsData = await r.json();
-    renderParamsPanel();
-  } catch(e) { console.error('loadProjectionParams', e); }
-}
-
-function toggleParamsEdit() {
-  _paramsEditMode = !_paramsEditMode;
-  const btn = $('btn-edit-params');
-  if (btn) btn.textContent = _paramsEditMode ? t('paramsCancelBtn') : t('paramsEditBtn');
-  renderParamsPanel();
-}
-
-async function saveParam(key, val, isModel, year) {
-  const body = isModel
-    ? { year, [key]: isNaN(val) ? val : +val }
-    : { param_key: key, param_value: +val };
-  const r = await fetch('/api/latam/projection-params/save', {
-    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
-  });
-  if (r.ok) {
-    showToast('Parámetro guardado');
-    _valuationLoaded = false;  // force refresh on next tab open
-    await loadProjectionParams();
-    _valuationLoaded = true;
-    renderValuation();
-  } else { showToast('Error al guardar'); }
-}
-
-function renderParamsPanel() {
-  if (!_paramsData) return;
-  const { config, model } = _paramsData;
-  const FMT = { usd: v=>'$'+Math.round(v).toLocaleString(), pct: v=>v+'%', count: v=>Math.round(v), number: v=>v };
-  const edit = _paramsEditMode && _isAdmin;
-
-  const byGroup = {};
-  config.forEach(c => { (byGroup[c.param_group] = byGroup[c.param_group]||[]).push(c); });
-
-  function renderRow(c) {
-    const fmt = (FMT[c.param_unit]||FMT.number)(c.param_value);
-    if (!edit) return `<div class="param-row"><label title="${c.param_key}">${c.param_label}</label><span class="param-val">${fmt}</span></div>`;
-    return `<div class="param-row">
-      <label title="${c.param_key}">${c.param_label}</label>
-      <input class="param-input" value="${c.param_value}" id="pi-${c.param_key}" type="number" step="any">
-      <button class="param-save-btn" onclick="saveParam('${c.param_key}',document.getElementById('pi-${c.param_key}').value,false,null)">Guardar</button>
-    </div>`;
-  }
-
-  if ($('params-base'))    $('params-base').innerHTML    = (byGroup['base']||[]).map(renderRow).join('');
-  if ($('params-ticket'))  $('params-ticket').innerHTML  = (byGroup['avg_ticket']||[]).map(renderRow).join('');
-  if ($('params-capture')) $('params-capture').innerHTML = (byGroup['capture']||[]).map(renderRow).join('');
-
-  // Model table
-  const mp = $('params-model');
-  if (mp) {
-    const cols = ['rev_mult','ebitda_margin','sm_pct','ev_multiple','phase'];
-    const cLabels = t('paramsModelCols');
-    let tbl = `<table class="param-model-table"><thead><tr><th>${t('vdColYear')}</th>${cLabels.map(l=>`<th>${l}</th>`).join('')}${edit?'<th></th>':''}</tr></thead><tbody>`;
-    model.forEach(m => {
-      const fields = edit
-        ? cols.map((k,i) => `<td><input id="pm-${m.year}-${k}" value="${m[k]}" type="${k==='phase'?'text':'number'}" step="any"></td>`).join('')
-        : cols.map(k => `<td>${m[k]}</td>`).join('');
-      const saveBtn = edit ? `<td><button class="param-save-btn" style="opacity:1" onclick="saveParam(null,null,true,${m.year},${JSON.stringify(cols)})">OK</button></td>` : '';
-      const rowBg = m.year===2025 ? '#1e293b' : (m.year%2===0?'#f8fafc':'#fff');
-      const rowColor = m.year===2025 ? '#f1f5f9' : '#1e293b';
-      tbl += `<tr style="background:${rowBg};color:${rowColor}"><td style="font-weight:700;color:${rowColor}">${m.year}</td>${fields}${saveBtn}</tr>`;
-    });
-    mp.innerHTML = tbl + '</tbody></table>';
-
-    if (edit) {
-      model.forEach(m => {
-        const btn = mp.querySelector(`button[onclick*="true,${m.year}"]`);
-        if (btn) btn.onclick = () => {
-          const upd = { year: m.year };
-          cols.forEach(k => {
-            const el = $(`pm-${m.year}-${k}`);
-            if (el) upd[k] = isNaN(el.value) ? el.value : +el.value;
-          });
-          saveParam(null, null, true, m.year);
-          fetch('/api/latam/projection-params/save', {
-            method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(upd)
-          }).then(r=>{ if(r.ok){ showToast(`Año ${m.year} actualizado`); loadProjectionParams(); renderValuation(); } });
-        };
-      });
-    }
-  }
-
-  const editBtn = $('btn-edit-params');
-  if (editBtn && _isAdmin) {
-    editBtn.style.display = '';
-    editBtn.textContent = edit ? t('paramsCancelBtn') : t('paramsEditBtn');
-  }
-}
+// (valuation moved to /merlin-eerr/valuation)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // INIT
@@ -3680,8 +3675,29 @@ function showMiSource(id) {
     </div>`;
   }
 
-  // Sources URLs
-  if (src.sources?.length) {
+  // Perplexity research traceability
+  if (src.count_source) {
+    const cs = src.count_source;
+    const confColor = {high:'#16a34a', medium:'#d97706', low:'#dc2626'}[cs.confidence] || '#64748b';
+    const resDate = cs.researched_at ? new Date(cs.researched_at).toLocaleString('es-AR') : '—';
+    html += `<div class="src-kv-row">
+      <div class="src-kv-label">🔍 Dato investigado con IA — Trazabilidad</div>
+      <div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span style="background:#1d4ed8;color:#fff;border-radius:6px;padding:4px 10px;font-weight:800;font-size:13px">${cs.count?.toLocaleString() || '—'} empresas</span>
+          <span style="background:${confColor}22;color:${confColor};border-radius:5px;padding:3px 9px;font-size:10.5px;font-weight:800;text-transform:uppercase">Confianza: ${cs.confidence || '—'}</span>
+          <span style="font-size:9.5px;color:#64748b">🤖 ${cs.provider || 'Perplexity'}</span>
+          <span style="font-size:9.5px;color:#94a3b8">📅 ${resDate}</span>
+        </div>
+        ${cs.notes ? `<div style="font-size:10.5px;color:#0f172a;line-height:1.6"><strong>Notas:</strong> ${cs.notes}</div>` : ''}
+        ${cs.query ? `<details style="margin-top:2px"><summary style="font-size:9.5px;color:#0369a1;cursor:pointer;font-weight:700">Ver query enviado</summary><div style="font-size:9px;color:#475569;background:#e0f2fe;border-radius:5px;padding:7px;margin-top:5px;line-height:1.5;word-break:break-word">${cs.query}</div></details>` : ''}
+        ${cs.sources?.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:2px">${cs.sources.slice(0,6).map(s=>`<a href="${s.startsWith('http')?s:'https://'+s}" target="_blank" rel="noopener" style="font-size:9px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:4px;font-weight:600;text-decoration:none;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block">${s}</a>`).join('')}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  // Sources URLs (manual)
+  if (src.sources?.length && !src.count_source) {
     html += `<div class="src-kv-row">
       <div class="src-kv-label">URLs de referencia</div>
       <div class="src-kv-val" style="display:flex;flex-direction:column;gap:4px">
@@ -3710,6 +3726,685 @@ function toggleDetailTable() {
   body.style.display = open ? 'none' : '';
   if (icon) icon.textContent = open ? '▼' : '▲';
   if (!open) renderDetailTable();
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// MARKETING — Target Companies
+// ─────────────────────────────────────────────────────────────────────────────
+let _tcData = [];
+
+async function loadTargetCompanies() {
+  const country  = $('tc-filter-country')?.value  || 'all';
+  const vertical = $('tc-filter-vertical')?.value || 'all';
+  const r = await fetch(`/api/latam/target-companies?country=${country}&vertical=${vertical}`);
+  _tcData = await r.json();
+  renderTargetCompanies();
+  renderMarketingKpis();
+}
+
+function renderTargetCompanies() {
+  const tbody = $('tc-tbody');
+  if (!tbody) return;
+  if (!_tcData.length) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#94a3b8;padding:30px">Sin empresas cargadas. Usá el botón "Investigar con IA" en el modal de Mercado para agregar empresas.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = _tcData.map(c => {
+    const hasDM = !!c.decision_maker_name;
+    const dmHtml = hasDM
+      ? `<div style="margin-top:4px;font-size:10px;color:#1e293b">
+           <strong>${c.decision_maker_name}</strong>
+           <span style="color:#64748b"> · ${c.decision_maker_title||''}</span>
+           ${c.decision_maker_linkedin ? `<a href="${c.decision_maker_linkedin.startsWith('http')?c.decision_maker_linkedin:'https://'+c.decision_maker_linkedin}" target="_blank" style="margin-left:4px;color:#0077b5;font-weight:700" title="LinkedIn">in</a>` : ''}
+           ${c.decision_maker_email ? `<span style="color:#64748b;margin-left:4px">${c.decision_maker_email}</span>` : ''}
+         </div>`
+      : '';
+    const enrichBtn = hasDM
+      ? `<button class="btn-src-mi" onclick="enrichCompany(${c.id},'${(c.company_name||'').replace(/'/g,'\\\'')}')" title="Re-enriquecer con IA" style="color:#7c3aed">🔄</button>`
+      : `<button class="btn-enrich" onclick="enrichCompany(${c.id},'${(c.company_name||'').replace(/'/g,'\\\'')}')" id="enrich-btn-${c.id}">🔍 Enriquecer</button>`;
+    return `<tr>
+      <td>${FLAGS[c.country]||'🌎'} ${c.country||'—'}</td>
+      <td><span class="badge" style="background:#eff6ff;color:#1d4ed8">${c.vertical||'—'}</span></td>
+      <td style="font-weight:700;color:#1e293b;text-align:left">
+        ${c.company_name||'—'}
+        ${c.website ? `<a href="https://${c.website.replace(/^https?:\/\//,'')}" target="_blank" style="color:#3475fb;font-size:10px;margin-left:4px">↗</a>` : ''}
+        ${c.linkedin_url ? `<a href="${c.linkedin_url.startsWith('http')?c.linkedin_url:'https://'+c.linkedin_url}" target="_blank" style="color:#0077b5;font-size:10px;margin-left:4px;font-weight:800">in</a>` : ''}
+        ${dmHtml}
+      </td>
+      <td style="text-align:right">${c.employees_estimate ? c.employees_estimate.toLocaleString() : '—'}</td>
+      <td style="text-align:right">${c.clients_estimate ? c.clients_estimate.toLocaleString() : '—'}</td>
+      <td style="text-align:right;color:#16a34a;font-weight:700">${c.annual_revenue_usd ? usd(c.annual_revenue_usd) : '—'}</td>
+      <td><span style="font-size:10px;color:#64748b">${c.source||'manual'}</span></td>
+      <td style="font-size:10px;color:#94a3b8">${(c.updated_at||'').substring(0,10)}</td>
+      <td style="white-space:nowrap">
+        ${enrichBtn}
+        <button class="btn-src-mi" onclick="openCompanyModal(${JSON.stringify(c).replace(/"/g,'&quot;')})">✏️</button>
+        <button class="btn-src-mi" onclick="deleteTargetCompany(${c.id})" style="color:#ef4444">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openCompanyModal(row) {
+  $('modal-company-title').textContent = row ? 'Editar empresa target' : 'Nueva empresa target';
+  $('co-f-id').value       = row?.id || '';
+  $('co-f-country').value  = row?.country || 'Argentina';
+  $('co-f-vertical').value = row?.vertical || 'Banking';
+  $('co-f-name').value     = row?.company_name || '';
+  $('co-f-web').value      = row?.website || '';
+  $('co-f-li').value       = row?.linkedin_url || '';
+  $('co-f-emp').value      = row?.employees_estimate || '';
+  $('co-f-cli').value      = row?.clients_estimate || '';
+  $('co-f-rev').value      = row?.annual_revenue_usd || '';
+  $('co-f-notes').value    = row?.notes || '';
+  $('modal-company').classList.add('open');
+}
+function closeCompanyModal() { $('modal-company').classList.remove('open'); }
+
+async function saveCompanyEntry() {
+  const name = $('co-f-name').value.trim();
+  if (!name) { toast('El nombre de la empresa es requerido', 'error'); return; }
+  const payload = {
+    id: $('co-f-id').value || null,
+    country:  $('co-f-country').value,
+    vertical: $('co-f-vertical').value,
+    company_name: name,
+    website:  $('co-f-web').value.trim(),
+    linkedin_url: $('co-f-li').value.trim(),
+    employees_estimate: $('co-f-emp').value || null,
+    clients_estimate:   $('co-f-cli').value || null,
+    annual_revenue_usd: $('co-f-rev').value || null,
+    notes: $('co-f-notes').value.trim(),
+    source: 'manual',
+  };
+  const r = await fetch('/api/latam/target-companies/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast('Empresa guardada ✓');
+  closeCompanyModal();
+  loadTargetCompanies();
+}
+
+async function deleteTargetCompany(id) {
+  if (!confirm('¿Eliminar esta empresa?')) return;
+  await fetch('/api/latam/target-companies/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  toast('Empresa eliminada');
+  loadTargetCompanies();
+}
+
+async function enrichCompany(id, name) {
+  // Show modal loading
+  const modal = $('modal-enrich');
+  const body  = $('enrich-modal-body');
+  const hdr   = $('enrich-modal-company');
+  if (!modal) return;
+  if (hdr) hdr.textContent = name || 'Empresa';
+  if (body) body.innerHTML = `<div style="text-align:center;padding:40px;color:#7c3aed"><div style="font-size:28px;margin-bottom:10px;animation:spin 1s linear infinite">🔍</div><div style="font-weight:700">Consultando Perplexity AI…</div><div style="font-size:11px;color:#94a3b8;margin-top:6px">Buscando decisores en LinkedIn y fuentes públicas</div></div>`;
+  modal.style.display = 'flex';
+
+  // Disable the enrich button
+  const btn = document.getElementById(`enrich-btn-${id}`);
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Buscando…'; }
+
+  try {
+    const r = await fetch('/api/latam/target-companies/enrich', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id})
+    });
+    const d = await r.json();
+    if (d.error) { if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px">${d.error}</div>`; return; }
+
+    const dms = d.decision_makers || [];
+    const confColor = {high:'#16a34a',medium:'#d97706',low:'#dc2626'}[d.confidence] || '#64748b';
+
+    if (body) body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:700;color:#64748b">${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''}</span>
+        <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">Confianza: ${d.confidence||'—'}</span>
+        ${d.company_linkedin ? `<a href="${d.company_linkedin}" target="_blank" style="color:#0077b5;font-size:10.5px;font-weight:800">🏢 LinkedIn empresa</a>` : ''}
+      </div>
+      ${dms.length ? dms.map((dm,i) => `
+        <div class="dm-card">
+          <div class="dm-name">${dm.name||'—'}</div>
+          <div class="dm-title">${dm.title||'—'}</div>
+          <div class="dm-links">
+            ${dm.linkedin ? `<a class="dm-link dm-link-li" href="${dm.linkedin.startsWith('http')?dm.linkedin:'https://'+dm.linkedin}" target="_blank">in LinkedIn</a>` : ''}
+            ${dm.email    ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+          </div>
+          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.5">${dm.notes}</div>` : ''}
+          ${i===0 ? `<button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMAsPersona(${JSON.stringify(dm).replace(/"/g,'&quot;')})">➕ Agregar como Buyer Persona</button>` : ''}
+        </div>`).join('') : '<div style="color:#94a3b8;text-align:center;padding:20px">No se encontraron decisores públicamente disponibles en LinkedIn.<br>Intentá con el nombre de la empresa en LinkedIn directamente.</div>'}
+      ${d.sources?.length ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:5px">${d.sources.slice(0,4).map(s=>`<a href="${s.startsWith('http')?s:'https://'+s}" target="_blank" style="font-size:9px;background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:4px;text-decoration:none">${s.replace(/^https?:\/\//,'').substring(0,50)}</a>`).join('')}</div>` : ''}
+    `;
+
+    // Refresh table row
+    loadTargetCompanies();
+    toast(`Decisores de ${name} cargados ✓`);
+  } catch(e) {
+    if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px">Error: ${e.message}</div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Enriquecer'; }
+  }
+}
+
+function closeEnrichModal() { $('modal-enrich').style.display = 'none'; }
+
+function saveDMAsPersona(dm) {
+  // Pre-fill buyer persona modal with the DM data and open it
+  openPersonaModal({
+    role_title: dm.title || '',
+    department: '',
+    seniority: 'Manager',
+    buying_role: 'Decision Maker',
+    vertical_focus: '',
+    pain_points: '',
+    kpis: '',
+    tools_used: '',
+    typical_objections: '',
+    notes: dm.notes || (dm.linkedin ? `LinkedIn: ${dm.linkedin}` : ''),
+  });
+  closeEnrichModal();
+  toast('Perfil pre-cargado — completá los detalles y guardá');
+}
+
+async function renderResearchCompanies(d) {
+  const panel = $('mi-save-company-panel');
+  const list  = $('mi-sc-company-list');
+  const title = $('mi-sc-panel-title');
+  if (!panel || !list) return;
+
+  const companies = d.companies || [];
+  if (!companies.length) { panel.style.display = 'none'; return; }
+
+  panel.style.display = 'flex';
+  if (title) title.textContent = `💾 Guardando ${companies.length} empresas en Marketing…`;
+
+  // Auto-save all companies immediately
+  const country  = $('mi-f-country')?.value || '';
+  const vertical = $('mi-f-vertical')?.value || '';
+  const now      = new Date().toISOString();
+  let saved = 0;
+
+  list.innerHTML = companies.map((c, i) =>
+    `<div class="sc-company-item" id="sci-${i}">
+      <div style="flex:1;min-width:0">
+        <span class="sc-company-name">${c.name || '—'}</span>
+        ${c.website ? `<a class="sc-company-web" href="https://${c.website.replace(/^https?:\/\//,'')}" target="_blank" rel="noopener"> · ${c.website}</a>` : ''}
+      </div>
+      <span class="sc-company-meta">${c.employees ? c.employees.toLocaleString()+' emp.' : ''} ${c.clients ? '· '+c.clients.toLocaleString()+' cli.' : ''}</span>
+      <span class="sc-saved-badge" id="sc-saved-${i}" style="display:none">✓ guardada</span>
+      <span id="sc-saving-${i}" style="font-size:9px;color:#94a3b8">guardando…</span>
+    </div>`).join('');
+
+  for (let i = 0; i < companies.length; i++) {
+    const c = companies[i];
+    try {
+      const r = await fetch('/api/latam/target-companies/save', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          country, vertical, company_name: c.name,
+          website: c.website || '', linkedin_url: '',
+          employees_estimate: c.employees || null,
+          clients_estimate:   c.clients   || null,
+          notes: d.notes || '', source: 'perplexity', researched_at: now,
+        })
+      });
+      const rd = await r.json();
+      const savingEl = document.getElementById(`sc-saving-${i}`);
+      const savedEl  = document.getElementById(`sc-saved-${i}`);
+      if (rd.ok) {
+        saved++;
+        if (savingEl) savingEl.style.display = 'none';
+        if (savedEl)  savedEl.style.display  = 'inline';
+        // Store DB id on the element for enrichment
+        const item = document.getElementById(`sci-${i}`);
+        if (item && rd.id) item.dataset.dbId = rd.id;
+      }
+    } catch(e) { /* silent */ }
+  }
+
+  if (title) title.textContent = `✅ ${saved} empresas guardadas en Marketing`;
+  if (_marketingLoaded) loadTargetCompanies();
+}
+
+async function saveAllResearchCompanies() {
+  const companies = _lastMiResearch?.companies || [];
+  if (!companies.length) { toast('Sin empresas para guardar', 'error'); return; }
+  const country  = $('mi-f-country')?.value || '';
+  const vertical = $('mi-f-vertical')?.value || '';
+  const now      = new Date().toISOString();
+  let saved = 0, skipped = 0;
+
+  for (let i = 0; i < companies.length; i++) {
+    const chk = document.getElementById(`sc-chk-${i}`);
+    if (chk && !chk.checked) { skipped++; continue; }
+    const c = companies[i];
+    const payload = {
+      country, vertical,
+      company_name: c.name,
+      website:  c.website || '',
+      linkedin_url: '',
+      employees_estimate: c.employees || null,
+      clients_estimate:   c.clients || null,
+      annual_revenue_usd: null,
+      notes: _lastMiResearch?.notes || '',
+      source: 'perplexity',
+      researched_at: now,
+    };
+    const r = await fetch('/api/latam/target-companies/save', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.ok) {
+      saved++;
+      const badge = document.getElementById(`sc-saved-${i}`);
+      if (badge) badge.style.display = 'inline';
+      const chkEl = document.getElementById(`sc-chk-${i}`);
+      if (chkEl) chkEl.disabled = true;
+    }
+  }
+  toast(`${saved} empresas guardadas en Marketing ✓`);
+  if (_marketingLoaded) loadTargetCompanies();
+}
+
+function toggleManualCompanyForm() {
+  const form = $('mi-sc-manual-form');
+  if (form) form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function saveTargetCompany() {
+  const name = $('mi-sc-name')?.value.trim();
+  if (!name) { toast('Ingresá el nombre de la empresa', 'error'); return; }
+  const payload = {
+    country:  $('mi-f-country')?.value || '',
+    vertical: $('mi-f-vertical')?.value || '',
+    company_name: name,
+    website:  $('mi-sc-web')?.value.trim() || '',
+    linkedin_url: $('mi-sc-li')?.value.trim() || '',
+    employees_estimate: $('mi-sc-emp')?.value || null,
+    clients_estimate:   $('mi-sc-cli')?.value || null,
+    annual_revenue_usd: $('mi-sc-rev')?.value || null,
+    notes: $('mi-sc-notes')?.value.trim() || '',
+    source: 'perplexity',
+    researched_at: _lastMiResearch?.researched_at || new Date().toISOString(),
+  };
+  const r = await fetch('/api/latam/target-companies/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast(`"${name}" guardada en base de Marketing ✓`);
+  // Clear fields
+  ['mi-sc-name','mi-sc-web','mi-sc-li','mi-sc-emp','mi-sc-cli','mi-sc-rev','mi-sc-notes'].forEach(id => { if ($(id)) $(id).value = ''; });
+  // Reload if tab visible
+  if (_marketingLoaded) loadTargetCompanies();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MARKETING — Buyer Personas
+// ─────────────────────────────────────────────────────────────────────────────
+let _personaData = [];
+
+async function loadBuyerPersonas() {
+  const r = await fetch('/api/latam/buyer-personas');
+  _personaData = await r.json();
+  renderBuyerPersonas();
+  renderMarketingKpis();
+}
+
+const BUYING_ROLE_STYLE = {
+  'Decision Maker': 'pb-dm',
+  'Influencer': 'pb-inf',
+  'User': 'pb-user',
+};
+
+function renderBuyerPersonas() {
+  const grid = $('persona-grid');
+  if (!grid) return;
+  if (!_personaData.length) {
+    grid.innerHTML = '<div style="color:#94a3b8;padding:20px">Sin perfiles cargados.</div>';
+    return;
+  }
+  grid.innerHTML = _personaData.map(p => {
+    const roleStyle = BUYING_ROLE_STYLE[p.buying_role] || 'pb-inf';
+    const verticals = (p.vertical_focus||'').split(',').filter(Boolean);
+    return `<div class="persona-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="persona-role">${p.role_title}</div>
+        <div style="display:flex;gap:4px">
+          <button class="btn-src-mi" onclick="openPersonaModal(${JSON.stringify(p).replace(/"/g,'&quot;')})">✏️</button>
+          <button class="btn-src-mi" onclick="deletePersona(${p.id})" style="color:#ef4444">🗑️</button>
+        </div>
+      </div>
+      <div class="persona-meta">
+        <span class="persona-badge ${roleStyle}">${p.buying_role||'—'}</span>
+        <span class="persona-badge pb-dept">${p.department||'—'}</span>
+        <span class="persona-badge pb-dept">${p.seniority||'—'}</span>
+        ${verticals.slice(0,3).map(v=>`<span class="persona-badge pb-vert">${v.trim()}</span>`).join('')}
+      </div>
+      ${p.pain_points ? `<div class="persona-section"><div class="persona-section-lbl">Pain Points</div><div class="persona-section-val">${p.pain_points}</div></div>` : ''}
+      ${p.kpis ? `<div class="persona-section"><div class="persona-section-lbl">KPIs que mide</div><div class="persona-section-val">${p.kpis}</div></div>` : ''}
+      ${p.tools_used ? `<div class="persona-section"><div class="persona-section-lbl">Herramientas</div><div class="persona-section-val" style="color:#7c3aed">${p.tools_used}</div></div>` : ''}
+      ${p.typical_objections ? `<div class="persona-section"><div class="persona-section-lbl">Objeciones típicas</div><div class="persona-section-val" style="color:#dc2626">${p.typical_objections}</div></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function openPersonaModal(row) {
+  $('modal-persona-title').textContent = row ? 'Editar perfil comprador' : 'Nuevo perfil comprador';
+  $('pe-f-id').value          = row?.id || '';
+  $('pe-f-title').value       = row?.role_title || '';
+  $('pe-f-dept').value        = row?.department || '';
+  $('pe-f-seniority').value   = row?.seniority || 'Manager';
+  $('pe-f-buying-role').value = row?.buying_role || 'Influencer';
+  $('pe-f-vertical').value    = row?.vertical_focus || '';
+  $('pe-f-pains').value       = row?.pain_points || '';
+  $('pe-f-kpis').value        = row?.kpis || '';
+  $('pe-f-tools').value       = row?.tools_used || '';
+  $('pe-f-objections').value  = row?.typical_objections || '';
+  $('pe-f-notes').value       = row?.notes || '';
+  $('modal-persona').classList.add('open');
+}
+function closePersonaModal() { $('modal-persona').classList.remove('open'); }
+
+async function savePersonaEntry() {
+  const title = $('pe-f-title').value.trim();
+  if (!title) { toast('El cargo es requerido', 'error'); return; }
+  const payload = {
+    id: $('pe-f-id').value || null,
+    role_title: title,
+    department: $('pe-f-dept').value.trim(),
+    seniority:  $('pe-f-seniority').value,
+    buying_role: $('pe-f-buying-role').value,
+    vertical_focus: $('pe-f-vertical').value.trim(),
+    pain_points: $('pe-f-pains').value.trim(),
+    kpis: $('pe-f-kpis').value.trim(),
+    tools_used: $('pe-f-tools').value.trim(),
+    typical_objections: $('pe-f-objections').value.trim(),
+    notes: $('pe-f-notes').value.trim(),
+  };
+  const r = await fetch('/api/latam/buyer-personas/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast('Perfil guardado ✓');
+  closePersonaModal();
+  loadBuyerPersonas();
+}
+
+async function deletePersona(id) {
+  if (!confirm('¿Eliminar este perfil?')) return;
+  await fetch('/api/latam/buyer-personas/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  toast('Perfil eliminado');
+  loadBuyerPersonas();
+}
+
+// ═══ MARKET KPIs ═════════════════════════════════════════════════════════════
+function renderMarketKpis() {
+  if (!_miData || !_miData.length) return;
+
+  const fmt = (n) => {
+    if (n >= 1e9) return '$' + (n/1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return '$' + (n/1e3).toFixed(0) + 'K';
+    return '$' + n.toFixed(0);
+  };
+
+  let totalTam = 0, totalSam = 0, totalCompanies = 0;
+  let criticalHigh = 0;
+  const cagrs = [];
+  const vertTam = {};
+
+  _miData.forEach(r => {
+    const cc  = parseFloat(r.company_count_in_vertical) || 0;
+    const at  = parseFloat(r.avg_ticket_usd) || 0;
+    const sp  = parseFloat(r.sam_pct) || 30;
+    const tam = cc * at;
+    const sam = tam * sp / 100;
+    totalTam += tam; totalSam += sam; totalCompanies += cc;
+    const d = r.estimated_data_density_score;
+    if (d === 'CRITICAL' || d === 'HIGH') criticalHigh++;
+    const cagr = parseFloat(r.market_cagr_next_5_years);
+    if (!isNaN(cagr) && cagr > 0) cagrs.push(cagr);
+    const v = r.industry_vertical || '—';
+    vertTam[v] = (vertTam[v] || 0) + tam;
+  });
+
+  const avgCagr = cagrs.length ? (cagrs.reduce((a,b)=>a+b,0)/cagrs.length) : 0;
+  const topVert = Object.entries(vertTam).sort((a,b)=>b[1]-a[1])[0] || ['—', 0];
+
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('mk-tam', fmt(totalTam));
+  set('mk-tam-sub', `${_miData.length} registros · 9 países`);
+  set('mk-sam', fmt(totalSam));
+  set('mk-sam-sub', `mercado accesible estimado`);
+  set('mk-cagr', avgCagr.toFixed(1) + '%');
+  set('mk-companies', totalCompanies.toLocaleString('es-AR'));
+  set('mk-critical', criticalHigh + ' / ' + _miData.length);
+  set('mk-top-vertical', topVert[0]);
+  set('mk-top-vertical-sub', fmt(topVert[1]) + ' TAM estimado');
+}
+
+// ═══ COMPETITORS KPIs ════════════════════════════════════════════════════════
+function renderCompKpis() {
+  if (!_ciData || !_ciData.length) return;
+
+  const countries = new Set(_ciData.map(r => r.country).filter(Boolean));
+  const kycAml = _ciData.filter(r => {
+    const s = r.core_services || '';
+    return s.includes('KYC') || s.includes('AML');
+  }).length;
+  const dq = _ciData.filter(r => {
+    const s = r.core_services || '';
+    return s.includes('Enrichment') || s.includes('Validation') || s.includes('Normalization') || s.includes('Deduplication');
+  }).length;
+
+  // Top service
+  const svcMap = {};
+  _ciData.forEach(r => {
+    (r.core_services || '').split(',').forEach(s => {
+      s = s.trim(); if (s) svcMap[s] = (svcMap[s]||0)+1;
+    });
+  });
+  const topSvc = Object.entries(svcMap).sort((a,b)=>b[1]-a[1])[0] || ['—', 0];
+
+  // Top country
+  const cntMap = {};
+  _ciData.forEach(r => { const c = r.country||'—'; cntMap[c]=(cntMap[c]||0)+1; });
+  const topCnt = Object.entries(cntMap).sort((a,b)=>b[1]-a[1])[0] || ['—', 0];
+
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('ck-total', _ciData.length);
+  set('ck-countries', countries.size);
+  set('ck-kyc', kycAml);
+  set('ck-dq', dq);
+  set('ck-top-service', topSvc[0]);
+  set('ck-top-service-sub', `presente en ${topSvc[1]} competidores`);
+  set('ck-top-country', topCnt[0]);
+  set('ck-top-country-sub', `${topCnt[1]} competidores relevados`);
+}
+
+// ═══ PARTNERS KPIs ═══════════════════════════════════════════════════════════
+function renderPartnerKpis() {
+  if (!_psData || !_psData.length) return;
+
+  // Detect Tier 1 from partnership_value_proposition or partner_name (Big Five keywords)
+  const bigFiveKw = ['pwc','deloitte','ey','ernst','kpmg','accenture','ibm','sap'];
+  const tier1 = _psData.filter(r => {
+    const vp = (r.partnership_value_proposition || '').toLowerCase();
+    const nm = (r.partner_name || '').toLowerCase();
+    return bigFiveKw.some(k => nm.includes(k) || vp.includes('tier 1') || vp.includes('t1'));
+  }).length;
+
+  const countries = new Set(_psData.map(r => r.country).filter(Boolean));
+
+  const withContact = _psData.filter(r => {
+    try {
+      const kac = typeof r.key_alliance_contact_json === 'string'
+        ? JSON.parse(r.key_alliance_contact_json || '{}')
+        : (r.key_alliance_contact_json || {});
+      return kac && (kac.name || kac.linkedin);
+    } catch { return false; }
+  }).length;
+
+  // Top brand
+  const brandMap = {};
+  _psData.forEach(r => {
+    (r.represented_brands || '').split(',').forEach(b => {
+      b = b.trim(); if (b) brandMap[b] = (brandMap[b]||0)+1;
+    });
+  });
+  const topBrand = Object.entries(brandMap).sort((a,b)=>b[1]-a[1])[0] || ['—', 0];
+
+  // Top country
+  const cntMap = {};
+  _psData.forEach(r => { const c = r.country||'—'; cntMap[c]=(cntMap[c]||0)+1; });
+  const topCnt = Object.entries(cntMap).sort((a,b)=>b[1]-a[1])[0] || ['—', 0];
+
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('pk-total', _psData.length);
+  set('pk-tier1', tier1);
+  set('pk-countries', countries.size);
+  set('pk-contacts', withContact);
+  set('pk-top-brand', topBrand[0]);
+  set('pk-top-brand-sub', `en ${topBrand[1]} partners`);
+  set('pk-top-country', topCnt[0]);
+  set('pk-top-country-sub', `${topCnt[1]} partners relevados`);
+}
+
+// ═══ MARKETING KPIs ══════════════════════════════════════════════════════════
+function renderMarketingKpis() {
+  // Empresas Target
+  const total    = _tcData.length;
+  const enriched = _tcData.filter(r => r.decision_maker_name).length;
+  const coverage = total ? Math.round(enriched / total * 100) : 0;
+
+  // Buyer Personas by buying_role
+  const dm   = _personaData.filter(p => p.buying_role === 'Decision Maker').length;
+  const inf  = _personaData.filter(p => p.buying_role === 'Influencer').length;
+  const usr  = _personaData.filter(p => p.buying_role === 'User').length;
+
+  // ICP Roles
+  const icpActive = _icpData.filter(r => r.active === 1 || r.active === true).length;
+
+  // Set main KPI values
+  const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+  set('kpi-tc-total',    total);
+  set('kpi-tc-enriched', enriched);
+  set('kpi-tc-coverage', coverage + '%');
+  set('kpi-icp-active',  icpActive);
+
+  // Personas KPI — show breakdown DM/Inf/User
+  const pEl = $('kpi-personas-total');
+  if (pEl) {
+    pEl.innerHTML = `${_personaData.length} <span style="font-size:11px;font-weight:600;color:#64748b">(${dm} DM · ${inf} Inf · ${usr} Usr)</span>`;
+  }
+
+  // Top verticals bar chart
+  const vertMap = {};
+  _tcData.forEach(r => { const v = r.vertical || '—'; vertMap[v] = (vertMap[v]||0)+1; });
+  const sorted = Object.entries(vertMap).sort((a,b)=>b[1]-a[1]).slice(0, 4);
+  const maxVal = sorted[0]?.[1] || 1;
+  const vertEl = $('kpi-verticals-bar');
+  if (vertEl) {
+    if (!sorted.length) {
+      vertEl.innerHTML = '<div style="color:#94a3b8;font-size:11px">Sin datos</div>';
+    } else {
+      vertEl.innerHTML = sorted.map(([name, count]) => `
+        <div class="kpi-vert-item">
+          <div class="kpi-vert-name" title="${name}">${name}</div>
+          <div class="kpi-vert-track"><div class="kpi-vert-fill" style="width:${Math.round(count/maxVal*100)}%"></div></div>
+          <div class="kpi-vert-count">${count}</div>
+        </div>`).join('');
+    }
+  }
+
+  // Coverage card: color based on value
+  const covEl = $('kpi-tc-coverage');
+  if (covEl) {
+    covEl.style.color = coverage >= 50 ? '#16a34a' : coverage >= 20 ? '#ea580c' : '#dc2626';
+  }
+}
+
+// ═══ ICP ROLES ═══════════════════════════════════════════════════════════════
+let _icpData = [];
+
+async function loadIcpRoles() {
+  const r = await fetch('/api/latam/icp-roles');
+  _icpData = await r.json();
+  renderIcpRoles();
+  renderMarketingKpis();
+}
+
+function renderIcpRoles() {
+  const tbody = $('icp-tbody');
+  if (!tbody) return;
+  if (!_icpData.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:20px">Sin roles cargados.</td></tr>';
+    return;
+  }
+  const priorityLabel = { 1:'🔴 1', 2:'🟠 2', 3:'🟡 3', 4:'🟢 4', 5:'⚪ 5' };
+  tbody.innerHTML = _icpData.map(r => {
+    const active = r.active === 1 || r.active === true;
+    return `<tr style="${active ? '' : 'opacity:.45'}">
+      <td style="text-align:center">
+        <label class="toggle-switch" title="${active ? 'Activo — click para desactivar' : 'Inactivo — click para activar'}">
+          <input type="checkbox" ${active ? 'checked' : ''} onchange="toggleIcpActive(${r.id}, this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </td>
+      <td style="font-weight:600;color:#1e293b">${r.role_title}</td>
+      <td style="font-size:11px;color:#64748b">${r.aliases || '<em>—</em>'}</td>
+      <td style="font-size:11px;color:#475569">${r.department || '—'}</td>
+      <td style="text-align:center;font-size:12px">${priorityLabel[r.priority] || r.priority}</td>
+      <td style="text-align:center">
+        <button class="btn-src-mi" onclick="openIcpModal(${JSON.stringify(r).replace(/"/g,'&quot;')})">✏️</button>
+        <button class="btn-src-mi" onclick="deleteIcpRole(${r.id})" style="color:#ef4444;margin-left:4px">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openIcpModal(row) {
+  $('modal-icp-title').textContent = row ? 'Editar rol ICP' : 'Nuevo rol ICP';
+  $('icp-f-id').value       = row?.id || '';
+  $('icp-f-title').value    = row?.role_title || '';
+  $('icp-f-aliases').value  = row?.aliases || '';
+  $('icp-f-dept').value     = row?.department || '';
+  $('icp-f-priority').value = row?.priority || 3;
+  $('icp-f-notes').value    = row?.notes || '';
+  $('modal-icp').classList.add('open');
+}
+function closeIcpModal() { $('modal-icp').classList.remove('open'); }
+
+async function saveIcpEntry() {
+  const title = $('icp-f-title').value.trim();
+  if (!title) { toast('El título del rol es requerido', 'error'); return; }
+  const payload = {
+    id:         $('icp-f-id').value || null,
+    role_title: title,
+    aliases:    $('icp-f-aliases').value.trim(),
+    department: $('icp-f-dept').value.trim(),
+    priority:   parseInt($('icp-f-priority').value) || 3,
+    notes:      $('icp-f-notes').value.trim(),
+  };
+  const r = await fetch('/api/latam/icp-roles/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast('Rol guardado ✓');
+  closeIcpModal();
+  loadIcpRoles();
+}
+
+async function deleteIcpRole(id) {
+  if (!confirm('¿Eliminar este rol ICP?')) return;
+  await fetch('/api/latam/icp-roles/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  toast('Rol eliminado');
+  loadIcpRoles();
+}
+
+async function toggleIcpActive(id, active) {
+  const payload = { id, active: active ? 1 : 0 };
+  await fetch('/api/latam/icp-roles/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  // update local state without full reload for snappier UX
+  const row = _icpData.find(r => r.id === id);
+  if (row) row.active = active ? 1 : 0;
+  renderIcpRoles();
 }
 </script>
 </body>

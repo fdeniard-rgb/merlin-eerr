@@ -344,9 +344,12 @@ tr.collapsed+tr.row-child{display:none}
   <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
   <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
   <a class="sb-item active" href="/merlin-eerr/salarios">💰 Salarios</a>
+  <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
+  <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
+  <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
   <div class="sb-sec">Administración</div>
-  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">👥 Usuarios y Roles</a>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Administración</a>
   <a class="sb-item" id="sb-emp-abm"   onclick="openEmpDrawer()"   href="#" style="display:none;color:#6ee7b7">👤 Gestión Colaboradores</a>
   <a class="sb-item" id="sb-areas-abm" onclick="openAreasDrawer()" href="#" style="display:none;color:#fcd34d">🏷️ Gestión de Áreas</a>
   <a class="sb-item" id="sb-org"       onclick="setView('org')"    href="#"              style="color:#f9a8d4">🏢 Organigrama</a>
@@ -891,7 +894,7 @@ async function init() {
     await loadPeriods();
   } catch(e) {
     console.error('Init error:', e);
-    location.href = '/login?next=/merlin-eerr/salarios';
+    showToast('Error al iniciar: ' + e.message);
   }
 }
 
@@ -1034,17 +1037,20 @@ async function loadPeriods() {
 async function loadMonthly() {
   const {year:y, monthFrom:mf, monthTo:mt} = S;
   const r = await fetch(`/api/salaries/monthly?year=${y}&month_from=${mf}&month_to=${mt}`);
+  if (!r.ok) { showToast('Error cargando datos: ' + r.status); return; }
   const d = await r.json();
   S.data = d;
   const lbl = formatPeriod(y, mf, mt);
-  renderKPIs(d);
-  renderAreaChart(d);
-  renderAreaTable(d);
-  _allEmployees = (d.employees || []).map(e => ({
-    ...e,
-    _total_real: (e.amount_total||0) + (e.amount_complemento||0)
-  }));
-  applyEmpFilters();
+  try { renderKPIs(d); } catch(e) { console.error('renderKPIs:', e); }
+  try { renderAreaChart(d); } catch(e) { console.error('renderAreaChart:', e); }
+  try { renderAreaTable(d); } catch(e) { console.error('renderAreaTable:', e); }
+  try {
+    _allEmployees = (d.employees || []).map(e => ({
+      ...e,
+      _total_real: (e.amount_total||0) + (e.amount_complemento||0)
+    }));
+    applyEmpFilters();
+  } catch(e) { console.error('applyEmpFilters:', e); }
   document.getElementById('period-lbl-tbl').textContent = lbl;
   document.getElementById('chart-area-lbl').textContent = lbl;
 }
@@ -1226,22 +1232,31 @@ function calcVariation(year, mFrom, mTo, curTotal, curHC) {
 // ── Charts ────────────────────────────────────────────────────────────────────
 function renderAreaChart(d) {
   const areas = d.by_area||[];
-  const ctx = document.getElementById('chart-area').getContext('2d');
+  const el = document.getElementById('chart-area');
+  if (!el) return;
+  const ctx = el.getContext('2d');
+  if (!ctx) return;
   if (S.chartArea) S.chartArea.destroy();
+  const fmt = v => v >= 1e6 ? `${(v/1e6).toFixed(1)}M` : v >= 1e3 ? `${(v/1e3).toFixed(0)}K` : v;
   S.chartArea = new Chart(ctx, {
-    type:'bar',
-    data:{ labels: areas.map(a=>a.area_name),
-      datasets:[
-        {label:'Bruto',    data:areas.map(a=>a.total_bruto),  backgroundColor:areas.map(a=>AREA_COLORS[a.area]||'#1d4ed8'), borderRadius:4},
-        {label:'No Rem.',  data:areas.map(a=>a.total_no_rem), backgroundColor:areas.map(a=>(AREA_COLORS[a.area]||'#1d4ed8')+'55'), borderRadius:4},
-        {label:'SAC/Bono', data:areas.map(a=>a.total_sac),    backgroundColor:areas.map(a=>(AREA_COLORS[a.area]||'#1d4ed8')+'88'), borderRadius:4},
-      ]},
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12,padding:10}}},
-      scales:{
-        x:{stacked:true,grid:{display:false},ticks:{font:{family:'Montserrat',size:11},callback:v=>v>=1e6?`${(v/1e6).toFixed(1)}M`:v>=1e3?`${(v/1e3).toFixed(0)}K`:v}},
-        y:{stacked:true,grid:{color:'#f1f5f9'},ticks:{font:{family:'Montserrat',size:11}}},
-      }}
+    type: 'doughnut',
+    data: {
+      labels: areas.map(a => a.area_name),
+      datasets: [{
+        data: areas.map(a => a.total),
+        backgroundColor: areas.map(a => AREA_COLORS[a.area] || '#1d4ed8'),
+        borderWidth: 1,
+        borderColor: '#fff',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position:'bottom', labels:{font:{family:'Montserrat',size:11},boxWidth:12,padding:8} },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${fmt(ctx.raw)}` } },
+      }
+    }
   });
 }
 
@@ -1323,15 +1338,15 @@ function renderAreaTable(d) {
   }).join('');
 
   // tfoot — always shows grand total
-  const t = d.totals||{};
+  const tot = d.totals||{};
   document.getElementById('area-tfoot').innerHTML = `<tr>
     <td class="td-left">${t('totalEmp')}</td>
-    <td class="td-center">${t.headcount||0}</td>
-    <td>${ars(t.bruto||0)}</td>
-    <td>${ars(t.no_rem||0)}</td>
-    <td>${(t.complemento||0)>0 ? ars(t.complemento) : '<span style="color:#94a3b8">—</span>'}</td>
-    <td>${(t.sac||0)>0 ? ars(t.sac) : '<span style="color:#94a3b8">—</span>'}</td>
-    <td>${ars(t.total||0)}</td>
+    <td class="td-center">${tot.headcount||0}</td>
+    <td>${ars(tot.bruto||0)}</td>
+    <td>${ars(tot.no_rem||0)}</td>
+    <td>${(tot.complemento||0)>0 ? ars(tot.complemento) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${(tot.sac||0)>0 ? ars(tot.sac) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${ars(tot.total||0)}</td>
     <td></td>
   </tr>`;
 }

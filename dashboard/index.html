@@ -207,15 +207,41 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 .chart-title{font-size:12px;font-weight:700;color:#374151;margin-bottom:12px}
 
 /* Indicator tables */
-.ind-card-title{font-size:13px;font-weight:700;color:#111827;margin-bottom:10px;line-height:1.4}
+.ind-card-title{font-size:13px;font-weight:700;color:#111827;line-height:1.4}
 .ind-table{width:100%;border-collapse:collapse;font-size:12px}
 .ind-table thead th{padding:6px 10px;text-align:right;font-size:10px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.4px;background:#f9fafb;border-bottom:2px solid #1e3a5f;white-space:nowrap}
 .ind-table thead th:first-child{text-align:left}
-.ind-table tbody td{padding:5px 10px;text-align:right;border-bottom:1px solid #f3f4f6;white-space:nowrap;font-size:12px}
-.ind-table tbody td:first-child{text-align:left;font-weight:500;color:#374151}
+.ind-table thead th.yr-sep{border-left:2px solid #d1d5db}
+.ind-table tbody td{padding:5px 10px;text-align:right;border-bottom:1px solid #e5e7eb;white-space:nowrap;font-size:12px;border-right:1px solid #f3f4f6}
+.ind-table tbody td:first-child{text-align:left;font-weight:500;color:#374151;border-right:2px solid #e5e7eb}
+.ind-table tbody td.yr-sep{border-left:2px solid #e5e7eb}
 .ind-table tbody tr:hover td{background:#f9fafb}
 .ind-table tbody tr.row-tot-ind td{font-weight:700;background:#eff6ff;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb;color:#1e3a5f}
 .ind-footer{font-size:10px;color:#9ca3af;margin-top:6px;font-style:italic}
+/* Indicadores ABM */
+.ind-section-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:12px}
+.ind-edit-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border:1px solid #d1d5db;border-radius:6px;font-size:10.5px;font-weight:700;color:#374151;background:#fff;cursor:pointer;white-space:nowrap}
+.ind-edit-btn:hover{background:#eff6ff;border-color:#2563eb;color:#1d4ed8}
+.ind-add-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border:1px solid #bbf7d0;border-radius:6px;font-size:10.5px;font-weight:700;color:#166534;background:#f0fdf4;cursor:pointer;white-space:nowrap}
+.ind-add-btn:hover{background:#dcfce7;border-color:#4ade80}
+.ind-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center}
+.ind-modal-ov.open{display:flex}
+.ind-modal{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:520px;max-width:96vw;max-height:92vh;display:flex;flex-direction:column}
+.ind-modal-hdr{padding:16px 20px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ind-modal-title{font-size:14px;font-weight:700;color:#111827}
+.ind-modal-body{padding:16px 20px;overflow-y:auto;flex:1}
+.ind-selrow{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end}
+.ind-sel-lbl{font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;display:block;margin-bottom:4px}
+.ind-sel{border:1px solid #d1d5db;border-radius:7px;padding:6px 10px;font-size:12px;background:#fff;cursor:pointer}
+.ind-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ind-month-item label{font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;display:block;margin-bottom:3px}
+.ind-month-inp{border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;font-size:12.5px;width:100%;box-sizing:border-box;text-align:right;font-family:inherit}
+.ind-month-inp:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.ind-modal-foot{padding:12px 20px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+.ind-btn-save{background:#1e3a5f;color:#fff;border:none;border-radius:7px;padding:8px 20px;font-size:12.5px;font-weight:700;cursor:pointer}
+.ind-btn-save:hover{background:#2563eb}
+.ind-btn-cancel{background:#f3f4f6;color:#374151;border:none;border-radius:7px;padding:8px 20px;font-size:12.5px;font-weight:700;cursor:pointer}
+.ind-btn-cancel:hover{background:#e5e7eb}
 
 /* Scrollbars */
 ::-webkit-scrollbar{width:5px;height:5px}
@@ -357,7 +383,19 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 <div class="body">
   <nav class="sidebar">
     <div class="sb-section" data-i18n="sidebar_reports">Reportes</div>
-    <div class="sb-year">📅 2025</div>
+    <div class="sb-year" style="margin-top:2px;opacity:.7">📅 2022</div>
+    <div class="nav-item" data-tab="yr2022-arg"  onclick="goTabY('2022','arg')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
+    <div class="nav-item" data-tab="yr2022-mx"   onclick="goTabY('2022','mx')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
+    <div class="nav-item" data-tab="yr2022-eeuu" onclick="goTabY('2022','eeuu')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
+    <div class="sb-year" style="margin-top:6px;opacity:.7">📅 2023</div>
+    <div class="nav-item" data-tab="yr2023-arg"  onclick="goTabY('2023','arg')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
+    <div class="nav-item" data-tab="yr2023-mx"   onclick="goTabY('2023','mx')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
+    <div class="nav-item" data-tab="yr2023-eeuu" onclick="goTabY('2023','eeuu')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
+    <div class="sb-year" style="margin-top:6px;opacity:.8">📅 2024</div>
+    <div class="nav-item" data-tab="yr2024-arg"  onclick="goTabY('2024','arg')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
+    <div class="nav-item" data-tab="yr2024-mx"   onclick="goTabY('2024','mx')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
+    <div class="nav-item" data-tab="yr2024-eeuu" onclick="goTabY('2024','eeuu')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
+    <div class="sb-year" style="margin-top:6px">📅 2025</div>
     <div class="nav-item active" data-tab="yr2025-arg"  onclick="goTab('yr2025');goSub25('arg2025')"><img src="https://flagcdn.com/w20/ar.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">Argentina</div>
     <div class="nav-item"        data-tab="yr2025-mx"   onclick="goTab('yr2025');goSub25('mx2025')"><img src="https://flagcdn.com/w20/mx.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">México</div>
     <div class="nav-item"        data-tab="yr2025-eeuu" onclick="goTab('yr2025');goSub25('eeuu2025')"><img src="https://flagcdn.com/w20/us.png" height="13" style="vertical-align:middle;margin-right:6px;border-radius:2px">EEUU</div>
@@ -375,8 +413,9 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <div class="nav-item" data-tab="ppto-gr-mx" onclick="goTab('ppto-gr-mx')" style="padding-left:28px;font-size:12px;color:#92400e"><img src="https://flagcdn.com/w20/mx.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">PPTO - MX 2026</div>
     <div class="nav-item" data-tab="ppto-gr-us" onclick="goTab('ppto-gr-us')" style="padding-left:28px;font-size:12px;color:#92400e"><img src="https://flagcdn.com/w20/us.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">PPTO - EEUU 2026</div>
     <div style="margin:10px 12px 0;border-top:1px solid #e2e8f0"></div>
-    <div class="sb-section" data-i18n="sidebar_indicators">Indicadores</div>
-    <div class="nav-item" data-tab="indicadores" onclick="goTab('indicadores')">📊 TC e IPC</div>
+    <div class="sb-section">Administración</div>
+    <a href="/merlin-eerr/admin#indicadores" class="nav-item" style="color:#64748b;text-decoration:none">📊 Indicadores Macro</a>
+    <a href="/merlin-eerr/admin" class="nav-item" style="color:#64748b;text-decoration:none">⚙ Configuración</a>
     <div class="sb-audit-hdr">Auditoría <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
     <div class="audit-search-wrap">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -391,6 +430,9 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <a href="/merlin-eerr" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">🏠 Inicio</a>
       <a href="/merlin-eerr/presupuesto" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">📋 Presupuesto</a>
       <a href="/merlin-eerr/salarios" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">💰 Salarios</a>
+      <a href="/merlin-eerr/ventas-merlin" class="nav-item" style="color:#64748b;text-decoration:none;font-size:12.5px">📈 Ventas Merlin</a>
+  <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
+  <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
     </div>
   </nav>
 
@@ -399,6 +441,9 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <span class="flabel" data-i18n="label_filters">Filtros</span>
       <div class="fgroup">
         <span class="fglabel" data-i18n="label_year">Año:</span>
+        <button id="yb-yr2022" class="btn-f" onclick="goTabY('2022','arg')">2022</button>
+        <button id="yb-yr2023" class="btn-f" onclick="goTabY('2023','arg')">2023</button>
+        <button id="yb-yr2024" class="btn-f" onclick="goTabY('2024','arg')">2024</button>
         <button id="yb-yr2025" class="btn-f active" onclick="goTab('yr2025')">2025</button>
         <button id="yb-yr2026" class="btn-f"        onclick="goTab('yr2026')">2026</button>
       </div>
@@ -441,6 +486,10 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     </div>
 
     <div class="page-body">
+      <!-- Historical year tabs (2022-2024) — panels generated by initDynYears() -->
+      <div id="tab-yr2022" style="display:none"></div>
+      <div id="tab-yr2023" style="display:none"></div>
+      <div id="tab-yr2024" style="display:none"></div>
       <div id="tab-yr2025">
         <div id="sub-arg2025"  class="yr-sub">
 <div class="pl-layout">
@@ -926,51 +975,72 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <div id="tab-ppto-gr-mx" style="display:none"></div>
       <div id="tab-ppto-gr-us" style="display:none"></div>
       <div id="tab-indicadores" style="display:none;padding:20px">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1100px">
 
-          <!-- TC BNA -->
-          <div>
-            <div class="ind-card-title">Tipo de Cambio — Dólar BNA Billete Vendedor<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Último día hábil del mes</span></div>
-            <table class="ind-table">
-              <thead><tr>
+        <!-- TC BNA — full width, 2022–2026 -->
+        <div style="margin-bottom:24px">
+          <div class="ind-section-hdr">
+            <div class="ind-card-title">Tipo de Cambio — Dólar BNA Billete Vendedor<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Último día hábil del mes · ARS/USD</span></div>
+            <div id="tc-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px"></div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="ind-table" style="min-width:780px">
+              <thead><tr id="tc-thead">
                 <th>Mes</th>
-                <th>2024</th><th>Var%</th>
-                <th>2025</th><th>Var%</th>
-                <th>2026</th><th>Var%</th>
+                <th class="yr-sep">2022</th><th>Var%</th>
+                <th class="yr-sep">2023</th><th>Var%</th>
+                <th class="yr-sep">2024</th><th>Var%</th>
+                <th class="yr-sep">2025</th><th>Var%</th>
+                <th class="yr-sep">2026</th><th>Var%</th>
               </tr></thead>
               <tbody id="tc-body"></tbody>
             </table>
-            <div class="ind-footer" id="tc-footer"></div>
           </div>
+          <div class="ind-footer" id="tc-footer"></div>
+        </div>
 
-          <!-- IPC -->
+        <!-- IPC + TC MXN side by side -->
+        <div style="display:grid;grid-template-columns:3fr 2fr;gap:24px">
+
+          <!-- IPC — 2022–2026 -->
           <div>
-            <div class="ind-card-title">IPC — Variación Mensual INDEC<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Índice de Precios al Consumidor</span></div>
-            <table class="ind-table">
-              <thead><tr>
-                <th>Mes</th>
-                <th>2024 %</th>
-                <th>2025 %</th>
-                <th>2026 %</th>
-                <th>Acum. 2025</th>
-                <th>Acum. 2026</th>
-              </tr></thead>
-              <tbody id="ipc-body"></tbody>
-            </table>
+            <div class="ind-section-hdr">
+              <div class="ind-card-title">IPC — Variación Mensual INDEC<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Índice de Precios al Consumidor</span></div>
+              <div id="ipc-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px"></div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="ind-table" style="min-width:480px">
+                <thead><tr>
+                  <th>Mes</th>
+                  <th class="yr-sep">2022 %</th>
+                  <th class="yr-sep">2023 %</th>
+                  <th class="yr-sep">2024 %</th>
+                  <th class="yr-sep">2025 %</th>
+                  <th class="yr-sep">2026 %</th>
+                  <th class="yr-sep">Acum. 2025</th>
+                  <th>Acum. 2026</th>
+                </tr></thead>
+                <tbody id="ipc-body"></tbody>
+              </table>
+            </div>
             <div class="ind-footer" id="ipc-footer"></div>
           </div>
 
-          <!-- TC Banxico MXN/USD -->
-          <div style="grid-column:1/-1">
-            <div class="ind-card-title">Tipo de Cambio — Peso Mexicano / Dólar (MXN/USD)<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Tipo de cambio FIX — Banco de México (Banxico)</span></div>
-            <table class="ind-table">
-              <thead><tr>
-                <th>Mes</th>
-                <th>2025</th><th>Var%</th>
-                <th>2026</th><th>Var%</th>
-              </tr></thead>
-              <tbody id="mxn-body"></tbody>
-            </table>
+          <!-- TC MXN/USD -->
+          <div>
+            <div class="ind-section-hdr">
+              <div class="ind-card-title">TC — Peso Mexicano / Dólar<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Tipo de cambio FIX — Banxico (MXN/USD)</span></div>
+              <div id="mxn-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px"></div>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="ind-table" style="min-width:280px">
+                <thead><tr>
+                  <th>Mes</th>
+                  <th class="yr-sep">2025</th><th>Var%</th>
+                  <th class="yr-sep">2026</th><th>Var%</th>
+                </tr></thead>
+                <tbody id="mxn-body"></tbody>
+              </table>
+            </div>
             <div class="ind-footer" id="mxn-footer"></div>
           </div>
 
@@ -1138,7 +1208,7 @@ function buildPL(dataId, hasPpto, hasYoy){
   const thead=document.getElementById(dataId+'-thead');
   if(!d||!tbody) return;
 
-  const yearKey=dataId.includes('2026')?'2026':'2025';
+  const yearKey=dataId.match(/\d{4}/)?.[0]||'2025';
   const details=d.details||{};
   // Only show months that have at least one non-zero value
   const allSecs=[...INC_SECS,...gasSecs(dataId)];
@@ -1462,7 +1532,7 @@ function destroyCharts(id){
 function buildCharts(dataId){
   destroyCharts(dataId);
   const d=DATA[dataId]; if(!d) return;
-  const yearKey=dataId.includes('2026')?'2026':'2025';
+  const yearKey=dataId.match(/\d{4}/)?.[0]||'2025';
   const rates=DATA.rates?.[yearKey]||[];
   const isARS=curCur==='ars';
   const msList=ms(), lbls=msList.map(i=>LANGS[curLang].months[i]);
@@ -2520,7 +2590,7 @@ function exportPDF(key){
   const d=DATA[key];
   if(!d||!d.details){ alert('Sin datos cargados para este período.'); return; }
 
-  const yearKey = key.includes('2026')?'2026':'2025';
+  const yearKey = key.match(/\d{4}/)?.[0]||'2025';
   const details = d.details||{};
   const msList  = ms();
   const mo      = LANGS[curLang].months;
@@ -2575,8 +2645,12 @@ function exportPDF(key){
     for(let m=0;m<12;m++) ingSecArrs['00_2'][m]-=(curCur==='ars'?(fciInfo.vals_ars?.[m]||0):(fciInfo.vals?.[m]||0));
 
   // Labels
-  const tabTitles={arg2025:'Argentina — Estado de Resultados 2025',arg2026:'Argentina — Estado de Resultados 2026',
+  const tabTitles={
+    arg2022:'Argentina — Estado de Resultados 2022',arg2023:'Argentina — Estado de Resultados 2023',arg2024:'Argentina — Estado de Resultados 2024',
+    arg2025:'Argentina — Estado de Resultados 2025',arg2026:'Argentina — Estado de Resultados 2026',
+    mx2022:'México — Estado de Resultados 2022',mx2023:'México — Estado de Resultados 2023',mx2024:'México — Estado de Resultados 2024',
     mx2025:'México — Estado de Resultados 2025',mx2026:'México — Estado de Resultados 2026',
+    eeuu2022:'EEUU — Estado de Resultados 2022',eeuu2023:'EEUU — Estado de Resultados 2023',eeuu2024:'EEUU — Estado de Resultados 2024',
     eeuu2025:'EEUU — Estado de Resultados 2025',eeuu2026:'EEUU — Estado de Resultados 2026'};
   const flagMap={arg:'🇦🇷',mx:'🇲🇽',eeuu:'🇺🇸'};
   const countryKey=key.replace(/\d/g,'').replace(/20/g,'');
@@ -2697,7 +2771,7 @@ function buildIndicadores(){
   const ipc = DATA.ipc   || {};
   const MONTHS_ES = LANGS[curLang].months_long;
 
-  // ── TC table ──
+  // ── TC ARS/USD table (2022–2026) ──
   const fmtTC = v => v > 0 ? '$ '+v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
   const fmtVar = (cur, prev) => {
     if(!prev||!cur||cur===0||prev===0) return '<td class="muted">—</td>';
@@ -2705,62 +2779,64 @@ function buildIndicadores(){
     const cls = v>5?'vneg':v<-5?'vpos':'muted';
     return `<td class="${cls}">${v>=0?'+':''}${v.toFixed(1)}%</td>`;
   };
-  const r24=tc['2024']||[], r25=tc['2025']||[], r26=tc['2026']||[];
+  const TC_YEARS = ['2022','2023','2024','2025','2026'];
+  const tcArrays = TC_YEARS.map(y=>tc[y]||[]);
   let tcRows='';
   for(let m=0;m<12;m++){
-    const v24=r24[m]||0, v25=r25[m]||0, v26=r26[m]||0;
-    tcRows+=`<tr>
-      <td>${MONTHS_ES[m]}</td>
-      <td>${fmtTC(v24)}</td>${fmtVar(v24,r24[m-1]||0)}
-      <td>${fmtTC(v25)}</td>${fmtVar(v25,m>0?v25:r24[11]||0)}
-      <td>${v26>0?fmtTC(v26):'—'}</td>${v26>0?fmtVar(v26,m>0?(r26[m-1]||0):v25):'<td class="muted">—</td>'}
-    </tr>`;
+    tcRows+=`<tr><td>${MONTHS_ES[m]}</td>`;
+    TC_YEARS.forEach((y,yi)=>{
+      const v=tcArrays[yi][m]||0;
+      const prev=m>0?(tcArrays[yi][m-1]||0):(yi>0?(tcArrays[yi-1][11]||0):0);
+      tcRows+=`<td class="yr-sep">${fmtTC(v)}</td>${fmtVar(v,prev)}`;
+    });
+    tcRows+=`</tr>`;
   }
-  // Annual devaluation row
-  const dev24 = r24[11]&&r24[0] ? (r24[11]-r24[0])/r24[0]*100 : null;
-  const dev25 = r25[11]&&r25[0] ? (r25[11]-r25[0])/r25[0]*100 : null;
-  const last26 = r26.filter(v=>v>0).at(-1)||0;
-  const dev26ytd = last26&&r25[11] ? (last26-r25[11])/r25[11]*100 : null;
-  tcRows+=`<tr class="row-tot-ind">
-    <td>Var. anual</td>
-    <td>${r24[11]?fmtTC(r24[11]):'-'}</td><td class="${(dev24||0)>0?'vneg':'vpos'}">${dev24!==null?(dev24>=0?'+':'')+dev24.toFixed(1)+'%':'—'}</td>
-    <td>${r25[11]?fmtTC(r25[11]):'-'}</td><td class="${(dev25||0)>0?'vneg':'vpos'}">${dev25!==null?(dev25>=0?'+':'')+dev25.toFixed(1)+'%':'—'}</td>
-    <td>${last26?fmtTC(last26):'—'}</td><td class="${(dev26ytd||0)>0?'vneg':'vpos'}">${dev26ytd!==null?'YTD '+(dev26ytd>=0?'+':'')+dev26ytd.toFixed(1)+'%':'—'}</td>
-  </tr>`;
+  // Annual row
+  tcRows+=`<tr class="row-tot-ind"><td>Var. anual</td>`;
+  TC_YEARS.forEach((y,yi)=>{
+    const arr=tcArrays[yi];
+    const last=arr.filter(v=>v>0).at(-1)||0;
+    const prevYearLast=yi>0?(tcArrays[yi-1].filter(v=>v>0).at(-1)||0):0;
+    const isComplete=arr[11]>0;
+    const devBase=isComplete?arr[0]:prevYearLast;
+    const dev=last&&devBase?(last-devBase)/devBase*100:null;
+    const isYtd=!isComplete&&yi===TC_YEARS.length-1;
+    tcRows+=`<td class="yr-sep">${last?fmtTC(last):'—'}</td><td class="${(dev||0)>0?'vneg':'vpos'}">${dev!==null?(isYtd?'YTD ':'')+( dev>=0?'+':'')+dev.toFixed(1)+'%':'—'}</td>`;
+  });
+  tcRows+=`</tr>`;
   document.getElementById('tc-body').innerHTML = tcRows;
   document.getElementById('tc-footer').textContent =
     'Fuente: Banco Nación Argentina — Dólar billete tipo vendedor, último día hábil del mes.';
 
-  // ── IPC table ──
+  // ── IPC table (2022–2026) ──
   const fmtIPC = v => v > 0 ? v.toFixed(1)+'%' : '—';
   const ipcCls = v => v>5?'vneg':v>3?'muted':'vpos';
-  const i24=ipc['2024']||[], i25=ipc['2025']||[], i26=ipc['2026']||[];
+  const IPC_YEARS=['2022','2023','2024','2025','2026'];
+  const ipcArrs=IPC_YEARS.map(y=>ipc[y]||[]);
   let ipcRows='';
   let acum25=1, acum26=1;
-  let anual24=1, anual25=1;
-  i24.forEach(v=>{ if(v) anual24*=(1+v/100); });
-  i25.forEach(v=>{ if(v) anual25*=(1+v/100); });
+  const annuals=ipcArrs.map(arr=>arr.reduce((p,v)=>v?p*(1+v/100):p,1));
   for(let m=0;m<12;m++){
-    const v24=i24[m]||0, v25=i25[m]||0, v26=i26[m]||0;
-    if(v25) acum25*=(1+v25/100);
-    if(v26) acum26*=(1+v26/100);
-    const a25str = v25 ? (((acum25-1)*100).toFixed(1)+'%') : '—';
-    const a26str = v26 ? (((acum26-1)*100).toFixed(1)+'%') : '—';
-    ipcRows+=`<tr>
-      <td>${MONTHS_ES[m]}</td>
-      <td class="${ipcCls(v24)}">${fmtIPC(v24)}</td>
-      <td class="${ipcCls(v25)}">${fmtIPC(v25)}</td>
-      <td class="${ipcCls(v26)}">${fmtIPC(v26)}</td>
-      <td class="muted">${a25str}</td>
-      <td class="muted">${a26str}</td>
-    </tr>`;
+    const vals=ipcArrs.map(a=>a[m]||0);
+    if(vals[3]) acum25*=(1+vals[3]/100);
+    if(vals[4]) acum26*=(1+vals[4]/100);
+    const a25str=vals[3]?(((acum25-1)*100).toFixed(1)+'%'):'—';
+    const a26str=vals[4]?(((acum26-1)*100).toFixed(1)+'%'):'—';
+    ipcRows+=`<tr><td>${MONTHS_ES[m]}</td>`;
+    IPC_YEARS.forEach((y,yi)=>{
+      ipcRows+=`<td class="${yi===0?'yr-sep':''} ${ipcCls(vals[yi])}">${fmtIPC(vals[yi])}</td>`;
+    });
+    ipcRows+=`<td class="yr-sep muted">${a25str}</td><td class="muted">${a26str}</td></tr>`;
   }
-  ipcRows+=`<tr class="row-tot-ind">
-    <td>Anual</td>
-    <td class="vneg">${anual24>1?((anual24-1)*100).toFixed(1)+'%':'—'}</td>
-    <td class="vneg">${anual25>1?((anual25-1)*100).toFixed(1)+'%':'—'}</td>
-    <td colspan="3" class="muted" style="text-align:left;font-style:italic">En curso</td>
-  </tr>`;
+  // Annual row
+  ipcRows+=`<tr class="row-tot-ind"><td>Anual</td>`;
+  IPC_YEARS.forEach((y,yi)=>{
+    const a=annuals[yi];
+    const isLast=yi===IPC_YEARS.length-1;
+    const isCurrent=ipcArrs[yi].some(v=>v>0)&&!ipcArrs[yi].every(v=>v>0);
+    ipcRows+=`<td class="${yi===0?'yr-sep':''} ${a>1.1?'vneg':''}">${a>1?((a-1)*100).toFixed(1)+'%':'—'}${isCurrent?' <span style="font-style:italic;font-weight:400;font-size:10px">YTD</span>':''}</td>`;
+  });
+  ipcRows+=`<td class="yr-sep muted" colspan="2" style="text-align:left;font-style:italic">—</td></tr>`;
   document.getElementById('ipc-body').innerHTML = ipcRows;
   document.getElementById('ipc-footer').textContent =
     'Fuente: INDEC — Índice de Precios al Consumidor (IPC) nacional, variación mensual. 2026 parcial.';
@@ -2778,30 +2854,112 @@ function buildIndicadores(){
     const varStr = v => v===null?'—':(v>=0?'+':'')+v.toFixed(1)+'%';
     mxnRows+=`<tr>
       <td>${MONTHS_ES[m]}</td>
-      <td>${fmtMXN(v25)}</td><td class="${varCls(var25)}">${varStr(var25)}</td>
-      <td>${v26>0?fmtMXN(v26):'—'}</td><td class="${varCls(v26>0?var26:null)}">${v26>0?varStr(var26):'—'}</td>
+      <td class="yr-sep">${fmtMXN(v25)}</td><td class="${varCls(var25)}">${varStr(var25)}</td>
+      <td class="yr-sep">${v26>0?fmtMXN(v26):'—'}</td><td class="${varCls(v26>0?var26:null)}">${v26>0?varStr(var26):'—'}</td>
     </tr>`;
   }
-  // Annual row
   const devMx25 = mx25[11]&&mx25[0] ? (mx25[11]-mx25[0])/mx25[0]*100 : null;
   const lastMx26 = mx26.filter(v=>v>0).at(-1)||0;
   const devMx26ytd = lastMx26&&mx25[11] ? (lastMx26-mx25[11])/mx25[11]*100 : null;
   mxnRows+=`<tr class="row-tot-ind">
     <td>Var. anual</td>
-    <td>${mx25[11]?fmtMXN(mx25[11]):'-'}</td><td class="${(devMx25||0)>0?'vneg':'vpos'}">${devMx25!==null?(devMx25>=0?'+':'')+devMx25.toFixed(1)+'%':'—'}</td>
-    <td>${lastMx26?fmtMXN(lastMx26):'—'}</td><td class="${(devMx26ytd||0)>0?'vneg':'vpos'}">${devMx26ytd!==null?'YTD '+(devMx26ytd>=0?'+':'')+devMx26ytd.toFixed(1)+'%':'—'}</td>
+    <td class="yr-sep">${mx25[11]?fmtMXN(mx25[11]):'-'}</td><td class="${(devMx25||0)>0?'vneg':'vpos'}">${devMx25!==null?(devMx25>=0?'+':'')+devMx25.toFixed(1)+'%':'—'}</td>
+    <td class="yr-sep">${lastMx26?fmtMXN(lastMx26):'—'}</td><td class="${(devMx26ytd||0)>0?'vneg':'vpos'}">${devMx26ytd!==null?'YTD '+(devMx26ytd>=0?'+':'')+devMx26ytd.toFixed(1)+'%':'—'}</td>
   </tr>`;
   document.getElementById('mxn-body').innerHTML = mxnRows;
   document.getElementById('mxn-footer').textContent =
     'Fuente: Banxico — Tipo de cambio FIX, pesos mexicanos por dólar, último día hábil del mes.';
+
+  // ── ABM buttons ──
+  const ALL_YEARS=['2022','2023','2024','2025','2026'];
+  function mkAbmBtns(containerId, type){
+    const el=document.getElementById(containerId); if(!el) return;
+    el.innerHTML=`<button class="ind-add-btn" onclick="openIndABM('${type}','new')">➕ Nuevo año</button>`+
+      ALL_YEARS.map(y=>`<button class="ind-edit-btn" onclick="openIndABM('${type}','${y}')">✏ ${y}</button>`).join('');
+  }
+  mkAbmBtns('tc-abm-btns','tc');
+  mkAbmBtns('ipc-abm-btns','ipc');
+  mkAbmBtns('mxn-abm-btns','mxn');
 }
 
 // ── Navigation ────────────────────────────────────────────────────────────────
+// ── Dynamic panel builder for historical years ────────────────────────────────
+function _mkPanel(key){
+  const yr=key.match(/\d{4}/)?.[0]||'';
+  const ctry=key.replace(/\d{4}/,'');
+  const flagMap={arg:'ar',mx:'mx',eeuu:'us'};
+  const nameMap={arg:'Argentina',mx:'México',eeuu:'EEUU'};
+  const flagCode=flagMap[ctry]||'ar';
+  const name=nameMap[ctry]||ctry;
+  return `<div id="sub-${key}" class="yr-sub" style="display:none">
+<div class="pl-layout">
+<div class="kpi-bar">
+  <div class="kpi-card kpi-c-ing"><div class="kpi-label">Ingresos</div><div class="kpi-val blue" id="${key}-kpi-ing">--</div><div class="kpi-sub" id="${key}-kpi-ing-sub"></div></div>
+  <div class="kpi-card kpi-c-gas"><div class="kpi-label">Gastos</div><div class="kpi-val red" id="${key}-kpi-gas">--</div><div class="kpi-sub" id="${key}-kpi-gas-sub"></div></div>
+  <div class="kpi-card kpi-c-res"><div class="kpi-label">Resultado Neto</div><div class="kpi-val" id="${key}-kpi-res">--</div><div class="kpi-sub" id="${key}-kpi-res-sub"></div></div>
+  <div class="kpi-card kpi-c-mar"><div class="kpi-label">Margen Operativo</div><div class="kpi-val" id="${key}-kpi-mar">--</div><div class="kpi-sub">Resultado / Ingresos</div></div>
+  <div class="kpi-card kpi-c-exec" style="display:none"><div class="kpi-label">Ejecución Ppto</div><div class="kpi-val" id="${key}-kpi-exec">--</div></div>
+  <div class="kpi-card kpi-c-yoy" style="display:none"><div class="kpi-label">YOY Ingresos</div><div class="kpi-val" id="${key}-kpi-yoy">--</div></div>
+</div>
+<div class="pl-wrap">
+  <div class="pl-title-row">
+    <span class="pl-title"><img src="https://flagcdn.com/w20/${flagCode}.png" height="16" style="vertical-align:middle;margin-right:6px;border-radius:2px">${name} ${yr} — Real</span>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;gap:6px" id="${key}-view-btns">
+        <button class="btn-view active" onclick="setPLView('${key}','pl')">Estado de Resultados</button>
+        <button class="btn-view" onclick="setPLView('${key}','charts')">Gráficos</button>
+      </div>
+      <button onclick="exportPDF('${key}')" style="padding:4px 13px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;transition:all .12s;display:flex;align-items:center;gap:5px" onmouseover="this.style.background='#2563eb';this.style.color='#fff'" onmouseout="this.style.background='#eff6ff';this.style.color='#2563eb'">⬇ PDF</button>
+    </div>
+  </div>
+  <div id="${key}-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:18px;border-bottom:1px solid #cbd5e1;background:#e2e8f0;flex-shrink:0"><div id="${key}-scroll-sizer" style="height:1px;width:100%"></div></div>
+  <div id="${key}-view-pl" style="overflow-x:auto"><table class="pl-table" id="${key}-table"><thead id="${key}-thead"></thead><tbody id="${key}-pl-body"></tbody></table></div>
+  <div id="${key}-view-charts" style="display:none;padding:16px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="chart-card"><div class="chart-title">Ingresos vs Gastos por Mes</div><div style="position:relative;height:260px"><canvas id="${key}-bar"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Composición de Gastos</div><div style="position:relative;height:260px"><canvas id="${key}-donut"></canvas></div></div>
+    </div>
+    <div class="chart-card" style="margin-top:16px"><div class="chart-title">Evolución del Resultado Mensual</div><div style="position:relative;height:220px"><canvas id="${key}-line"></canvas></div></div>
+  </div>
+</div>
+</div>
+</div>`;
+}
+
+function initDynYears(){
+  const HIST_YEARS=['2022','2023','2024'];
+  const CTRIES=['arg','mx','eeuu'];
+  HIST_YEARS.forEach(yr=>{
+    const tab=document.getElementById('tab-yr'+yr);
+    if(!tab) return;
+    tab.innerHTML=CTRIES.map(c=>_mkPanel(c+yr)).join('');
+  });
+}
+
+// Tracks active sub per year tab
+const _activeSubs={yr2022:'arg2022',yr2023:'arg2023',yr2024:'arg2024',yr2025:'arg2025',yr2026:'arg2026'};
+
+function goTabY(yr, ctry){
+  const tabId='yr'+yr;
+  const subId=ctry+yr;
+  _activeSubs[tabId]=subId;
+  activeTab=tabId;
+  document.querySelectorAll('[id^="tab-"]').forEach(p=>p.style.display='none');
+  const t=document.getElementById('tab-'+tabId); if(t) t.style.display='';
+  ['yr2022','yr2023','yr2024','yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===tabId));
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector(`[data-tab="${tabId}-${ctry}"]`)?.classList.add('active');
+  document.getElementById('cb-ars').style.display=ctry==='eeuu'?'none':'';
+  document.querySelectorAll('.yr-sub').forEach(p=>p.style.display='none');
+  const s=document.getElementById('sub-'+subId); if(s) s.style.display='';
+  buildPL(subId, false, false);
+}
+
 function goTab(id){
   activeTab=id;
   document.querySelectorAll('[id^="tab-"]').forEach(p=>p.style.display='none');
   const p=document.getElementById('tab-'+id); if(p) p.style.display='';
-  ['yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===id));
+  ['yr2022','yr2023','yr2024','yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===id));
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
   const s25=id==='yr2025', s26=id==='yr2026';
   if(s25)                  goSub25(activeSub25||'arg2025');
@@ -2872,6 +3030,10 @@ function render(){
   if(activeTab==='yr2025'){
     document.getElementById('cb-ars').style.display=activeSub25.startsWith('eeuu')?'none':'';
     buildPL(activeSub25,false,false);
+  } else if(activeTab==='yr2022'||activeTab==='yr2023'||activeTab==='yr2024'){
+    const sub=_activeSubs[activeTab]||('arg'+activeTab.slice(2));
+    document.getElementById('cb-ars').style.display=sub.startsWith('eeuu')?'none':'';
+    buildPL(sub,false,false);
   } else if(activeTab==='consolidado25') buildConsolidado('25');
   else if(activeTab==='consolidado26')   buildConsolidado('26');
   else if(activeTab==='ppto2026')        buildPpto2026();
@@ -2915,14 +3077,15 @@ async function refreshData(){
   setTimeout(()=>{ b.textContent=L('btn_refresh'); btn.classList.remove('ok'); },3000);
 }
 
-window.addEventListener('DOMContentLoaded',()=>{ setLang(curLang); loadData(); });
+window.addEventListener('DOMContentLoaded',()=>{ initDynYears(); setLang(curLang); loadData(); });
 
 // ── Transaction detail modal ──────────────────────────────────────────────────
 let _currentMsList=[];
 let _txnsCache=null, _txnMi=null, _txnSort={col:null,dir:1}, _txnQ='', _txnYearKey='2025';
 function _fmtTxn(v){
   if(curCur==='usd'){
-    const rate=(DATA.rates?.[_txnYearKey]?.[_txnMi])||(_txnYearKey==='2025'?1073.5:1500);
+    const _fallbackRates={'2022':103,'2023':265,'2024':900,'2025':1073.5,'2026':1500};
+    const rate=(DATA.rates?.[_txnYearKey]?.[_txnMi])||(_fallbackRates[_txnYearKey]||1073.5);
     return fmtUSD((v||0)/rate,false);
   }
   return '$ '+Math.round(v||0).toLocaleString('es-AR');
@@ -3272,6 +3435,163 @@ function clearAudit(){
 
 <script>
 function chatToggle(){} function chatSend(){} function chatChangeModel(){}
+</script>
 
+<!-- ── Indicadores ABM Modal ─────────────────────────────────────────────── -->
+<div id="ind-abm-modal" class="ind-modal-ov" onclick="if(event.target===this)closeIndABM()">
+  <div class="ind-modal">
+    <div class="ind-modal-hdr">
+      <div class="ind-modal-title" id="ind-modal-title">Editar Indicadores</div>
+      <button onclick="closeIndABM()" style="background:none;border:none;cursor:pointer;font-size:20px;color:#9ca3af;line-height:1">✕</button>
+    </div>
+    <div class="ind-modal-body">
+      <div class="ind-selrow">
+        <div>
+          <label class="ind-sel-lbl">Tipo</label>
+          <select id="ind-modal-type" class="ind-sel" onchange="loadIndModalData()">
+            <option value="tc">TC ARS/USD (BNA)</option>
+            <option value="mxn">TC MXN/USD (Banxico)</option>
+            <option value="ipc">IPC INDEC (%)</option>
+          </select>
+        </div>
+        <div>
+          <label class="ind-sel-lbl">Año</label>
+          <select id="ind-modal-year" class="ind-sel" onchange="loadIndModalData()">
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+          </select>
+        </div>
+        <div style="margin-left:auto;align-self:flex-end">
+          <button class="ind-edit-btn" style="background:#fff5f5;border-color:#fca5a5;color:#b91c1c" onclick="deleteIndYear()" title="Eliminar todos los datos del año seleccionado">🗑 Eliminar año</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e5e7eb">
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase">Mes</span>
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;text-align:right">Valor</span>
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase">Mes</span>
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;text-align:right">Valor</span>
+      </div>
+      <div id="ind-month-grid" class="ind-month-grid"></div>
+    </div>
+    <div class="ind-modal-foot">
+      <button class="ind-btn-cancel" onclick="closeIndABM()">Cancelar</button>
+      <button class="ind-btn-save" id="ind-btn-save" onclick="saveIndABM()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Indicadores ABM ──────────────────────────────────────────────────────────
+const IND_MONTHS_ES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const IND_MONTHS_SHORT=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+function openIndABM(type, year){
+  const modal=document.getElementById('ind-abm-modal');
+  document.getElementById('ind-modal-type').value=type;
+  if(year==='new'){
+    // find next year without data
+    const newYear=String(Math.max(...['2022','2023','2024','2025','2026'].map(Number))+1);
+    document.getElementById('ind-modal-year').value='2026';
+  } else {
+    document.getElementById('ind-modal-year').value=year;
+  }
+  loadIndModalData();
+  modal.classList.add('open');
+}
+
+function closeIndABM(){
+  document.getElementById('ind-abm-modal').classList.remove('open');
+}
+
+function loadIndModalData(){
+  const type=document.getElementById('ind-modal-type').value;
+  const year=document.getElementById('ind-modal-year').value;
+  const typeLabels={'tc':'TC ARS/USD — BNA','mxn':'TC MXN/USD — Banxico','ipc':'IPC INDEC — Var. mensual %'};
+  document.getElementById('ind-modal-title').textContent=`${typeLabels[type]} · ${year}`;
+  const btn=document.getElementById('ind-btn-save');
+  btn.textContent='💾 Guardar';btn.disabled=false;
+
+  // Get current values
+  let vals=new Array(12).fill(0);
+  if(type==='tc') vals=(DATA.rates||{})[year]||new Array(12).fill(0);
+  else if(type==='mxn') vals=(DATA.rates_mxn||{})[year]||new Array(12).fill(0);
+  else if(type==='ipc') vals=(DATA.ipc||{})[year]||new Array(12).fill(0);
+
+  const placeholder=type==='ipc'?'e.g. 3.5':'e.g. 1073.50';
+  const step=type==='ipc'?'0.01':'0.01';
+
+  // Build 2-column grid of 12 months
+  const grid=document.getElementById('ind-month-grid');
+  grid.style.gridTemplateColumns='repeat(4,1fr)';
+  grid.innerHTML=Array.from({length:12},(_,i)=>{
+    const v=vals[i]||0;
+    return `<span style="padding:6px 0;font-size:12px;font-weight:600;color:#374151;align-self:center">${IND_MONTHS_SHORT[i]}</span>
+      <input class="ind-month-inp" id="ind-m-${i}" type="number" min="0" step="${step}"
+        placeholder="${placeholder}" value="${v>0?v:''}" style="margin-bottom:6px">`;
+  }).join('');
+}
+
+async function saveIndABM(){
+  const btn=document.getElementById('ind-btn-save');
+  btn.textContent='Guardando…';btn.disabled=true;
+  const type=document.getElementById('ind-modal-type').value;
+  const year=parseInt(document.getElementById('ind-modal-year').value);
+  const items=Array.from({length:12},(_,i)=>{
+    const v=parseFloat(document.getElementById(`ind-m-${i}`)?.value)||0;
+    return{month:i+1,value:v};
+  });
+  const country=type==='mxn'?'MX':'AR';
+  const apiType=type==='ipc'?'ipc':'tc';
+  try{
+    const r=await fetch('/api/rates/save',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type:apiType,country,year,items})
+    });
+    const d=await r.json();
+    if(d.ok){
+      btn.textContent='✔ Guardado';
+      // Update DATA in memory
+      const saved=items.reduce((obj,it)=>{obj[it.month-1]=it.value;return obj;},{});
+      const arr=items.map(it=>it.value);
+      if(type==='tc'){ if(!DATA.rates) DATA.rates={}; DATA.rates[String(year)]=arr; }
+      else if(type==='mxn'){ if(!DATA.rates_mxn) DATA.rates_mxn={}; DATA.rates_mxn[String(year)]=arr; }
+      else if(type==='ipc'){ if(!DATA.ipc) DATA.ipc={}; DATA.ipc[String(year)]=arr; }
+      setTimeout(()=>{closeIndABM();buildIndicadores();},800);
+    } else {
+      btn.textContent='✖ Error';btn.disabled=false;
+      alert('Error al guardar: '+(d.error||JSON.stringify(d)));
+    }
+  }catch(e){
+    btn.textContent='✖ Error';btn.disabled=false;
+    alert('Error de conexión: '+e.message);
+  }
+}
+
+async function deleteIndYear(){
+  const type=document.getElementById('ind-modal-type').value;
+  const year=document.getElementById('ind-modal-year').value;
+  const typeLabels={'tc':'TC ARS/USD','mxn':'TC MXN/USD','ipc':'IPC INDEC'};
+  if(!confirm(`¿Eliminar todos los datos de ${typeLabels[type]} ${year}? Esta acción no se puede deshacer.`)) return;
+  // Delete by saving zeros — the DB stores the value so zero = effectively empty
+  const items=Array.from({length:12},(_,i)=>({month:i+1,value:0}));
+  const country=type==='mxn'?'MX':'AR';
+  const apiType=type==='ipc'?'ipc':'tc';
+  const r=await fetch('/api/rates/save',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type:apiType,country,year:parseInt(year),items})
+  });
+  const d=await r.json();
+  if(d.ok){
+    if(type==='tc'&&DATA.rates) DATA.rates[year]=new Array(12).fill(0);
+    else if(type==='mxn'&&DATA.rates_mxn) DATA.rates_mxn[year]=new Array(12).fill(0);
+    else if(type==='ipc'&&DATA.ipc) DATA.ipc[year]=new Array(12).fill(0);
+    closeIndABM(); buildIndicadores();
+  } else alert('Error: '+(d.error||''));
+}
 </script>
 </body></html>

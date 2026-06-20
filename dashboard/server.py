@@ -8,6 +8,20 @@ Fuentes de datos:
   - Detalle Sueldos: Detalle Sueldos.xlsx
 """
 import json, os, sys, webbrowser, threading, re, math, secrets, ssl
+
+# ── Load .env file from project root (never committed to git) ─────────────────
+def _load_dotenv():
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
+    if not os.path.exists(env_path):
+        env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+    if os.path.exists(env_path):
+        with open(env_path, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    k, _, v = line.partition('=')
+                    os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+_load_dotenv()
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -35,6 +49,141 @@ AVG_TICKET_USD = {
     'Uruguay':   42000,   # tech-forward; similar a Argentina en ticket, menor volumen
     'Paraguay':  16000,   # mercado naciente; inicio con tickets bajos
 }
+
+PERPLEXITY_API_KEY = os.environ.get('PERPLEXITY_API_KEY', '')
+TAVILY_API_KEY     = os.environ.get('TAVILY_API_KEY', '')
+
+COUNTRY_REGULATORS = {
+    'Argentina': 'BCRA, AFIP, CNV, SSS (Superintendencia de Servicios de Salud), SSN (Superintendencia de Seguros de la Nación)',
+    'Mexico':    'CNBV, Banxico, CONDUSEF, COFEPRIS (salud), PROFECO',
+    'Brazil':    'Banco Central do Brasil (BCB), CVM, SUSEP, ANS (Agência Nacional de Saúde Suplementar), ANPD',
+    'Colombia':  'Superfinanciera (SFC), Supersalud (Superintendencia Nacional de Salud), SIC',
+    'Chile':     'CMF (Comisión para el Mercado Financiero), ISAPRE (Superintendencia de Salud)',
+    'Peru':      'SBS (Superintendencia de Banca y Seguros), SUSALUD (Superintendencia de Salud)',
+    'Ecuador':   'Superintendencia de Bancos, SEPS, IESS, Ministerio de Salud Pública',
+    'Paraguay':  'Banco Central del Paraguay (BCP), Superintendencia de Bancos, Ministerio de Salud',
+    'Uruguay':   'Banco Central del Uruguay (BCU), AGESIC, MSP (Ministerio de Salud Pública)',
+}
+# Per-vertical + per-country refined context for better query precision
+VERTICAL_COUNTRY_CONTEXT = {
+    ('Health', 'Argentina'): (
+        'empresas del sector salud privado en Argentina: prepagas (empresas de medicina prepaga), '
+        'obras sociales privadas, clínicas y sanatorios privados, hospitales privados. '
+        'Fuentes clave: SSS (Superintendencia de Servicios de Salud), ADECRA, CAMAP, '
+        'Ministerio de Salud de la Nación. Estimá separado: prepagas (~30), '
+        'obras sociales sindicales y de personal de dirección (~295), clínicas/sanatorios privados (~370). '
+        'Para Merlin (B2B data quality), el mercado objetivo son entidades con >500 afiliados o >50 camas.'
+    ),
+    ('Health', 'Mexico'): (
+        'hospitales privados, clínicas privadas, aseguradoras de gastos médicos mayores en México. '
+        'Fuentes: COFEPRIS, Asociación Nacional de Hospitales Privados (ANHP), AMIS. '
+        'Estimá: hospitales privados (~3,800 según INEGI), aseguradoras de salud (~20 grandes).'
+    ),
+    ('Health', 'Brazil'): (
+        'operadoras de planos de saúde (ANS), hospitais privados, clínicas e laboratórios no Brasil. '
+        'Fonte: ANS (Agência Nacional de Saúde Suplementar) — publica listado oficial de operadoras. '
+        'Estimativa: ~700 operadoras ativas ANS + ~7,000 hospitais privados.'
+    ),
+    ('Health', 'Colombia'): (
+        'EPS (Entidades Promotoras de Salud), IPS (Instituciones Prestadoras de Salud) privadas, '
+        'clínicas y hospitales privados en Colombia. Fuentes: Supersalud, ACHC (Asociación Colombiana de Hospitales). '
+        'Estimá: EPS ~25, IPS privadas habilitadas >10 camas ~1,200.'
+    ),
+}
+VERTICAL_CONTEXT = {
+    'Banking':   'bancos comerciales, entidades financieras y cajas de ahorro reguladas por el banco central',
+    'Fintech':   'empresas fintech, neobancos, pagos digitales, lending online y billeteras virtuales',
+    'Insurance': 'compañías de seguros, aseguradoras y reaseguradoras tradicionales reguladas',
+    'Insurtech': 'empresas insurtech y plataformas de seguros digitales',
+    'Health':    'empresas del sector salud privado: prepagas, obras sociales, clínicas y hospitales privados',
+    'Logistics': 'empresas de logística, transporte de carga y distribución de última milla B2C',
+    'Retail':    'retailers, supermercados, tiendas departamentales y e-commerce con volumen B2C significativo',
+    'Telecom':   'operadoras de telecomunicaciones, ISPs y proveedores de servicios móviles',
+}
+
+def _call_tavily(query: str) -> dict:
+    """Call Tavily Search API and return {text, citations}. Free tier: 1000/month."""
+    import urllib.request
+    if not TAVILY_API_KEY:
+        raise ValueError('TAVILY_API_KEY no configurada.')
+    payload = json.dumps({
+        'api_key': TAVILY_API_KEY,
+        'query': query,
+        'search_depth': 'advanced',
+        'include_answer': True,
+        'include_raw_content': False,
+        'max_results': 6,
+    }).encode()
+    req = urllib.request.Request(
+        'https://api.tavily.com/search',
+        data=payload,
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json'}
+    )
+    ctx = ssl.create_default_context()
+    with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
+        data = json.loads(resp.read())
+    answer    = data.get('answer', '')
+    citations = [r['url'] for r in data.get('results', []) if r.get('url')]
+    # Build full text: answer + snippets
+    snippets = '\n'.join(f"- {r.get('title','')}: {r.get('content','')[:200]}" for r in data.get('results', []))
+    full_text = f"{answer}\n\nFuentes relevantes:\n{snippets}".strip()
+    return {'text': full_text, 'citations': citations}
+
+def _call_perplexity(prompt: str) -> dict:
+    """Call Perplexity sonar-pro and return {text, citations}. Raises on error."""
+    import urllib.request
+    if not PERPLEXITY_API_KEY:
+        raise ValueError('PERPLEXITY_API_KEY no configurada.')
+    payload = json.dumps({
+        'model': 'sonar-pro',
+        'messages': [
+            {
+                'role': 'system',
+                'content': (
+                    'Sos un analista de mercado LATAM especializado en inteligencia comercial B2B. '
+                    'Tu tarea es investigar el tamaño real de mercados por segmento en países de América Latina. '
+                    'Siempre respondé con un JSON válido y nada más. Formato exacto:\n'
+                    '{"count": <número entero positivo>, "confidence": "high" | "medium" | "low", '
+                    '"notes": "<explicación de qué incluye el conteo y las fuentes consultadas>", '
+                    '"sources": ["<URL fuente 1>", "<URL fuente 2>"], '
+                    '"companies": [{"name": "<nombre empresa>", "website": "<dominio>", "employees": <número o null>, "clients": <número o null>}, ...]}\n'
+                    'El campo "companies" debe incluir hasta 20 empresas reales y representativas del segmento, '
+                    'con su nombre oficial, sitio web (solo dominio, sin https://), '
+                    'estimación de empleados y estimación de clientes si están disponibles (null si no). '
+                    'Si no encontrás un número exacto de total de empresas, calculá una estimación razonada y marcá confidence como "medium" o "low". '
+                    'NUNCA respondas con count 0 — si hay empresas en el sector, estimá la cantidad con las fuentes disponibles.'
+                )
+            },
+            {'role': 'user', 'content': prompt}
+        ],
+        'temperature': 0.2,
+    }).encode()
+    req = urllib.request.Request(
+        'https://api.perplexity.ai/chat/completions',
+        data=payload,
+        headers={
+            'Authorization': f'Bearer {PERPLEXITY_API_KEY}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+        }
+    )
+    ctx = ssl.create_default_context()
+    with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
+        data = json.loads(resp.read())
+    content = data['choices'][0]['message']['content']
+    citations = data.get('citations', [])
+    return {'text': content, 'citations': citations}
+
+def _call_research_api(prompt: str) -> dict:
+    """Try Tavily first (free tier), fallback to Perplexity if configured."""
+    if TAVILY_API_KEY:
+        return _call_tavily(prompt)
+    if PERPLEXITY_API_KEY:
+        return _call_perplexity(prompt)
+    raise ValueError(
+        'Configurá TAVILY_API_KEY (gratis en tavily.com) o PERPLEXITY_API_KEY. '
+        'Tavily: 1.000 búsquedas/mes gratis → https://app.tavily.com'
+    )
 
 def _send_welcome_email(to_email: str, to_name: str, added_by: str):
     """Send welcome email in a background thread — never raises."""
@@ -2260,6 +2409,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('ventas_merlin.html')
         elif self.path == '/merlin-eerr/latam-market':
             self._html('latam_market.html')
+        elif self.path == '/merlin-eerr/valuation':
+            self._html('valuation.html')
         elif self.path == '/merlin-eerr/teaser':
             self._html('teaser.html')
         elif self.path == '/merlin-eerr/organigrama':
@@ -2659,6 +2810,41 @@ class Handler(SimpleHTTPRequestHandler):
                 rows = con.execute(
                     'SELECT * FROM partner_scouting ORDER BY country, partner_name'
                 ).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        elif p == '/api/latam/target-companies':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs       = parse_qs(urlparse(self.path).query)
+            country  = qs.get('country', [None])[0]
+            vertical = qs.get('vertical', [None])[0]
+            con      = db.connect()
+            sql   = 'SELECT * FROM target_companies WHERE 1=1'
+            args  = []
+            if country  and country  != 'all': sql += ' AND country=?';  args.append(country)
+            if vertical and vertical != 'all': sql += ' AND vertical=?'; args.append(vertical)
+            sql += ' ORDER BY country, vertical, company_name'
+            rows = con.execute(sql, args).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        elif p == '/api/latam/buyer-personas':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute('SELECT * FROM buyer_personas ORDER BY seniority, role_title').fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        elif p == '/api/latam/icp-roles':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con  = db.connect()
+            rows = con.execute('SELECT * FROM icp_roles ORDER BY priority, role_title').fetchall()
             con.close()
             self._json([dict(r) for r in rows])
             return True
@@ -3717,10 +3903,18 @@ class Handler(SimpleHTTPRequestHandler):
                              '/api/latam/market-intelligence/delete',
                              '/api/latam/market-intelligence/bulk-ticket',
                              '/api/latam/market-intelligence/bulk-sam',
+                             '/api/latam/market-intelligence/research',
                              '/api/latam/competitors/save',
                              '/api/latam/competitors/delete',
                              '/api/latam/partners/save',
                              '/api/latam/partners/delete',
+                             '/api/latam/target-companies/save',
+                             '/api/latam/target-companies/enrich',
+                             '/api/latam/target-companies/delete',
+                             '/api/latam/buyer-personas/save',
+                             '/api/latam/buyer-personas/delete',
+                             '/api/latam/icp-roles/save',
+                             '/api/latam/icp-roles/delete',
                              '/api/latam/projection-params/save'):
                 self._handle_latam_abm_post(body); return
 
@@ -3856,6 +4050,76 @@ class Handler(SimpleHTTPRequestHandler):
                 con.commit()
                 self._json({'ok': True, 'updated': cur.rowcount, 'type': btype, 'value': bvalue, 'sam_pct': bpct})
 
+            elif p == '/api/latam/market-intelligence/research':
+                country     = (body.get('country') or '').strip()
+                vertical    = (body.get('vertical') or '').strip()
+                custom_q    = (body.get('query') or '').strip()
+                period      = (body.get('period') or '2024-2025').strip()
+                min_emp     = body.get('min_employees')
+                min_clients = body.get('min_clients')
+                if not country or not vertical:
+                    self._json({'error': 'country y vertical son requeridos'}, 400); return
+                reg = COUNTRY_REGULATORS.get(country, 'reguladores locales')
+                ctx_v = VERTICAL_COUNTRY_CONTEXT.get(
+                    (vertical, country),
+                    VERTICAL_CONTEXT.get(vertical, vertical)
+                )
+                if not custom_q:
+                    filters = []
+                    if min_emp:
+                        filters.append(f'con más de {int(min_emp):,} empleados')
+                    if min_clients:
+                        filters.append(f'con más de {int(min_clients):,} clientes B2C activos')
+                    filter_str = (', filtrando solo empresas ' + ' y '.join(filters)) if filters else ''
+                    custom_q = (
+                        f'Investigá cuántas empresas del segmento "{vertical}" existen actualmente en {country} '
+                        f'(datos {period}){filter_str}. Segmento específico: {ctx_v}. '
+                        f'Consultá reguladores como {reg}, cámaras sectoriales, censos empresariales '
+                        f'y estadísticas gubernamentales. '
+                        f'Si no hay un dato exacto consolidado, calculá una estimación razonada '
+                        f'sumando los subsegmentos disponibles.'
+                    )
+                try:
+                    result = _call_research_api(custom_q)
+                    # Try to parse JSON from response
+                    text = result['text'].strip()
+                    parsed = None
+                    try:
+                        # Strip markdown fences if present
+                        clean = re.sub(r'^```[a-z]*\n?', '', text, flags=re.M)
+                        clean = re.sub(r'\n?```$', '', clean, flags=re.M).strip()
+                        parsed = json.loads(clean)
+                    except Exception:
+                        # Fallback: extract first number in context
+                        nums = re.findall(r'\b(\d[\d.,]*)\b', text)
+                        count_guess = None
+                        for n in nums:
+                            val = int(re.sub(r'[.,]', '', n))
+                            if 1 <= val <= 500000:
+                                count_guess = val
+                                break
+                        parsed = {'count': count_guess, 'confidence': 'low', 'notes': 'Extraído automáticamente del texto.', 'sources': []}
+                    companies = parsed.get('companies', [])
+                    if isinstance(companies, list):
+                        companies = [c for c in companies if isinstance(c, dict) and c.get('name')]
+                    else:
+                        companies = []
+                    self._json({
+                        'ok': True,
+                        'country': country, 'vertical': vertical,
+                        'query': custom_q,
+                        'count': parsed.get('count'),
+                        'confidence': parsed.get('confidence', 'medium'),
+                        'notes': parsed.get('notes', ''),
+                        'sources': parsed.get('sources', result.get('citations', [])),
+                        'companies': companies,
+                        'raw_text': text,
+                    })
+                except ValueError as e:
+                    self._json({'error': str(e)}, 400)
+                except Exception as e:
+                    self._json({'error': f'Error Perplexity: {e}'}, 500)
+
             elif p == '/api/latam/market-intelligence/delete':
                 rid = body.get('id')
                 if not rid: self._json({'error':'id requerido'},400); return
@@ -3916,6 +4180,193 @@ class Handler(SimpleHTTPRequestHandler):
                 rid = body.get('id')
                 if not rid: self._json({'error':'id requerido'},400); return
                 con.execute('DELETE FROM partner_scouting WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/target-companies/save':
+                rid      = body.get('id')
+                country  = (body.get('country') or '').strip()
+                vertical = (body.get('vertical') or '').strip()
+                name     = (body.get('company_name') or '').strip()
+                if not name: self._json({'error':'company_name requerido'},400); return
+                website  = (body.get('website') or '').strip()
+                linkedin = (body.get('linkedin_url') or '').strip()
+                emp_raw  = body.get('employees_estimate')
+                employees = int(emp_raw) if emp_raw not in (None,'','0') else None
+                cli_raw  = body.get('clients_estimate')
+                clients  = int(cli_raw) if cli_raw not in (None,'','0') else None
+                rev_raw  = body.get('annual_revenue_usd')
+                revenue  = int(rev_raw) if rev_raw not in (None,'','0') else None
+                notes    = (body.get('notes') or '').strip()
+                source   = (body.get('source') or 'manual').strip()
+                researched_at = body.get('researched_at') or now
+                if rid:
+                    con.execute(
+                        'UPDATE target_companies SET country=?,vertical=?,company_name=?,website=?,'
+                        'linkedin_url=?,employees_estimate=?,clients_estimate=?,annual_revenue_usd=?,'
+                        'notes=?,source=?,researched_at=?,updated_at=? WHERE id=?',
+                        (country,vertical,name,website,linkedin,employees,clients,revenue,notes,source,researched_at,now,rid))
+                else:
+                    con.execute(
+                        'INSERT INTO target_companies(country,vertical,company_name,website,linkedin_url,'
+                        'employees_estimate,clients_estimate,annual_revenue_usd,notes,source,researched_at,updated_at)'
+                        ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (country,vertical,name,website,linkedin,employees,clients,revenue,notes,source,researched_at,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/target-companies/enrich':
+                cid = body.get('id')
+                if not cid: self._json({'error':'id requerido'},400); return
+                row = con.execute('SELECT * FROM target_companies WHERE id=?', (cid,)).fetchone()
+                if not row: self._json({'error':'empresa no encontrada'},404); return
+                row = dict(row)
+                company  = row.get('company_name','')
+                website  = row.get('website','')
+                vertical = row.get('vertical','')
+                country  = row.get('country','')
+                # Load active ICP roles from DB
+                icp_rows = con.execute(
+                    'SELECT role_title, aliases FROM icp_roles WHERE active=1 ORDER BY priority, role_title'
+                ).fetchall()
+                if icp_rows:
+                    role_list = '; '.join(
+                        f"{r['role_title']}" + (f" (también conocido como: {r['aliases']})" if r['aliases'] else '')
+                        for r in icp_rows
+                    )
+                else:
+                    role_list = 'CDO, CTO, Head of Data, VP Technology, Gerente de TI'
+
+                enrich_prompt = (
+                    f'Para la empresa "{company}" ({website}), que opera en el sector {vertical} en {country}: '
+                    f'Buscá en LinkedIn y fuentes públicas el nombre, cargo actual, URL de perfil LinkedIn '
+                    f'y email corporativo (si es público) de las personas que ocupen alguno de estos roles: '
+                    f'{role_list}. '
+                    f'Priorizá los roles en ese orden de importancia. '
+                    f'Incluí hasta 3 personas encontradas. '
+                    f'También incluí el URL del perfil de LinkedIn de la empresa si lo encontrás.'
+                )
+                enrich_system = (
+                    'Sos un investigador de inteligencia comercial B2B especializado en LATAM. '
+                    'Tu tarea es encontrar los decisores clave de empresas específicas usando LinkedIn y fuentes públicas. '
+                    'Respondé SIEMPRE con JSON válido y nada más. Formato exacto:\n'
+                    '{"company_linkedin": "<URL LinkedIn empresa o null>", '
+                    '"decision_makers": [{"name": "<nombre completo>", "title": "<cargo>", '
+                    '"linkedin": "<URL perfil LinkedIn o null>", "email": "<email o null>", '
+                    '"notes": "<contexto relevante>"}], '
+                    '"confidence": "high"|"medium"|"low", '
+                    '"sources": ["<URL>"]}'
+                )
+                import urllib.request as _ur
+                if not PERPLEXITY_API_KEY:
+                    self._json({'error':'PERPLEXITY_API_KEY no configurada'},400); return
+                ep_payload = json.dumps({
+                    'model': 'sonar-pro',
+                    'messages': [
+                        {'role':'system','content': enrich_system},
+                        {'role':'user','content': enrich_prompt}
+                    ],
+                    'temperature': 0.1,
+                }).encode()
+                req2 = _ur.Request('https://api.perplexity.ai/chat/completions', data=ep_payload,
+                    headers={'Authorization':f'Bearer {PERPLEXITY_API_KEY}','Content-Type':'application/json'})
+                ctx2 = ssl.create_default_context()
+                try:
+                    with _ur.urlopen(req2, context=ctx2, timeout=30) as resp2:
+                        ep_data = json.loads(resp2.read())
+                    ep_text = ep_data['choices'][0]['message']['content'].strip()
+                    ep_citations = ep_data.get('citations', [])
+                    # Parse JSON from response
+                    clean = re.sub(r'^```[a-z]*\n?','',ep_text,flags=re.M)
+                    clean = re.sub(r'\n?```$','',clean,flags=re.M).strip()
+                    ep_parsed = json.loads(clean)
+                    dms = ep_parsed.get('decision_makers',[])
+                    primary = dms[0] if dms else {}
+                    # Save primary DM to target_companies
+                    con.execute(
+                        'UPDATE target_companies SET decision_maker_name=?,decision_maker_title=?,'
+                        'decision_maker_linkedin=?,decision_maker_email=?,decision_maker_notes=?,'
+                        'linkedin_url=COALESCE(NULLIF(linkedin_url,""),?),enriched_at=?,updated_at=? WHERE id=?',
+                        (primary.get('name'), primary.get('title'),
+                         primary.get('linkedin'), primary.get('email'), primary.get('notes'),
+                         ep_parsed.get('company_linkedin'), now, now, cid)
+                    )
+                    con.commit()
+                    self._json({'ok':True,'id':cid,'decision_makers':dms,
+                                'company_linkedin':ep_parsed.get('company_linkedin'),
+                                'confidence':ep_parsed.get('confidence','low'),
+                                'sources':ep_parsed.get('sources',ep_citations),
+                                'raw_text':ep_text})
+                except json.JSONDecodeError:
+                    self._json({'ok':True,'id':cid,'decision_makers':[],'raw_text':ep_text,
+                                'warning':'No se pudo parsear JSON de Perplexity — ver raw_text'})
+
+            elif p == '/api/latam/target-companies/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM target_companies WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/buyer-personas/save':
+                rid    = body.get('id')
+                title  = (body.get('role_title') or '').strip()
+                if not title: self._json({'error':'role_title requerido'},400); return
+                dept   = (body.get('department') or '').strip()
+                senior = (body.get('seniority') or 'Manager').strip()
+                brole  = (body.get('buying_role') or 'Influencer').strip()
+                vfocus = (body.get('vertical_focus') or '').strip()
+                pains  = (body.get('pain_points') or '').strip()
+                kpis   = (body.get('kpis') or '').strip()
+                tools  = (body.get('tools_used') or '').strip()
+                objections = (body.get('typical_objections') or '').strip()
+                notes  = (body.get('notes') or '').strip()
+                if rid:
+                    con.execute(
+                        'UPDATE buyer_personas SET role_title=?,department=?,seniority=?,buying_role=?,'
+                        'vertical_focus=?,pain_points=?,kpis=?,tools_used=?,typical_objections=?,notes=?,updated_at=? WHERE id=?',
+                        (title,dept,senior,brole,vfocus,pains,kpis,tools,objections,notes,now,rid))
+                else:
+                    con.execute(
+                        'INSERT INTO buyer_personas(role_title,department,seniority,buying_role,vertical_focus,'
+                        'pain_points,kpis,tools_used,typical_objections,notes,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                        (title,dept,senior,brole,vfocus,pains,kpis,tools,objections,notes,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/buyer-personas/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM buyer_personas WHERE id=?', (rid,))
+                con.commit(); self._json({'ok': True})
+
+            elif p == '/api/latam/icp-roles/save':
+                rid = body.get('id')
+                # Toggle-only: allow updating just 'active' without role_title
+                if rid and 'active' in body and 'role_title' not in body:
+                    active = 1 if body['active'] not in (False, 0, '0', 'false') else 0
+                    con.execute('UPDATE icp_roles SET active=?,updated_at=? WHERE id=?', (active,now,rid))
+                    con.commit(); self._json({'ok':True,'id':rid}); return
+                title   = (body.get('role_title') or '').strip()
+                if not title: self._json({'error':'role_title requerido'},400); return
+                aliases = (body.get('aliases') or '').strip()
+                dept    = (body.get('department') or '').strip()
+                priority= int(body.get('priority') or 3)
+                active  = 1 if body.get('active') not in (False, 0, '0', 'false') else 0
+                notes   = (body.get('notes') or '').strip()
+                if rid:
+                    con.execute(
+                        'UPDATE icp_roles SET role_title=?,aliases=?,department=?,priority=?,active=?,notes=?,updated_at=? WHERE id=?',
+                        (title,aliases,dept,priority,active,notes,now,rid))
+                else:
+                    con.execute(
+                        'INSERT INTO icp_roles(role_title,aliases,department,priority,active,notes,updated_at) VALUES(?,?,?,?,?,?,?)',
+                        (title,aliases,dept,priority,active,notes,now))
+                    rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
+                con.commit(); self._json({'ok':True,'id':rid})
+
+            elif p == '/api/latam/icp-roles/delete':
+                rid = body.get('id')
+                if not rid: self._json({'error':'id requerido'},400); return
+                con.execute('DELETE FROM icp_roles WHERE id=?', (rid,))
                 con.commit(); self._json({'ok': True})
 
         except Exception as e:

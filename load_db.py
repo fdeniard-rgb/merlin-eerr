@@ -40,7 +40,7 @@ def log(msg): print(msg)
 def load_exchange_rates(con):
     log('\n[1/5] Exchange rates...')
     n = 0
-    for year, rates in [(2024, server.RATES_2024), (2025, server.RATES_2025)]:
+    for year, rates in [(2022, server.RATES_2022), (2023, server.RATES_2023), (2024, server.RATES_2024), (2025, server.RATES_2025)]:
         for mi, rate in enumerate(rates):
             if rate > 0:
                 DB.upsert_exchange_rate(con, 'ARS', year, mi+1, rate, 'BNA')
@@ -62,7 +62,7 @@ def load_exchange_rates(con):
 def load_ipc(con):
     log('\n[2/5] IPC (INDEC)...')
     n = 0
-    for year, rates in [(2024, server.IPC_2024), (2025, server.IPC_2025), (2026, server.IPC_2026)]:
+    for year, rates in [(2022, server.IPC_2022), (2023, server.IPC_2023), (2024, server.IPC_2024), (2025, server.IPC_2025), (2026, server.IPC_2026)]:
         for mi, rate in enumerate(rates):
             if rate > 0:
                 DB.upsert_ipc(con, year, mi+1, rate)
@@ -73,6 +73,8 @@ def load_ipc(con):
 # ── P&L actuals ────────────────────────────────────────────────────────────────
 
 COUNTRY_MAP = {
+    'arg2022': ('AR', 2022), 'arg2023': ('AR', 2023),
+    'arg2024': ('AR', 2024),
     'arg2025': ('AR', 2025), 'arg2026': ('AR', 2026),
     'mx2025':  ('MX', 2025), 'mx2026':  ('MX', 2026),
     'eeuu2025':('US', 2025), 'eeuu2026':('US', 2026),
@@ -133,7 +135,7 @@ def load_transactions(con):
     log('\n[5a/5] Transacciones (Mayores PDFs)...')
     cid = con.execute('SELECT id FROM countries WHERE code=?', ('AR',)).fetchone()[0]
     total = 0
-    for year in [2025, 2026]:
+    for year in [2022, 2023, 2024, 2025, 2026]:
         for mi in range(12):
             mm   = str(mi+1).zfill(2)
             path = str(server.AR_DIR / f'{mm}-{year}-Mayores.pdf')

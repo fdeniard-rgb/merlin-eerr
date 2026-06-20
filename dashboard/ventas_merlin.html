@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDQ — Ventas Merlin</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background:#f1f5f9;display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;min-width:220px;background:#312e81;color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-brand .logo{font-size:20px;font-weight:900;letter-spacing:-.5px}
+.sb-tagline{font-size:10.5px;opacity:.5;margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+.sb-sec{padding:14px 16px 5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.45}
+.sb-item{display:flex;align-items:center;gap:9px;padding:11px 16px;font-size:14.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none}
+.sb-item:hover{background:rgba(255,255,255,.09)}
+.sb-item.active{background:rgba(255,255,255,.13);border-left-color:#a5b4fc;color:#c7d2fe}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+.sb-spacer{flex:1}
+.sb-footer{padding:10px 16px;font-size:10px;opacity:.3;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:12px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:#4f46e5;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;overflow:hidden}
+.sb-avatar img{width:100%;height:100%;object-fit:cover}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.55;text-transform:uppercase;letter-spacing:.5px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff}
+.sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.page-hdr{background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.page-title .badge{background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.year-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:5px 14px;border-radius:6px;cursor:pointer}
+.year-btn.active{background:#fff;color:#4f46e5}
+.btn-new{background:#10b981;color:#fff;border:none;font-family:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn-new:hover{background:#059669}
+.btn-pdf{background:#fff;color:#4f46e5;border:1.5px solid #4f46e5;font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
+.btn-pdf:hover{background:#ede9fe}
+.btn-client{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;cursor:pointer}
+.btn-client:hover{background:rgba(255,255,255,.3)}
+/* Tabs */
+.tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:0 28px;display:flex;flex-shrink:0}
+.tab-btn{padding:12px 20px;font-size:13px;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.tab-btn:hover{color:#4f46e5}
+.tab-btn.active{color:#4f46e5;border-bottom-color:#4f46e5}
+.tab-content{display:none;padding:24px 28px;flex:1;flex-direction:column;gap:20px}
+.tab-content.active{display:flex}
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi-card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-left:4px solid var(--kc)}
+.kpi-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:8px}
+.kpi-val{font-size:22px;font-weight:900;color:#1e293b;line-height:1}
+.kpi-val small{font-size:12px;font-weight:600;color:#94a3b8;margin-left:3px}
+.kpi-sub{font-size:11px;color:#94a3b8;margin-top:5px}
+.kpi-badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-up{background:#dcfce7;color:#15803d}
+.badge-dn{background:#fef2f2;color:#dc2626}
+.badge-neu{background:#f1f5f9;color:#475569}
+.alert-card{border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}
+.alert-warn{background:#fef9c3;border:1px solid #fde047;color:#854d0e}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.card-hdr{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9}
+.card-title{font-size:13px;font-weight:800;color:#1e293b}
+.card-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.chart-wrap{padding:16px;position:relative}
+.chart-wrap canvas{max-height:260px}
+/* Client ranking bars */
+.rank-row{display:grid;grid-template-columns:18px 1fr auto;gap:0 8px;align-items:center;padding:4px 18px;font-size:11.5px}
+.rank-row:hover{background:#f8fafc}
+.rank-num{color:#cbd5e1;font-size:10px;font-weight:700;text-align:right}
+.rank-name{font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.rank-bar-wrap{grid-column:1/-1;padding:0 18px 2px;margin-top:-2px}
+.rank-bar-bg{background:#f1f5f9;border-radius:3px;height:5px;overflow:hidden}
+.rank-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#4f46e5,#7c3aed);transition:width .4s ease}
+.rank-val{font-size:11px;color:#64748b;white-space:nowrap;text-align:right}
+.rank-pct{font-size:11px;font-weight:700;color:#4f46e5;min-width:36px;text-align:right}
+/* Filter bar */
+.filter-bar{padding:10px 18px;border-bottom:1px solid #f1f5f9;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fafafa}
+.f-input{padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;outline:none}
+.f-input:focus{border-color:#4f46e5}
+.f-select{padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;outline:none;background:#fff;cursor:pointer}
+.f-select:focus{border-color:#4f46e5}
+.clear-f{font-size:11px;color:#94a3b8;cursor:pointer;text-decoration:underline}
+.clear-f:hover{color:#4f46e5}
+.tbl-count{font-size:11px;color:#94a3b8;margin-left:auto}
+/* Sortable table */
+.tbl-wrap{overflow-x:auto}
+table.dtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dtbl th{padding:9px 12px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;background:#f8fafc;border-bottom:2px solid #c4b5fd;border-right:1px solid #e2e8f0;white-space:nowrap;position:relative;overflow:hidden}
+table.dtbl th.sth{cursor:pointer;user-select:none;padding-right:26px}
+table.dtbl th.sth:hover{background:#ede9fe;color:#4f46e5}
+table.dtbl th.sth .sort-ic::after{content:'⇅';color:#cbd5e1}
+table.dtbl th.sth.asc .sort-ic::after{content:'▲';color:#4f46e5}
+table.dtbl th.sth.desc .sort-ic::after{content:'▼';color:#4f46e5}
+.sort-ic{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;pointer-events:none}
+/* Resize handle */
+.rh{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;z-index:10;background:transparent}
+.rh:hover,.rh.resizing{background:rgba(139,92,246,.5)}
+table.dtbl td{padding:10px 12px;border-bottom:1px solid #cbd5e1;border-right:1px solid #e9ecef;vertical-align:middle}
+table.dtbl tr:hover td{background:#f5f3ff}
+table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3aed;border-bottom:none;padding:9px 12px}
+.td-r{text-align:right}.td-c{text-align:center}
+.pct-bar-wrap{display:flex;align-items:center;gap:8px}
+.pct-bar{height:6px;border-radius:3px;flex-shrink:0}
+.tag-ind{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+.month-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;background:#ede9fe;color:#5b21b6}
+.action-btn{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+.btn-e{background:#eff6ff;color:#1d4ed8}.btn-e:hover{background:#dbeafe}
+.btn-d{background:#fef2f2;color:#dc2626;margin-left:3px}.btn-d:hover{background:#fee2e2}
+.no-data{text-align:center;padding:36px;color:#94a3b8;font-size:13px}
+.seg-pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10.5px;font-weight:700;background:#e0e7ff;color:#3730a3}
+/* Heatmap */
+.heatmap-wrap{overflow-x:auto;padding:16px}
+/* Multi-year grid */
+.my-yr-hdr{background:#ede9fe;color:#4f46e5;text-align:center!important;font-size:11px!important;font-weight:800!important;border-right:3px solid #8b5cf6!important}
+.my-sub-hdr{background:#f5f3ff;color:#6d28d9;font-size:9.5px!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.3px;border-bottom:2px solid #c4b5fd!important}
+.my-sub-hdr.last-sub{border-right:3px solid #8b5cf6!important}
+.my-total-hdr{background:#312e81!important;color:#fff!important;text-align:right!important;border-right:none!important}
+table.dtbl td.my-dash{color:#cbd5e1;text-align:right}
+table.dtbl td.my-usd{text-align:right;font-weight:700;color:#1e293b}
+table.dtbl td.my-pct{text-align:right;color:#6d28d9;font-size:11px}
+table.dtbl td.my-last{border-right:3px solid #8b5cf6!important}
+table.dtbl td.my-total{text-align:right;font-weight:800;color:#312e81;background:#ede9fe;border-right:3px solid #8b5cf6!important}
+table.htbl{border-collapse:collapse;font-size:11px;min-width:100%}
+table.htbl th{padding:6px 8px;font-weight:700;color:#64748b;font-size:10px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+table.htbl td{padding:6px 10px;border:1px solid #f1f5f9;text-align:center;font-weight:700;font-size:11.5px;min-width:60px}
+table.htbl td.hm-has{color:#fff;border-radius:4px}
+table.htbl td.hm-empty{color:#e2e8f0;background:#fafafa}
+table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;background:#fff;white-space:nowrap;min-width:160px}
+/* Recurrence */
+.rec-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.rec-metric{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center}
+.rec-val{font-size:26px;font-weight:900;color:#4f46e5}
+.rec-lbl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px;width:520px;max-width:96vw;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:800;color:#1e293b;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:13px;outline:none}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#4f46e5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;border-top:1px solid #f1f5f9;padding-top:18px}
+.btn-cancel{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;border:1.5px solid #e2e8f0;background:#fff;color:#64748b;cursor:pointer;font-family:inherit}
+.btn-cancel:hover{background:#f8fafc}
+.btn-save{padding:8px 22px;border-radius:8px;font-size:13px;font-weight:700;border:none;background:#4f46e5;color:#fff;cursor:pointer;font-family:inherit}
+.btn-save:hover{background:#3730a3}
+.btn-del-modal{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;border:none;background:#fef2f2;color:#dc2626;cursor:pointer;font-family:inherit;margin-right:auto}
+.btn-del-modal:hover{background:#fee2e2}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+/* ── EE.UU. tab ── */
+.us-months-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.us-month-pill{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;transition:all .12s;border:2px solid transparent}
+.us-month-pill:hover{border-color:#3b82f6;background:#eff6ff}
+.us-month-pill.has-data{border-color:#10b981}
+.us-month-pill.active{background:#eff6ff;border-color:#3b82f6}
+.us-pill-name{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.us-pill-amt{font-size:14px;font-weight:800;color:#1e293b;margin-top:4px}
+.us-pill-count{font-size:10px;color:#94a3b8;margin-top:2px}
+.us-month-tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8}
+.tab-yr-row{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid #f1f5f9;background:#fafafa;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="sb-brand"><div class="logo">merlin</div><div class="sb-tagline">data quality</div></div>
+  <div class="sb-sec">Módulos</div>
+  <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
+  <a class="sb-item" href="/merlin-eerr/salarios">💰 Salarios</a>
+  <a class="sb-item active" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
+  <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
+  <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
+  <div class="sb-divider"></div>
+  <div class="sb-sec">Administración</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Administración</a>
+  <div class="sb-spacer"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</div>
+
+<div id="main">
+  <div class="page-hdr">
+    <div class="page-title">📈 Ventas Merlin<span class="badge">Licencias &amp; Servicios</span></div>
+    <div class="hdr-right">
+      <div id="year-btns" style="display:flex;gap:6px"></div>
+      <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
+      <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="setTab('resumen')">📊 Resumen</button>
+    <button class="tab-btn" onclick="setTab('clientes')">👥 Clientes</button>
+    <button class="tab-btn" onclick="setTab('recurrencia')">🔄 Recurrencia</button>
+    <button class="tab-btn" onclick="setTab('ventas')">📋 Ventas</button>
+    <button class="tab-btn" onclick="setTab('industrias')">🏭 Industrias</button>
+    <button class="tab-btn" onclick="setTab('eeuu')">🇺🇸 EE.UU.</button>
+    <button class="tab-btn" onclick="setTab('mx')">🇲🇽 México</button>
+  </div>
+
+  <!-- TAB RESUMEN -->
+  <div class="tab-content active" id="tab-resumen">
+    <div id="alert-box"></div>
+    <div class="kpi-row" id="kpi-row"></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-hdr"><div><div class="card-title">Ingresos mensuales</div><div class="card-sub">Real vs año anterior — USD</div></div></div>
+        <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-title">Ranking de clientes</div><div class="card-sub">Top 15 por ingresos — participación sobre total del año</div></div>
+          <span style="font-size:11px;color:#94a3b8" id="ranking-year-lbl"></span>
+        </div>
+        <div id="client-ranking" style="padding:4px 0;overflow-y:auto;max-height:280px"></div>
+      </div>
+    </div>
+    <div class="three-col">
+      <div class="card"><div class="card-hdr"><div class="card-title">Por industria</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-industry"></canvas></div></div>
+      <div class="card"><div class="card-hdr"><div class="card-title">Por tipo de producto</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-product"></canvas></div></div>
+      <div class="card"><div class="card-hdr"><div class="card-title">Por entidad</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-entity"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- TAB CLIENTES -->
+  <div class="tab-content" id="tab-clientes">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Detalle por cliente</div>
+          <div class="card-sub">Ingresos USD por año y participación — ordenado por total histórico</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:11px;color:#94a3b8" id="client-count"></span>
+          <button class="btn-pdf" onclick="exportClientsPDF()" id="btn-pdf-my" title="Exportar PDF">📄 Exportar PDF</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input class="f-input" id="cf-name" placeholder="Buscar cliente..." oninput="applyClientFilter()" style="width:200px">
+        <select class="f-select" id="cf-industry" onchange="applyClientFilter()">
+          <option value="">Todas las industrias</option>
+        </select>
+        <select class="f-select" id="cf-segment" onchange="applyClientFilter()">
+          <option value="">Todos los segmentos</option>
+          <option value="Enterprise">Enterprise</option>
+          <option value="Mid-Market">Mid-Market</option>
+          <option value="SMB">SMB</option>
+        </select>
+        <select class="f-select" id="cf-country" onchange="applyClientFilter()">
+          <option value="">Todos los países</option>
+          <option value="AR">Argentina</option>
+          <option value="PE">Perú</option>
+          <option value="MX">México</option>
+          <option value="US">EE.UU.</option>
+        </select>
+        <span class="clear-f" onclick="clearClientFilter()">✕ Limpiar</span>
+        <span class="tbl-count" id="client-count2"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dtbl" id="tbl-multiyear" style="min-width:1000px">
+          <thead>
+            <tr id="my-head-yr"></tr>
+            <tr id="my-head-sub"></tr>
+          </thead>
+          <tbody id="my-tbody"><tr><td colspan="16" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot><tr id="my-tfoot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+    <!-- hidden stubs so renderClientTable() doesn't crash -->
+    <div style="display:none">
+      <table><tbody id="client-tbody"></tbody><tfoot><tr id="client-tfoot"></tr></tfoot></table>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div><div class="card-title">Mapa de calor — ingresos por cliente y mes</div><div class="card-sub">Cada celda muestra el total USD cobrado ese mes</div></div></div>
+      <div class="heatmap-wrap" id="heatmap-wrap"><div style="color:#94a3b8;font-size:13px;padding:20px">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- TAB RECURRENCIA -->
+  <div class="tab-content" id="tab-recurrencia">
+    <div class="rec-row" id="rec-kpis"></div>
+    <div class="two-col">
+      <div class="card"><div class="card-hdr"><div><div class="card-title">Evolución MRR</div><div class="card-sub">Monthly Recurring Revenue — USD</div></div></div><div class="chart-wrap"><canvas id="chart-mrr"></canvas></div></div>
+      <div class="card"><div class="card-hdr"><div><div class="card-title">Clientes nuevos / retenidos / perdidos</div><div class="card-sub">Movimiento mensual de clientes</div></div></div><div class="chart-wrap"><canvas id="chart-churn"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">Análisis de recurrencia por cliente</div></div>
+      <div class="tbl-wrap">
+        <table class="dtbl">
+          <thead><tr>
+            <th>Cliente</th><th>Industria</th>
+            <th class="td-c">Meses activo</th><th class="td-c">% año</th>
+            <th class="td-c">Racha</th><th class="td-c">Tipo</th>
+            <th class="td-r">Total USD</th><th class="td-r">MRR est.</th><th>Actividad</th>
+          </tr></thead>
+          <tbody id="rec-tbody"><tr><td colspan="9" class="no-data">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB VENTAS -->
+  <div class="tab-content" id="tab-ventas">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">Registro de ventas</div></div>
+      <div class="filter-bar">
+        <select class="f-select" id="f-mes" onchange="applyVentasFilter()">
+          <option value="">Todos los meses</option>
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+        <select class="f-select" id="f-client-filter" onchange="applyVentasFilter()"><option value="">Todos los clientes</option></select>
+        <select class="f-select" id="f-product-filter" onchange="applyVentasFilter()"><option value="">Todos los productos</option></select>
+        <select class="f-select" id="f-entity-filter" onchange="onEntityFilterChange()">
+          <option value="">Todas las entidades</option>
+          <option value="AR" selected>Argentina</option><option value="MX">México</option><option value="US">EE.UU.</option>
+        </select>
+        <input class="f-input" id="f-search" placeholder="Buscar…" oninput="applyVentasFilter()" style="width:160px">
+        <span class="clear-f" onclick="clearVentasFilter()">✕ Limpiar</span>
+        <span class="tbl-count" id="ventas-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dtbl" id="tbl-ventas">
+          <thead>
+            <tr id="ventas-thead">
+              <th class="sth" data-col="month" onclick="setVentasSort('month')">Mes<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" data-col="invoice_number" onclick="setVentasSort('invoice_number')">Invoice #<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" data-col="client_name" onclick="setVentasSort('client_name')">Cliente<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" data-col="product_type" onclick="setVentasSort('product_type')">Producto<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th>Descripción<div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" data-col="entity" onclick="setVentasSort('entity')">Entidad<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-c">Recur.<div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-r" data-col="amount_usd" onclick="setVentasSort('amount_usd')">Monto USD<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-c" data-col="invoice_date" onclick="setVentasSort('invoice_date')">Fecha<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-c" style="width:80px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="ventas-tbody"><tr><td colspan="10" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot><tr id="ventas-tfoot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB INDUSTRIAS -->
+  <div class="tab-content" id="tab-industrias">
+    <div class="card">
+      <div class="card-hdr">
+        <div><div class="card-title">Industrias</div><div class="card-sub">Segmentación de clientes por sector</div></div>
+        <button class="btn-add" id="ind-add-btn" onclick="openIndustryModal()" style="display:none">+ Nueva industria</button>
+      </div>
+      <div class="filter-bar">
+        <input class="f-input" id="if-search" placeholder="Buscar…" oninput="applyIndustryFilter()" style="width:200px">
+        <select class="f-select" id="if-active" onchange="applyIndustryFilter()">
+          <option value="">Todos los estados</option>
+          <option value="1">Activas</option>
+          <option value="0">Inactivas</option>
+        </select>
+        <span class="clear-f" onclick="clearIndustryFilter()">✕ Limpiar</span>
+        <span class="tbl-count" id="ind-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dtbl" id="tbl-industries">
+          <thead>
+            <tr>
+              <th class="sth" onclick="setIndSort('name_es')">Nombre ES<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" onclick="setIndSort('name_en')">Nombre EN<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth" onclick="setIndSort('code')">Código<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-c">Color<div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-c" onclick="setIndSort('client_count')">Clientes<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-c">Estado<div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-c" style="width:80px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="ind-tbody"><tr><td colspan="7" class="no-data">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB EEUU -->
+  <div class="tab-content" id="tab-eeuu">
+    <div class="card">
+      <div class="tab-yr-row">
+        <div id="us-year-btns" style="display:flex;gap:6px"></div>
+        <div style="flex:1"></div>
+        <button class="btn-new" id="us-btn-new" onclick="openUsModal()" style="display:none">＋ Nueva venta</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px">
+        <div class="kpi-card" style="--kc:#ef4444"><div class="kpi-label">Total año</div><div class="kpi-val" id="us-kpi-total">—<small>USD</small></div><div class="kpi-sub" id="us-kpi-total-sub">—</div></div>
+        <div class="kpi-card" style="--kc:#3b82f6"><div class="kpi-label">Meses con datos</div><div class="kpi-val" id="us-kpi-months">—<small>/ 12</small></div><div class="kpi-sub" id="us-kpi-months-sub">—</div></div>
+        <div class="kpi-card" style="--kc:#10b981"><div class="kpi-label">Promedio mensual</div><div class="kpi-val" id="us-kpi-avg">—<small>USD</small></div><div class="kpi-sub">por mes con datos</div></div>
+      </div>
+      <div class="card-hdr"><div class="card-title">Resumen mensual</div><div class="tbl-count" id="us-month-lbl"></div></div>
+      <div style="padding:16px 18px"><div class="us-months-grid" id="us-months-grid"></div></div>
+      <div class="card-hdr">
+        <div class="card-title">Detalle de ventas <span id="us-active-month-lbl" style="font-size:11px;color:#64748b;font-weight:500"></span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="clear-f" id="us-clear-filter" onclick="usClearFilter()" style="display:none">✕ Ver todos</span>
+          <input class="f-input" id="us-search" oninput="usApplyFilters()" placeholder="Buscar cliente o descripción…" style="width:220px">
+          <span class="tbl-count" id="us-entry-count"></span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dtbl" style="min-width:700px">
+          <thead><tr>
+            <th>Mes</th><th>Invoice #</th><th>Cliente</th><th>Descripción</th>
+            <th class="td-r">Monto USD</th><th class="td-c">Fecha carga</th><th class="td-c" style="width:120px">Acciones</th>
+          </tr></thead>
+          <tbody id="us-tbody"><tr><td colspan="7" class="no-data">Seleccioná un año para cargar</td></tr></tbody>
+          <tfoot><tr id="us-tfoot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB MX -->
+  <div class="tab-content" id="tab-mx">
+    <div class="card">
+      <div class="tab-yr-row">
+        <div id="mx-year-btns" style="display:flex;gap:6px"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px">
+        <div class="kpi-card" style="--kc:#f59e0b"><div class="kpi-label">Total ingresos MXN</div><div class="kpi-val" id="mx-kpi-mxn">—<small>MXN</small></div><div class="kpi-sub" id="mx-kpi-mxn-sub">—</div></div>
+        <div class="kpi-card" style="--kc:#ef4444"><div class="kpi-label">Total ingresos USD</div><div class="kpi-val" id="mx-kpi-usd">—<small>USD</small></div><div class="kpi-sub" id="mx-kpi-usd-sub">—</div></div>
+        <div class="kpi-card" style="--kc:#10b981"><div class="kpi-label">Meses con datos</div><div class="kpi-val" id="mx-kpi-months">—<small>/ 12</small></div><div class="kpi-sub">Promedio: <span id="mx-kpi-avg">—</span> USD/mes</div></div>
+      </div>
+      <div class="card-hdr"><div class="card-title">Ingresos mensuales</div></div>
+      <div class="tbl-wrap">
+        <table class="dtbl" style="min-width:500px">
+          <thead><tr>
+            <th>Mes</th><th class="td-r">Ingresos MXN</th><th class="td-r">TC MXN/USD</th><th class="td-r">Ingresos USD</th>
+          </tr></thead>
+          <tbody id="mx-tbody"><tr><td colspan="4" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot><tr id="mx-tfoot"></tr></tfoot>
+        </table>
+      </div>
+      <div class="card-hdr" style="border-top:1px solid #f1f5f9"><div class="card-title">Detalle por cuenta contable</div></div>
+      <div class="tbl-wrap">
+        <table class="dtbl" style="min-width:900px">
+          <thead><tr>
+            <th style="min-width:180px">Cuenta</th>
+            <th class="td-r">Ene</th><th class="td-r">Feb</th><th class="td-r">Mar</th><th class="td-r">Abr</th>
+            <th class="td-r">May</th><th class="td-r">Jun</th><th class="td-r">Jul</th><th class="td-r">Ago</th>
+            <th class="td-r">Sep</th><th class="td-r">Oct</th><th class="td-r">Nov</th><th class="td-r">Dic</th>
+            <th class="td-r">Total USD</th>
+          </tr></thead>
+          <tbody id="mx-acct-tbody"><tr><td colspan="14" class="no-data">—</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: Venta -->
+<div class="modal-backdrop" id="modal-sale">
+  <div class="modal">
+    <div class="modal-title">📈 <span id="ms-title">Nueva venta</span></div>
+    <input type="hidden" id="ms-id">
+    <div class="form-grid">
+      <div class="form-row"><label>Año</label><select id="ms-year"></select></div>
+      <div class="form-row"><label>Mes</label>
+        <select id="ms-month">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Cliente</label><select id="ms-client"></select></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Tipo de producto</label>
+        <select id="ms-product">
+          <option value="license_payg">Licencia Pay As You Go</option>
+          <option value="license_monthly">Licencia Mensual</option>
+          <option value="license_annual">Licencia Anual</option>
+          <option value="implementation">Implementación</option>
+          <option value="consulting">Consultoría</option>
+          <option value="support">Soporte / Mantenimiento</option>
+          <option value="training">Capacitación</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Entidad</label>
+        <select id="ms-entity">
+          <option value="US">🇺🇸 Data Quality USA LLC</option>
+          <option value="AR">🇦🇷 Data Quality SA</option>
+          <option value="MX">🇲🇽 Data Quality SAPI de CV</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Descripción</label><input type="text" id="ms-desc" placeholder="Ej: Licencia Merlin Cloud"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Monto USD</label><input type="number" id="ms-amt-usd" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-row"><label>Invoice #</label><input type="text" id="ms-invoice" placeholder="0002-00001324"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Fecha de factura</label><input type="date" id="ms-date"></div>
+      <div class="form-row"><label>¿Es recurrente?</label>
+        <select id="ms-recurring"><option value="1">Sí — Recurrente</option><option value="0">No — Venta única</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-del-modal" id="ms-del-btn" onclick="deleteSaleFromModal()" style="display:none">Eliminar</button>
+      <button class="btn-cancel" onclick="closeSaleModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveSale()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cliente -->
+<div class="modal-backdrop" id="modal-client">
+  <div class="modal">
+    <div class="modal-title">👤 <span id="mc-title">Nuevo cliente</span></div>
+    <input type="hidden" id="mc-id">
+    <div class="form-row"><label>Nombre</label><input type="text" id="mc-name" placeholder="Ej: DINET SA"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>País (código ISO)</label><input type="text" id="mc-country" placeholder="PE, AR, MX, US…" maxlength="4"></div>
+      <div class="form-row"><label>Segmento</label>
+        <select id="mc-segment">
+          <option value="Enterprise">Enterprise</option>
+          <option value="Mid-Market">Mid-Market</option>
+          <option value="SMB">SMB</option>
+          <option value="">—</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Industria</label>
+      <select id="mc-industry"></select>
+    </div>
+    <div class="form-row"><label>Notas</label><textarea id="mc-notes" rows="2" placeholder="Observaciones opcionales…"></textarea></div>
+    <div class="form-row"><label>Estado</label>
+      <select id="mc-active"><option value="1">Activo</option><option value="0">Inactivo</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-del-modal" id="mc-del-btn" onclick="deleteClientFromModal()" style="display:none">Eliminar</button>
+      <button class="btn-cancel" onclick="closeClientModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveClient()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Industria -->
+<div class="modal-backdrop" id="modal-industry">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-title">🏭 <span id="mi-title">Nueva industria</span></div>
+    <input type="hidden" id="mi-id">
+    <div class="form-row"><label>Código (clave única)</label><input type="text" id="mi-code" placeholder="banking, insurance, retail…" maxlength="40"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Nombre español</label><input type="text" id="mi-name-es" placeholder="Banca"></div>
+      <div class="form-row"><label>Nombre inglés</label><input type="text" id="mi-name-en" placeholder="Banking"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Color</label><input type="color" id="mi-color" value="#94a3b8" style="height:36px;width:100%;padding:2px 4px;border-radius:6px;border:1px solid #e2e8f0;cursor:pointer"></div>
+      <div class="form-row"><label>Estado</label>
+        <select id="mi-active"><option value="1">Activa</option><option value="0">Inactiva</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-del-modal" id="mi-del-btn" onclick="deleteIndustryFromModal()" style="display:none">Eliminar</button>
+      <button class="btn-cancel" onclick="closeIndustryModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveIndustry()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Venta EE.UU. -->
+<div class="modal-backdrop" id="modal-us">
+  <div class="modal">
+    <div class="modal-title">🇺🇸 <span id="us-modal-title">Nueva venta EE.UU.</span></div>
+    <input type="hidden" id="us-f-id">
+    <div class="form-grid">
+      <div class="form-row"><label>Año</label><select id="us-f-year"></select></div>
+      <div class="form-row"><label>Mes</label>
+        <select id="us-f-month">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row"><label>Cliente</label><input type="text" id="us-f-client" placeholder="Nombre del cliente"></div>
+    <div class="form-row"><label>Descripción / Tipo de licencia</label><input type="text" id="us-f-desc" placeholder="Ej: Licencia anual SaaS, Consulting…"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Monto (USD)</label><input type="number" id="us-f-amount" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-row"><label>Invoice #</label><input type="text" id="us-f-invoice" placeholder="Ej: 000000122"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeUsModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveUsEntry()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTHS_S = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const PROD_LABEL = {license_payg:'Lic. PAYG',license_monthly:'Lic. Mensual',license_annual:'Lic. Anual',
+  implementation:'Implementación',consulting:'Consultoría',support:'Soporte',training:'Capacitación'};
+let IND_LABEL = {utilities:'Utilities',banking:'Banca',retail:'Retail',manufacturing:'Manufactura',
+  telco:'Telecom',government:'Gobierno',healthcare:'Salud',tech:'Tecnología',other:'Otro'};
+let IND_COLOR = {utilities:'#0369a1',banking:'#1d4ed8',retail:'#059669',manufacturing:'#d97706',
+  telco:'#7c3aed',government:'#475569',healthcare:'#dc2626',tech:'#4f46e5',other:'#94a3b8'};
+const ENT_LABEL = {AR:'🇦🇷 AR',MX:'🇲🇽 MX',US:'🇺🇸 US'};
+const ENT_COLOR = {AR:'#10b981',MX:'#ef4444',US:'#3b82f6'};
+const PALETTE   = ['#4f46e5','#0369a1','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#65a30d','#ea580c','#db2777'];
+
+let _year=2026, _data=null, _sales=[], _clients=[], _isAdmin=false, _filteredClients=[];
+const _MY_YEARS=[2022,2023,2024,2025,2026];
+let _myData=null; // {year: {map: {cid:total}, total: grandTotal}}
+let _charts={};
+// Sort states
+let _cSort = {col:'total', dir:-1};
+let _vSort = {col:'month', dir:1};
+let _mySort={key:'tot',dir:-1}; // multi-year grid sort state
+
+const $=id=>document.getElementById(id);
+const usd=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+
+// ─────────────────────────────────────────────────────────────────────────────
+async function init(){
+  try{
+    const r=await fetch('/api/users/me');
+    if(r.status===401){location.href='/login?next=/merlin-eerr/ventas-merlin';return;}
+    const me=await r.json();
+    renderSidebar(me);
+    _isAdmin=(me.role==='superadmin'||me.role==='admin');
+    if(_isAdmin){
+      $('sb-admin-link').style.display='';
+      $('btn-new').style.display='';
+      $('btn-client').style.display='';
+    }
+  }catch(e){console.error(e);}
+
+  const cy=new Date().getFullYear();
+  const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
+  $('year-btns').innerHTML=years.map(y=>
+    `<button class="year-btn${y===_year?' active':''}" onclick="setYear(${y})">${y}</button>`).join('');
+  $('ms-year').innerHTML=years.map(y=>`<option value="${y}"${y===_year?' selected':''}>${y}</option>`).join('');
+
+  // Init sort indicators
+  updateSortTH('clients-thead','total',-1);
+  updateSortTH('ventas-thead','month',1);
+
+  await Promise.all([loadAnalytics(),loadSales(),loadIndustries(),loadMultiYearData()]);
+}
+
+function renderSidebar(me){
+  const ini=(me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  $('sb-user').innerHTML=`
+    <div class="sb-avatar">${me.picture?`<img src="${me.picture}">`:`${ini}`}</div>
+    <div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div>
+    <button class="sb-logout" onclick="logout()">Salir</button>`;
+}
+
+async function setYear(y){
+  _year=y;
+  document.querySelectorAll('.year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
+  $('ms-year').value=y;
+  await Promise.all([loadAnalytics(),loadSales()]);
+}
+
+function setTab(name){
+  const names=['resumen','clientes','recurrencia','ventas','industrias','eeuu','mx'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+name));
+  if(name==='recurrencia'&&_data) renderRecurrence(_data);
+  if(name==='industrias') loadIndustries();
+  if(name==='eeuu') usInitTab();
+  if(name==='mx') mxInitTab();
+}
+
+// ─── Load ─────────────────────────────────────────────────────────────────────
+async function loadAnalytics(){
+  const ent=$('f-entity-filter')?.value||'';
+  const qs=ent?`&entity=${ent}`:'';
+  const r=await fetch(`/api/merlin/analytics?year=${_year}${qs}`);
+  _data=await r.json();
+  _clients=_data.clients_list||[];
+  populateClientSelects();
+  renderAll(_data);
+}
+function onEntityFilterChange(){
+  applyVentasFilter();
+  loadAnalytics();
+}
+async function loadSales(){
+  const r=await fetch(`/api/merlin/sales?year=${_year}`);
+  const d=await r.json();
+  _sales=d.sales||[];
+  applyVentasFilter();
+}
+
+// ─── Render all ───────────────────────────────────────────────────────────────
+function renderAll(d){
+  renderAlerts(d);
+  renderKPIs(d.kpis);
+  renderTrendChart(d);
+  renderClientDonut(d);
+  renderIndustryDonut(d);
+  renderProductDonut(d);
+  renderEntityDonut(d);
+  applyClientFilter();
+  renderRecurrenceKPIs(d);
+}
+
+function renderAlerts(d){
+  const alerts=[];
+  if(d.concentration.top1_pct>=70) alerts.push(`<strong>Concentración alta:</strong> el cliente principal representa el ${d.concentration.top1_pct}% de los ingresos.`);
+  if(d.kpis.active_clients===0) alerts.push(`Sin datos de ventas para ${_year}. Usá <strong>+ Nueva venta</strong>.`);
+  else if(d.kpis.mom_growth<-20) alerts.push(`Caída MoM: ${d.kpis.mom_growth}% respecto al mes anterior.`);
+  $('alert-box').innerHTML=alerts.map(a=>`<div class="alert-card alert-warn" style="margin-bottom:8px">⚠️ ${a}</div>`).join('');
+}
+
+function renderKPIs(k){
+  const momCls=k.mom_growth>0?'badge-up':k.mom_growth<0?'badge-dn':'badge-neu';
+  const momTxt=k.mom_growth>0?`▲ ${k.mom_growth}%`:k.mom_growth<0?`▼ ${Math.abs(k.mom_growth)}%`:'-';
+  $('kpi-row').innerHTML=`
+    <div class="kpi-card" style="--kc:#4f46e5"><div class="kpi-label">Total YTD</div><div class="kpi-val">$${usd(k.total_ytd)}<small>USD</small></div><div class="kpi-sub">${k.total_sales} ventas</div></div>
+    <div class="kpi-card" style="--kc:#0369a1"><div class="kpi-label">MRR</div><div class="kpi-val">$${usd(k.mrr)}<small>USD</small></div><div class="kpi-sub">ARR: $${usd(k.arr)}</div></div>
+    <div class="kpi-card" style="--kc:#059669"><div class="kpi-label">Clientes activos</div><div class="kpi-val">${k.active_clients}<small>clientes</small></div><div class="kpi-sub">Ticket prom: $${usd(k.avg_ticket)}</div></div>
+    <div class="kpi-card" style="--kc:#d97706"><div class="kpi-label">Crecimiento MoM</div><div class="kpi-val"><span class="kpi-badge ${momCls}">${momTxt}</span></div><div class="kpi-sub">${k.recurring_pct}% recurrente</div></div>`;
+}
+
+function renderTrendChart(d){
+  if(_charts.trend)_charts.trend.destroy();
+  _charts.trend=new Chart($('chart-trend').getContext('2d'),{type:'bar',data:{labels:MONTHS_S,datasets:[
+    {label:'Año actual',data:d.monthly.map(m=>m.total),backgroundColor:'rgba(79,70,229,.75)',borderRadius:4,order:1},
+    {label:'Año anterior',data:d.monthly.map(m=>m.prev_year),type:'line',borderColor:'#94a3b8',borderWidth:2,borderDash:[4,3],pointRadius:3,fill:false,tension:.3,order:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:14,padding:10}}},scales:{y:{ticks:{callback:v=>`$${v>=1000?`${(v/1000).toFixed(0)}K`:v}`},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+}
+
+function makeDonut(canvasId,items,keyLabel,colorFn,key){
+  if(_charts[key])_charts[key].destroy();
+  if(!items.length)return;
+  _charts[key]=new Chart($(canvasId).getContext('2d'),{type:'doughnut',data:{labels:items.map(i=>keyLabel(i.key)),datasets:[{data:items.map(i=>i.total),backgroundColor:items.map(i=>colorFn(i.key)),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:10},boxWidth:10,padding:6}},tooltip:{callbacks:{label:ctx=>`${ctx.label}: $${usd(ctx.raw)} (${items[ctx.dataIndex]?.pct||0}%)`}}}}});
+}
+
+function renderClientDonut(d){
+  const el=document.getElementById('client-ranking');
+  const lbl=document.getElementById('ranking-year-lbl');
+  if(!el) return;
+  const clients=d.by_client||[];
+  if(!clients.length){ el.innerHTML='<div class="no-data">Sin datos</div>'; return; }
+  if(lbl) lbl.textContent=_year;
+  const top=clients.slice(0,15);
+  const maxV=top[0]?.total||1;
+  const GRAD=[
+    'linear-gradient(90deg,#4f46e5,#7c3aed)',
+    'linear-gradient(90deg,#0369a1,#0891b2)',
+    'linear-gradient(90deg,#059669,#10b981)',
+    'linear-gradient(90deg,#d97706,#f59e0b)',
+    'linear-gradient(90deg,#dc2626,#f87171)',
+  ];
+  el.innerHTML=top.map((c,i)=>{
+    const pct=c.pct||Math.round(c.total/(d.kpis?.total_ytd||1)*1000)/10;
+    const barW=Math.round(c.total/maxV*100);
+    const grad=GRAD[i%GRAD.length];
+    const indColor=IND_COLOR[c.industry]||'#94a3b8';
+    return `<div class="rank-row" style="cursor:default" title="${c.client_name}">
+      <span class="rank-num">${i+1}</span>
+      <span style="display:flex;align-items:center;gap:6px;overflow:hidden">
+        <span style="width:7px;height:7px;border-radius:50%;background:${indColor};flex-shrink:0"></span>
+        <span class="rank-name">${c.client_name}</span>
+      </span>
+      <span style="display:flex;gap:8px;align-items:center">
+        <span class="rank-val">$${usd(c.total)}</span>
+        <span class="rank-pct">${pct}%</span>
+      </span>
+    </div>
+    <div class="rank-bar-wrap">
+      <div class="rank-bar-bg">
+        <div class="rank-bar-fill" style="width:${barW}%;background:${grad}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderIndustryDonut(d){makeDonut('chart-industry',d.by_industry,k=>IND_LABEL[k]||k,k=>IND_COLOR[k]||'#94a3b8','ind');}
+function renderProductDonut(d){const PC=['#4f46e5','#0369a1','#059669','#d97706','#dc2626','#7c3aed','#0891b2'];makeDonut('chart-product',d.by_product,k=>PROD_LABEL[k]||k,k=>PC[Object.keys(PROD_LABEL).indexOf(k)%PC.length],'prod');}
+function renderEntityDonut(d){makeDonut('chart-entity',d.by_entity,k=>ENT_LABEL[k]||k,k=>ENT_COLOR[k]||'#94a3b8','ent');}
+
+// ─── Client table: sort + filter ──────────────────────────────────────────────
+function setClientSort(col){
+  _cSort.dir = (_cSort.col===col) ? _cSort.dir*-1 : -1;
+  _cSort.col = col;
+  updateSortTH('clients-thead', col, _cSort.dir);
+  applyClientFilter();
+}
+
+function applyClientFilter(){
+  if(!_data) return;
+
+  // Index year-specific sales by client_id
+  const yrMap={};
+  (_data.by_client||[]).forEach(c=>{yrMap[c.client_id]=c;});
+
+  // Base: ALL clients from DB, year-sales merged on top
+  let list=(_data.clients_list||[]).map(c=>{
+    const s=yrMap[c.id]||{};
+    return {
+      client_id:c.id, client_name:c.name, client_country:c.country_code,
+      industry:c.industry, segment:c.segment, is_active:c.is_active,
+      total:s.total||0, pct:s.pct||0,
+      months_active:s.months_active||0, avg_ticket:s.avg_ticket||0,
+      first_month:s.first_month||null, last_month:s.last_month||null,
+      sales_count:s.sales_count||0, _has_sales:!!s.total
+    };
+  });
+
+  const name=($('cf-name').value||'').toLowerCase();
+  const ind=$('cf-industry').value;
+  const seg=$('cf-segment').value;
+  const ctr=$('cf-country').value;
+  if(name) list=list.filter(c=>(c.client_name||'').toLowerCase().includes(name));
+  if(ind)  list=list.filter(c=>c.industry===ind);
+  if(seg)  list=list.filter(c=>c.segment===seg);
+  if(ctr)  list=list.filter(c=>c.client_country===ctr);
+
+  list.sort((a,b)=>{
+    const va=a[_cSort.col], vb=b[_cSort.col];
+    if(typeof va==='string') return _cSort.dir*(va||'').localeCompare(vb||'');
+    return _cSort.dir*((va||0)-(vb||0));
+  });
+  _filteredClients=list;
+  renderClientTable(list);
+  renderHeatmapFiltered(list.filter(c=>c._has_sales));
+  renderMultiYearGrid();
+}
+
+function clearClientFilter(){
+  ['cf-name','cf-industry','cf-segment','cf-country'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  applyClientFilter();
+}
+
+function renderClientTable(list){
+  $('client-count').textContent=`${list.length} cliente${list.length!==1?'s':''}`;
+  $('client-count2').textContent=`${list.length} resultado${list.length!==1?'s':''}`;
+  const tbody=$('client-tbody');
+  if(!list.length){
+    tbody.innerHTML='<tr><td colspan="11" class="no-data">Sin clientes que coincidan</td></tr>';
+    $('client-tfoot').innerHTML='';
+    return;
+  }
+  tbody.innerHTML=list.map((c,i)=>{
+    const noSales=!c._has_sales;
+    const dimStyle=noSales?'color:#cbd5e1':'' ;
+    return `<tr style="${noSales?'opacity:.65':''}">
+    <td><strong>${c.client_name}</strong>${!c.is_active?` <span style="font-size:10px;color:#94a3b8">(inactivo)</span>`:''}</td>
+    <td style="${dimStyle}">${c.client_country||'—'}</td>
+    <td><span class="tag-ind" style="background:${IND_COLOR[c.industry]||'#94a3b8'}22;color:${IND_COLOR[c.industry]||'#94a3b8'}">${IND_LABEL[c.industry]||c.industry}</span></td>
+    <td>${c.segment?`<span class="seg-pill">${c.segment}</span>`:'—'}</td>
+    <td class="td-r" style="${dimStyle}">${noSales?'<span style="color:#cbd5e1">—</span>':'<strong>$'+usd(c.total)+'</strong>'}</td>
+    <td class="td-r">${noSales?'<span style="color:#cbd5e1">—</span>':`<div class="pct-bar-wrap"><div class="pct-bar" style="width:${Math.min(c.pct*1.5,90)}px;background:${PALETTE[i%PALETTE.length]}"></div><span style="font-weight:700">${c.pct}%</span></div>`}</td>
+    <td class="td-c">${noSales?'<span style="color:#cbd5e1">—</span>':`<span class="month-badge">${c.months_active}/12</span>`}</td>
+    <td class="td-r" style="${dimStyle}">${noSales?'<span style="color:#cbd5e1">—</span>':'$'+usd(c.avg_ticket)}</td>
+    <td class="td-c" style="${dimStyle}">${c.first_month?MONTHS_S[c.first_month-1]:'—'}</td>
+    <td class="td-c" style="${dimStyle}">${c.last_month?MONTHS_S[c.last_month-1]:'—'}</td>
+    <td class="td-c">
+      <button class="action-btn btn-e" onclick="openClientModal(${c.client_id})" title="Editar">✏</button>${_isAdmin?`<button class="action-btn btn-d" onclick="deleteClientDirect(${c.client_id},'${(c.client_name||'').replace(/'/g,"\\'")}')" title="Eliminar">✕</button>`:''}
+    </td>
+  </tr>`;}).join('');
+  const withSales=list.filter(c=>c._has_sales);
+  const tot=withSales.reduce((s,c)=>s+c.total,0);
+  $('client-tfoot').innerHTML=`<td colspan="4"><strong>TOTAL — ${list.length} clientes (${withSales.length} con ventas en ${_year})</strong></td><td class="td-r"><strong>$${usd(tot)}</strong></td><td colspan="6"></td>`;
+}
+
+// ─── Heatmap ──────────────────────────────────────────────────────────────────
+function renderHeatmapFiltered(filteredClients){
+  if(!_data) return;
+  _renderHeatmapCore(filteredClients, _data.heatmap, _data.monthly);
+}
+
+function renderHeatmap(d){
+  _renderHeatmapCore(d.by_client, d.heatmap, d.monthly);
+}
+
+function _renderHeatmapCore(clients, hm, monthly){
+  const wrap=$('heatmap-wrap');
+  if(!clients||!clients.length){wrap.innerHTML='<div style="color:#94a3b8;padding:20px;font-size:13px">Sin datos</div>';return;}
+  const maxVal=Math.max(...clients.flatMap(c=>Object.values(hm[String(c.client_id)]||{}).map(Number)),1);
+  const cellBg=v=>v?`rgba(${v<0?'220,38,38':'79,70,229'},${Math.max(.15,Math.min(1,Math.abs(v)/maxVal))})`:null;
+  let html='<table class="htbl"><thead><tr><th>Cliente</th>';
+  for(let m=1;m<=12;m++) html+=`<th>${MONTHS_S[m-1]}</th>`;
+  html+='<th>Total</th></tr></thead><tbody>';
+  for(const c of clients){
+    const cm=hm[String(c.client_id)]||{};
+    html+=`<tr><td class="client-name">${c.client_name}</td>`;
+    let rt=0;
+    for(let m=1;m<=12;m++){
+      const v=cm[String(m)]||0; rt+=v;
+      const bg=cellBg(v);
+      html+=bg?`<td class="hm-has" style="background:${bg};color:${v<0?'#fff':'#fff'}" title="${MONTHS[m-1]}: $${usd(v)}">$${usd(v)}</td>`:`<td class="hm-empty">—</td>`;
+    }
+    html+=`<td style="font-weight:700;color:${rt<0?'#dc2626':'#4f46e5'}">$${usd(rt)}</td></tr>`;
+  }
+  // Totals row: recalculate from filtered clients only
+  html+='<tr style="background:#f8fafc"><td class="client-name" style="font-weight:800">TOTAL</td>';
+  let gt=0;
+  for(let m=1;m<=12;m++){
+    const v=clients.reduce((s,c)=>s+(hm[String(c.client_id)]?.[String(m)]||0),0);
+    gt+=v;
+    html+=`<td style="font-weight:700;color:#1e293b">${v?`$${usd(v)}`:'—'}</td>`;
+  }
+  html+=`<td style="font-weight:800;color:#4f46e5">$${usd(gt)}</td></tr>`;
+  wrap.innerHTML=html+'</tbody></table>';
+}
+
+// ─── Recurrence ───────────────────────────────────────────────────────────────
+function renderRecurrenceKPIs(d){
+  const k=d.kpis;
+  $('rec-kpis').innerHTML=`
+    <div class="rec-metric"><div class="rec-val">${k.retention_rate}%</div><div class="rec-lbl">Tasa de retención</div></div>
+    <div class="rec-metric"><div class="rec-val">${k.recurring_pct}%</div><div class="rec-lbl">% Ingresos recurrentes</div></div>
+    <div class="rec-metric"><div class="rec-val">$${usd(k.mrr)}</div><div class="rec-lbl">MRR (último mes)</div></div>
+    <div class="rec-metric"><div class="rec-val">$${usd(k.arr)}</div><div class="rec-lbl">ARR estimado</div></div>`;
+}
+function renderRecurrence(d){
+  renderRecurrenceKPIs(d);
+  if(_charts.mrr)_charts.mrr.destroy();
+  _charts.mrr=new Chart($('chart-mrr').getContext('2d'),{type:'line',data:{labels:MONTHS_S,datasets:[
+    {label:'MRR',data:d.monthly.map(m=>m.recurring),borderColor:'#4f46e5',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:'#4f46e5'},
+    {label:'No recurrente',data:d.monthly.map(m=>m.one_time),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',fill:true,tension:.35,pointRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:14}}},scales:{y:{ticks:{callback:v=>`$${v}`},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+  if(_charts.churn)_charts.churn.destroy();
+  const rec=d.recurrence;
+  _charts.churn=new Chart($('chart-churn').getContext('2d'),{type:'bar',data:{labels:rec.map(r=>MONTHS_S[r.month-1]),datasets:[
+    {label:'Nuevos',data:rec.map(r=>r.new),backgroundColor:'#4f46e5',borderRadius:4,stack:'s'},
+    {label:'Retenidos',data:rec.map(r=>r.retained),backgroundColor:'#10b981',borderRadius:4,stack:'s'},
+    {label:'Perdidos',data:rec.map(r=>-r.churned),backgroundColor:'#ef4444',borderRadius:4,stack:'s'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12}}},scales:{y:{ticks:{callback:v=>Math.abs(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+  const tbody=$('rec-tbody');
+  if(!d.by_client.length){tbody.innerHTML='<tr><td colspan="9" class="no-data">Sin datos</td></tr>';return;}
+  tbody.innerHTML=d.by_client.map(c=>{
+    const pct=Math.round(c.months_active/12*100);
+    const hm=d.heatmap[String(c.client_id)]||{};
+    let streak=0;for(let m=c.last_month;m>=1;m--){if(hm[String(m)])streak++;else break;}
+    const tipo=pct>=75?`<span class="kpi-badge badge-up">Recurrente</span>`:pct>=40?`<span class="kpi-badge badge-neu">Intermitente</span>`:`<span class="kpi-badge badge-dn">Esporádico</span>`;
+    let dots='';for(let m=1;m<=12;m++){dots+=hm[String(m)]?`<span style="display:inline-block;width:16px;height:16px;border-radius:3px;background:#4f46e5;margin:1px" title="${MONTHS[m-1]}: $${usd(hm[String(m)])}"></span>`:`<span style="display:inline-block;width:16px;height:16px;border-radius:3px;background:#e2e8f0;margin:1px"></span>`;}
+    return `<tr><td><strong>${c.client_name}</strong></td><td><span class="tag-ind" style="background:${IND_COLOR[c.industry]||'#94a3b8'}22;color:${IND_COLOR[c.industry]||'#94a3b8'}">${IND_LABEL[c.industry]||c.industry}</span></td><td class="td-c">${c.months_active}</td><td class="td-c"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#4f46e5;border-radius:3px"></div></div><span style="font-weight:700;font-size:11px">${pct}%</span></div></td><td class="td-c">${streak}m</td><td class="td-c">${tipo}</td><td class="td-r">$${usd(c.total)}</td><td class="td-r">$${usd(c.avg_ticket)}</td><td>${dots}</td></tr>`;
+  }).join('');
+}
+
+// ─── Ventas table: sort + filter ──────────────────────────────────────────────
+function setVentasSort(col){
+  _vSort.dir = (_vSort.col===col) ? _vSort.dir*-1 : (col==='amount_usd'?-1:1);
+  _vSort.col = col;
+  updateSortTH('ventas-thead', col, _vSort.dir);
+  applyVentasFilter();
+}
+
+function applyVentasFilter(){
+  const mes=$('f-mes').value;
+  const cid=$('f-client-filter').value;
+  const prod=$('f-product-filter').value;
+  const ent=$('f-entity-filter').value;
+  const q=($('f-search').value||'').toLowerCase();
+
+  let rows=_sales.filter(s=>{
+    if(mes&&String(s.month)!==mes) return false;
+    if(cid&&String(s.client_id)!==cid) return false;
+    if(prod&&s.product_type!==prod) return false;
+    if(ent&&s.entity!==ent) return false;
+    if(q&&!(s.client_name||'').toLowerCase().includes(q)&&!(s.description||'').toLowerCase().includes(q)&&!(s.invoice_number||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{
+    const va=a[_vSort.col], vb=b[_vSort.col];
+    if(typeof va==='string') return _vSort.dir*(va||'').localeCompare(vb||'');
+    return _vSort.dir*((va||0)-(vb||0));
+  });
+  renderVentasTable(rows);
+}
+
+function clearVentasFilter(){
+  ['f-mes','f-client-filter','f-product-filter'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  const ent=$('f-entity-filter'); if(ent) ent.value='AR';
+  $('f-search').value='';
+  applyVentasFilter();
+  loadAnalytics();
+}
+
+function renderVentasTable(rows){
+  $('ventas-count').textContent=`${rows.length} resultado${rows.length!==1?'s':''}`;
+  const tbody=$('ventas-tbody');
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="10" class="no-data">Sin registros</td></tr>';
+    $('ventas-tfoot').innerHTML='';
+    return;
+  }
+  tbody.innerHTML=rows.map(s=>`<tr>
+    <td><span class="month-badge">${MONTHS_S[(s.month||1)-1]}</span></td>
+    <td style="font-size:11.5px;color:#64748b;font-weight:600">${s.invoice_number?'#'+s.invoice_number:'—'}</td>
+    <td><strong>${s.client_name||'—'}</strong></td>
+    <td style="font-size:11.5px">${PROD_LABEL[s.product_type]||s.product_type}</td>
+    <td style="color:#64748b;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(s.description||'').replace(/"/g,'&quot;')}">${s.description||'—'}</td>
+    <td style="font-size:11.5px">${ENT_LABEL[s.entity]||s.entity}</td>
+    <td class="td-c">${s.is_recurring?'<span style="color:#10b981;font-weight:700">✓</span>':'<span style="color:#94a3b8">—</span>'}</td>
+    <td class="td-r" style="font-weight:700">$${usd(s.amount_usd)}</td>
+    <td class="td-c" style="font-size:11px;color:#94a3b8">${(s.invoice_date||'').slice(0,10)||'—'}</td>
+    <td class="td-c">${_isAdmin?`<button class="action-btn btn-e" onclick='openSaleModal(${JSON.stringify(s).replace(/'/g,"&#39;")})' title="Editar">✏</button><button class="action-btn btn-d" onclick="deleteSale(${s.id})" title="Eliminar">✕</button>`:''}</td>
+  </tr>`).join('');
+  const tot=rows.reduce((s,r)=>s+(r.amount_usd||0),0);
+  $('ventas-tfoot').innerHTML=`<td colspan="7"><strong>TOTAL (${rows.length} venta${rows.length!==1?'s':''})</strong></td><td class="td-r"><strong>$${usd(tot)}</strong></td><td colspan="2"></td>`;
+}
+
+function populateClientSelects(){
+  const opts=_clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  $('f-client-filter').innerHTML='<option value="">Todos los clientes</option>'+opts;
+  $('ms-client').innerHTML=opts||'<option value="">— Crear cliente primero —</option>';
+  $('f-product-filter').innerHTML='<option value="">Todos los productos</option>'+Object.entries(PROD_LABEL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+}
+
+// ─── Sort header helper ───────────────────────────────────────────────────────
+function updateSortTH(theadId, col, dir){
+  const el=$(theadId);
+  if(!el) return;
+  el.querySelectorAll('th.sth').forEach(th=>{
+    th.classList.remove('asc','desc');
+    if(th.dataset.col===col) th.classList.add(dir>0?'asc':'desc');
+  });
+}
+
+// ─── Column resize ────────────────────────────────────────────────────────────
+let _rz=null;
+function startResize(e, handle){
+  e.preventDefault(); e.stopPropagation();
+  const th=handle.closest('th');
+  handle.classList.add('resizing');
+  _rz={th, x0:e.clientX, w0:th.offsetWidth, handle};
+  document.addEventListener('mousemove',doResize);
+  document.addEventListener('mouseup',stopResize);
+}
+function doResize(e){
+  if(!_rz) return;
+  const w=Math.max(50,_rz.w0+(e.clientX-_rz.x0));
+  _rz.th.style.width=w+'px';
+  _rz.th.style.minWidth=w+'px';
+}
+function stopResize(){
+  if(_rz){_rz.handle.classList.remove('resizing');_rz=null;}
+  document.removeEventListener('mousemove',doResize);
+  document.removeEventListener('mouseup',stopResize);
+}
+
+// ─── Sale modal ───────────────────────────────────────────────────────────────
+function openSaleModal(sale){
+  $('ms-title').textContent=sale?'Editar venta':'Nueva venta';
+  $('ms-id').value=sale?.id||'';
+  $('ms-year').value=sale?.year||_year;
+  $('ms-month').value=sale?.month||new Date().getMonth()+1;
+  $('ms-client').value=sale?.client_id||'';
+  $('ms-product').value=sale?.product_type||'license_payg';
+  $('ms-entity').value=sale?.entity||'AR';
+  $('ms-desc').value=sale?.description||'';
+  $('ms-amt-usd').value=sale?.amount_usd||'';
+  $('ms-invoice').value=sale?.invoice_number||'';
+  $('ms-date').value=sale?.invoice_date||'';
+  $('ms-recurring').value=String(sale?.is_recurring??1);
+  $('ms-del-btn').style.display=sale?'':'none';
+  $('modal-sale').classList.add('open');
+}
+function closeSaleModal(){$('modal-sale').classList.remove('open');}
+
+async function deleteSaleFromModal(){
+  const id=$('ms-id').value;
+  if(!id||!confirm('Eliminar esta venta?')) return;
+  await deleteSale(+id,true);
+  closeSaleModal();
+}
+async function saveSale(){
+  const payload={
+    id:$('ms-id').value||null,
+    year:+$('ms-year').value,
+    month:+$('ms-month').value,
+    client_id:+$('ms-client').value,
+    product_type:$('ms-product').value,
+    entity:$('ms-entity').value,
+    description:$('ms-desc').value.trim(),
+    amount_usd:parseFloat($('ms-amt-usd').value||0),
+    amount_local:parseFloat($('ms-amt-usd').value||0),
+    currency:'USD',
+    invoice_number:$('ms-invoice').value.trim(),
+    invoice_date:$('ms-date').value,
+    is_recurring:+$('ms-recurring').value,
+  };
+  if(!payload.client_id){showToast('Seleccioná un cliente');return;}
+  if(!payload.amount_usd||payload.amount_usd<=0){showToast('Ingresá un monto válido');return;}
+  const r=await fetch('/api/merlin/sales/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(!d.ok){showToast('Error al guardar');return;}
+  closeSaleModal();
+  showToast(payload.id?'Venta actualizada':'Venta guardada');
+  await Promise.all([loadAnalytics(),loadSales()]);
+}
+async function deleteSale(id,silent=false){
+  if(!silent&&!confirm('Eliminar esta venta?')) return;
+  const r=await fetch('/api/merlin/sales/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(!d.ok){showToast('Error al eliminar');return;}
+  showToast('Venta eliminada');
+  await Promise.all([loadAnalytics(),loadSales()]);
+}
+
+// ─── Client modal ─────────────────────────────────────────────────────────────
+function openClientModal(clientId){
+  const c=clientId?_clients.find(x=>x.id===clientId):null;
+  $('mc-title').textContent=c?'Editar cliente':'Nuevo cliente';
+  $('mc-id').value=c?.id||'';
+  $('mc-name').value=c?.name||'';
+  $('mc-country').value=c?.country_code||'';
+  $('mc-industry').value=c?.industry||'other';
+  $('mc-segment').value=c?.segment||'Enterprise';
+  $('mc-notes').value=c?.notes||'';
+  $('mc-active').value=String(c?.is_active??1);
+  $('mc-del-btn').style.display=c?'':'none';
+  $('modal-client').classList.add('open');
+  setTimeout(()=>$('mc-name').focus(),80);
+}
+function closeClientModal(){$('modal-client').classList.remove('open');}
+
+async function deleteClientFromModal(){
+  const id=$('mc-id').value;
+  if(!id) return;
+  const name=$('mc-name').value;
+  if(!confirm(`Eliminar "${name}"? Se perderán todas las ventas asociadas.`)) return;
+  await deleteClientById(+id);
+  closeClientModal();
+}
+async function deleteClientDirect(id,name){
+  if(!confirm(`Eliminar "${name}"? Se perderán todas las ventas asociadas.`)) return;
+  await deleteClientById(id);
+}
+async function deleteClientById(id){
+  const r=await fetch('/api/merlin/clients/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(!d.ok){showToast('Error al eliminar cliente');return;}
+  showToast('Cliente eliminado');
+  await Promise.all([loadAnalytics(),loadSales()]);
+}
+async function saveClient(){
+  const payload={
+    id:$('mc-id').value||null,
+    name:$('mc-name').value.trim(),
+    country_code:$('mc-country').value.trim().toUpperCase(),
+    industry:$('mc-industry').value,
+    segment:$('mc-segment').value,
+    notes:$('mc-notes').value.trim(),
+    is_active:+$('mc-active').value,
+  };
+  if(!payload.name){showToast('Nombre requerido');return;}
+  const r=await fetch('/api/merlin/clients/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(!d.ok&&!d.id){showToast('Error al guardar cliente');return;}
+  closeClientModal();
+  showToast(payload.id?'Cliente actualizado':'Cliente creado');
+  await loadAnalytics();
+}
+
+function showToast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+// ─── Multi-year data & grid ───────────────────────────────────────────────────
+async function loadMultiYearData(){
+  const ent=$('f-entity-filter')?.value||'';
+  const entQs=ent?`&entity=${ent}`:'';
+  const resps=await Promise.all(_MY_YEARS.map(y=>fetch(`/api/merlin/analytics?year=${y}${entQs}`).then(r=>r.json())));
+  _myData={};
+  _MY_YEARS.forEach((y,i)=>{
+    const m={};
+    (resps[i].by_client||[]).forEach(c=>{m[c.client_id]=c.total;});
+    _myData[y]={map:m, total:resps[i].kpis?.total_ytd||0};
+  });
+  renderMultiYearGrid();
+}
+
+function _sortMyRows(rows){
+  const {key,dir}=_mySort;
+  return [...rows].sort((a,b)=>{
+    let v=0;
+    if(key==='name') v=(a.client_name||'').localeCompare(b.client_name||'',undefined,{sensitivity:'base'});
+    else if(key==='ind') v=(IND_LABEL[a.industry]||a.industry||'').localeCompare(IND_LABEL[b.industry]||b.industry||'',undefined,{sensitivity:'base'});
+    else if(key==='tot') v=a.tot-b.tot;
+    else if(key.startsWith('y')){ const i=+key.slice(1); v=(a.yv[i]||0)-(b.yv[i]||0); }
+    return v*dir;
+  });
+}
+
+function renderMultiYearGrid(){
+  if(!_myData||!_filteredClients) return;
+
+  const base=_filteredClients.map(c=>{
+    const yv=_MY_YEARS.map(y=>_myData[y].map[c.client_id]||0);
+    const yp=_MY_YEARS.map((y,i)=>_myData[y].total>0?Math.round(yv[i]/_myData[y].total*1000)/10:0);
+    const tot=yv.reduce((s,v)=>s+v,0);
+    return{...c,yv,yp,tot};
+  }).filter(c=>c.tot>0);
+
+  const rows=_sortMyRows(base);
+
+  // Update counters
+  const n=rows.length;
+  const cc=$('client-count'); if(cc) cc.textContent=`${n} cliente${n!==1?'s':''}`;
+  const cc2=$('client-count2'); if(cc2) cc2.textContent=`${n} resultado${n!==1?'s':''}`;
+
+  const grandTot=rows.reduce((s,c)=>s+c.tot,0);
+
+  const YR_BG=['#ede9fe','#ddd6fe','#c4b5fd','#a78bfa','#7c3aed'];
+  const YR_CL=['#4f46e5','#4338ca','#3730a3','#312e81','#fff'];
+  const si=k=>`<span class="sort-ic"></span>`;  // sort icon placeholder
+  const sk=_mySort.key, sd=_mySort.dir;
+
+  $('my-head-yr').innerHTML=
+    `<th rowspan="2" style="width:28px;text-align:center">#</th>`+
+    `<th rowspan="2" data-sort="name" style="min-width:170px">Cliente${si('name')}</th>`+
+    `<th rowspan="2" data-sort="ind" style="min-width:80px">Industria${si('ind')}</th>`+
+    _MY_YEARS.map((y,i)=>
+      `<th colspan="2" class="my-yr-hdr" style="background:${YR_BG[i]};color:${YR_CL[i]}">${y}</th>`
+    ).join('')+
+    `<th rowspan="2" data-sort="tot" class="my-total-hdr td-r" style="min-width:90px">Total USD${si('tot')}</th>`+
+    `<th rowspan="2" style="background:#1e293b;color:#7c3aed;text-align:right!important;font-size:11px!important;font-weight:800!important;min-width:60px">% Total</th>`+
+    `<th rowspan="2" style="width:70px;text-align:center!important;font-size:11px!important;background:#f8fafc">Acciones</th>`;
+
+  $('my-head-sub').innerHTML=
+    _MY_YEARS.map((_,i)=>{
+      const yk=`y${i}`;
+      return `<th data-sort="${yk}" class="my-sub-hdr td-r">USD${si(yk)}</th>`+
+             `<th class="my-sub-hdr td-r${i<_MY_YEARS.length-1?' my-last last-sub':''}">%año</th>`;
+    }).join('');
+
+  // Apply sort class to active header
+  setTimeout(()=>{
+    const tbl=document.getElementById('tbl-multiyear');
+    if(!tbl) return;
+    tbl.querySelectorAll('th[data-sort]').forEach(th=>{
+      th.classList.remove('asc','desc');
+      if(th.dataset.sort===sk) th.classList.add(sd===-1?'desc':'asc');
+    });
+    initMyTableSort();
+    initMyColResize();
+  },0);
+
+  const fmt=v=>v>0?`$${Math.round(v).toLocaleString('en-US')}`:'—';
+  const fmtP=p=>p>0?`${p}%`:'—';
+  const fmtPct=v=>grandTot>0?`${Math.round(v/grandTot*1000)/10}%`:'—';
+
+  $('my-tbody').innerHTML=rows.map((c,ri)=>`<tr>
+    <td class="td-c" style="color:#94a3b8;font-size:11px">${ri+1}</td>
+    <td><strong>${c.client_name}</strong>${!c.is_active?` <span style="font-size:10px;color:#cbd5e1">(inactivo)</span>`:''}</td>
+    <td><span class="tag-ind" style="background:${IND_COLOR[c.industry]||'#94a3b8'}22;color:${IND_COLOR[c.industry]||'#94a3b8'}">${IND_LABEL[c.industry]||c.industry}</span></td>
+    ${_MY_YEARS.map((_,i)=>`
+      <td class="${c.yv[i]>0?'my-usd':'my-dash'}">${fmt(c.yv[i])}</td>
+      <td class="${c.yp[i]>0?'my-pct':'my-dash'}${i<_MY_YEARS.length-1?' my-last':''}">${fmtP(c.yp[i])}</td>
+    `).join('')}
+    <td class="my-total">$${Math.round(c.tot).toLocaleString('en-US')}</td>
+    <td class="td-r" style="font-weight:700;color:#3730a3;font-size:12px">${fmtPct(c.tot)}</td>
+    <td class="td-c" style="border-right:none">
+      <button class="action-btn btn-e" onclick="openClientModal(${c.client_id})" title="Editar">✏</button>${_isAdmin?`<button class="action-btn btn-d" onclick="deleteClientDirect(${c.client_id},'${(c.client_name||'').replace(/'/g,"\\'")}')" title="Eliminar">✕</button>`:''}
+    </td>
+  </tr>`).join('');
+
+  // Footer totals
+  const colTots=_MY_YEARS.map((_,i)=>rows.reduce((s,c)=>s+c.yv[i],0));
+  $('my-tfoot').innerHTML=
+    `<td colspan="3"><strong>TOTAL — ${rows.length} clientes</strong></td>`+
+    _MY_YEARS.map((_,i)=>{
+      const yt=_myData[_MY_YEARS[i]].total;
+      const fp=yt>0?Math.round(colTots[i]/yt*1000)/10:0;
+      return `<td class="td-r" style="font-weight:800;color:#312e81">${fmt(colTots[i])}</td>`+
+             `<td class="td-r my-last" style="font-weight:700;color:#6d28d9">${fp>0?fp+'%':'—'}</td>`;
+    }).join('')+
+    `<td class="td-r my-total" style="font-weight:800;color:#fff;background:#312e81">$${Math.round(grandTot).toLocaleString('en-US')}</td>`+
+    `<td class="td-r" style="font-weight:800;color:#312e81;background:#ede9fe">100%</td>`+
+    `<td style="border-right:none"></td>`;
+}
+
+function initMyTableSort(){
+  const tbl=document.getElementById('tbl-multiyear');
+  if(!tbl) return;
+  tbl.querySelectorAll('th[data-sort]').forEach(th=>{
+    th.classList.add('sth');
+    // Clone to remove previous listeners
+    const fresh=th.cloneNode(true);
+    th.parentNode.replaceChild(fresh,th);
+    fresh.addEventListener('click',()=>{
+      const k=fresh.dataset.sort;
+      if(_mySort.key===k) _mySort.dir*=-1;
+      else{_mySort.key=k; _mySort.dir=(k==='name'||k==='ind')?1:-1;}
+      renderMultiYearGrid();
+    });
+  });
+}
+
+function initMyColResize(){
+  const tbl=document.getElementById('tbl-multiyear');
+  if(!tbl) return;
+  tbl.querySelectorAll('thead th').forEach(th=>{
+    th.querySelectorAll('.rh').forEach(h=>h.remove());
+    const rh=document.createElement('div');
+    rh.className='rh';
+    rh.title='Arrastrar para redimensionar';
+    th.appendChild(rh);
+    let sx,sw;
+    rh.addEventListener('mousedown',e=>{
+      e.stopPropagation(); e.preventDefault();
+      sx=e.clientX; sw=th.offsetWidth;
+      rh.classList.add('resizing');
+      const mm=e2=>{
+        const w=Math.max(40,sw+(e2.clientX-sx));
+        th.style.width=w+'px'; th.style.minWidth=w+'px';
+      };
+      const mu=()=>{rh.classList.remove('resizing');document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);};
+      document.addEventListener('mousemove',mm);
+      document.addEventListener('mouseup',mu);
+    });
+  });
+}
+
+// ─── PDF Export ───────────────────────────────────────────────────────────────
+async function exportClientsPDF(){
+  if(!window.jspdf){showToast('Librería PDF no disponible','error');return;}
+
+  const btn=document.getElementById('btn-pdf-my');
+  if(btn){btn.textContent='⏳ Generando…';btn.disabled=true;}
+
+  try{
+    const {jsPDF}=window.jspdf;
+    const YEARS=_MY_YEARS;
+    const ent=$('f-entity-filter')?.value||'';
+    const entQs=ent?`&entity=${ent}`:'';
+
+    // Use cached _myData if available, else fetch
+    let yearMap={}, yearTotals={};
+    if(_myData){
+      YEARS.forEach(y=>{yearMap[y]=_myData[y]?.map||{};yearTotals[y]=_myData[y]?.total||0;});
+    }else{
+      const resps=await Promise.all(YEARS.map(y=>fetch(`/api/merlin/analytics?year=${y}${entQs}`).then(r=>r.json())));
+      YEARS.forEach((y,i)=>{
+        yearMap[y]={};yearTotals[y]=resps[i].kpis?.total_ytd||0;
+        (resps[i].by_client||[]).forEach(c=>{yearMap[y][c.client_id]=c.total;});
+      });
+    }
+
+    // Active filters
+    const filters=[];
+    const cfInd=$('cf-industry')?.value; if(cfInd) filters.push(`Industria: ${IND_LABEL[cfInd]||cfInd}`);
+    const cfSeg=$('cf-segment')?.value;  if(cfSeg) filters.push(`Segmento: ${cfSeg}`);
+    const cfCtr=$('cf-country')?.value;  if(cfCtr) filters.push(`País: ${cfCtr}`);
+    const cfNm=$('cf-name')?.value;      if(cfNm)  filters.push(`Búsqueda: "${cfNm}"`);
+
+    // Build rows sorted by total desc
+    const rows=_filteredClients
+      .map(c=>{
+        const yv=YEARS.map(y=>yearMap[y][c.client_id]||0);
+        const yp=YEARS.map(y=>yearTotals[y]>0?Math.round((yearMap[y][c.client_id]||0)/yearTotals[y]*100):0);
+        const total=yv.reduce((s,v)=>s+v,0);
+        return {...c,yv,yp,total};
+      })
+      .filter(c=>c.yv.some(v=>v>0))
+      .sort((a,b)=>b.total-a.total);
+
+    if(!rows.length){showToast('No hay datos para exportar','error');return;}
+
+    const fTotals=YEARS.map((_,i)=>rows.reduce((s,c)=>s+c.yv[i],0));
+    const fPcts=YEARS.map((y,i)=>yearTotals[y]>0?Math.round(fTotals[i]/yearTotals[y]*100):0);
+    const fTotal=fTotals.reduce((s,v)=>s+v,0);
+
+    // ── PDF ──────────────────────────────────────────────────────────────────
+    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const W=297, PW=207;
+
+    doc.setFillColor(49,46,129);
+    doc.rect(0,0,W,34,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(15); doc.setFont('helvetica','bold');
+    doc.text('Reporte de Clientes — Ingresos por Año',14,13);
+    doc.setFontSize(9); doc.setFont('helvetica','normal');
+    doc.text('Ventas Merlin Data Quality',14,20);
+    const fecha=new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    doc.text(`Generado: ${fecha}   |   ${rows.length} clientes${filters.length?'   |   Filtros: '+filters.join(' · '):''}`,14,27);
+    const sumLine=YEARS.map((y,i)=>yearTotals[y]>0?`${y}: $${Math.round(yearTotals[y]).toLocaleString('en-US')}`:`${y}: sin datos`).join('   ');
+    doc.setFontSize(7.5);
+    doc.text('Totales empresa: '+sumLine,14,33);
+
+    const fmtN=v=>v>0?`$${Math.round(v).toLocaleString('en-US')}`:'—';
+    const fmtP=p=>p>0?`${p}%`:'—';
+
+    const yearColors=[[99,102,241],[79,70,229],[67,56,202],[55,48,163],[49,46,129]];
+    const hRow1=[
+      {content:'#',     rowSpan:2, styles:{valign:'middle',halign:'center',fillColor:[49,46,129]}},
+      {content:'Cliente',rowSpan:2, styles:{valign:'middle',fillColor:[49,46,129]}},
+      {content:'Industria',rowSpan:2,styles:{valign:'middle',fillColor:[49,46,129]}},
+    ];
+    YEARS.forEach((y,i)=>{
+      hRow1.push({content:String(y),colSpan:2,styles:{halign:'center',fillColor:yearColors[i],fontStyle:'bold'}});
+    });
+    hRow1.push({content:'Total',rowSpan:2,styles:{valign:'middle',halign:'center',fillColor:[30,27,75],fontStyle:'bold'}});
+    const hRow2=YEARS.flatMap(()=>['USD','%']);
+
+    doc.autoTable({
+      startY:38,
+      head:[hRow1,hRow2],
+      body:rows.map((c,ri)=>[
+        {content:ri+1,styles:{halign:'center',textColor:[100,116,139]}},
+        c.client_name,
+        IND_LABEL[c.industry]||c.industry||'—',
+        ...YEARS.flatMap((_,i)=>[
+          {content:fmtN(c.yv[i]),styles:{halign:'right',fontStyle:c.yv[i]>0?'bold':'normal',textColor:c.yv[i]>0?[30,41,59]:[200,210,220]}},
+          {content:fmtP(c.yp[i]),styles:{halign:'right',textColor:c.yp[i]>0?[79,70,229]:[200,210,220]}}
+        ]),
+        {content:fmtN(c.total),styles:{halign:'right',fontStyle:'bold',textColor:[30,27,75]}}
+      ]),
+      foot:[[
+        '',
+        {content:`TOTAL — ${rows.length} clientes`,styles:{fontStyle:'bold'}},
+        '',
+        ...YEARS.flatMap((_,i)=>[
+          {content:fmtN(fTotals[i]),styles:{halign:'right',fontStyle:'bold',textColor:[49,46,129]}},
+          {content:fPcts[i]>0?`${fPcts[i]}%`:'—',styles:{halign:'right',fontStyle:'bold'}}
+        ]),
+        {content:fmtN(fTotal),styles:{halign:'right',fontStyle:'bold',textColor:[30,27,75]}}
+      ]],
+      styles:{fontSize:7.5,cellPadding:2.5,font:'helvetica',overflow:'ellipsize',minCellHeight:7},
+      headStyles:{fillColor:[49,46,129],textColor:255,fontStyle:'bold',fontSize:7.5,cellPadding:2.5},
+      footStyles:{fillColor:[241,245,249],textColor:[30,41,59],fontSize:7.5},
+      alternateRowStyles:{fillColor:[248,250,252]},
+      columnStyles:{
+        0:{cellWidth:8},
+        1:{cellWidth:48},
+        2:{cellWidth:22},
+        3:{cellWidth:17,halign:'right'}, 4:{cellWidth:10,halign:'right'},
+        5:{cellWidth:17,halign:'right'}, 6:{cellWidth:10,halign:'right'},
+        7:{cellWidth:17,halign:'right'}, 8:{cellWidth:10,halign:'right'},
+        9:{cellWidth:17,halign:'right'}, 10:{cellWidth:10,halign:'right'},
+        11:{cellWidth:17,halign:'right'},12:{cellWidth:10,halign:'right'},
+        13:{cellWidth:22,halign:'right'}
+      },
+      margin:{left:14,right:14},
+      didDrawPage:()=>{
+        const pn=doc.internal.getCurrentPageInfo().pageNumber;
+        const tp=doc.internal.getNumberOfPages();
+        doc.setFontSize(7); doc.setTextColor(148,163,184);
+        doc.text(`Merlin Data Quality © ${new Date().getFullYear()}`,14,PW-3);
+        doc.text(`Página ${pn} de ${tp}`,W-14,PW-3,{align:'right'});
+      }
+    });
+
+    const suffix=filters.length?'-filtrado':'';
+    doc.save(`clientes-merlin-multianio${suffix}.pdf`);
+    showToast('PDF generado correctamente');
+  }finally{
+    if(btn){btn.textContent='📄 Exportar PDF';btn.disabled=false;}
+  }
+}
+
+async function logout(){await fetch('/logout',{method:'POST'});location.href='/login';}
+
+$('modal-sale').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSaleModal();});
+$('modal-client').addEventListener('click',e=>{if(e.target===e.currentTarget)closeClientModal();});
+$('modal-industry').addEventListener('click',e=>{if(e.target===e.currentTarget)closeIndustryModal();});
+$('modal-us').addEventListener('click',e=>{if(e.target===e.currentTarget)closeUsModal();});
+
+// ─── Industries ───────────────────────────────────────────────────────────────
+let _industries=[], _indSort={col:'name_es',dir:1};
+
+async function loadIndustries(){
+  const [ri,rc]=await Promise.all([fetch('/api/merlin/industries'),fetch('/api/merlin/clients')]);
+  const [di,dc]=await Promise.all([ri.json(),rc.json()]);
+  const cc={};
+  (dc.clients||[]).forEach(c=>{cc[c.industry]=(cc[c.industry]||0)+1;});
+  _industries=(di.industries||[]).map(i=>({...i,client_count:cc[i.code]||0}));
+  _industries.forEach(i=>{IND_LABEL[i.code]=i.name_es; IND_COLOR[i.code]=i.color;});
+  if(_isAdmin) $('ind-add-btn').style.display='';
+  applyIndustryFilter();
+  populateIndustrySelects();
+}
+
+function populateIndustrySelects(){
+  const active=_industries.filter(i=>i.is_active).sort((a,b)=>a.name_es.localeCompare(b.name_es));
+  // Modal de cliente
+  const mc=document.getElementById('mc-industry');
+  if(mc){
+    mc.innerHTML='';
+    active.forEach(i=>{const o=document.createElement('option');o.value=i.code;o.textContent=i.name_es;mc.appendChild(o);});
+  }
+  // Filtro de la grilla de clientes
+  const cf=document.getElementById('cf-industry');
+  if(cf){
+    const cur=cf.value;
+    cf.innerHTML='<option value="">Todas las industrias</option>';
+    active.forEach(i=>{const o=document.createElement('option');o.value=i.code;o.textContent=i.name_es;cf.appendChild(o);});
+    if(cur) cf.value=cur;
+  }
+}
+
+function setIndSort(col){
+  if(_indSort.col===col) _indSort.dir*=-1; else {_indSort.col=col;_indSort.dir=1;}
+  applyIndustryFilter();
+}
+
+function applyIndustryFilter(){
+  const q=($('if-search')?.value||'').toLowerCase();
+  const st=$('if-active')?.value;
+  let rows=_industries.filter(i=>{
+    if(q&&!i.name_es.toLowerCase().includes(q)&&!i.name_en.toLowerCase().includes(q)&&!i.code.toLowerCase().includes(q)) return false;
+    if(st!==''&&st!==undefined&&String(i.is_active)!==st) return false;
+    return true;
+  });
+  rows.sort((a,b)=>{
+    const va=a[_indSort.col], vb=b[_indSort.col];
+    if(typeof va==='string') return _indSort.dir*(va||'').localeCompare(vb||'');
+    return _indSort.dir*((va||0)-(vb||0));
+  });
+  // Sync sort icons
+  document.querySelectorAll('#tbl-industries th.sth').forEach(th=>{
+    th.classList.remove('asc','desc');
+    const c=th.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+    if(c===_indSort.col) th.classList.add(_indSort.dir===1?'asc':'desc');
+  });
+  renderIndTable(rows);
+  $('ind-count').textContent=`${rows.length} industria${rows.length!==1?'s':''}`;
+}
+
+function clearIndustryFilter(){
+  $('if-search').value=''; $('if-active').value='';
+  applyIndustryFilter();
+}
+
+function renderIndTable(rows){
+  const tb=$('ind-tbody');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="no-data">Sin resultados</td></tr>`;return;}
+  tb.innerHTML=rows.map(i=>`
+    <tr>
+      <td><span style="font-weight:600">${i.name_es}</span></td>
+      <td>${i.name_en||'—'}</td>
+      <td><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">${i.code}</code></td>
+      <td class="td-c"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${i.color};border:2px solid rgba(0,0,0,.12);vertical-align:middle" title="${i.color}"></span></td>
+      <td class="td-c">${i.client_count}</td>
+      <td class="td-c"><span style="font-size:11px;padding:2px 8px;border-radius:9px;background:${i.is_active?'#dcfce7':'#f1f5f9'};color:${i.is_active?'#166534':'#64748b'}">${i.is_active?'Activa':'Inactiva'}</span></td>
+      <td class="td-c">${_isAdmin?`<button class="btn-edit" onclick="openIndustryModal(${i.id})">Editar</button>`:'—'}</td>
+    </tr>`).join('');
+}
+
+function openIndustryModal(id){
+  const ind=id?_industries.find(i=>i.id===id):null;
+  $('mi-title').textContent=ind?'Editar industria':'Nueva industria';
+  $('mi-id').value=ind?.id||'';
+  $('mi-code').value=ind?.code||'';
+  $('mi-name-es').value=ind?.name_es||'';
+  $('mi-name-en').value=ind?.name_en||'';
+  $('mi-color').value=ind?.color||'#94a3b8';
+  $('mi-active').value=String(ind?.is_active??1);
+  $('mi-del-btn').style.display=(ind&&ind.client_count===0)?'':'none';
+  $('modal-industry').classList.add('open');
+  setTimeout(()=>$('mi-code').focus(),50);
+}
+function closeIndustryModal(){$('modal-industry').classList.remove('open');}
+
+async function saveIndustry(){
+  const payload={
+    id:$('mi-id').value||null,
+    code:$('mi-code').value.trim(),
+    name_es:$('mi-name-es').value.trim(),
+    name_en:$('mi-name-en').value.trim(),
+    color:$('mi-color').value,
+    is_active:parseInt($('mi-active').value)
+  };
+  if(!payload.code||!payload.name_es){showToast('Código y nombre requeridos','error');return;}
+  const r=await fetch('/api/merlin/industries/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(d.error){showToast(d.error,'error');return;}
+  closeIndustryModal();
+  showToast('Industria guardada');
+  loadIndustries();
+}
+
+async function deleteIndustryFromModal(){
+  const rid=$('mi-id').value;
+  if(!rid) return;
+  if(!confirm('¿Eliminar esta industria?')) return;
+  const r=await fetch('/api/merlin/industries/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:parseInt(rid)})});
+  const d=await r.json();
+  if(d.error){showToast(d.error,'error');return;}
+  closeIndustryModal();
+  showToast('Industria eliminada');
+  loadIndustries();
+}
+
+// ─── EE.UU. tab ──────────────────────────────────────────────────────────────
+let _usYear=2026,_usEntries=[],_usMonthly={},_usFilterMonth=null,_usLoaded=false;
+const _usd2=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function usInitTab(){
+  if(!_usLoaded){
+    const cy=new Date().getFullYear();
+    const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
+    $('us-year-btns').innerHTML=years.map(y=>`<button class="year-btn${y===_usYear?' active':''}" onclick="usSetYear(${y})">${y}</button>`).join('');
+    $('us-f-year').innerHTML=years.map(y=>`<option value="${y}"${y===_usYear?' selected':''}>${y}</option>`).join('');
+    if(_isAdmin) $('us-btn-new').style.display='';
+    _usLoaded=true;
+  }
+  usLoadData();
+}
+
+async function usSetYear(y){
+  _usYear=y; _usFilterMonth=null;
+  document.querySelectorAll('#us-year-btns .year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
+  $('us-f-year').value=y;
+  await usLoadData();
+}
+
+async function usLoadData(){
+  $('us-tbody').innerHTML='<tr><td colspan="7" class="no-data">Cargando…</td></tr>';
+  const r=await fetch(`/api/us/sales?year=${_usYear}`);
+  const d=await r.json();
+  _usEntries=d.entries||[]; _usMonthly=d.monthly||{};
+  const total=d.year_total||0, mths=d.months_with_data||0, avg=mths?total/mths:0;
+  $('us-kpi-total').innerHTML=`${_usd2(total)}<small>USD</small>`;
+  $('us-kpi-total-sub').textContent=`${_usEntries.length} registro${_usEntries.length!==1?'s':''}`;
+  $('us-kpi-months').innerHTML=`${mths}<small>/ 12</small>`;
+  $('us-kpi-months-sub').textContent=mths?`${12-mths} sin datos`:'Sin datos aún';
+  $('us-kpi-avg').innerHTML=`${_usd2(avg)}<small>USD</small>`;
+  $('us-months-grid').innerHTML=MONTHS.map((n,i)=>{
+    const m=i+1, info=_usMonthly[m]||{total:0,count:0};
+    const hd=info.count>0, ia=_usFilterMonth===m;
+    return `<div class="us-month-pill${hd?' has-data':''}${ia?' active':''}" onclick="usFilterMonth(${m})">
+      <div class="us-pill-name">${MONTHS_S[i]}</div>
+      <div class="us-pill-amt">${hd?'$'+_usd2(info.total):'—'}</div>
+      <div class="us-pill-count">${info.count?info.count+' reg'+(info.count!==1?'s':''):''}</div>
+    </div>`;
+  }).join('');
+  usApplyFilters();
+}
+
+function usFilterMonth(m){
+  _usFilterMonth=_usFilterMonth===m?null:m;
+  $('us-months-grid').querySelectorAll('.us-month-pill').forEach((p,i)=>{
+    const pm=i+1;
+    p.classList.toggle('active',_usFilterMonth===pm);
+  });
+  const lbl=$('us-active-month-lbl'), cf=$('us-clear-filter');
+  if(_usFilterMonth){lbl.textContent=`— ${MONTHS[_usFilterMonth-1]}`;cf.style.display='';}
+  else{lbl.textContent='';cf.style.display='none';}
+  usApplyFilters();
+}
+function usClearFilter(){_usFilterMonth=null; $('us-active-month-lbl').textContent=''; $('us-clear-filter').style.display='none'; $('us-months-grid').querySelectorAll('.us-month-pill').forEach(p=>p.classList.remove('active')); usApplyFilters();}
+
+function usApplyFilters(){
+  const q=($('us-search').value||'').toLowerCase().trim();
+  let rows=_usEntries.filter(e=>{
+    if(_usFilterMonth&&e.month!==_usFilterMonth) return false;
+    if(q&&!(e.client||'').toLowerCase().includes(q)&&!(e.description||'').toLowerCase().includes(q)&&!(e.invoice_number||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const tbody=$('us-tbody');
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="7" class="no-data">Sin registros${_usFilterMonth?' para '+MONTHS[_usFilterMonth-1]:''}</td></tr>`;
+    $('us-tfoot').innerHTML=''; $('us-entry-count').textContent='0 registros'; return;
+  }
+  tbody.innerHTML=rows.map(e=>`<tr>
+    <td><span class="us-month-tag">${MONTHS_S[e.month-1]}</span></td>
+    <td style="font-size:11.5px;color:#64748b;font-weight:600">${e.invoice_number?'#'+e.invoice_number:'—'}</td>
+    <td><strong>${e.client||'—'}</strong></td>
+    <td style="color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.description||'—'}</td>
+    <td class="td-r" style="font-weight:700">$${_usd2(e.amount_usd)}</td>
+    <td class="td-c" style="font-size:11px;color:#94a3b8">${(e.updated_at||e.created_at||'').slice(0,10)}</td>
+    <td class="td-c">${_isAdmin?`<button class="action-btn btn-e" onclick='openUsModal(${JSON.stringify(e).replace(/'/g,"&#39;")})'>✏ Editar</button><button class="action-btn btn-d" onclick="deleteUsEntry(${e.id},'${(e.client||'').replace(/'/g,"\\'")}')">✕</button>`:''}</td>
+  </tr>`).join('');
+  const tot=rows.reduce((s,e)=>s+(e.amount_usd||0),0);
+  $('us-tfoot').innerHTML=`<td colspan="4"><strong>TOTAL (${rows.length} registro${rows.length!==1?'s':''})</strong></td><td class="td-r"><strong>$${_usd2(tot)}</strong></td><td colspan="2"></td>`;
+  $('us-entry-count').textContent=`${rows.length} registro${rows.length!==1?'s':''}`;
+}
+
+function openUsModal(entry){
+  $('us-modal-title').textContent=entry?'Editar venta EE.UU.':'Nueva venta EE.UU.';
+  $('us-f-id').value=entry?entry.id:'';
+  $('us-f-year').value=entry?entry.year:_usYear;
+  $('us-f-month').value=entry?entry.month:(_usFilterMonth||1);
+  $('us-f-client').value=entry?(entry.client||''):'';
+  $('us-f-desc').value=entry?(entry.description||''):'';
+  $('us-f-amount').value=entry?entry.amount_usd:'';
+  $('us-f-invoice').value=entry?(entry.invoice_number||''):'';
+  $('modal-us').classList.add('open');
+  setTimeout(()=>$('us-f-client').focus(),80);
+}
+function closeUsModal(){$('modal-us').classList.remove('open');}
+
+async function saveUsEntry(){
+  const payload={
+    id:$('us-f-id').value||null,
+    year:parseInt($('us-f-year').value),
+    month:parseInt($('us-f-month').value),
+    client:$('us-f-client').value.trim(),
+    description:$('us-f-desc').value.trim(),
+    amount_usd:parseFloat($('us-f-amount').value||0),
+    invoice_number:$('us-f-invoice').value.trim(),
+  };
+  if(!payload.amount_usd||payload.amount_usd<=0){showToast('Ingresá un monto válido');return;}
+  const r=await fetch('/api/us/sales/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(!d.ok){showToast('Error al guardar');return;}
+  closeUsModal(); showToast(payload.id?'Registro actualizado':'Registro guardado');
+  await usLoadData();
+}
+
+async function deleteUsEntry(id,name){
+  if(!confirm(`¿Eliminar "${name}"?`)) return;
+  const r=await fetch('/api/us/sales/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(!d.ok){showToast('Error al eliminar');return;}
+  showToast('Registro eliminado'); await usLoadData();
+}
+
+// ─── México tab ───────────────────────────────────────────────────────────────
+let _mxYear=2026, _mxEerrData=null;
+
+function mxInitTab(){
+  if(!$('mx-year-btns').innerHTML.trim()){
+    $('mx-year-btns').innerHTML=[2025,2026].map(y=>`<button class="year-btn${y===_mxYear?' active':''}" onclick="mxSetYear(${y})">${y}</button>`).join('');
+  }
+  mxLoadData();
+}
+
+function mxSetYear(y){
+  _mxYear=y;
+  document.querySelectorAll('#mx-year-btns .year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
+  mxRenderAll();
+}
+
+async function mxLoadData(){
+  if(!_mxEerrData){
+    const r=await fetch(`/dashboard/data.json?t=${Date.now()}`);
+    _mxEerrData=await r.json();
+  }
+  mxRenderAll();
+}
+
+function mxRenderAll(){
+  if(!_mxEerrData) return;
+  const key=`mx${_mxYear}`;
+  const d=_mxEerrData[key];
+  if(!d){
+    $('mx-tbody').innerHTML=`<tr><td colspan="4" class="no-data">Sin datos para ${_mxYear}</td></tr>`;
+    $('mx-acct-tbody').innerHTML=`<tr><td colspan="14" class="no-data">—</td></tr>`;
+    return;
+  }
+  const ing_mxn=d.ingresos?.real_ars||[];
+  const ing_usd=d.ingresos?.real||[];
+  const rates=(_mxEerrData.rates_mxn||{})[String(_mxYear)]||[];
+  const fmtM=n=>Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0});
+  const fmtU=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+  const totalMxn=ing_mxn.reduce((s,v)=>s+v,0);
+  const totalUsd=ing_usd.reduce((s,v)=>s+v,0);
+  const mthsWD=ing_usd.filter(v=>v>0).length;
+  const avgUsd=mthsWD?Math.round(totalUsd/mthsWD):0;
+  const ratesOk=rates.filter(r=>r>0);
+  const avgTc=ratesOk.length?Math.round(ratesOk.reduce((s,v)=>s+v,0)/ratesOk.length):0;
+
+  $('mx-kpi-mxn').innerHTML=`${fmtM(totalMxn)}<small>MXN</small>`;
+  $('mx-kpi-mxn-sub').textContent='Licencias y servicios';
+  $('mx-kpi-usd').innerHTML=`$${fmtU(totalUsd)}<small>USD</small>`;
+  $('mx-kpi-usd-sub').textContent=`TC promedio: $${avgTc} MXN/USD`;
+  $('mx-kpi-months').innerHTML=`${mthsWD}<small>/ 12</small>`;
+  $('mx-kpi-avg').textContent=`$${fmtU(avgUsd)}`;
+
+  $('mx-tbody').innerHTML=MONTHS.map((n,i)=>{
+    const mxn=ing_mxn[i]||0, usd=ing_usd[i]||0, tc=rates[i]||0;
+    if(!mxn&&!usd) return `<tr><td><span class="month-badge">${MONTHS_S[i]}</span></td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td></tr>`;
+    return `<tr>
+      <td><span class="month-badge">${MONTHS_S[i]}</span></td>
+      <td class="td-r" style="font-weight:700">${fmtM(mxn)} MXN</td>
+      <td class="td-r" style="color:#64748b">${tc?`$${tc.toLocaleString('en-US')}`:'—'}</td>
+      <td class="td-r" style="font-weight:700;color:#4f46e5">$${fmtU(usd)}</td>
+    </tr>`;
+  }).join('');
+  $('mx-tfoot').innerHTML=`<td><strong>TOTAL</strong></td><td class="td-r"><strong>${fmtM(totalMxn)} MXN</strong></td><td></td><td class="td-r" style="color:#4f46e5"><strong>$${fmtU(totalUsd)}</strong></td>`;
+
+  const det=d.details||{};
+  const allSecs=Object.keys(det);
+  const incAccts=allSecs.flatMap(sec=>Object.entries(det[sec]||{}).map(([code,info])=>({code,info,sec})));
+  if(!incAccts.length){
+    $('mx-acct-tbody').innerHTML=`<tr><td colspan="14" class="no-data">Sin detalle de cuentas disponible</td></tr>`;
+    return;
+  }
+  $('mx-acct-tbody').innerHTML=incAccts.map(({code,info})=>{
+    const vals=info.vals||[];
+    const total=vals.reduce((s,v)=>s+v,0);
+    if(!total) return '';
+    return `<tr>
+      <td><strong>${info.name}</strong><br><span style="font-size:10px;color:#94a3b8">${code}</span></td>
+      ${vals.map(v=>v>0?`<td class="td-r" style="font-size:11.5px">$${fmtU(v)}</td>`:`<td class="td-r" style="color:#e2e8f0">—</td>`).join('')}
+      <td class="td-r" style="font-weight:800;color:#4f46e5">$${fmtU(total)}</td>
+    </tr>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>
