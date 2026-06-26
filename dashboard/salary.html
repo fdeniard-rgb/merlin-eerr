@@ -508,6 +508,15 @@ tr.collapsed+tr.row-child{display:none}
           <div id="area-pills" style="display:flex;gap:5px;flex-wrap:wrap"></div>
           <input class="table-search" id="emp-search" type="text" placeholder="Buscar colaborador..." oninput="applyEmpFilters()">
           <span class="tbl-count" id="emp-count"></span>
+          <div style="display:flex;align-items:center;gap:5px;margin-left:6px;border-left:1px solid #e2e8f0;padding-left:10px">
+            <label id="hs-label" style="font-size:11px;font-weight:700;color:#64748b;white-space:nowrap">Hs/mes:</label>
+            <input id="inp-horas" type="number" min="1" max="720" value="160"
+              style="width:62px;border:1.5px solid #e2e8f0;border-radius:6px;padding:4px 6px;font-size:12px;font-weight:700;font-family:inherit;outline:none;text-align:center"
+              title="Horas mensuales para calcular el valor hora"
+              oninput="setHorasMes(this.value)"
+              onfocus="this.style.borderColor='#1d4ed8'"
+              onblur="this.style.borderColor='#e2e8f0'">
+          </div>
         </div>
       </div>
       <div class="table-overflow">
@@ -515,11 +524,12 @@ tr.collapsed+tr.row-child{display:none}
           <colgroup>
             <col id="ec0" style="width:230px">
             <col id="ec1" style="width:72px">
-            <col id="ec2" style="width:120px">
-            <col id="ec3" style="width:105px">
-            <col id="ec4" style="width:115px">
-            <col id="ec5" style="width:110px">
-            <col id="ec6" style="width:120px">
+            <col id="ec2" style="width:110px">
+            <col id="ec3" style="width:100px">
+            <col id="ec4" style="width:110px">
+            <col id="ec5" style="width:105px">
+            <col id="ec6" style="width:110px">
+            <col id="ec7" style="width:105px">
           </colgroup>
           <thead><tr>
             <th class="th-left sortable sort-none" data-col="employee_name" onclick="sortEmp(this)">
@@ -536,6 +546,9 @@ tr.collapsed+tr.row-child{display:none}
               SAC / Bono<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="_total_real" onclick="sortEmp(this)">
               Total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="_valor_h" onclick="sortEmp(this)"
+                style="background:#f0fdf4;color:#15803d" title="Total ÷ Hs/mes">
+              Valor/H<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
           </tr></thead>
           <tbody id="emp-tbody"></tbody>
           <tfoot id="emp-tfoot"></tfoot>
@@ -584,7 +597,11 @@ tr.collapsed+tr.row-child{display:none}
         <button class="btn-f"        id="sf-inactive" onclick="setAbmStatusFilter('inactive')"
                 style="padding:3px 11px;font-size:11.5px;border-radius:5px">○ Inactivos</button>
       </div>
-      <div id="emp-abm-pills" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1;min-width:0">
+        <button onclick="selectAllAbmPills()" style="font-size:10px;padding:2px 8px;background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;white-space:nowrap" title="Marcar todas las áreas">✓ todas</button>
+        <button onclick="deselectAllAbmPills()" style="font-size:10px;padding:2px 8px;background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;white-space:nowrap" title="Desmarcar todas las áreas">✗ ninguna</button>
+        <div id="emp-abm-pills" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+      </div>
       <span class="drawer-count" id="emp-abm-count" style="margin-left:0"></span>
       <button class="btn-reload" onclick="openNewCollabModal()" style="margin-left:auto;font-size:12px;padding:5px 14px;flex-shrink:0">＋ Nuevo colaborador</button>
     </div>
@@ -700,6 +717,7 @@ tr.collapsed+tr.row-child{display:none}
     <div class="drawer-toolbar">
       <button class="btn-reload" onclick="openAreaModal(null)" style="font-size:12px;padding:5px 14px">+ Nueva área</button>
       <span class="drawer-count" id="areas-count"></span>
+      <button onclick="deleteAllAreas()" style="margin-left:auto;font-size:11px;padding:4px 12px;background:#dc2626;color:#fff;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit">🗑 Borrar todas</button>
     </div>
     <div class="drawer-body">
       <div class="emp-tbl-wrap">
@@ -862,6 +880,7 @@ let _allAreas = []; // loaded from /api/areas
 
 let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null,
           lang:'es', currency:'ARS', exchangeRate:1 };
+let _horasMes = 160;
 let _allEmployees = [];
 let _areaSort     = { col:null, dir:'asc' };
 let _empSort      = { col:'_total_real', dir:'desc' };
@@ -1047,7 +1066,8 @@ async function loadMonthly() {
   try {
     _allEmployees = (d.employees || []).map(e => ({
       ...e,
-      _total_real: (e.amount_total||0) + (e.amount_complemento||0)
+      _total_real: (e.amount_total||0) + (e.amount_complemento||0),
+      get _valor_h(){ return this._total_real / Math.max(1, _horasMes); }
     }));
     applyEmpFilters();
   } catch(e) { console.error('applyEmpFilters:', e); }
@@ -1073,11 +1093,12 @@ const TR = {
     distArea:'Distribución por Área', evol:'Evolución Masa Salarial', last12:'últimos 12 meses',
     resumeArea:'Resumen por Área', detalleColab:'Detalle por Colaborador',
     colArea:'ÁREA', colHC:'HC', colBruto:'BRUTO', colNoRem:'NO REM.',
-    colComp:'COMPLEMENTO', colSAC:'SAC / BONO', colTotal:'TOTAL', colPct:'% DEL TOTAL',
+    colComp:'COMPLEMENTO', colSAC:'SAC / BONO', colTotal:'TOTAL', colValH:'VALOR/H', colPct:'% DEL TOTAL',
     colColab:'COLABORADOR', totalEmp:'TOTAL EMPRESA',
     subtotal:'SUBTOTAL', colabs:'colaboradores', colab:'colaborador',
     searchPlaceholder:'Buscar colaborador...',
     currLabel:'ARS', currLabelUSD:'USD',
+    hsLabel:'Hs/mes:',
   },
   en: {
     pageTitle:'Salaries & Fees', filterLabel:'Filters', yearLabel:'Year:',
@@ -1088,11 +1109,12 @@ const TR = {
     distArea:'Distribution by Area', evol:'Payroll Evolution', last12:'last 12 months',
     resumeArea:'Summary by Area', detalleColab:'Employee Detail',
     colArea:'AREA', colHC:'HC', colBruto:'GROSS', colNoRem:'NON-REM.',
-    colComp:'SUPPLEMENT', colSAC:'BONUS / VAC', colTotal:'TOTAL', colPct:'% OF TOTAL',
+    colComp:'SUPPLEMENT', colSAC:'BONUS / VAC', colTotal:'TOTAL', colValH:'RATE/H', colPct:'% OF TOTAL',
     colColab:'EMPLOYEE', totalEmp:'COMPANY TOTAL',
     subtotal:'SUBTOTAL', colabs:'employees', colab:'employee',
     searchPlaceholder:'Search employee...',
     currLabel:'ARS', currLabelUSD:'USD',
+    hsLabel:'Hrs/month:',
   }
 };
 
@@ -1161,7 +1183,7 @@ function applyTranslations() {
   });
   // Emp table headers
   const eth = document.querySelectorAll('#emp-tbl thead th');
-  const ekeys = ['colColab','colArea','colBruto','colNoRem','colComp','colSAC','colTotal'];
+  const ekeys = ['colColab','colArea','colBruto','colNoRem','colComp','colSAC','colTotal','colValH'];
   eth.forEach((th,i) => {
     if (ekeys[i]) {
       const si = th.querySelector('.sort-icon'); const rh = th.querySelector('.col-resize-handle');
@@ -1171,6 +1193,8 @@ function applyTranslations() {
   });
   // Search placeholder
   const srch = document.getElementById('emp-search'); if(srch) srch.placeholder = t('searchPlaceholder');
+  // Hs/mes label
+  const hsLbl = document.getElementById('hs-label'); if(hsLbl) hsLbl.textContent = t('hsLabel');
 }
 
 // ── KPIs ──────────────────────────────────────────────────────────────────────
@@ -1374,6 +1398,12 @@ function sortEmp(th) {
   applyEmpFilters();
 }
 
+function setHorasMes(val) {
+  const n = parseInt(val);
+  _horasMes = (isNaN(n) || n < 1) ? 160 : Math.min(n, 720);
+  applyEmpFilters();
+}
+
 function applyEmpFilters() {
   const q = (document.getElementById('emp-search').value||'').toLowerCase().trim();
   let rows = _allEmployees.filter(e => {
@@ -1399,13 +1429,16 @@ function applyEmpFilters() {
 function renderEmpRows(rows) {
   const tbody = document.getElementById('emp-tbody');
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="no-data">Sin resultados</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="no-data">Sin resultados</td></tr>`;
     return;
   }
+  const hs = Math.max(1, _horasMes);
   tbody.innerHTML = rows.map(e => {
-    const col  = AREA_COLORS[e.area]||'#64748b';
-    const esc  = v => String(v).replace(/'/g, "\\'");
-    const comp = e.amount_complemento || 0;
+    const col   = AREA_COLORS[e.area]||'#64748b';
+    const esc   = v => String(v).replace(/'/g, "\\'");
+    const comp  = e.amount_complemento || 0;
+    const total = (e.amount_total||0) + comp;
+    const vh    = total / hs;
     return `<tr>
       <td class="td-left">${e.employee_name}</td>
       <td class="td-center"><span class="emp-area-tag" style="background:${col}">${e.area}</span></td>
@@ -1417,18 +1450,21 @@ function renderEmpRows(rows) {
         ${comp>0 ? ars(comp) : '<span class="comp-dash">— editar</span>'}
       </td>
       <td>${e.amount_sac>0 ? ars(e.amount_sac) : '<span style="color:#cbd5e1">—</span>'}</td>
-      <td><strong>${ars((e.amount_total||0)+(e.amount_complemento||0))}</strong></td>
+      <td><strong>${ars(total)}</strong></td>
+      <td style="color:#15803d;font-weight:700">${ars(vh)}</td>
     </tr>`;
   }).join('');
 }
 
 function renderEmpSummary(rows) {
   if (!rows.length) { document.getElementById('emp-tfoot').innerHTML=''; return; }
+  const hs    = Math.max(1, _horasMes);
   const sumB  = rows.reduce((s,e)=>s+(e.amount_bruto||0),0);
   const sumNR = rows.reduce((s,e)=>s+(e.amount_no_rem||0),0);
   const sumC  = rows.reduce((s,e)=>s+(e.amount_complemento||0),0);
   const sumS  = rows.reduce((s,e)=>s+(e.amount_sac||0),0);
   const sumT  = rows.reduce((s,e)=>s+(e.amount_total||0)+(e.amount_complemento||0),0);
+  const avgVH = rows.length > 0 ? sumT / rows.length / hs : 0;
   document.getElementById('emp-tfoot').innerHTML = `<tr>
     <td class="td-left">${t('subtotal')} (${rows.length} emp.)</td>
     <td></td>
@@ -1437,6 +1473,7 @@ function renderEmpSummary(rows) {
     <td>${sumC>0 ? ars(sumC) : '<span style="color:#94a3b8">—</span>'}</td>
     <td>${sumS>0 ? ars(sumS) : '<span style="color:#94a3b8">—</span>'}</td>
     <td>${ars(sumT)}</td>
+    <td style="color:#15803d">${ars(avgVH)} <span style="font-size:10px;font-weight:500;color:#94a3b8">prom</span></td>
   </tr>`;
 }
 
@@ -2359,6 +2396,50 @@ async function deleteArea(code) {
   } else {
     showToast('⚠ ' + (d.error || 'Error'));
   }
+}
+
+async function deleteAllAreas() {
+  const n = _allAreas.length;
+  if (!n) { showToast('No hay áreas para eliminar'); return; }
+  if (!confirm(`¿Eliminar TODAS las ${n} áreas?\nEsta acción borrará permanentemente cada área y no se puede deshacer.`)) return;
+  let ok = 0, fail = 0;
+  for (const a of [..._allAreas]) {
+    const r = await fetch('/api/areas/delete', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ code: a.code, country_code: 'AR' }),
+    });
+    const d = await r.json();
+    if (d.ok) { ok++; delete AREA_COLORS[a.code]; delete AREA_NAMES_LOCAL[a.code]; }
+    else fail++;
+  }
+  showToast(fail ? `✓ ${ok} eliminadas · ⚠ ${fail} con error` : `✓ ${ok} áreas eliminadas`);
+  await loadAreasTable();
+  buildAreaPills();
+}
+
+function selectAllAbmPills() {
+  _allAreas.forEach(x => _abmAreaFilter.add(x.code));
+  document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
+    p.classList.add('active');
+    if (p.dataset.area === '__todos__') p.style.background = '#1d4ed8';
+    else p.style.background = AREA_COLORS[p.dataset.area] || '';
+  });
+  _syncTodosPill();
+  applyEmpAbmFilter();
+}
+
+function deselectAllAbmPills() {
+  const codes = _allAreas.map(a => a.code);
+  // Keep first area selected (prevent empty filter)
+  _abmAreaFilter.clear();
+  if (codes.length) _abmAreaFilter.add(codes[0]);
+  document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
+    if (p.dataset.area === '__todos__') { p.classList.remove('active'); p.style.background = ''; return; }
+    const on = _abmAreaFilter.has(p.dataset.area);
+    p.classList.toggle('active', on);
+    p.style.background = on ? AREA_COLORS[p.dataset.area] || '' : '';
+  });
+  applyEmpAbmFilter();
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────────────

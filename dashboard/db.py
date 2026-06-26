@@ -67,6 +67,45 @@ CREATE TABLE IF NOT EXISTS pl_budget (
     UNIQUE(country_id, account_code, year, month)
 );
 
+-- ── Budget versioning ──────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS budget_versions (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    country_id     INTEGER NOT NULL REFERENCES countries(id),
+    year           INTEGER NOT NULL,
+    version_num    INTEGER NOT NULL,
+    label          TEXT    NOT NULL DEFAULT 'Versión 1',
+    month_from     INTEGER NOT NULL DEFAULT 1,
+    month_to       INTEGER NOT NULL DEFAULT 12,
+    effective_date TEXT,
+    owner          TEXT    NOT NULL DEFAULT '',
+    notes          TEXT    NOT NULL DEFAULT '',
+    status         TEXT    NOT NULL DEFAULT 'cargado'
+                           CHECK(status IN ('cargado','revisado','aprobado','publicado')),
+    reviewed_at    TEXT,
+    reviewed_by    TEXT,
+    approved_at    TEXT,
+    approved_by    TEXT,
+    published_at   TEXT,
+    published_by   TEXT,
+    created_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    created_by     TEXT,
+    UNIQUE(country_id, year, version_num)
+);
+
+CREATE TABLE IF NOT EXISTS pl_budget_history (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    version_id   INTEGER NOT NULL REFERENCES budget_versions(id) ON DELETE CASCADE,
+    country_id   INTEGER NOT NULL REFERENCES countries(id),
+    account_code TEXT    NOT NULL,
+    year         INTEGER NOT NULL,
+    month        INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    amount_usd   REAL    NOT NULL DEFAULT 0,
+    UNIQUE(version_id, country_id, account_code, year, month)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ppto_hist_ver ON pl_budget_history(version_id, country_id, year);
+
 -- ── Macro data ─────────────────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS exchange_rates (
@@ -485,7 +524,16 @@ def init_db():
         ('salary_details',   'amount_complemento',   'REAL NOT NULL DEFAULT 0'),
         ('salary_employees', 'proveedor_complemento','TEXT'),
         ('salary_areas',     'division_code',        'TEXT'),
-        ('us_license_sales', 'invoice_number',       "TEXT NOT NULL DEFAULT ''"),
+        ('us_license_sales',  'invoice_number',       "TEXT NOT NULL DEFAULT ''"),
+        ('budget_versions',   'effective_date',       'TEXT'),
+        ('budget_versions',   'owner',                "TEXT NOT NULL DEFAULT ''"),
+        ('budget_versions',   'status',               "TEXT NOT NULL DEFAULT 'cargado'"),
+        ('budget_versions',   'reviewed_at',          'TEXT'),
+        ('budget_versions',   'reviewed_by',          'TEXT'),
+        ('budget_versions',   'approved_at',          'TEXT'),
+        ('budget_versions',   'approved_by',          'TEXT'),
+        ('budget_versions',   'published_at',         'TEXT'),
+        ('budget_versions',   'published_by',         'TEXT'),
     ]
     for tbl, col, defn in migrations:
         try:

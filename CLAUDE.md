@@ -38,6 +38,36 @@
 
 
 
+***## ⚡ Installed Skills (Claude Code — `.claude/skills/`)***
+
+
+
+***Skills instalados desde `anthropics/financial-services` adaptados al schema de Merlin:***
+
+
+
+***| Skill | Comando | Output |***
+
+***|---|---|---|***
+
+***| `analyze-market-opportunity` | `/analyze-market-opportunity <country_code>` | `market_opportunity.json` |***
+
+***| `scout-competitors` | `/scout-competitors <country_code>` | `competitor_intelligence.json` |***
+
+***| `scout-partners` | `/scout-partners <country_code>` | `partner_scouting.json` |***
+
+***| `kyc-screen` | `/kyc-screen "<entidad>" <country_code>` | Expediente KYC estructurado |***
+
+
+
+***Códigos de país válidos: `ar` `mx` `br` `co` `cl` `pe` `ec` `py` `uy`***
+
+
+
+***---***
+
+
+
 ***## 🧠 Master Skill Set: "LATAM Growth \& Corporate Intelligence"***
 
 

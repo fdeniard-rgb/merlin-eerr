@@ -52,6 +52,7 @@ AVG_TICKET_USD = {
 
 PERPLEXITY_API_KEY = os.environ.get('PERPLEXITY_API_KEY', '')
 TAVILY_API_KEY     = os.environ.get('TAVILY_API_KEY', '')
+PROXYCURL_API_KEY  = os.environ.get('PROXYCURL_API_KEY', '')
 
 COUNTRY_REGULATORS = {
     'Argentina': 'BCRA, AFIP, CNV, SSS (Superintendencia de Servicios de Salud), SSN (Superintendencia de Seguros de la Nación)',
@@ -724,6 +725,31 @@ def parse_mayores_account(path, account_code, exclude_keywords=None):
         print(f"  [WARN] parse_mayores_account {path}: {e}")
         return None
 
+def parse_mayores_expense_dec(path, account_code):
+    """
+    Parse December Mayores PDF for a 4.2.1 expense account.
+    Returns the true December monthly DEBE total (second positive number on the
+    "Total de la cuenta" line), which excludes the year-end closing entry (2.601).
+    Format:  HABER_total  DEBE_total  (net)  account_code  Total de la cuenta ...
+    """
+    import PyPDF2
+    if not os.path.exists(path):
+        return None
+    try:
+        reader = PyPDF2.PdfReader(path)
+        text = '\n'.join([p.extract_text() or '' for p in reader.pages])
+        for line in text.split('\n'):
+            if 'Total de la cuenta' in line and account_code in line:
+                idx = line.find(account_code)
+                nums = re.findall(r'[\d.]+,\d{2}', line[:idx])
+                # nums[0]=HABER(closing), nums[1]=DEBE(real Dec monthly)
+                if len(nums) >= 2:
+                    return parse_num(nums[1])
+        return None
+    except Exception as e:
+        print(f"  [WARN] parse_mayores_expense_dec {path}: {e}")
+        return None
+
 MONTHS_ES = [m.title() for m in MONTHS_LONG]
 _NUM_PAT = r'\d{1,3}(?:\.\d{3})*,\d{2}'
 # Handles both credit accounts (balance in parens) and debit accounts (plain balance)
@@ -978,32 +1004,46 @@ def parse_ppto_excel(path):
         if 'AR 2026' not in wb.sheetnames: return result
         ws = wb['AR 2026']
 
-        # Column layout (PPTO-2026-AR.xlsx):
-        # Each month: Real$=N, RealUSD=N+1, Ppto$=N+2, PptoUSD=N+3
-        # Months 1-6:  starts at cols 4,8,12,16,20,24
-        # Months 7-12: starts at cols 29,33,37,41,45,49 (col 28 is spacer)
-        ppto_usd_cols = [7,  11, 15, 19, 23, 27, 32, 36, 40, 44, 48, 52]
-        tc_ppto_cols  = [6,  10, 14, 18, 22, 26, 31, 35, 39, 43, 47, 51]
-        tot_col = 57  # Total PPTO 2026 USD column
+        # Column layout (PPTO-2026-AR.xlsx current format):
+        # Row 1: Title
+        # Row 2: Month headers (ENE at col 4, FEB at col 6 …)
+        # Row 3: TC Oficial presupuestado (same even columns as ARS)
+        # Row 4: Sub-headers "Pesos | Dolares" per month
+        # Row 5: 4.1.0/00/00  INGRESOS total
+        # Row 6+: Detail accounts
+        # Each month occupies 2 columns: ARS (even) + USD (odd)
+        # ENE:4-5, FEB:6-7, MAR:8-9, ABR:10-11, MAY:12-13, JUN:14-15
+        # JUL:16-17, AGO:18-19, SET:20-21, OCT:22-23, NOV:24-25, DIC:26-27
+        # Total PPTO 2026: ARS=col28, USD=col29
+        ppto_ars_cols = [4,  6,  8, 10, 12, 14, 16, 18, 20, 22, 24, 26]
+        ppto_usd_cols = [5,  7,  9, 11, 13, 15, 17, 19, 21, 23, 25, 27]
+        tc_cols       = [4,  6,  8, 10, 12, 14, 16, 18, 20, 22, 24, 26]  # same as ARS cols
+        tot_usd_col   = 29  # Total PPTO 2026 USD column
 
-        # Exchange rates (Ppto TC, row 4)
-        for m, c in enumerate(tc_ppto_cols):
-            rv = ws.cell(row=4, column=c).value
+        # Exchange rates from row 3 (TC Oficial presupuestado)
+        for m, c in enumerate(tc_cols):
+            rv = ws.cell(row=3, column=c).value
             result['rates_2026'][m] = safe_float(rv, RATE_2026_FALLBACK)
+        print(f"  [Excel TC] ENE={result['rates_2026'][0]:.0f} … DIC={result['rates_2026'][11]:.0f}")
 
-        # Ingresos ppto USD (row 6 = 4.1.0/00/00)
+        # Ingresos ppto USD (row 5 = 4.1.0/00/00 total income)
         for m, c in enumerate(ppto_usd_cols):
-            result['ingresos'][m] = safe_float(ws.cell(row=6, column=c).value)
+            result['ingresos'][m] = safe_float(ws.cell(row=5, column=c).value)
 
         # Area definitions: (total_row, area_idx, sub_rows_range)
-        # Some totals have #REF! → fall back to summing sub-rows
+        # Row 9:  4.2.1/01/00 Implementación  (detail rows 10-16)
+        # Row 17: 4.2.1/02/00 I&D              (detail rows 18-23)
+        # Row 24: 4.2.1/03/00 Administración   (detail rows 25-40)
+        # Row 41: 4.2.1/04/00 Comercialización (detail rows 42-48)
+        # Row 49: 4.2.1/05/00 Financieros      (detail rows 50-53)
+        # Row 54: 4.2.1/07/00 Impuestos        (detail rows 55-59)
         area_def = [
-            (10, 0, range(11, 18)),   # Implementación
-            (18, 1, range(19, 25)),   # I&D
-            (25, 2, range(26, 42)),   # Administración
-            (42, 3, range(43, 50)),   # Comercialización
-            (50, 4, range(51, 55)),   # Financieros
-            (55, 5, range(56, 61)),   # Impuestos
+            ( 9, 0, range(10, 17)),   # Implementación
+            (17, 1, range(18, 24)),   # I&D
+            (24, 2, range(25, 41)),   # Administración
+            (41, 3, range(42, 49)),   # Comercialización
+            (49, 4, range(50, 54)),   # Financieros
+            (54, 5, range(55, 60)),   # Impuestos
         ]
 
         def cell_usd(r, c):
@@ -1011,7 +1051,7 @@ def parse_ppto_excel(path):
             if v is None or (isinstance(v, str) and v.startswith('#')): return None
             return safe_float(v)
 
-        # Gastos ppto USD: sum areas, fallback to sub-rows on #REF!
+        # Gastos ppto USD: use area total row, fallback to summing sub-rows on #REF!
         for m, c in enumerate(ppto_usd_cols):
             total_gas = 0.0
             for area_row, _, subs in area_def:
@@ -1023,14 +1063,14 @@ def parse_ppto_excel(path):
 
         result['resultado'] = [i - g for i, g in zip(result['ingresos'], result['gastos'])]
 
-        # Area yearly totals for donut chart
+        # Area yearly totals for donut chart (USD total column)
         for area_row, area_idx, subs in area_def:
-            v = cell_usd(area_row, tot_col)
+            v = cell_usd(area_row, tot_usd_col)
             if v is None:
-                v = sum(safe_float(ws.cell(row=sr, column=tot_col).value) for sr in subs)
+                v = sum(safe_float(ws.cell(row=sr, column=tot_usd_col).value) for sr in subs)
             result['areas'][area_idx] = abs(v)
 
-        # Detail rows for breakdown
+        # Detail rows for breakdown (from row 6 = first detail account)
         for row in ws.iter_rows(min_row=6, max_row=100):
             code = row[0].value
             if code and isinstance(code, str) and '/' in code.strip():
@@ -1352,6 +1392,23 @@ def build_data():
                 det22['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
                 ing22_ars[i] = ing22_ars[i] - _old + _adj
                 print(f"  [2022 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+    # Fix December: BP shows annual cumulative with inverted signs. Zero out first,
+    # then override each expense account with real December monthly from Mayores.
+    _may22_dec = str(AR_DIR / '12-2022-Mayores.pdf')
+    _gas22_dec_total = 0.0
+    for _sec in det22:
+        for _code in det22[_sec]:
+            _v = det22[_sec][_code]['vals_ars']
+            if len(_v) == 12 and _v[11] < 0:
+                _v[11] = 0.0
+                if _code.startswith('4.2.1'):
+                    _dec_val = parse_mayores_expense_dec(_may22_dec, _code)
+                    if _dec_val is not None and _dec_val > 0:
+                        _v[11] = round(_dec_val, 2)
+                        _gas22_dec_total += _dec_val
+    if len(gas22_ars) == 12:
+        gas22_ars[11] = round(_gas22_dec_total, 2)
+    print(f"  [2022 DIC] Gastos reales del mes (Mayores): {_gas22_dec_total:>20,.2f} ARS")
 
     # ARG 2023 — archivos MM-2023-BP.pdf
     ing23_ars=[]; gas23_ars=[]; det23={}
@@ -1375,6 +1432,21 @@ def build_data():
                 det23['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
                 ing23_ars[i] = ing23_ars[i] - _old + _adj
                 print(f"  [2023 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+    _may23_dec = str(AR_DIR / '12-2023-Mayores.pdf')
+    _gas23_dec_total = 0.0
+    for _sec in det23:
+        for _code in det23[_sec]:
+            _v = det23[_sec][_code]['vals_ars']
+            if len(_v) == 12 and _v[11] < 0:
+                _v[11] = 0.0
+                if _code.startswith('4.2.1'):
+                    _dec_val = parse_mayores_expense_dec(_may23_dec, _code)
+                    if _dec_val is not None and _dec_val > 0:
+                        _v[11] = round(_dec_val, 2)
+                        _gas23_dec_total += _dec_val
+    if len(gas23_ars) == 12:
+        gas23_ars[11] = round(_gas23_dec_total, 2)
+    print(f"  [2023 DIC] Gastos reales del mes (Mayores): {_gas23_dec_total:>20,.2f} ARS")
 
     # ARG 2024 — archivos MM-2024-BP.pdf
     ing24_ars=[]; gas24_ars=[]; det24={}
@@ -1398,6 +1470,21 @@ def build_data():
                 det24['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
                 ing24_ars[i] = ing24_ars[i] - _old + _adj
                 print(f"  [2024 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+    _may24_dec = str(AR_DIR / '12-2024-Mayores.pdf')
+    _gas24_dec_total = 0.0
+    for _sec in det24:
+        for _code in det24[_sec]:
+            _v = det24[_sec][_code]['vals_ars']
+            if len(_v) == 12 and _v[11] < 0:
+                _v[11] = 0.0
+                if _code.startswith('4.2.1'):
+                    _dec_val = parse_mayores_expense_dec(_may24_dec, _code)
+                    if _dec_val is not None and _dec_val > 0:
+                        _v[11] = round(_dec_val, 2)
+                        _gas24_dec_total += _dec_val
+    if len(gas24_ars) == 12:
+        gas24_ars[11] = round(_gas24_dec_total, 2)
+    print(f"  [2024 DIC] Gastos reales del mes (Mayores): {_gas24_dec_total:>20,.2f} ARS")
 
     # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
@@ -1563,18 +1650,50 @@ def build_data():
     except Exception as e:
         print(f"Error importing generar_dash_analisis: {e}")
 
-    # Persist P&L exchange rates to DB so ventas module uses the same rates
+    # Persist exchange rates to DB
+    # - 2025: historical BNA rates
+    # - 2026: budget TC from Excel row 3 (presupuestado), not actual BNA
     try:
         _rcon = db.connect()
         for _m, _rate in enumerate(RATES_2025, 1):
             db.upsert_exchange_rate(_rcon, 'ARS', 2025, _m, _rate, 'RATES_2025-pl')
-        for _m, _rate in enumerate(r26_bna, 1):
+        # Save Excel budget TC (r26) so presupuesto shows correct rates_budget
+        for _m, _rate in enumerate(r26, 1):
             if _rate and _rate > 0:
-                db.upsert_exchange_rate(_rcon, 'ARS', 2026, _m, _rate, 'PPTO-r26bna')
+                db.upsert_exchange_rate(_rcon, 'ARS', 2026, _m, _rate, 'PPTO-Excel-TC')
         _rcon.commit()
         _rcon.close()
+        print(f"  [rates] 2026 budget TC saved: {[round(x) for x in r26]}")
     except Exception as _ex:
         print(f'[rates] Error persisting exchange rates: {_ex}')
+
+    # Sync Excel budget values -> pl_budget for AR 2026
+    # Accounts not in Excel -> 0. Excel is the sole source of truth for 2026 budget.
+    try:
+        _bcon = db.connect()
+        _ar_accts = set(r[0] for r in _bcon.execute(
+            "SELECT a.code FROM accounts a JOIN countries c ON c.id=a.country_id WHERE c.code='AR'"
+        ).fetchall())
+        _synced = 0
+        _zeroed = []
+        _excel_codes = set()
+        for _code, _vals in ppto['det'].items():
+            if _code not in _ar_accts:
+                continue
+            _excel_codes.add(_code)
+            for _m, _usd in enumerate(_vals, 1):
+                db.upsert_budget(_bcon, 'AR', _code, 2026, _m, float(_usd), 'PPTO-Excel-Import')
+            _synced += 1
+        _missing = _ar_accts - _excel_codes
+        for _code in _missing:
+            for _m in range(1, 13):
+                db.upsert_budget(_bcon, 'AR', _code, 2026, _m, 0.0, 'PPTO-Excel-Import-zero')
+            _zeroed.append(_code)
+        _bcon.commit()
+        _bcon.close()
+        print(f"  [ppto-ar] Budget synced: {_synced} from Excel, {len(_zeroed)} zeroed (not in Excel)")
+    except Exception as _bex:
+        import traceback; print(f'[ppto-ar] Error syncing budget: {_bex}\n{traceback.format_exc()}')
 
     return clean_json(data)
 
@@ -2478,6 +2597,35 @@ class Handler(SimpleHTTPRequestHandler):
                         for r in ipc_rows:
                             if 1 <= r['month'] <= 12:
                                 arr[r['month']-1] = r['rate_pct']
+                # Budget version info for Resumen header and prior-version comparison
+                cid_row = con.execute('SELECT id FROM countries WHERE code=?', (country,)).fetchone()
+                cid = cid_row['id'] if cid_row else None
+                current_version = None
+                prev_version    = None
+                if cid:
+                    vers = con.execute(
+                        'SELECT id, version_num, label FROM budget_versions '
+                        'WHERE country_id=? AND year=? ORDER BY version_num DESC LIMIT 2',
+                        (cid, budget_year)
+                    ).fetchall()
+                    if vers:
+                        current_version = {'id': vers[0]['id'], 'num': vers[0]['version_num'], 'label': vers[0]['label']}
+                    if len(vers) > 1:
+                        pv = vers[1]
+                        # Section-level totals from history for prior version
+                        prev_sec = con.execute('''
+                            SELECT s.section_code, s.acct_type,
+                                   COALESCE(SUM(h.amount_usd), 0) AS total
+                            FROM pl_budget_history h
+                            JOIN accounts a ON a.code = h.account_code AND a.country_id = ?
+                            JOIN account_sections s ON s.id = a.section_id
+                            WHERE h.version_id = ?
+                            GROUP BY s.section_code, s.acct_type
+                        ''', (cid, pv['id'])).fetchall()
+                        prev_version = {
+                            'id': pv['id'], 'num': pv['version_num'], 'label': pv['label'],
+                            'sections': {r['section_code']: r['total'] for r in prev_sec}
+                        }
                 con.close()
                 real_map   = {}
                 for r in real_rows:
@@ -2501,7 +2649,8 @@ class Handler(SimpleHTTPRequestHandler):
                                      'type': sec['acct_type'], 'accounts': accts})
                 self._json({'country': country, 'budget_year': budget_year, 'real_year': real_year,
                             'sections': sections, 'rates_real': rates_real, 'rates_budget': rates_budget,
-                            'ipc_real': ipc_real, 'ipc_budget': ipc_budget})
+                            'ipc_real': ipc_real, 'ipc_budget': ipc_budget,
+                            'current_version': current_version, 'prev_version': prev_version})
             except Exception as e:
                 import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
 
@@ -2597,6 +2746,46 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({'budget_year': budget_year, 'real_year': real_year, 'sections': inc + exp})
             except Exception as e:
                 import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
+
+        elif self.path.startswith('/api/budget/versions'):
+            p = parse_qs(urlparse(self.path).query)
+            country = (p.get('country',['AR'])[0]).upper()
+            year    = int(p.get('year',[2026])[0])
+            con = db.connect()
+            cid_row = con.execute('SELECT id FROM countries WHERE code=?', (country,)).fetchone()
+            if not cid_row:
+                con.close(); self._json([]); return
+            cid = cid_row[0]
+            versions = con.execute('''
+                SELECT v.id, v.version_num, v.label, v.month_from, v.month_to,
+                       v.effective_date, v.owner, v.notes, v.status,
+                       v.reviewed_at, v.reviewed_by,
+                       v.approved_at,  v.approved_by,
+                       v.published_at, v.published_by,
+                       v.created_at,   v.created_by,
+                       COUNT(h.id) AS row_count
+                FROM budget_versions v
+                LEFT JOIN pl_budget_history h ON h.version_id = v.id
+                WHERE v.country_id=? AND v.year=?
+                GROUP BY v.id ORDER BY v.version_num DESC
+            ''', (cid, year)).fetchall()
+            result = []
+            for v in versions:
+                vid = v['id']
+                totals = con.execute('''
+                    SELECT
+                        COALESCE(SUM(CASE WHEN s.acct_type='income'  THEN h.amount_usd ELSE 0 END),0) AS total_ing,
+                        COALESCE(SUM(CASE WHEN s.acct_type='expense' THEN h.amount_usd ELSE 0 END),0) AS total_gas
+                    FROM pl_budget_history h
+                    LEFT JOIN accounts a ON a.code=h.account_code AND a.country_id=?
+                    LEFT JOIN account_sections s ON s.id=a.section_id
+                    WHERE h.version_id=?
+                ''', (cid, vid)).fetchone()
+                result.append({**dict(v),
+                    'total_ing': totals['total_ing'] if totals else 0,
+                    'total_gas': totals['total_gas'] if totals else 0})
+            con.close()
+            self._json(result)
 
         elif self.path.startswith('/api/budget'):
             p = parse_qs(urlparse(self.path).query)
@@ -3647,6 +3836,199 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({'ok': True, 'saved': len(items)})
                 return
 
+            # ── Presupuesto: guardar versión (snapshot) ───────────────────
+            if self.path == '/api/budget/version/save':
+                sess           = self._session()
+                country        = body.get('country','AR').upper()
+                year           = int(body.get('year', 2026))
+                label          = body.get('label', 'Nueva versión')[:120]
+                month_from     = max(1, min(12, int(body.get('month_from', 1))))
+                month_to       = max(1, min(12, int(body.get('month_to', 12))))
+                effective_date = body.get('effective_date', '')[:20]
+                owner          = body.get('owner', '')[:120]
+                notes          = body.get('notes', '')[:500]
+                con            = db.connect()
+                cid            = con.execute('SELECT id FROM countries WHERE code=?', (country,)).fetchone()[0]
+                max_num        = con.execute('SELECT MAX(version_num) FROM budget_versions WHERE country_id=? AND year=?', (cid, year)).fetchone()[0] or 0
+                next_num       = max_num + 1
+                user_email     = sess['email'] if sess else 'sistema'
+                cur = con.execute(
+                    '''INSERT INTO budget_versions
+                       (country_id,year,version_num,label,month_from,month_to,effective_date,owner,notes,created_by)
+                       VALUES(?,?,?,?,?,?,?,?,?,?)''',
+                    (cid, year, next_num, label, month_from, month_to,
+                     effective_date or None, owner, notes, user_email)
+                )
+                vid  = cur.lastrowid
+                rows = con.execute(
+                    'SELECT account_code, month, amount_usd FROM pl_budget WHERE country_id=? AND year=? AND month BETWEEN ? AND ?',
+                    (cid, year, month_from, month_to)
+                ).fetchall()
+                con.executemany(
+                    'INSERT OR IGNORE INTO pl_budget_history(version_id,country_id,account_code,year,month,amount_usd) VALUES(?,?,?,?,?,?)',
+                    [(vid, cid, r['account_code'], year, r['month'], r['amount_usd']) for r in rows]
+                )
+                db.log_audit(con, user_email, sess['role'] if sess else '',
+                             'Guardar versión presupuesto', table_name='budget_versions',
+                             record_key=f'{country}/{year}/v{next_num}', new_val=label,
+                             details=f'owner={owner} period={month_from}-{month_to} rows={len(rows)}')
+                con.commit(); con.close()
+                self._json({'ok': True, 'version_id': vid, 'version_num': next_num, 'rows_saved': len(rows)})
+                return
+
+            # ── Presupuesto: transición de estado ─────────────────────────
+            if self.path == '/api/budget/version/transition':
+                VALID_TRANSITIONS = {
+                    'cargado':  ['revisado'],
+                    'revisado': ['aprobado', 'cargado'],
+                    'aprobado': ['publicado', 'revisado'],
+                    'publicado': [],
+                }
+                TS_FIELDS = {
+                    'revisado':  ('reviewed_at',  'reviewed_by'),
+                    'aprobado':  ('approved_at',  'approved_by'),
+                    'publicado': ('published_at', 'published_by'),
+                }
+                sess       = self._session()
+                vid        = int(body.get('version_id'))
+                new_status = body.get('new_status', '').strip()
+                transition_notes = body.get('notes', '')[:500]
+                con        = db.connect()
+                ver        = con.execute('SELECT * FROM budget_versions WHERE id=?', (vid,)).fetchone()
+                if not ver:
+                    con.close(); self._json({'error': 'Version not found'}, 404); return
+                cur_status = ver['status']
+                if new_status not in VALID_TRANSITIONS.get(cur_status, []):
+                    con.close()
+                    self._json({'error': f'Transición inválida: {cur_status} → {new_status}',
+                                'allowed': VALID_TRANSITIONS.get(cur_status, [])}, 400)
+                    return
+                user_email = sess['email'] if sess else 'sistema'
+                now_ts     = "strftime('%Y-%m-%dT%H:%M:%S','now')"
+                # Update status and timestamp fields
+                updates = [f"status='{new_status}'"]
+                if new_status in TS_FIELDS:
+                    at_col, by_col = TS_FIELDS[new_status]
+                    updates.append(f"{at_col}={now_ts}")
+                    updates.append(f"{by_col}='{user_email}'")
+                con.execute(f"UPDATE budget_versions SET {', '.join(updates)} WHERE id=?", (vid,))
+                db.log_audit(con, user_email, sess['role'] if sess else '',
+                             f'Presupuesto: {cur_status} → {new_status}',
+                             table_name='budget_versions',
+                             record_key=str(vid),
+                             old_val=cur_status, new_val=new_status,
+                             details=transition_notes or None)
+                con.commit(); con.close()
+                self._json({'ok': True, 'version_id': vid, 'old_status': cur_status, 'new_status': new_status})
+                return
+
+            # ── Presupuesto: restaurar versión ────────────────────────────
+            if self.path == '/api/budget/version/restore':
+                sess    = self._session()
+                vid     = int(body.get('version_id'))
+                con     = db.connect()
+                ver     = con.execute(
+                    'SELECT v.*, c.code AS country_code FROM budget_versions v JOIN countries c ON c.id=v.country_id WHERE v.id=?',
+                    (vid,)
+                ).fetchone()
+                if not ver:
+                    con.close(); self._json({'error': 'Version not found'}, 404); return
+                cid     = ver['country_id']
+                country = ver['country_code']
+                year    = ver['year']
+                mfrom   = ver['month_from']
+                mto     = ver['month_to']
+                con.execute('DELETE FROM pl_budget WHERE country_id=? AND year=? AND month BETWEEN ? AND ?',
+                            (cid, year, mfrom, mto))
+                rows = con.execute(
+                    'SELECT account_code, month, amount_usd FROM pl_budget_history WHERE version_id=?', (vid,)
+                ).fetchall()
+                for row in rows:
+                    db.upsert_budget(con, country, row['account_code'], year, row['month'], row['amount_usd'],
+                                     updated_by=sess['email'] if sess else 'sistema')
+                db.log_audit(con, sess['email'] if sess else 'sistema', sess['role'] if sess else '',
+                             'Restaurar versión presupuesto', table_name='pl_budget',
+                             record_key=f'{country}/{year}/v{ver["version_num"]}',
+                             new_val=f'Restaurado desde "{ver["label"]}"')
+                con.commit(); con.close()
+                self._json({'ok': True, 'rows_restored': len(rows)})
+                return
+
+            # ── Presupuesto: eliminar versión ────────────────────────────
+            if self.path == '/api/budget/version/delete':
+                sess = self._session()
+                vid  = int(body.get('version_id'))
+                con  = db.connect()
+                ver  = con.execute('SELECT * FROM budget_versions WHERE id=?', (vid,)).fetchone()
+                if not ver:
+                    con.close(); self._json({'error': 'Not found'}, 404); return
+                if ver['status'] == 'publicado':
+                    con.close()
+                    self._json({'error': 'No se puede eliminar una versión publicada.'}, 403)
+                    return
+                con.execute('DELETE FROM budget_versions WHERE id=?', (vid,))
+                db.log_audit(con, sess['email'] if sess else 'sistema', sess['role'] if sess else '',
+                             'Eliminar versión presupuesto', table_name='budget_versions',
+                             record_key=str(vid), old_val=ver['label'])
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Cargar presupuesto desde Excel ───────────────────────────
+            if self.path == '/api/budget/upload':
+                import base64, tempfile, os
+                sess     = self._session()
+                country  = body.get('country','AR').upper()
+                year     = int(body.get('year', 2026))
+                m_from   = int(body.get('month_from', 1))
+                m_to     = int(body.get('month_to', 12))
+                file_b64 = body.get('file_b64','')
+                filename = body.get('filename','upload.xlsx')
+                if not file_b64:
+                    self._json({'error': 'No se recibió archivo.'}, 400); return
+                if m_from < 1 or m_to > 12 or m_from > m_to:
+                    self._json({'error': 'Rango de meses inválido.'}, 400); return
+                ext = '.xlsx' if filename.lower().endswith('.xlsx') else '.xls'
+                tmp_path = None
+                try:
+                    raw = base64.b64decode(file_b64)
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tf:
+                        tf.write(raw); tmp_path = tf.name
+                    # Parse using the country-specific parser
+                    if country == 'AR':
+                        parsed = parse_ppto_excel(tmp_path)
+                    elif country == 'MX':
+                        parsed = parse_ppto_mx_excel(tmp_path)
+                    else:
+                        parsed = parse_ppto_eeuu_excel(tmp_path)
+                    det = parsed.get('det', {})
+                    if not det:
+                        self._json({'error': 'El archivo no contiene datos de presupuesto reconocidos.'}, 400); return
+                    con = db.connect()
+                    rows_upserted = 0
+                    for code, monthly_vals in det.items():
+                        for m_idx in range(12):
+                            month = m_idx + 1
+                            if month < m_from or month > m_to:
+                                continue
+                            val = monthly_vals[m_idx] if m_idx < len(monthly_vals) else 0
+                            db.upsert_budget(con, country, code, year, month, float(val or 0),
+                                             updated_by=sess['email'] if sess else 'upload')
+                            rows_upserted += 1
+                    db.log_audit(con, sess['email'] if sess else 'sistema', sess['role'] if sess else '',
+                                 f'Upload Excel presupuesto {country} {year} meses {m_from}-{m_to}',
+                                 table_name='pl_budget', record_key=f'{country}:{year}',
+                                 new_val=f'{rows_upserted} filas')
+                    con.commit(); con.close()
+                    self._json({'ok': True, 'rows_upserted': rows_upserted})
+                except Exception as e:
+                    self._json({'error': str(e)}, 500)
+                finally:
+                    if tmp_path and os.path.exists(tmp_path):
+                        try: os.unlink(tmp_path)
+                        except: pass
+                return
+
             # ── Guardar TC / IPC ─────────────────────────────────────────
             if self.path == '/api/rates/save':
                 sess    = self._session()
@@ -3898,6 +4280,162 @@ class Handler(SimpleHTTPRequestHandler):
                 else:  # anthropic
                     self._json({'answer': call_llm_chat(q, context)}); return
 
+            # ── Proxycurl direct employee search ──────────────────────────
+            if self.path == '/api/latam/target-companies/enrich-proxycurl':
+                if not self._require_auth('admin'): return
+                cid = body.get('id')
+                if not cid: self._json({'error':'id requerido'}, 400); return
+                if not PROXYCURL_API_KEY: self._json({'error':'PROXYCURL_API_KEY no configurada'}, 400); return
+                import urllib.request as _ur2, urllib.parse as _up2
+                now2 = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')
+                con2 = db.connect()
+                try:
+                    row2 = con2.execute('SELECT * FROM target_companies WHERE id=?', (cid,)).fetchone()
+                    if not row2: self._json({'error':'empresa no encontrada'}, 404); return
+                    row2 = dict(row2)
+                    company2   = row2.get('company_name','')
+                    website2   = row2.get('website','') or ''
+                    company_li = row2.get('linkedin_url','') or ''
+                    # Step 1: resolve company LinkedIn if not in DB
+                    def _pc_resolve(params):
+                        rqs = _up2.urlencode(params)
+                        rreq = _ur2.Request(
+                            f'https://nubela.co/proxycurl/api/linkedin/company/resolve?{rqs}',
+                            headers={'Authorization': f'Bearer {PROXYCURL_API_KEY}'}
+                        )
+                        with _ur2.urlopen(rreq, timeout=15) as rr:
+                            return json.loads(rr.read()).get('url','')
+
+                    country2 = row2.get('country','')
+                    if not company_li:
+                        # Try 1: resolve by domain + name
+                        if website2:
+                            domain2 = website2.replace('https://','').replace('http://','').split('/')[0].lstrip('www.')
+                            try:
+                                company_li = _pc_resolve({'company_domain': domain2, 'company_name': company2})
+                            except Exception:
+                                pass
+                        # Try 2: resolve by name + country only (no domain required)
+                        if not company_li:
+                            try:
+                                params2 = {'company_name': company2}
+                                if country2:
+                                    params2['company_location'] = country2
+                                company_li = _pc_resolve(params2)
+                            except Exception:
+                                pass
+                    if not company_li:
+                        self._json({'error': f'Proxycurl no encontró el LinkedIn de "{company2}". Intentá agregar la URL de LinkedIn manualmente en el perfil de la empresa.'}, 400); return
+                    # Save company LinkedIn if newly found
+                    if not row2.get('linkedin_url') and company_li:
+                        con2.execute('UPDATE target_companies SET linkedin_url=?,updated_at=? WHERE id=?', (company_li,now2,cid))
+                        con2.commit()
+                    # Step 2: load ICP roles
+                    icp2 = con2.execute('SELECT role_title FROM icp_roles WHERE active=1 ORDER BY priority, role_title').fetchall()
+                    top2 = [r['role_title'] for r in icp2[:4]] if icp2 else ['CDO','CTO','Head of Data','VP Technology']
+                    role_kw2 = ' OR '.join(top2)
+                    # Step 3: employee search (with 410/404 re-resolve fallback)
+                    import urllib.error as _ue2
+                    def _pc_emp_search(cli_url):
+                        eq = _up2.urlencode({
+                            'linkedin_company_url': cli_url,
+                            'role_search': role_kw2,
+                            'page_size': 5,
+                            'use_cache': 'if-present',
+                        })
+                        req = _ur2.Request(
+                            f'https://nubela.co/proxycurl/api/linkedin/company/employees/?{eq}',
+                            headers={'Authorization': f'Bearer {PROXYCURL_API_KEY}'}
+                        )
+                        with _ur2.urlopen(req, timeout=30) as r:
+                            return json.loads(r.read())
+
+                    try:
+                        emp_data2 = _pc_emp_search(company_li)
+                    except _ue2.HTTPError as he:
+                        if he.code in (410, 404):
+                            # URL stale — try multiple resolve strategies
+                            new_li = ''
+                            # Try A: domain + name
+                            if website2:
+                                domain2 = website2.replace('https://','').replace('http://','').split('/')[0].lstrip('www.')
+                                try:
+                                    new_li = _pc_resolve({'company_domain': domain2, 'company_name': company2})
+                                except Exception:
+                                    pass
+                            # Try B: name + country (no domain)
+                            if not new_li:
+                                try:
+                                    p_nm = {'company_name': company2}
+                                    if country2: p_nm['company_location'] = country2
+                                    new_li = _pc_resolve(p_nm)
+                                except Exception:
+                                    pass
+                            if new_li and new_li != company_li:
+                                company_li = new_li
+                                con2.execute('UPDATE target_companies SET linkedin_url=?,updated_at=? WHERE id=?', (company_li, now2, cid))
+                                con2.commit()
+                                try:
+                                    emp_data2 = _pc_emp_search(company_li)
+                                except Exception as re3:
+                                    self._json({'error': f'Se actualizó el LinkedIn ({company_li}) pero falló la búsqueda de empleados: {re3}'}, 400); return
+                            else:
+                                self._json({'error': f'La URL de LinkedIn de "{company2}" está desactualizada y Proxycurl no pudo resolver una nueva. Actualizala manualmente en el perfil (ícono ✏️).'}, 400); return
+                        else:
+                            self._json({'error': f'Proxycurl error {he.code}: {he.reason}'}, 400); return
+                    employees2 = emp_data2.get('employees') or []
+                    # Step 4: fetch full profiles (up to 3)
+                    dms2 = []
+                    for emp2 in employees2[:3]:
+                        li_url2 = emp2.get('profile_url','')
+                        if not li_url2: continue
+                        pqs2 = _up2.urlencode({'linkedin_profile_url': li_url2, 'use_cache': 'if-present'})
+                        preq2 = _ur2.Request(
+                            f'https://nubela.co/proxycurl/api/v2/linkedin?{pqs2}',
+                            headers={'Authorization': f'Bearer {PROXYCURL_API_KEY}'}
+                        )
+                        try:
+                            with _ur2.urlopen(preq2, timeout=20) as pr2:
+                                prof2 = json.loads(pr2.read())
+                            emails2 = prof2.get('personal_emails') or []
+                            loc2 = ', '.join(p for p in [prof2.get('city'), prof2.get('country_full_name')] if p)
+                            dms2.append({
+                                'name':      prof2.get('full_name') or emp2.get('name',''),
+                                'title':     prof2.get('headline') or prof2.get('occupation',''),
+                                'linkedin':  li_url2,
+                                'email':     prof2.get('work_email') or (emails2[0] if emails2 else None),
+                                'instagram': None,
+                                'notes':     f'Proxycurl — {loc2}'.strip(' —'),
+                            })
+                        except Exception:
+                            dms2.append({
+                                'name': emp2.get('name',''), 'title': emp2.get('title',''),
+                                'linkedin': li_url2, 'email': None, 'instagram': None,
+                                'notes': 'Proxycurl (perfil básico)',
+                            })
+                    # Save primary DM
+                    if dms2:
+                        p2 = dms2[0]
+                        con2.execute(
+                            'UPDATE target_companies SET decision_maker_name=?,decision_maker_title=?,'
+                            'decision_maker_linkedin=?,decision_maker_email=?,enriched_at=?,updated_at=? WHERE id=?',
+                            (p2.get('name'), p2.get('title'), p2.get('linkedin'), p2.get('email'), now2, now2, cid)
+                        )
+                        con2.commit()
+                    self._json({
+                        'ok': True, 'id': cid, 'decision_makers': dms2,
+                        'company_linkedin': company_li,
+                        'confidence': 'high' if dms2 else 'low',
+                        'source_used': 'proxycurl',
+                        'sources': [company_li],
+                    })
+                except Exception as e2:
+                    import traceback
+                    self._json({'error': str(e2), 'trace': traceback.format_exc()}, 500)
+                finally:
+                    con2.close()
+                return
+
             # ── LATAM Market Intelligence ABM ─────────────────────────────
             if self.path in ('/api/latam/market-intelligence/save',
                              '/api/latam/market-intelligence/delete',
@@ -3910,6 +4448,7 @@ class Handler(SimpleHTTPRequestHandler):
                              '/api/latam/partners/delete',
                              '/api/latam/target-companies/save',
                              '/api/latam/target-companies/enrich',
+                             '/api/latam/target-companies/enrich-linkedin',
                              '/api/latam/target-companies/delete',
                              '/api/latam/buyer-personas/save',
                              '/api/latam/buyer-personas/delete',
@@ -4199,18 +4738,30 @@ class Handler(SimpleHTTPRequestHandler):
                 notes    = (body.get('notes') or '').strip()
                 source   = (body.get('source') or 'manual').strip()
                 researched_at = body.get('researched_at') or now
+                dm_name      = body.get('decision_maker_name') or None
+                dm_title     = body.get('decision_maker_title') or None
+                dm_email     = body.get('decision_maker_email') or None
+                dm_linkedin  = body.get('decision_maker_linkedin') or None
+                dm_instagram = body.get('decision_maker_instagram') or None
                 if rid:
                     con.execute(
                         'UPDATE target_companies SET country=?,vertical=?,company_name=?,website=?,'
                         'linkedin_url=?,employees_estimate=?,clients_estimate=?,annual_revenue_usd=?,'
-                        'notes=?,source=?,researched_at=?,updated_at=? WHERE id=?',
-                        (country,vertical,name,website,linkedin,employees,clients,revenue,notes,source,researched_at,now,rid))
+                        'notes=?,source=?,researched_at=?,updated_at=?,'
+                        'decision_maker_name=?,decision_maker_title=?,decision_maker_email=?,'
+                        'decision_maker_linkedin=?,decision_maker_instagram=? WHERE id=?',
+                        (country,vertical,name,website,linkedin,employees,clients,revenue,
+                         notes,source,researched_at,now,
+                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram,rid))
                 else:
                     con.execute(
                         'INSERT INTO target_companies(country,vertical,company_name,website,linkedin_url,'
-                        'employees_estimate,clients_estimate,annual_revenue_usd,notes,source,researched_at,updated_at)'
-                        ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-                        (country,vertical,name,website,linkedin,employees,clients,revenue,notes,source,researched_at,now))
+                        'employees_estimate,clients_estimate,annual_revenue_usd,notes,source,researched_at,updated_at,'
+                        'decision_maker_name,decision_maker_title,decision_maker_email,decision_maker_linkedin,decision_maker_instagram)'
+                        ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (country,vertical,name,website,linkedin,employees,clients,revenue,
+                         notes,source,researched_at,now,
+                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram))
                     rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
                 con.commit(); self._json({'ok': True, 'id': rid})
 
@@ -4238,7 +4789,8 @@ class Handler(SimpleHTTPRequestHandler):
 
                 enrich_prompt = (
                     f'Para la empresa "{company}" ({website}), que opera en el sector {vertical} en {country}: '
-                    f'Buscá en LinkedIn y fuentes públicas el nombre, cargo actual, URL de perfil LinkedIn '
+                    f'Buscá en LinkedIn, Instagram y fuentes públicas el nombre completo, cargo actual, '
+                    f'URL de perfil LinkedIn, perfil de Instagram (cuenta personal o profesional) '
                     f'y email corporativo (si es público) de las personas que ocupen alguno de estos roles: '
                     f'{role_list}. '
                     f'Priorizá los roles en ese orden de importancia. '
@@ -4247,12 +4799,14 @@ class Handler(SimpleHTTPRequestHandler):
                 )
                 enrich_system = (
                     'Sos un investigador de inteligencia comercial B2B especializado en LATAM. '
-                    'Tu tarea es encontrar los decisores clave de empresas específicas usando LinkedIn y fuentes públicas. '
+                    'Tu tarea es encontrar los decisores clave de empresas específicas usando LinkedIn, Instagram y fuentes públicas. '
                     'Respondé SIEMPRE con JSON válido y nada más. Formato exacto:\n'
                     '{"company_linkedin": "<URL LinkedIn empresa o null>", '
-                    '"decision_makers": [{"name": "<nombre completo>", "title": "<cargo>", '
-                    '"linkedin": "<URL perfil LinkedIn o null>", "email": "<email o null>", '
-                    '"notes": "<contexto relevante>"}], '
+                    '"decision_makers": [{"name": "<nombre completo>", "title": "<cargo actual>", '
+                    '"linkedin": "<URL perfil LinkedIn o null>", '
+                    '"instagram": "<URL o @handle Instagram o null>", '
+                    '"email": "<email corporativo o null>", '
+                    '"notes": "<contexto relevante breve>"}], '
                     '"confidence": "high"|"medium"|"low", '
                     '"sources": ["<URL>"]}'
                 )
@@ -4270,6 +4824,7 @@ class Handler(SimpleHTTPRequestHandler):
                 req2 = _ur.Request('https://api.perplexity.ai/chat/completions', data=ep_payload,
                     headers={'Authorization':f'Bearer {PERPLEXITY_API_KEY}','Content-Type':'application/json'})
                 ctx2 = ssl.create_default_context()
+                import urllib.parse as _up
                 try:
                     with _ur.urlopen(req2, context=ctx2, timeout=30) as resp2:
                         ep_data = json.loads(resp2.read())
@@ -4281,13 +4836,15 @@ class Handler(SimpleHTTPRequestHandler):
                     ep_parsed = json.loads(clean)
                     dms = ep_parsed.get('decision_makers',[])
                     primary = dms[0] if dms else {}
-                    # Save primary DM to target_companies
+                    # Save primary DM and company LinkedIn to DB
                     con.execute(
                         'UPDATE target_companies SET decision_maker_name=?,decision_maker_title=?,'
-                        'decision_maker_linkedin=?,decision_maker_email=?,decision_maker_notes=?,'
+                        'decision_maker_linkedin=?,decision_maker_email=?,decision_maker_instagram=?,'
+                        'decision_maker_notes=?,'
                         'linkedin_url=COALESCE(NULLIF(linkedin_url,""),?),enriched_at=?,updated_at=? WHERE id=?',
                         (primary.get('name'), primary.get('title'),
-                         primary.get('linkedin'), primary.get('email'), primary.get('notes'),
+                         primary.get('linkedin'), primary.get('email'), primary.get('instagram'),
+                         primary.get('notes'),
                          ep_parsed.get('company_linkedin'), now, now, cid)
                     )
                     con.commit()
@@ -4299,6 +4856,140 @@ class Handler(SimpleHTTPRequestHandler):
                 except json.JSONDecodeError:
                     self._json({'ok':True,'id':cid,'decision_makers':[],'raw_text':ep_text,
                                 'warning':'No se pudo parsear JSON de Perplexity — ver raw_text'})
+
+            elif p == '/api/latam/target-companies/enrich-linkedin':
+                cid = body.get('id')
+                if not cid: self._json({'error':'id requerido'}, 400); return
+                row = con.execute('SELECT * FROM target_companies WHERE id=?', (cid,)).fetchone()
+                if not row: self._json({'error':'empresa no encontrada'}, 404); return
+                row = dict(row)
+                li_url = row.get('decision_maker_linkedin', '')
+                if not li_url:
+                    self._json({'error': 'Este decisor no tiene URL de LinkedIn guardada. Primero usá Enriquecer con IA.'}, 400); return
+                if not li_url.startswith('http'):
+                    li_url = 'https://' + li_url
+                if not PERPLEXITY_API_KEY:
+                    self._json({'error': 'PERPLEXITY_API_KEY no configurada'}, 400); return
+                li_system = (
+                    'Sos un investigador de inteligencia comercial B2B. '
+                    'Se te da una URL de perfil LinkedIn de un ejecutivo. '
+                    'Buscá toda la información pública disponible sobre esa persona en LinkedIn y otras fuentes. '
+                    'Respondé SIEMPRE con JSON válido y nada más. Formato exacto:\n'
+                    '{"name": "<nombre completo>", '
+                    '"title": "<cargo actual>", '
+                    '"company": "<empresa actual>", '
+                    '"email": "<email corporativo si es público, sino null>", '
+                    '"instagram": "<@handle o URL de Instagram si está mencionado en alguna red pública, sino null>", '
+                    '"phone": "<teléfono si está público, sino null>", '
+                    '"location": "<ciudad, país>", '
+                    '"about": "<resumen profesional de 1 oración en español>", '
+                    '"experience": ["<cargo — empresa (año-año)>"], '
+                    '"skills": ["<skill 1>", "<skill 2>"], '
+                    '"confidence": "high"|"medium"|"low"}'
+                )
+                li_prompt = (
+                    f'Perfil LinkedIn a analizar: {li_url}\n'
+                    f'Empresa donde trabaja: {row.get("company_name", "")}\n'
+                    f'Vertical: {row.get("vertical", "")} en {row.get("country", "")}\n'
+                    f'Extraé toda la información pública del perfil: nombre completo, cargo actual, empresa, '
+                    f'email corporativo (si está visible), Instagram (si está mencionado en redes), '
+                    f'teléfono, ciudad, resumen profesional, historial laboral reciente y skills clave.'
+                )
+                import urllib.request as _ur
+                ep2 = json.dumps({
+                    'model': 'sonar-pro',
+                    'messages': [
+                        {'role': 'system', 'content': li_system},
+                        {'role': 'user',   'content': li_prompt}
+                    ],
+                    'temperature': 0.1,
+                }).encode()
+                req3 = _ur.Request('https://api.perplexity.ai/chat/completions', data=ep2,
+                    headers={'Authorization': f'Bearer {PERPLEXITY_API_KEY}', 'Content-Type': 'application/json'})
+
+                def _pick(new_val, old_val):
+                    return new_val if (new_val and str(new_val).lower() not in ('null', 'none', '')) else old_val
+
+                def _proxycurl_enrich(li_url):
+                    """Call Proxycurl and return normalized dict matching Perplexity schema."""
+                    pc_url = f'https://nubela.co/proxycurl/api/v2/linkedin?linkedin_profile_url={li_url}&use_cache=if-present'
+                    pc_req = _ur.Request(pc_url, headers={'Authorization': f'Bearer {PROXYCURL_API_KEY}'})
+                    with _ur.urlopen(pc_req, timeout=30) as pc_resp:
+                        pc = json.loads(pc_resp.read())
+                    # Map Proxycurl fields to our schema
+                    exps = pc.get('experiences') or []
+                    exp_list = [
+                        f"{e.get('title','?')} — {e.get('company','?')} ({e.get('starts_at',{}).get('year','?')}-{e.get('ends_at',{}).get('year','present') if e.get('ends_at') else 'present'})"
+                        for e in exps[:5]
+                    ]
+                    skills_list = [s.get('name') for s in (pc.get('skills') or [])[:10] if s.get('name')]
+                    emails = pc.get('personal_emails') or []
+                    email = pc.get('work_email') or (emails[0] if emails else None)
+                    location_parts = [pc.get('city'), pc.get('country_full_name')]
+                    location = ', '.join(p for p in location_parts if p) or None
+                    return {
+                        'name':       pc.get('full_name'),
+                        'title':      pc.get('headline') or pc.get('occupation'),
+                        'company':    exps[0].get('company') if exps else None,
+                        'email':      email,
+                        'instagram':  None,
+                        'phone':      pc.get('phone') or None,
+                        'location':   location,
+                        'about':      pc.get('summary'),
+                        'experience': exp_list,
+                        'skills':     skills_list,
+                        'confidence': 'high',
+                        'source':     'proxycurl',
+                    }
+
+                try:
+                    with _ur.urlopen(req3, timeout=30) as resp3:
+                        ep_data3 = json.loads(resp3.read())
+                    ep_text3 = ep_data3['choices'][0]['message']['content'].strip()
+                    clean3 = re.sub(r'^```json\s*', '', ep_text3, flags=re.M)
+                    clean3 = re.sub(r'\n?```$', '', clean3, flags=re.M).strip()
+                    parsed3 = json.loads(clean3)
+                    source_used = 'perplexity'
+
+                    # Fallback to Proxycurl if confidence low or name missing
+                    needs_proxycurl = (
+                        PROXYCURL_API_KEY and
+                        (parsed3.get('confidence') == 'low' or not parsed3.get('name'))
+                    )
+                    if needs_proxycurl:
+                        try:
+                            pc_data = _proxycurl_enrich(li_url)
+                            # Merge: prefer Proxycurl for structured fields, keep Perplexity for extras
+                            for field in ('name', 'title', 'company', 'email', 'phone', 'location', 'about'):
+                                parsed3[field] = _pick(pc_data.get(field), parsed3.get(field))
+                            if pc_data.get('experience'):
+                                parsed3['experience'] = pc_data['experience']
+                            if pc_data.get('skills'):
+                                parsed3['skills'] = pc_data['skills']
+                            parsed3['confidence'] = 'high'
+                            source_used = 'proxycurl'
+                        except Exception as pc_err:
+                            parsed3['proxycurl_error'] = str(pc_err)
+
+                    con.execute(
+                        'UPDATE target_companies SET '
+                        'decision_maker_name=?, decision_maker_title=?, '
+                        'decision_maker_email=?, decision_maker_instagram=?, '
+                        'enriched_at=?, updated_at=? WHERE id=?',
+                        (_pick(parsed3.get('name'),      row.get('decision_maker_name')),
+                         _pick(parsed3.get('title'),     row.get('decision_maker_title')),
+                         _pick(parsed3.get('email'),     row.get('decision_maker_email')),
+                         _pick(parsed3.get('instagram'), row.get('decision_maker_instagram')),
+                         now, now, cid)
+                    )
+                    con.commit()
+                    parsed3['source_used'] = source_used
+                    self._json({'ok': True, 'profile': parsed3})
+                except json.JSONDecodeError:
+                    self._json({'ok': True, 'profile': {}, 'raw': ep_text3,
+                                'warning': 'No se pudo parsear JSON — ver raw'})
+                except Exception as e:
+                    self._json({'error': str(e)}, 500)
 
             elif p == '/api/latam/target-companies/delete':
                 rid = body.get('id')

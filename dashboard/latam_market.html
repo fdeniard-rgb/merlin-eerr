@@ -1686,6 +1686,16 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
       <div class="form-field"><label>Revenue anual (USD)</label><input type="number" id="co-f-rev" placeholder="50000000"></div>
     </div>
     <div class="form-field"><label>Notas</label><input type="text" id="co-f-notes" placeholder="comentario opcional"></div>
+    <div style="border-top:1.5px solid #e2e8f0;margin:14px 0 10px;padding-top:10px;font-size:10.5px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">👤 Decisor / Buyer Persona</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Nombre y Apellido</label><input type="text" id="co-f-dm-name" placeholder="ej. Juan Pérez"></div>
+      <div class="form-field"><label>Cargo</label><input type="text" id="co-f-dm-title" placeholder="ej. Chief Data Officer"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-field"><label>Email</label><input type="email" id="co-f-dm-email" placeholder="juan.perez@empresa.com"></div>
+      <div class="form-field"><label>LinkedIn URL</label><input type="text" id="co-f-dm-linkedin" placeholder="linkedin.com/in/juanperez"></div>
+    </div>
+    <div class="form-field"><label>Instagram (@handle o URL)</label><input type="text" id="co-f-dm-instagram" placeholder="@juanperez o instagram.com/juanperez"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeCompanyModal()">Cancelar</button>
       <button class="btn btn-primary" onclick="saveCompanyEntry()">Guardar empresa</button>
@@ -3751,16 +3761,22 @@ function renderTargetCompanies() {
   tbody.innerHTML = _tcData.map(c => {
     const hasDM = !!c.decision_maker_name;
     const dmHtml = hasDM
-      ? `<div style="margin-top:4px;font-size:10px;color:#1e293b">
-           <strong>${c.decision_maker_name}</strong>
-           <span style="color:#64748b"> · ${c.decision_maker_title||''}</span>
-           ${c.decision_maker_linkedin ? `<a href="${c.decision_maker_linkedin.startsWith('http')?c.decision_maker_linkedin:'https://'+c.decision_maker_linkedin}" target="_blank" style="margin-left:4px;color:#0077b5;font-weight:700" title="LinkedIn">in</a>` : ''}
-           ${c.decision_maker_email ? `<span style="color:#64748b;margin-left:4px">${c.decision_maker_email}</span>` : ''}
+      ? `<div style="margin-top:5px;display:flex;flex-direction:column;gap:2px">
+           <div style="font-size:11px;font-weight:800;color:#1e293b">${c.decision_maker_name}</div>
+           <div style="font-size:10px;color:#7c3aed;font-weight:600">${c.decision_maker_title||''}</div>
+           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;align-items:center">
+             ${c.decision_maker_email ? `<a href="mailto:${c.decision_maker_email}" style="font-size:9.5px;color:#475569;text-decoration:none;background:#f1f5f9;border:1px solid #e2e8f0;padding:1px 7px;border-radius:4px" title="${c.decision_maker_email}">✉ ${c.decision_maker_email}</a>` : ''}
+             ${c.decision_maker_linkedin ? `<a href="${c.decision_maker_linkedin.startsWith('http')?c.decision_maker_linkedin:'https://'+c.decision_maker_linkedin}" target="_blank" style="font-size:9.5px;background:#0077b5;color:#fff;font-weight:700;padding:1px 8px;border-radius:4px;text-decoration:none">in</a>` : ''}
+             ${c.decision_maker_instagram ? `<a href="${c.decision_maker_instagram.startsWith('http')?c.decision_maker_instagram:'https://instagram.com/'+c.decision_maker_instagram.replace(/^@/,'')}" target="_blank" style="font-size:9.5px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;font-weight:700;padding:1px 8px;border-radius:4px;text-decoration:none">📷 IG</a>` : ''}
+             ${c.decision_maker_linkedin ? `<button onclick="enrichLinkedIn(${c.id})" id="li-enrich-btn-${c.id}" style="font-size:9px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:1px 7px;border-radius:4px;cursor:pointer;font-weight:700;font-family:inherit">🔗 Profundizar</button>` : ''}
+           </div>
          </div>`
       : '';
+    const cname = (c.company_name||'').replace(/'/g,'\\\''  );
     const enrichBtn = hasDM
-      ? `<button class="btn-src-mi" onclick="enrichCompany(${c.id},'${(c.company_name||'').replace(/'/g,'\\\'')}')" title="Re-enriquecer con IA" style="color:#7c3aed">🔄</button>`
-      : `<button class="btn-enrich" onclick="enrichCompany(${c.id},'${(c.company_name||'').replace(/'/g,'\\\'')}')" id="enrich-btn-${c.id}">🔍 Enriquecer</button>`;
+      ? `<button class="btn-src-mi" onclick="enrichCompany(${c.id},'${cname}')" title="Re-enriquecer con Perplexity" style="color:#7c3aed">🔄</button>`
+      : `<button class="btn-enrich" onclick="enrichCompany(${c.id},'${cname}')" id="enrich-btn-${c.id}">🔍 Enriquecer</button>`;
+    const pcBtn = `<button class="btn-src-mi" onclick="enrichProxycurl(${c.id},'${cname}')" id="pc-btn-${c.id}" title="Buscar decisores en LinkedIn via Proxycurl" style="color:#7c3aed;font-weight:900;font-size:11px;padding:2px 6px;border:1.5px solid #7c3aed22;border-radius:5px">PC</button>`;
     return `<tr>
       <td>${FLAGS[c.country]||'🌎'} ${c.country||'—'}</td>
       <td><span class="badge" style="background:#eff6ff;color:#1d4ed8">${c.vertical||'—'}</span></td>
@@ -3777,6 +3793,7 @@ function renderTargetCompanies() {
       <td style="font-size:10px;color:#94a3b8">${(c.updated_at||'').substring(0,10)}</td>
       <td style="white-space:nowrap">
         ${enrichBtn}
+        ${pcBtn}
         <button class="btn-src-mi" onclick="openCompanyModal(${JSON.stringify(c).replace(/"/g,'&quot;')})">✏️</button>
         <button class="btn-src-mi" onclick="deleteTargetCompany(${c.id})" style="color:#ef4444">🗑️</button>
       </td>
@@ -3792,10 +3809,15 @@ function openCompanyModal(row) {
   $('co-f-name').value     = row?.company_name || '';
   $('co-f-web').value      = row?.website || '';
   $('co-f-li').value       = row?.linkedin_url || '';
-  $('co-f-emp').value      = row?.employees_estimate || '';
-  $('co-f-cli').value      = row?.clients_estimate || '';
-  $('co-f-rev').value      = row?.annual_revenue_usd || '';
-  $('co-f-notes').value    = row?.notes || '';
+  $('co-f-emp').value          = row?.employees_estimate || '';
+  $('co-f-cli').value          = row?.clients_estimate || '';
+  $('co-f-rev').value          = row?.annual_revenue_usd || '';
+  $('co-f-notes').value        = row?.notes || '';
+  $('co-f-dm-name').value      = row?.decision_maker_name || '';
+  $('co-f-dm-title').value     = row?.decision_maker_title || '';
+  $('co-f-dm-email').value     = row?.decision_maker_email || '';
+  $('co-f-dm-linkedin').value  = row?.decision_maker_linkedin || '';
+  $('co-f-dm-instagram').value = row?.decision_maker_instagram || '';
   $('modal-company').classList.add('open');
 }
 function closeCompanyModal() { $('modal-company').classList.remove('open'); }
@@ -3815,6 +3837,11 @@ async function saveCompanyEntry() {
     annual_revenue_usd: $('co-f-rev').value || null,
     notes: $('co-f-notes').value.trim(),
     source: 'manual',
+    decision_maker_name:      $('co-f-dm-name').value.trim() || null,
+    decision_maker_title:     $('co-f-dm-title').value.trim() || null,
+    decision_maker_email:     $('co-f-dm-email').value.trim() || null,
+    decision_maker_linkedin:  $('co-f-dm-linkedin').value.trim() || null,
+    decision_maker_instagram: $('co-f-dm-instagram').value.trim() || null,
   };
   const r = await fetch('/api/latam/target-companies/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
   const d = await r.json();
@@ -3855,23 +3882,37 @@ async function enrichCompany(id, name) {
     const dms = d.decision_makers || [];
     const confColor = {high:'#16a34a',medium:'#d97706',low:'#dc2626'}[d.confidence] || '#64748b';
 
+    const srcBadge = d.source_used === 'proxycurl'
+      ? `<span style="background:#7c3aed22;color:#7c3aed;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">⚡ Proxycurl</span>`
+      : `<span style="background:#0ea5e922;color:#0369a1;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px">🤖 Perplexity AI</span>`;
     if (body) body.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
         <span style="font-size:11px;font-weight:700;color:#64748b">${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''}</span>
         <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">Confianza: ${d.confidence||'—'}</span>
+        ${srcBadge}
         ${d.company_linkedin ? `<a href="${d.company_linkedin}" target="_blank" style="color:#0077b5;font-size:10.5px;font-weight:800">🏢 LinkedIn empresa</a>` : ''}
+        ${d.proxycurl_error ? `<span style="font-size:9px;color:#dc2626" title="${d.proxycurl_error}">⚠️ Proxycurl error</span>` : ''}
       </div>
-      ${dms.length ? dms.map((dm,i) => `
+      ${dms.length ? dms.map((dm,i) => {
+        const liUrl = dm.linkedin ? (dm.linkedin.startsWith('http') ? dm.linkedin : 'https://'+dm.linkedin) : null;
+        const igUrl = dm.instagram ? (dm.instagram.startsWith('http') ? dm.instagram : 'https://instagram.com/'+dm.instagram.replace(/^@/,'')) : null;
+        return `
         <div class="dm-card">
-          <div class="dm-name">${dm.name||'—'}</div>
-          <div class="dm-title">${dm.title||'—'}</div>
-          <div class="dm-links">
-            ${dm.linkedin ? `<a class="dm-link dm-link-li" href="${dm.linkedin.startsWith('http')?dm.linkedin:'https://'+dm.linkedin}" target="_blank">in LinkedIn</a>` : ''}
-            ${dm.email    ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+            <div>
+              <div class="dm-name">${dm.name||'—'}</div>
+              <div class="dm-title">${dm.title||'—'}</div>
+            </div>
+            ${liUrl ? `<a href="${liUrl}" target="_blank" style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;background:#0077b5;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:6px;text-decoration:none;white-space:nowrap">🔗 Ver perfil LinkedIn</a>` : '<span style="font-size:9px;color:#94a3b8;flex-shrink:0">Sin LinkedIn</span>'}
           </div>
-          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.5">${dm.notes}</div>` : ''}
-          ${i===0 ? `<button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMAsPersona(${JSON.stringify(dm).replace(/"/g,'&quot;')})">➕ Agregar como Buyer Persona</button>` : ''}
-        </div>`).join('') : '<div style="color:#94a3b8;text-align:center;padding:20px">No se encontraron decisores públicamente disponibles en LinkedIn.<br>Intentá con el nombre de la empresa en LinkedIn directamente.</div>'}
+          <div class="dm-links" style="margin-top:8px">
+            ${igUrl    ? `<a class="dm-link" href="${igUrl}" target="_blank" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff">📷 Instagram</a>` : ''}
+            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+          </div>
+          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.5;margin-top:6px">${dm.notes}</div>` : ''}
+          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')},${JSON.stringify(String(i===0?(dms[0]?.company_id||''):''))})">💾 Guardar en empresa</button>
+        </div>`;
+      }).join('') : '<div style="color:#94a3b8;text-align:center;padding:20px">No se encontraron decisores públicamente disponibles en LinkedIn.<br>Intentá con el nombre de la empresa en LinkedIn directamente.</div>'}
       ${d.sources?.length ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:5px">${d.sources.slice(0,4).map(s=>`<a href="${s.startsWith('http')?s:'https://'+s}" target="_blank" style="font-size:9px;background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:4px;text-decoration:none">${s.replace(/^https?:\/\//,'').substring(0,50)}</a>`).join('')}</div>` : ''}
     `;
 
@@ -3886,6 +3927,107 @@ async function enrichCompany(id, name) {
 }
 
 function closeEnrichModal() { $('modal-enrich').style.display = 'none'; }
+
+async function enrichLinkedIn(id) {
+  const btn = document.getElementById(`li-enrich-btn-${id}`);
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Consultando…'; }
+  try {
+    const r = await fetch('/api/latam/target-companies/enrich-linkedin', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id})
+    });
+    const d = await r.json();
+    if (!r.ok || d.error) { toast(d.error || 'Error al consultar Perplexity', 'error'); return; }
+    const p = d.profile || {};
+    // Show inline result panel
+    const row = _tcData.find(c => c.id === id);
+    const companyName = row?.company_name || '';
+    const conf = p.confidence || 'low';
+    const confColor = {high:'#16a34a', medium:'#d97706', low:'#dc2626'}[conf] || '#64748b';
+    // Build detail popup using enrichModal
+    const modal = $('modal-enrich');
+    const body  = $('enrich-modal-body');
+    const hdr   = $('enrich-modal-company');
+    if (hdr) hdr.textContent = `${companyName} — Perfil LinkedIn`;
+    if (body) body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 10px;border-radius:10px;text-transform:uppercase">Confianza: ${conf}</span>
+      </div>
+      <div class="dm-card">
+        <div class="dm-name">${p.name || row?.decision_maker_name || '—'}</div>
+        <div class="dm-title">${p.title || ''} ${p.company ? `<span style="color:#94a3b8">· ${p.company}</span>` : ''}</div>
+        ${p.location ? `<div style="font-size:10px;color:#64748b;margin-top:4px">📍 ${p.location}</div>` : ''}
+        ${p.about    ? `<div style="font-size:10.5px;color:#475569;margin-top:6px;line-height:1.5;font-style:italic">"${p.about}"</div>` : ''}
+        <div class="dm-links" style="margin-top:8px">
+          ${p.email     ? `<a class="dm-link dm-link-email" href="mailto:${p.email}">${p.email}</a>` : '<span style="font-size:10px;color:#94a3b8">Email no público</span>'}
+          ${p.phone     ? `<span style="font-size:10px;background:#f0fdf4;border:1px solid #bbf7d0;padding:2px 8px;border-radius:5px;color:#15803d">📞 ${p.phone}</span>` : ''}
+          ${p.instagram ? `<a class="dm-link" href="${p.instagram.startsWith('http')?p.instagram:'https://instagram.com/'+p.instagram.replace(/^@/,'')}" target="_blank" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff">📷 Instagram</a>` : ''}
+        </div>
+        ${p.experience?.length ? `<div style="margin-top:10px"><div style="font-size:9px;font-weight:800;color:#94a3b8;text-transform:uppercase;margin-bottom:4px">Experiencia</div>${p.experience.slice(0,4).map(e=>`<div style="font-size:10px;color:#475569;padding:2px 0;border-left:2px solid #e2e8f0;padding-left:7px;margin-bottom:3px">${e}</div>`).join('')}</div>` : ''}
+        ${p.skills?.length    ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px">${p.skills.slice(0,8).map(s=>`<span style="font-size:9px;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;padding:2px 7px;border-radius:4px">${s}</span>`).join('')}</div>` : ''}
+      </div>`;
+    if (modal) modal.style.display = 'flex';
+    // Reload table to show updated data
+    await loadTargetCompanies();
+    toast(`Perfil LinkedIn de ${p.name || companyName} actualizado ✓`);
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '🔗 Profundizar'; }
+  }
+}
+
+async function enrichProxycurl(id, name) {
+  const modal = $('modal-enrich');
+  const body  = $('enrich-modal-body');
+  const hdr   = $('enrich-modal-company');
+  const btn   = document.getElementById(`pc-btn-${id}`);
+  if (hdr) hdr.textContent = `${name} — Proxycurl LinkedIn`;
+  if (body) body.innerHTML = `<div style="text-align:center;padding:40px;color:#7c3aed"><div style="font-size:28px;margin-bottom:10px;animation:spin 1s linear infinite">🔗</div><div style="font-weight:700">Consultando Proxycurl…</div><div style="font-size:11px;color:#94a3b8;margin-top:6px">Buscando decisores en LinkedIn por rol ICP</div></div>`;
+  if (modal) modal.style.display = 'flex';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  try {
+    const r = await fetch('/api/latam/target-companies/enrich-proxycurl', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id})
+    });
+    const d = await r.json();
+    if (!r.ok || d.error) {
+      if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px;text-align:center">${d.error || 'Error al consultar Proxycurl'}</div>`;
+      return;
+    }
+    const dms = d.decision_makers || [];
+    const confColor = {high:'#16a34a',medium:'#d97706',low:'#dc2626'}[d.confidence] || '#64748b';
+    if (body) body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:700;color:#64748b">${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''}</span>
+        <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">Confianza: ${d.confidence||'—'}</span>
+        <span style="background:#7c3aed22;color:#7c3aed;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px">⚡ Proxycurl</span>
+        ${d.company_linkedin ? `<a href="${d.company_linkedin}" target="_blank" style="color:#0077b5;font-size:10.5px;font-weight:800">🏢 LinkedIn empresa</a>` : ''}
+      </div>
+      ${dms.length ? dms.map((dm,i) => {
+        const liUrl = dm.linkedin ? (dm.linkedin.startsWith('http') ? dm.linkedin : 'https://'+dm.linkedin) : null;
+        return `<div class="dm-card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+            <div>
+              <div class="dm-name">${dm.name||'—'}</div>
+              <div class="dm-title">${dm.title||'—'}</div>
+            </div>
+            ${liUrl ? `<a href="${liUrl}" target="_blank" style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;background:#0077b5;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:6px;text-decoration:none;white-space:nowrap">🔗 Ver perfil</a>` : '<span style="font-size:9px;color:#94a3b8;flex-shrink:0">Sin LinkedIn</span>'}
+          </div>
+          <div class="dm-links" style="margin-top:8px">
+            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+          </div>
+          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;margin-top:6px">${dm.notes}</div>` : ''}
+          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')}, '')">💾 Guardar en empresa</button>
+        </div>`;
+      }).join('') : `<div style="text-align:center;color:#94a3b8;padding:30px;font-size:13px">No se encontraron decisores en Proxycurl para esta empresa.</div>`}`;
+    await loadTargetCompanies();
+    if (dms.length) toast(`${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''} via Proxycurl ✓`);
+  } catch(e) {
+    if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px">Error: ${e.message}</div>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'PC'; }
+  }
+}
 
 function saveDMAsPersona(dm) {
   // Pre-fill buyer persona modal with the DM data and open it

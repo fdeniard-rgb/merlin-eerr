@@ -59,18 +59,36 @@ body{font-family:'Montserrat',sans-serif;font-size:15px;color:#1e293b;background
 #factor-inp:focus{border-color:#3b82f6}
 
 /* ── KPI bar ── */
-#kpi-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:9px 16px;display:flex;gap:10px;flex-wrap:wrap}
-.kpi-card{flex:1;min-width:130px;border:1px solid #e2e8f0;border-radius:6px;padding:8px 14px;background:#fff;border-top:3px solid #e2e8f0}
-.kpi-card.ing{border-top-color:#3b82f6}
-.kpi-card.gas{border-top-color:#ef4444}
-.kpi-card.res{border-top-color:#22c55e}
-.kpi-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;margin-bottom:3px}
-.kpi-val{font-size:20px;font-weight:800;line-height:1.1;color:#1e293b}
-.kpi-val.c-blue{color:#1e293b}.kpi-val.c-red{color:#1e293b}
-.kpi-val.c-green{color:#15803d}.kpi-val.c-neg{color:#dc2626}
-.kpi-sub{font-size:12px;color:#64748b;margin-top:3px;font-weight:600}
-.kpi-cmp{font-size:12px;color:#475569;margin-top:3px;font-weight:700}
+#kpi-bar{background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 16px;display:flex;gap:0;overflow-x:auto;flex-shrink:0}
+.kpi-group{display:flex;flex-direction:column;flex:1;min-width:220px;padding:0 14px;border-right:2px solid #f0f4f8}
+.kpi-group:first-child{padding-left:0}
+.kpi-group:last-child{border-right:none;padding-right:0}
+.kpi-group-hdr{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:#94a3b8;padding-bottom:5px;margin-bottom:6px;border-bottom:1px solid #f0f4f8;white-space:nowrap}
+.kpi-cards-row{display:flex;gap:7px;align-items:stretch}
+.kpi-card{flex:1;min-width:80px;border:1px solid #e8edf3;border-radius:9px;padding:8px 12px;background:#fff;border-top:3px solid #e2e8f0;display:flex;flex-direction:column;gap:2px}
+.kpi-card.ing{border-top-color:#3b82f6;background:#f8fbff}
+.kpi-card.ing-r{border-top-color:#93c5fd;background:#f0f7ff}
+.kpi-card.cob{border-top-color:#06b6d4;background:#f0fdfe}
+.kpi-card.gas{border-top-color:#ef4444;background:#fff8f8}
+.kpi-card.gas-r{border-top-color:#fca5a5;background:#fff5f5}
+.kpi-card.ejec{border-top-color:#f59e0b;background:#fffbf0}
+.kpi-card.res{border-top-color:#22c55e;background:#f6fef8}
+.kpi-card.res-r{border-top-color:#86efac;background:#f0fdf4}
+.kpi-card.dev{border-top-color:#8b5cf6;background:#faf5ff}
+.kpi-lbl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#94a3b8;margin-bottom:2px;white-space:nowrap}
+.kpi-val{font-size:16px;font-weight:800;line-height:1.15;color:#1e293b;white-space:nowrap}
+.kpi-val.c-green{color:#15803d}.kpi-val.c-neg{color:#dc2626}.kpi-val.c-amber{color:#b45309}.kpi-val.c-teal{color:#0e7490}.kpi-val.c-purple{color:#7c3aed}
+.kpi-sub{font-size:10.5px;color:#64748b;margin-top:2px;font-weight:600;white-space:nowrap}
+.kpi-pct{font-size:12px;font-weight:800;white-space:nowrap}
+.kpi-pct.good{color:#15803d}.kpi-pct.warn{color:#b45309}.kpi-pct.bad{color:#dc2626}
 
+/* ── Top scroll mirror ── */
+#grid-top-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thick;scrollbar-color:#94a3b8 #e2e8f0;height:16px;flex-shrink:0;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:none}
+#grid-top-scroll::-webkit-scrollbar{height:14px}
+#grid-top-scroll::-webkit-scrollbar-track{background:#e2e8f0}
+#grid-top-scroll::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:3px solid #e2e8f0}
+#grid-top-scroll::-webkit-scrollbar-thumb:hover{background:#4e6e9a}
+#grid-top-scroll-inner{height:1px;pointer-events:none}
 /* ── Grid wrapper ── */
 #grid-wrap{flex:1;overflow:auto;scrollbar-width:thick;scrollbar-color:#94a3b8 #f1f5f9}
 #grid-wrap::-webkit-scrollbar{width:14px;height:14px}
@@ -80,75 +98,110 @@ body{font-family:'Montserrat',sans-serif;font-size:15px;color:#1e293b;background
 #grid-wrap::-webkit-scrollbar-corner{background:#f1f5f9}
 
 /* ── Grid table ── */
-#grid{border-collapse:collapse;min-width:100%;background:#fff}
-#grid thead th{position:sticky;top:0;z-index:10;background:#1a2535;color:#fff;padding:10px 14px;text-align:right;font-size:12.5px;font-weight:800;white-space:nowrap;border-right:1px solid rgba(255,255,255,.05);letter-spacing:.07em;text-transform:uppercase}
-#grid thead th.col-name{text-align:left;min-width:300px;position:sticky;left:0;z-index:20;background:#1a2535;border-right:1px solid rgba(255,255,255,.08);color:#fff}
-#grid thead th.col-total{background:#111e2e;min-width:140px;border-left:1px solid rgba(255,255,255,.08);color:#fff}
+#grid{border-collapse:separate;border-spacing:0;min-width:100%;background:#fff;border:1.5px solid #b0bdd0}
+#grid thead th{position:sticky;top:0;z-index:10;background:#1e3a8a;color:#fff;padding:11px 14px;text-align:right;font-size:11.5px;font-weight:700;white-space:nowrap;border-right:1.5px solid rgba(255,255,255,.35);border-bottom:2px solid rgba(255,255,255,.25);letter-spacing:.05em;text-transform:uppercase}
+#grid thead th.col-name{text-align:left;min-width:300px;position:sticky;left:0;z-index:20;background:#1e3a8a;border-right:2px solid rgba(255,255,255,.45);color:#fff;font-size:12px;box-shadow:3px 0 6px rgba(0,0,0,.15)}
+#grid thead th.col-total{background:#172f6e;min-width:140px;border-left:2.5px solid rgba(255,255,255,.3);color:#e0eeff;font-size:12px;font-weight:800}
 
 /* ── Row types ── */
-tr.row-sep td{height:4px;background:#f1f5f9;border:none}
+tr.row-sep td{height:6px;background:#f0f4f9;border:none}
 
-/* Group rows — dark with values, same as TOTAL rows */
-tr.row-group{background:#1a2535;cursor:pointer;user-select:none}
-tr.row-group:hover td{background:#253346!important}
-tr.row-group td{background:#1a2535;color:#fff;text-align:right;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap;border-bottom:1px solid #253346}
-tr.row-group td.col-name{text-align:left;position:sticky;left:0;z-index:5;background:#1a2535;border-right:1px solid rgba(255,255,255,.08)}
-tr.row-group:hover td.col-name{background:#253346!important}
-tr.row-group td.col-total{border-left:1px solid rgba(255,255,255,.08);font-weight:900}
+/* Group rows */
+tr.row-group{background:#1e3a8a;cursor:pointer;user-select:none}
+tr.row-group:hover td{background:#1d4ed8!important}
+tr.row-group td{background:#1e3a8a;color:#fff;text-align:center;padding:10px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;border-bottom:1.5px solid rgba(255,255,255,.2);border-right:1px solid rgba(255,255,255,.3)}
+tr.row-group td.col-name{text-align:left;position:sticky;left:0;z-index:5;background:#1e3a8a;border-right:2.5px solid rgba(255,255,255,.4);box-shadow:3px 0 6px rgba(0,0,0,.15)}
+tr.row-group:hover td.col-name{background:#1d4ed8!important}
+tr.row-group td.col-total{border-left:2.5px solid rgba(255,255,255,.4);font-weight:900;background:#172f6e}
 
-/* Section rows — white, indented */
-tr.row-sec{background:#fff;font-weight:600;font-size:13px;cursor:pointer;user-select:none;color:#1e293b;border-bottom:1px solid #f1f5f9}
-tr.row-sec td{text-align:right;padding:7px 12px;white-space:nowrap}
-tr.row-sec td.col-name{text-align:left;padding:7px 12px 7px 16px;position:sticky;left:0;z-index:5;background:#fff;border-right:1px solid #f1f5f9}
-tr.row-sec td.col-name::before{content:'▼ ';font-size:11px;color:#3b82f6;font-weight:900;margin-right:3px}
-tr.row-sec.collapsed td.col-name::before{content:'▶ ';font-size:11px;color:#3b82f6;font-weight:900;margin-right:3px}
-tr.row-sec td.col-total{background:#f8fafc;font-weight:700;border-left:1px solid #e2e8f0}
-tr.row-sec:hover td{background:#f8fafc!important}
-tr.row-sec:hover td.col-name{background:#f8fafc!important}
+/* Section rows */
+tr.row-sec{background:#e8edf6;font-weight:700;font-size:12.5px;cursor:pointer;user-select:none;color:#1e293b;border-top:2px solid #9cafc4;border-bottom:2px solid #9cafc4}
+tr.row-sec td{text-align:center;padding:9px 14px;white-space:nowrap;border-right:1.5px solid #b4c2d4}
+tr.row-sec td.col-name{text-align:left;padding:9px 14px 9px 18px;position:sticky;left:0;z-index:5;background:#e8edf6;border-right:2.5px solid #7a93af;box-shadow:3px 0 6px rgba(0,0,0,.1)}
+tr.row-sec td.col-name::before{content:'▼ ';font-size:10px;color:#3b82f6;font-weight:900;margin-right:4px}
+tr.row-sec.collapsed td.col-name::before{content:'▶ ';font-size:10px;color:#3b82f6;font-weight:900;margin-right:4px}
+tr.row-sec td.col-total{background:#d8e2f0;font-weight:800;border-left:2.5px solid #7a93af;color:#1e3a8a}
+tr.row-sec:hover td{background:#dce4f2!important}
+tr.row-sec:hover td.col-name{background:#dce4f2!important}
 
 /* Account rows */
-tr.row-acct td{padding:0;border-bottom:1px solid #e2e8f0;vertical-align:middle}
-tr.row-acct td.col-name{position:sticky;left:0;background:#fff;z-index:5;padding:4px 12px 4px 28px;min-width:280px;max-width:280px;border-right:1.5px solid #e2e8f0}
-.acct-name-wrap{display:flex;flex-direction:row;align-items:center;gap:6px}
-.acct-name-txt{font-size:12px;font-weight:500;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.acct-code-lbl{font-size:9px;color:#94a3b8;font-weight:600;white-space:nowrap;flex-shrink:0}
+tr.row-acct td{padding:0;border-bottom:2px solid #a0b4c8;vertical-align:middle;border-right:1px solid #b8c8d8}
+tr.row-acct:nth-child(even) td{background:#f5f8fd}
+tr.row-acct:nth-child(even) td.col-name{background:#f5f8fd;box-shadow:3px 0 6px rgba(0,0,0,.08)}
+tr.row-acct td.col-name{position:sticky;left:0;background:#fff;z-index:5;padding:5px 14px 5px 30px;min-width:280px;max-width:280px;border-right:2.5px solid #9cafc4;box-shadow:3px 0 6px rgba(0,0,0,.08)}
+.acct-name-wrap{display:flex;flex-direction:row;align-items:center;gap:8px}
+.acct-name-txt{font-size:12.5px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.acct-code-lbl{font-size:9px;color:#94a3b8;font-weight:600;white-space:nowrap;flex-shrink:0;background:#f1f5f9;padding:1px 5px;border-radius:4px}
 .grid-rz{position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;z-index:30}
 .grid-rz:hover,.grid-rz.dragging{background:rgba(255,255,255,.4)}
-tr.row-acct:hover td{background:#f8fafc!important}
-tr.row-acct:hover td.col-name{background:#f8fafc!important}
+tr.row-acct:hover td{background:#e8f0fb!important}
+tr.row-acct:hover td.col-name{background:#e8f0fb!important;box-shadow:3px 0 6px rgba(0,0,0,.08)}
 
 /* Budget cells */
-td.cell-bgt{position:relative;text-align:right;min-width:110px;cursor:text;border-right:1.5px solid #e2e8f0}
-td.cell-bgt:hover{background:#f0f9ff}
+td.cell-bgt{position:relative;text-align:center;min-width:120px;cursor:text;border-right:1.5px solid #c4cfe0}
+td.cell-bgt:hover{background:#f0f6ff}
 td.cell-bgt.editing{background:#eff6ff!important;outline:2px solid #3b82f6;outline-offset:-2px;z-index:6}
-.ci{display:flex;flex-direction:column;padding:4px 11px;gap:1px}
-.ci-val{font-size:13px;font-weight:600;color:#1e293b;white-space:nowrap;text-align:right}
-.ci-real{font-size:9.5px;color:#94a3b8;white-space:nowrap;text-align:right}
-.ci-var{font-size:9px;white-space:nowrap;text-align:right;font-weight:600}
-.ci-var.pos{color:#16a34a}.ci-var.neg{color:#dc2626}
-td.cell-bgt input{width:100%;border:none;outline:none;background:transparent;font-size:13px;font-weight:600;text-align:right;padding:4px 11px;color:#1e293b}
+.ci{display:flex;flex-direction:column;padding:5px 13px;gap:2px}
+.ci-val{font-size:13px;font-weight:700;color:#1e293b;white-space:nowrap;text-align:center}
+.ci-real{font-size:10px;color:#64748b;white-space:nowrap;text-align:center;font-weight:500}
+.ci-var{font-size:9.5px;white-space:nowrap;text-align:center;font-weight:700}
+.ci-var.pos{color:#15803d}.ci-var.neg{color:#dc2626}
+.ci-usd{font-size:10px;color:#2563eb;white-space:nowrap;text-align:center;font-weight:600;opacity:.85}
+.ci-ars{font-size:10px;color:#64748b;white-space:nowrap;text-align:center;font-weight:500}
+.dual-sep{display:block;height:1px;background:#e2e8f0;margin:2px 0}
+.col-name.dual-hdr{font-size:11px}
+.th-cur{font-size:8px;font-weight:600;color:#7baeff;display:block;letter-spacing:.3px;margin-top:2px;opacity:.9}
+td.cell-bgt input{width:100%;border:none;outline:none;background:transparent;font-size:13px;font-weight:700;text-align:center;padding:5px 13px;color:#1e293b}
+/* Dual split — 2 columns per month */
+#grid thead th.th-month-grp{text-align:center;font-size:11px;font-weight:800;letter-spacing:.8px;border-right:2px solid rgba(255,255,255,.45)!important;border-bottom:1px solid rgba(255,255,255,.2)!important;padding:8px 6px 4px}
+#grid thead th.th-ars{min-width:95px;border-right:1px dashed rgba(255,255,255,.2)!important;font-size:10px;font-weight:700;letter-spacing:.3px;color:#bfdbfe;text-align:center;padding:4px 6px 8px}
+#grid thead th.th-usd{min-width:80px;background:#16327a;color:#93c5fd;border-right:2px solid rgba(255,255,255,.45)!important;font-size:10px;font-weight:700;letter-spacing:.3px;text-align:center;padding:4px 6px 8px}
+td.cell-ars{position:relative;text-align:center;min-width:95px;cursor:text;border-right:1px dashed #c4cfe0;padding:5px 10px;font-size:13px;font-weight:700;color:#1e293b;vertical-align:middle;white-space:nowrap}
+td.cell-ars:hover{background:#f0f6ff}
+td.cell-ars.editing{background:#eff6ff!important;outline:2px solid #3b82f6;outline-offset:-2px;z-index:6;padding:0}
+td.cell-usd-s{position:relative;text-align:center;min-width:80px;cursor:text;border-right:1.5px solid #c4cfe0;padding:5px 10px;font-size:11px;font-weight:600;color:#2563eb;background:#f5f8ff;vertical-align:middle;white-space:nowrap}
+td.cell-usd-s:hover{background:#eff6ff}
+td.cell-usd-s.editing{background:#eff6ff!important;outline:2px solid #3b82f6;outline-offset:-2px;z-index:6;padding:0}
+tr.row-acct:nth-child(even) td.cell-ars,tr.row-acct:nth-child(even) td.cell-usd-s{background:#f5f8fd}
+tr.row-acct:nth-child(even) td.cell-usd-s{background:#f1f5ff}
+tr.row-acct:hover td.cell-ars,tr.row-acct:hover td.cell-usd-s{background:#e8f0fb!important}
+.row-group td.cell-ars,.row-group td.cell-usd-s{padding:9px 14px;font-size:12px;cursor:default}
+.row-sec td.cell-ars,.row-sec td.cell-usd-s{padding:9px 14px;font-size:12px;background:inherit;cursor:default}
+.row-grand td.cell-ars,.row-grand td.cell-usd-s{padding:9px 14px;cursor:default}
+td.cell-ars input,td.cell-usd-s input{width:100%;border:none;outline:none;background:transparent;font-size:12px;font-weight:700;text-align:center;padding:5px 10px;color:#1e293b}
+.ds-ars-sub{font-size:9px;color:#64748b;display:block;text-align:center;font-weight:500}
 
 /* Account total */
-td.cell-tot{text-align:right;padding:0;font-weight:700;font-size:13px;background:#f8fafc;border-left:1px solid #e2e8f0;min-width:140px;color:#1e293b;vertical-align:middle}
+td.cell-tot{text-align:center;padding:0;font-weight:800;font-size:13px;background:#e8edf8;border-left:2.5px solid #9cafc4;min-width:140px;color:#1e3a8a;vertical-align:middle}
+/* Dual split — total column (ARS + USD separate cells) */
+td.cell-ars.c-tot{background:#dde5f2!important;border-left:2.5px solid #9cafc4!important;font-weight:800!important;color:#1e3a8a!important;min-width:120px}
+td.cell-usd-s.c-tot{background:#d0daf0!important;border-right:2px solid #9cafc4!important;font-weight:800!important;color:#1e3a8a!important;min-width:95px}
+tr.row-group td.cell-ars.c-tot,tr.row-group td.cell-usd-s.c-tot{background:#172f6e!important;color:#e0eeff!important}
+tr.row-sec td.cell-ars.c-tot,tr.row-sec td.cell-usd-s.c-tot{background:#c4d4e8!important;color:#1e3a8a!important}
+tr.row-grand.grand-res td.cell-ars.c-tot,tr.row-grand.grand-res td.cell-usd-s.c-tot{background:#f0fdf4;border-left:none!important}
+tr.row-grand.grand-res td.cell-ars.c-tot{border-left:2px solid #d1d9e6!important}
+tr.row-grand.grand-mar td.cell-ars.c-tot{background:#f8fafc;border-left:2px solid #d1d9e6!important}
+tr.row-grand.grand-mar td.cell-usd-s.c-tot{background:#f8fafc}
 
-/* Grand total rows — TOTAL INGRESOS / GASTOS same dark as group */
-tr.row-grand td{text-align:right;white-space:nowrap;padding:8px 12px;font-weight:700;font-size:13px}
-tr.row-grand.grand-ing td,tr.row-grand.grand-gas td{background:#1a2535;color:#fff;border-bottom:1px solid #253346}
-tr.row-grand.grand-ing td.col-name,tr.row-grand.grand-gas td.col-name{background:#1a2535;border-right:1px solid rgba(255,255,255,.08)!important}
-tr.row-grand.grand-ing td.col-total,tr.row-grand.grand-gas td.col-total{border-left:1px solid rgba(255,255,255,.08)!important}
+/* Grand total rows */
+tr.row-grand td{text-align:center;white-space:nowrap;padding:10px 14px;font-weight:700;font-size:13px}
+tr.row-grand.grand-ing td,tr.row-grand.grand-gas td{background:#1e3a8a;color:#fff;border-bottom:1px solid rgba(255,255,255,.15);border-right:1px solid rgba(255,255,255,.3)}
+tr.row-grand.grand-ing td.col-name,tr.row-grand.grand-gas td.col-name{background:#1e3a8a;border-right:2.5px solid rgba(255,255,255,.4)!important}
+tr.row-grand.grand-ing td.col-total,tr.row-grand.grand-gas td.col-total{border-left:2.5px solid rgba(255,255,255,.4)!important;background:#172f6e}
 
 /* RESULTADO NETO */
-tr.row-grand.grand-res td{background:#fff;font-size:15px;font-weight:800;border-top:2px solid #1a2535;border-bottom:1px solid #e2e8f0;color:#1e293b}
-.c-pos{color:#16a34a!important}.c-neg{color:#dc2626!important}
+tr.row-grand.grand-res td{background:#f0fdf4;font-size:15px;font-weight:800;border-top:3px solid #1e3a8a;border-bottom:1.5px solid #86efac;border-right:1px solid #a7d9b8;color:#1e293b}
+.c-pos{color:#15803d!important}.c-neg{color:#dc2626!important}
 
 /* Margen */
-tr.row-grand.grand-mar td{background:#fff;color:#94a3b8;font-size:12.5px;font-weight:400;border-bottom:1px solid #f1f5f9;padding:7px 14px}
+tr.row-grand.grand-mar td{background:#f8fafc;color:#64748b;font-size:12px;font-weight:600;border-bottom:1.5px solid #c8d3de;border-right:1px solid #d0dae6;padding:6px 14px;font-style:italic}
 
 /* col-name sticky for grand rows */
-tr.row-grand td.col-name{text-align:left;position:sticky;left:0;z-index:5;background:inherit;border-right:1px solid rgba(255,255,255,.08);padding-left:16px}
-tr.row-grand.grand-res td.col-name,tr.row-grand.grand-mar td.col-name{border-right:1px solid #e2e8f0!important;background:#fff}
-tr.row-grand td.col-total{border-left:1px solid rgba(255,255,255,.08);font-weight:900}
-tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-left:1px solid #e2e8f0!important}
+tr.row-grand td.col-name{text-align:left;position:sticky;left:0;z-index:5;background:#1e3a8a;border-right:2px solid rgba(255,255,255,.12);padding-left:18px;box-shadow:3px 0 6px rgba(0,0,0,.15)}
+tr.row-grand.grand-res td.col-name{border-right:2px solid #d1d9e6!important;background:#f0fdf4;box-shadow:3px 0 6px rgba(0,0,0,.08)}
+tr.row-grand.grand-mar td.col-name{border-right:2px solid #d1d9e6!important;background:#f8fafc;box-shadow:3px 0 6px rgba(0,0,0,.05)}
+tr.row-grand td.col-total{border-left:2px solid rgba(255,255,255,.12);font-weight:900}
+tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-left:2px solid #d1d9e6!important}
 
 /* ── Consolidado view ── */
 #cons-view{flex:1;overflow:auto;padding:16px;scrollbar-width:thick;scrollbar-color:#94a3b8 #f1f5f9}
@@ -338,6 +391,232 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 /* Toast */
 .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:11px 22px;border-radius:9px;font-weight:700;font-size:15px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:fadeIn .25s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Version panel ── */
+#ver-panel{background:#fff;border-bottom:2px solid #e2e8f0;padding:12px 16px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+#ver-panel.open{display:block}
+.ver-panel-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ver-panel-title{font-size:13px;font-weight:800;color:#1e3a8a;flex:1}
+.ver-table{width:100%;border-collapse:collapse;font-size:12px}
+.ver-table th{background:#f1f5f9;color:#475569;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;text-align:left;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.ver-table th.ra{text-align:right}
+.ver-table td{padding:7px 10px;border-bottom:1px solid #f0f4f8;vertical-align:middle;white-space:nowrap}
+.ver-table tr:hover td{background:#f8fafc}
+.ver-num{display:inline-block;background:#1e3a8a;color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;margin-right:6px}
+.ver-label{font-weight:700;color:#1e293b}
+.ver-period{font-size:10.5px;color:#64748b;font-weight:600}
+.ver-date{font-size:10.5px;color:#94a3b8}
+.ver-user{font-size:10.5px;color:#64748b}
+.ver-amt{text-align:right;font-weight:700;font-size:12px;color:#1e293b}
+.ver-amt.ing{color:#1d4ed8}.ver-amt.gas{color:#dc2626}.ver-amt.res-pos{color:#15803d}.ver-amt.res-neg{color:#dc2626}
+.ver-notes{font-size:10px;color:#94a3b8;font-style:italic;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.ver-btn{padding:3px 9px;border-radius:5px;font-size:10.5px;font-weight:700;cursor:pointer;border:1.5px solid;font-family:'Montserrat',sans-serif;white-space:nowrap;transition:all .12s}
+.ver-btn:disabled{opacity:.4;cursor:not-allowed}
+.ver-btn-restore{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.ver-btn-restore:hover:not(:disabled){background:#dbeafe}
+.ver-btn-del{background:#fff;color:#dc2626;border-color:#fca5a5}
+.ver-btn-del:hover:not(:disabled){background:#fee2e2}
+.ver-btn-fwd{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.ver-btn-fwd:hover:not(:disabled){background:#dcfce7}
+.ver-btn-back{background:#fefce8;color:#a16207;border-color:#fde68a}
+.ver-btn-back:hover:not(:disabled){background:#fef9c3}
+.ver-btn-pub{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.ver-btn-pub:hover:not(:disabled){background:#6d28d9}
+.ver-empty{padding:24px;text-align:center;color:#94a3b8;font-size:13px}
+
+/* Status badges */
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.status-cargado{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.status-revisado{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+.status-aprobado{background:#fef9c3;color:#a16207;border:1px solid #fde68a}
+.status-publicado{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.ver-history-row{font-size:9.5px;color:#64748b;padding-top:3px;display:flex;flex-direction:column;gap:1px}
+.ver-history-entry{display:flex;gap:5px;align-items:baseline}
+.ver-history-ts{color:#94a3b8;white-space:nowrap}
+.ver-history-who{font-weight:600;color:#475569}
+.ver-owner{font-size:10.5px;color:#374151;font-weight:700}
+.ver-effdate{font-size:10px;color:#64748b;font-style:italic}
+
+/* ── Version modal ── */
+#ver-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8000;display:none;align-items:center;justify-content:center}
+#ver-modal-overlay.open{display:flex}
+#ver-modal{background:#fff;border-radius:14px;padding:28px 32px;width:460px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ver-modal-title{font-size:17px;font-weight:800;color:#1e3a8a;margin-bottom:20px}
+.ver-modal-field{margin-bottom:14px}
+.ver-modal-lbl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.ver-modal-inp{width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 12px;font-size:13px;font-weight:600;color:#1e293b;font-family:'Montserrat',sans-serif;outline:none}
+.ver-modal-inp:focus{border-color:#3b82f6}
+.ver-modal-row{display:flex;gap:10px}
+.ver-modal-row .ver-modal-field{flex:1}
+.ver-modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.ver-modal-btn-cancel{background:#f8fafc;color:#475569;border:1.5px solid #e2e8f0;padding:8px 18px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif}
+.ver-modal-btn-cancel:hover{background:#e2e8f0}
+.ver-modal-btn-save{background:#7c3aed;color:#fff;border:1.5px solid #7c3aed;padding:8px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif}
+.ver-modal-btn-save:hover{background:#6d28d9}
+.ver-modal-btn-save:disabled{background:#c4b5fd;border-color:#c4b5fd;cursor:not-allowed}
+
+/* ─── Tab system ──────────────────────────────────────────────── */
+#tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;display:flex;align-items:stretch;padding:0 20px;flex-shrink:0}
+.tab-btn{padding:11px 22px;font-size:12.5px;font-weight:700;border:none;background:none;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s;font-family:'Montserrat',sans-serif;white-space:nowrap;display:flex;align-items:center;gap:7px;outline:none}
+.tab-btn:hover{color:#1e3a8a;background:#f8fafc}
+.tab-btn.active{color:#1e3a8a;border-bottom-color:#1e3a8a}
+#ver-badge{background:#7c3aed;color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;line-height:14px}
+.tab-pane{display:none;flex-direction:column;overflow:hidden;flex:1;min-height:0}
+.tab-pane.active{display:flex}
+
+/* ─── Shared filter bar (period + currency, all tabs) ─────────── */
+#shared-bar{background:#f8fafc;border-bottom:1.5px solid #e2e8f0;padding:5px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+#shared-bar .tb-lbl{font-size:10px}
+
+/* ─── Detalle sub-bar ─────────────────────────────────────────── */
+#detalle-bar{background:#f0f4f8;border-bottom:1.5px solid #e2e8f0;padding:5px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+#detalle-bar .tb-lbl{font-size:10px}
+
+/* ─── Section breakdown (Resumen tab) ───────────────────────── */
+#kpi-bar{flex-shrink:0}
+#sb-breakdown{flex:1;overflow-y:auto;padding:18px 22px;background:#f8fafc}
+.sbd-title{font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:14px}
+.sbd-tbl{width:100%;border-collapse:collapse;font-size:12.5px;border:1.5px solid #9ca3af}
+.sbd-tbl th{background:#fff;color:#374151;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:9px 14px;border-bottom:1.5px solid #9ca3af;border-right:1px solid #d1d5db;white-space:nowrap}
+.sbd-tbl th:last-child{border-right:none}
+.sbd-tbl th.ra{text-align:right}
+.sbd-tbl td{padding:8px 14px;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;vertical-align:middle}
+.sbd-tbl td:last-child{border-right:none}
+.sbd-tbl tr.sbd-row-sec:hover td{background:#f9fafb}
+.sbd-sec-name{font-weight:500;color:#374151;font-size:12.5px}
+.sbd-type{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:6px}
+.sbd-type.inc{background:#dbeafe;color:#1d4ed8}.sbd-type.exp{background:#fee2e2;color:#dc2626}
+.sbd-amt{text-align:right;font-weight:600;font-size:12.5px;color:#111827}
+.sbd-pct-good{color:#15803d}.sbd-pct-bad{color:#dc2626}
+.sbd-var-cell{text-align:right;min-width:130px;padding-right:14px}
+.sbd-var-pct{font-size:13px;font-weight:700;line-height:1.2}
+.sbd-var-amt{font-size:11px;font-weight:500;opacity:.85;margin-top:2px}
+.sbd-tbl tfoot td{font-weight:700;font-size:12.5px;padding:9px 14px;border-top:1.5px solid #9ca3af;border-bottom:none;border-right:1px solid #e5e7eb}
+.sbd-tbl tfoot td:last-child{border-right:none}
+.sbd-tbl tfoot .sbd-amt{color:#111827}
+/* v2 grouped layout — Excel-style subtotal rows */
+.sbd-tbl-v2 .sbd-cell-name{padding-left:14px}
+.sbd-row-group td{padding:8px 14px;border-top:1.5px solid #9ca3af;border-bottom:1.5px solid #9ca3af;border-right:1px solid #d1d5db;background:#f3f4f6}
+.sbd-row-group td:last-child{border-right:none}
+.sbd-row-group .sbd-grp-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#111827}
+.sbd-row-group .sbd-grp-amt{font-weight:800;font-size:13px;color:#111827}
+.sbd-row-group .sbd-pct-good{color:#15803d}.sbd-row-group .sbd-pct-bad{color:#dc2626}
+.sbd-row-sec td{padding-left:28px;background:#fff}
+.sbd-row-result td{background:#f0fdf4;border-top:1.5px solid #9ca3af}
+.sbd-row-result .sbd-amt{color:#166534}
+.sbd-row-margin td{background:#fff;border-top:none}
+.sbd-res-label{font-size:12.5px;font-weight:800;color:#166534}
+.sbd-margin-label{font-size:11.5px;font-weight:600;color:#6b7280;font-style:italic}
+.sbd-margin-val{font-size:12px;font-weight:700;color:#374151;text-align:right}
+/* header column groups — neutral bands */
+.sbd-th-cur{background:#eff6ff!important;color:#1e40af!important;text-align:right;border-left:2px solid #93c5fd!important;border-right:2px solid #93c5fd!important}
+.sbd-th-prev{background:#f8fafc!important;color:#374151!important;text-align:right;border-left:1px solid #d1d5db!important;border-right:none!important}
+.sbd-th-prev-sub{background:#f8fafc!important;color:#6b7280!important;text-align:right;border-right:1px solid #d1d5db!important;font-weight:600}
+.sbd-th-real{background:#f0fdf4!important;color:#166534!important;text-align:right;border-left:2px solid #86efac!important;border-right:none!important}
+.sbd-th-real-sub{background:#f0fdf4!important;color:#166534!important;text-align:right;font-weight:600;border-right:1px solid #86efac!important}
+
+/* ─── Upload panel (Versiones tab) ──────────────────────────── */
+#upload-panel{background:#fff;border:2px dashed #e2e8f0;border-radius:12px;padding:16px 22px;margin:14px 16px;flex-shrink:0}
+.up-hdr{font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:12px}
+.up-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.up-field label{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.up-sel{border:1.5px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:600;color:#1e293b;font-family:'Montserrat',sans-serif;outline:none;background:#f8fafc;min-width:120px}
+.up-sel:focus{border-color:#3b82f6;background:#fff}
+.up-file-zone{border:2px dashed #d1d5db;border-radius:8px;padding:12px 18px;text-align:center;cursor:pointer;background:#fafafa;flex:1;min-width:200px;transition:all .15s}
+.up-file-zone:hover{border-color:#3b82f6;background:#eff6ff}
+.up-file-icon{font-size:24px;line-height:1}
+.up-file-hint{font-size:11px;color:#94a3b8;margin-top:3px}
+.up-file-name{font-size:12px;font-weight:700;color:#1e293b;margin-top:4px}
+.up-btn{background:#1e3a8a;color:#fff;border:none;padding:8px 20px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;white-space:nowrap;align-self:flex-end}
+.up-btn:hover{background:#1d4ed8}.up-btn:disabled{background:#94a3b8;cursor:not-allowed}
+.up-status{margin-top:10px;font-size:12px;font-weight:600;padding:7px 12px;border-radius:6px;display:none}
+.up-status.ok{display:block;background:#dcfce7;color:#15803d}
+.up-status.err{display:block;background:#fee2e2;color:#dc2626}
+
+/* ─── Versiones tab layout ───────────────────────────────────── */
+#tab-versiones{overflow-y:auto}
+.ver-tab-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.ver-tab-title{font-size:13px;font-weight:800;color:#1e3a8a;flex:1}
+#ver-table-wrap{padding:0 16px 16px}
+
+/* ══════════════════════════════════════════════════════════════
+   PRINT / PDF  —  Landscape A4, compact, audit-ready
+   ══════════════════════════════════════════════════════════════ */
+@media print {
+  @page { size: A4 landscape; margin: 8mm 10mm; }
+
+  /* ── Reset body/app ── */
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #app{display:block!important;height:auto!important}
+
+  /* ── Hide non-grid chrome ── */
+  #sidebar,#toolbar,#tab-bar,#shared-bar,#detalle-bar,
+  #kpi-bar,#sb-breakdown,#tab-resumen,#tab-versiones,
+  #ver-modal-overlay,.no-print,.grid-rz,
+  #chart-wrap,#ind-wrap,#tc-abm-wrap,#cons-map-wrap,#cons-view{display:none!important}
+
+  /* ── Main/tab layout ── */
+  #main{display:block!important;overflow:visible!important;height:auto!important;flex:none!important;background:#fff!important}
+  .tab-pane{display:none!important}
+  #tab-detalle{display:block!important;overflow:visible!important;flex:none!important;height:auto!important}
+  #grid-wrap{overflow:visible!important;height:auto!important;flex:none!important;max-height:none!important;scrollbar-width:none!important}
+
+  /* ── Print header ── */
+  #print-header{display:block!important}
+
+  /* ── Force ALL rows visible (collapsed sections must show) ── */
+  #grid tr{display:table-row!important}
+
+  /* ── Remove sticky positioning ── */
+  #grid thead th,#grid thead th.col-name,
+  tr.row-acct td.col-name,tr.row-sec td.col-name,
+  tr.row-grand td.col-name,tr.row-group td.col-name{position:static!important}
+
+  /* ── Table: auto layout, no min-widths, fits page ── */
+  #grid{border:1px solid #94a3b8!important;width:100%!important;min-width:0!important;table-layout:auto!important}
+
+  /* ── Header row ── */
+  #grid thead th{font-size:7px!important;padding:4px 5px!important;white-space:nowrap!important;border-right:1px solid rgba(255,255,255,.4)!important;min-width:0!important}
+  #grid thead th.col-name{font-size:7px!important;min-width:0!important;max-width:none!important;width:16%!important}
+  #grid thead th.col-total{min-width:0!important}
+
+  /* ── Group rows (INGRESOS / GASTOS OPERATIVOS) ── */
+  tr.row-group td{font-size:7.5px!important;padding:4px 5px!important;white-space:nowrap!important;border-right:1px solid rgba(255,255,255,.3)!important;min-width:0!important}
+  tr.row-group td.col-name{width:16%!important;max-width:none!important}
+
+  /* ── Section rows ── */
+  tr.row-sec td{font-size:7.5px!important;padding:4px 5px!important;white-space:nowrap!important;border-right:1px solid #b4c2d4!important;min-width:0!important}
+  tr.row-sec td.col-name{width:16%!important;max-width:none!important;padding-left:7px!important}
+
+  /* ── Account rows ── */
+  tr.row-acct td{border-bottom:1px solid #c8d3de!important;border-right:1px solid #d0dae6!important;min-width:0!important}
+  tr.row-acct td.col-name{width:16%!important;max-width:none!important;padding:3px 5px 3px 9px!important;border-right:2px solid #9cafc4!important}
+
+  /* ── Grand total rows ── */
+  tr.row-grand td{font-size:8px!important;padding:4px 5px!important;white-space:nowrap!important;border-right:1px solid rgba(255,255,255,.3)!important;min-width:0!important}
+  tr.row-grand.grand-res td{font-size:9.5px!important;padding:5px 5px!important}
+  tr.row-grand.grand-mar td{font-size:7px!important;padding:3px 5px!important}
+  tr.row-grand td.col-name{width:16%!important;max-width:none!important;padding-left:7px!important}
+
+  /* ── Cell content: budget value + real + var — full detail ── */
+  .ci{padding:2px 4px!important;gap:0!important}
+  .ci-val{font-size:7.5px!important;font-weight:700!important;white-space:nowrap!important}
+  .ci-real{display:block!important;font-size:6.5px!important;color:#475569!important;white-space:nowrap!important;font-weight:500!important}
+  .ci-var{display:block!important;font-size:6px!important;white-space:nowrap!important;font-weight:700!important}
+  .acct-name-txt{font-size:7.5px!important;white-space:normal!important;word-break:break-word!important}
+  .acct-code-lbl{display:none!important}
+
+  /* ── Cell widths: no minimums ── */
+  td.cell-bgt{min-width:0!important}
+  td.cell-tot{min-width:0!important;border-left:2px solid #9cafc4!important}
+
+  /* ── Page break control ── */
+  tr.row-group{page-break-before:auto!important}
+  tr.row-group,tr.row-sec,tr.row-grand,tr.row-acct{page-break-inside:avoid!important}
+
+  /* ── Force color print ── */
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style>
 </head>
 <body>
@@ -378,6 +657,20 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 <!-- Main -->
 <div id="main">
 
+  <!-- Print-only header (hidden on screen, visible in @media print) -->
+  <div id="print-header" style="display:none;padding:0 0 8px 0;border-bottom:2.5px solid #1e3a8a;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-size:17px;font-weight:900;color:#1e3a8a;letter-spacing:-.3px">Merlin Data Quality</div>
+        <div id="print-hdr-title" style="font-size:13px;font-weight:800;color:#1e293b;margin-top:3px">—</div>
+      </div>
+      <div style="text-align:right;font-size:8.5px;color:#64748b;line-height:1.7">
+        <div id="print-hdr-meta">—</div>
+        <div style="color:#94a3b8">Developed by Fernando Deniard &nbsp;·&nbsp; Merlin Data Quality &nbsp;·&nbsp; Confidencial</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toolbar -->
   <div id="toolbar">
     <div id="tb-title">Argentina — Presupuesto 2026</div>
@@ -399,6 +692,24 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
       </select>
     </div>
 
+    <span id="dirty-badge">⚠ <span id="dirty-count">0</span> <span id="lbl-unsaved">sin guardar</span></span>
+    <button class="tb-btn tb-btn-save" id="btn-save" onclick="saveAll()">💾 <span id="lbl-save">Guardar</span></button>
+    <button class="no-print" onclick="printPDF()" title="Exportar PDF horizontal" style="display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#475569;font-family:'Montserrat',sans-serif;white-space:nowrap">🖨️ PDF</button>
+    <div style="display:flex;gap:3px;margin-left:4px">
+      <button id="lb-es" onclick="setLang('es')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#2563eb;color:#fff;font-family:inherit">🇪🇸 ES</button>
+      <button id="lb-en" onclick="setLang('en')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit">🇺🇸 EN</button>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div id="tab-bar">
+    <button class="tab-btn active" id="tbtn-resumen" onclick="setTab('resumen')">📊 <span data-i18n="tab_resumen">Resumen</span></button>
+    <button class="tab-btn" id="tbtn-detalle" onclick="setTab('detalle')">📋 <span data-i18n="tab_detalle">Detalle</span></button>
+    <button class="tab-btn" id="tbtn-versiones" onclick="setTab('versiones')">📁 <span data-i18n="tab_versiones">Versiones</span> <span id="ver-badge" style="display:none">0</span></button>
+  </div>
+
+  <!-- Shared filter bar: Período + Moneda (visible en todas las pestañas) -->
+  <div id="shared-bar">
     <div class="tb-grp">
       <span class="tb-lbl" data-i18n="tb_period">Período</span>
       <div class="tb-tog">
@@ -409,84 +720,138 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
         <button onclick="setPeriod('q4')"   id="btn-p-q4">Q4</button>
       </div>
     </div>
-
-    <div class="tb-grp">
-      <span class="tb-lbl" data-i18n="tb_month">Mes</span>
-      <select class="tb-sel" id="sel-mes" onchange="setMonth(this.value)">
-        <option value="">—</option>
-        <option value="0">Enero</option><option value="1">Febrero</option>
-        <option value="2">Marzo</option><option value="3">Abril</option>
-        <option value="4">Mayo</option><option value="5">Junio</option>
-        <option value="6">Julio</option><option value="7">Agosto</option>
-        <option value="8">Septiembre</option><option value="9">Octubre</option>
-        <option value="10">Noviembre</option><option value="11">Diciembre</option>
-      </select>
-    </div>
-
     <div class="tb-grp" id="cur-grp" style="display:none">
       <span class="tb-lbl" data-i18n="tb_currency">Moneda</span>
       <div class="tb-tog">
-        <button onclick="setCurrency('USD')" id="btn-usd" class="on">USD</button>
-        <button onclick="setCurrency('ARS')" id="btn-ars">ARS</button>
+        <button onclick="setCurrency('USD')"  id="btn-usd" class="on">USD</button>
+        <button onclick="setCurrency('ARS')"  id="btn-ars">ARS</button>
+        <button onclick="setCurrency('DUAL')" id="btn-dual">$ + USD</button>
       </div>
-    </div>
-
-    <div class="tb-grp">
-      <span class="tb-lbl" data-i18n="tb_view">Vista</span>
-      <div class="tb-tog">
-        <button onclick="setView('grid')"        id="btn-v-grid"   class="on" data-i18n="tb_grid">Grilla</button>
-        <button onclick="setView('charts')"      id="btn-v-charts" data-i18n="tb_charts">Gráficos</button>
-        <button onclick="setView('indicadores')" id="btn-v-ind" style="display:none" data-i18n="tb_indicators">TC / IPC</button>
-      </div>
-    </div>
-
-    <div class="tb-grp">
-      <span class="tb-lbl" data-i18n="tb_showreal">Ver Real</span>
-      <div class="tb-tog">
-        <button onclick="setShowReal(true)"  id="btn-sr-y" class="on" data-i18n="tb_yes">Sí</button>
-        <button onclick="setShowReal(false)" id="btn-sr-n" data-i18n="tb_no">No</button>
-      </div>
-    </div>
-
-    <div class="tb-grp">
-      <button class="tb-btn tb-btn-outline" onclick="copyFromReal()" title="Copiar Real × factor al Presupuesto">📋 Copiar Real ×</button>
-      <input id="factor-inp" type="number" value="1.00" step="0.05" min="0.1" max="10" title="Factor multiplicador (ej: 1.15 = +15%)">
-    </div>
-
-    <span id="dirty-badge">⚠ <span id="dirty-count">0</span> <span id="lbl-unsaved">sin guardar</span></span>
-    <button class="tb-btn tb-btn-save" id="btn-save" onclick="saveAll()">💾 <span id="lbl-save">Guardar</span></button>
-    <div style="display:flex;gap:3px;margin-left:4px">
-      <button id="lb-es" onclick="setLang('es')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#2563eb;color:#fff;font-family:inherit">🇪🇸 ES</button>
-      <button id="lb-en" onclick="setLang('en')" style="display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit">🇺🇸 EN</button>
     </div>
   </div>
+
+  <!-- ══ Tab: Resumen ════════════════════════════════════════════ -->
+  <div id="tab-resumen" class="tab-pane active">
 
   <!-- KPI bar -->
   <div id="kpi-bar">
-    <div class="kpi-card ing">
-      <div class="kpi-lbl" data-i18n="kpi_ing">INGRESOS PPTO</div>
-      <div class="kpi-val c-blue" id="kpi-ing">—</div>
-      <div class="kpi-cmp" id="kpi-ing-cmp"></div>
+    <!-- Grupo: Ingresos -->
+    <div class="kpi-group">
+      <div class="kpi-group-hdr">📈 Ingresos</div>
+      <div class="kpi-cards-row">
+        <div class="kpi-card ing">
+          <div class="kpi-lbl">Ppto <span id="kpi-ing-yr"></span></div>
+          <div class="kpi-val" id="kpi-ing">—</div>
+          <div class="kpi-sub" id="kpi-mar-ing"></div>
+        </div>
+        <div class="kpi-card ing-r" id="kpi-real-card-ing">
+          <div class="kpi-lbl">Real <span id="kpi-real-yr-ing">2025</span></div>
+          <div class="kpi-val" id="kpi-ing-real">—</div>
+          <div class="kpi-sub" id="kpi-ing-real-sub"></div>
+        </div>
+        <div class="kpi-card cob" id="kpi-cob-card">
+          <div class="kpi-lbl" data-i18n="kpi_crec_ppto">Crec. Ppto</div>
+          <div class="kpi-val c-green" id="kpi-cob">—</div>
+          <div class="kpi-sub" id="kpi-cob-sub"></div>
+        </div>
+      </div>
     </div>
-    <div class="kpi-card gas">
-      <div class="kpi-lbl" data-i18n="kpi_gas">GASTOS PPTO</div>
-      <div class="kpi-val c-red" id="kpi-gas">—</div>
-      <div class="kpi-cmp" id="kpi-gas-cmp"></div>
+    <!-- Grupo: Gastos -->
+    <div class="kpi-group">
+      <div class="kpi-group-hdr">📊 Gastos</div>
+      <div class="kpi-cards-row">
+        <div class="kpi-card gas">
+          <div class="kpi-lbl">Ppto</div>
+          <div class="kpi-val" id="kpi-gas">—</div>
+          <div class="kpi-sub" id="kpi-mar-gas"></div>
+        </div>
+        <div class="kpi-card gas-r" id="kpi-real-card-gas">
+          <div class="kpi-lbl">Real <span id="kpi-real-yr-gas">2025</span></div>
+          <div class="kpi-val" id="kpi-gas-real">—</div>
+          <div class="kpi-sub" id="kpi-gas-real-sub"></div>
+        </div>
+        <div class="kpi-card ejec" id="kpi-ejec-card">
+          <div class="kpi-lbl" data-i18n="kpi_crec_ppto">Crec. Ppto</div>
+          <div class="kpi-val" id="kpi-ejec">—</div>
+          <div class="kpi-sub" id="kpi-ejec-sub"></div>
+        </div>
+      </div>
     </div>
-    <div class="kpi-card res">
-      <div class="kpi-lbl" data-i18n="kpi_net">RESULTADO NETO PPTO</div>
-      <div class="kpi-val" id="kpi-res">—</div>
-      <div class="kpi-sub" id="kpi-mar">—</div>
+    <!-- Grupo: Resultado Neto -->
+    <div class="kpi-group">
+      <div class="kpi-group-hdr">💰 Resultado Neto</div>
+      <div class="kpi-cards-row">
+        <div class="kpi-card res">
+          <div class="kpi-lbl">Ppto</div>
+          <div class="kpi-val" id="kpi-res">—</div>
+          <div class="kpi-sub" id="kpi-mar">—</div>
+        </div>
+        <div class="kpi-card res-r" id="kpi-real-card">
+          <div class="kpi-lbl">Real <span id="kpi-real-yr">2025</span></div>
+          <div class="kpi-val" id="kpi-res-real">—</div>
+          <div class="kpi-sub" id="kpi-mar-real">—</div>
+        </div>
+        <div class="kpi-card dev" id="kpi-dev-card">
+          <div class="kpi-lbl" data-i18n="kpi_crec_ppto">Crec. Ppto</div>
+          <div class="kpi-val" id="kpi-dev">—</div>
+          <div class="kpi-sub" id="kpi-dev-sub"></div>
+        </div>
+      </div>
     </div>
-    <div class="kpi-card" id="kpi-real-card">
-      <div class="kpi-lbl"><span data-i18n="kpi_real">RESULTADO REAL</span> <span id="kpi-real-yr">2025</span></div>
-      <div class="kpi-val" id="kpi-res-real">—</div>
-      <div class="kpi-sub" id="kpi-mar-real">—</div>
-    </div>
-  </div>
+  </div><!-- /kpi-bar -->
 
-  <!-- Budget grid -->
-  <div id="grid-wrap" style="display:none">
+    <div id="sb-breakdown">
+      <div class="sbd-title" data-i18n="sbd_title">Análisis por Sección del Período</div>
+      <div id="sbd-content"><p style="color:#94a3b8;font-size:13px">Cargando datos...</p></div>
+    </div>
+  </div><!-- /tab-resumen -->
+
+  <!-- ══ Tab: Detalle ════════════════════════════════════════════ -->
+  <div id="tab-detalle" class="tab-pane">
+    <div id="detalle-bar">
+      <div class="tb-grp">
+        <span class="tb-lbl" data-i18n="tb_from">Desde</span>
+        <select class="tb-sel" id="sel-desde" onchange="setMonthRange()" style="min-width:90px">
+          <option value="0">Enero</option><option value="1">Febrero</option>
+          <option value="2">Marzo</option><option value="3">Abril</option>
+          <option value="4">Mayo</option><option value="5">Junio</option>
+          <option value="6">Julio</option><option value="7">Agosto</option>
+          <option value="8">Septiembre</option><option value="9">Octubre</option>
+          <option value="10">Noviembre</option><option value="11">Diciembre</option>
+        </select>
+        <span class="tb-lbl" data-i18n="tb_to" style="margin-left:4px">Hasta</span>
+        <select class="tb-sel" id="sel-hasta" onchange="setMonthRange()" style="min-width:90px">
+          <option value="0">Enero</option><option value="1">Febrero</option>
+          <option value="2">Marzo</option><option value="3">Abril</option>
+          <option value="4">Mayo</option><option value="5">Junio</option>
+          <option value="6">Julio</option><option value="7">Agosto</option>
+          <option value="8">Septiembre</option><option value="9">Octubre</option>
+          <option value="10">Noviembre</option><option value="11" selected>Diciembre</option>
+        </select>
+      </div>
+      <div class="tb-grp">
+        <span class="tb-lbl" data-i18n="tb_view">Vista</span>
+        <div class="tb-tog">
+          <button onclick="setView('grid')"        id="btn-v-grid"   class="on" data-i18n="tb_grid">Grilla</button>
+          <button onclick="setView('charts')"      id="btn-v-charts" data-i18n="tb_charts">Gráficos</button>
+          <button onclick="setView('indicadores')" id="btn-v-ind" style="display:none" data-i18n="tb_indicators">TC / IPC</button>
+        </div>
+      </div>
+      <div class="tb-grp">
+        <span class="tb-lbl" data-i18n="tb_showreal">Ver Real</span>
+        <div class="tb-tog">
+          <button onclick="setShowReal(true)"  id="btn-sr-y" class="on" data-i18n="tb_yes">Sí</button>
+          <button onclick="setShowReal(false)" id="btn-sr-n" data-i18n="tb_no">No</button>
+        </div>
+      </div>
+      <div class="tb-grp">
+        <button class="tb-btn tb-btn-outline" onclick="copyFromReal()" title="Copiar Real × factor al Presupuesto">📋 Copiar Real ×</button>
+        <input id="factor-inp" type="number" value="1.00" step="0.05" min="0.1" max="10" title="Factor multiplicador (ej: 1.15 = +15%)">
+      </div>
+    </div>
+    <!-- Budget grid -->
+    <div id="grid-top-scroll"><div id="grid-top-scroll-inner"></div></div>
+    <div id="grid-wrap" style="display:none">
     <table id="grid">
       <thead id="grid-head"></thead>
       <tbody id="grid-body"></tbody>
@@ -695,6 +1060,100 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 
   <!-- Consolidado -->
   <div id="cons-view" style="display:none"></div>
+  </div><!-- /tab-detalle -->
+
+  <!-- ══ Tab: Versiones ═════════════════════════════════════════ -->
+  <div id="tab-versiones" class="tab-pane">
+    <div id="upload-panel">
+      <div class="up-hdr">📤 Cargar Presupuesto desde Excel</div>
+      <div class="up-row">
+        <div class="up-field">
+          <label>Mes desde</label>
+          <select class="up-sel" id="up-from">
+            <option value="1" selected>Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div class="up-field">
+          <label>Mes hasta</label>
+          <select class="up-sel" id="up-to">
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12" selected>Diciembre</option>
+          </select>
+        </div>
+        <div class="up-file-zone" id="up-file-zone" onclick="document.getElementById('up-file-inp').click()">
+          <div class="up-file-icon">📄</div>
+          <div class="up-file-hint">Click o arrastrar Excel (.xlsx / .xls)</div>
+          <div class="up-file-name" id="up-file-name"></div>
+        </div>
+        <input type="file" id="up-file-inp" accept=".xlsx,.xls" style="display:none" onchange="upFileSelected(this)">
+        <button class="up-btn" id="up-btn-confirm" onclick="uploadBudget()" disabled>⬆ Cargar al presupuesto</button>
+      </div>
+      <div class="up-status" id="up-status"></div>
+    </div>
+    <div class="ver-tab-hdr">
+      <span class="ver-tab-title">📋 Historial de Versiones</span>
+      <button class="ver-btn ver-btn-restore" style="background:#7c3aed;color:#fff;border-color:#7c3aed;padding:5px 14px;font-size:12px" onclick="openSaveVersionModal()">+ Guardar versión actual</button>
+    </div>
+    <div id="ver-table-wrap">
+      <div class="ver-empty">Cargando versiones...</div>
+    </div>
+  </div><!-- /tab-versiones -->
+
+  <!-- Version save modal (fixed overlay) -->
+  <div id="ver-modal-overlay" onclick="if(event.target===this)closeVersionModal()">
+    <div id="ver-modal">
+      <div class="ver-modal-title">Guardar versión del presupuesto</div>
+      <div class="ver-modal-field">
+        <div class="ver-modal-lbl">Etiqueta / Nombre <span style="color:#dc2626">*</span></div>
+        <input class="ver-modal-inp" id="ver-inp-label" type="text" placeholder="Ej: Revisión Jul-Dic 2026" maxlength="120">
+      </div>
+      <div class="ver-modal-row">
+        <div class="ver-modal-field">
+          <div class="ver-modal-lbl">Responsable / Dueño <span style="color:#dc2626">*</span></div>
+          <input class="ver-modal-inp" id="ver-inp-owner" type="text" placeholder="Ej: Fernando Deniard" maxlength="120">
+        </div>
+        <div class="ver-modal-field">
+          <div class="ver-modal-lbl">Fecha vigencia</div>
+          <input class="ver-modal-inp" id="ver-inp-effdate" type="date">
+        </div>
+      </div>
+      <div class="ver-modal-row">
+        <div class="ver-modal-field">
+          <div class="ver-modal-lbl">Mes desde</div>
+          <select class="ver-modal-inp" id="ver-inp-from">
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div class="ver-modal-field">
+          <div class="ver-modal-lbl">Mes hasta</div>
+          <select class="ver-modal-inp" id="ver-inp-to">
+            <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+            <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+            <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12" selected>Diciembre</option>
+          </select>
+        </div>
+      </div>
+      <div class="ver-modal-field">
+        <div class="ver-modal-lbl">Notas (opcional)</div>
+        <input class="ver-modal-inp" id="ver-inp-notes" type="text" placeholder="Ej: Ajuste inflación +18% en gastos operativos" maxlength="500">
+      </div>
+      <div id="ver-modal-info" style="font-size:11px;color:#64748b;margin-top:6px;background:#f8fafc;padding:8px 12px;border-radius:7px;display:none"></div>
+      <div class="ver-modal-actions">
+        <button class="ver-modal-btn-cancel" onclick="closeVersionModal()">Cancelar</button>
+        <button class="ver-modal-btn-save" id="ver-btn-confirm" onclick="saveVersion()">💾 Guardar versión</button>
+      </div>
+    </div>
+  </div>
+
 </div><!-- /main -->
 </div><!-- /app -->
 
@@ -704,7 +1163,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 // ─── i18n ─────────────────────────────────────────────────────────────────────
 const LANGS = {
   es: {
-    tb_year:'Año Ppto', tb_refyear:'Real de referencia', tb_period:'Período', tb_month:'Mes',
+    tb_year:'Año Ppto', tb_refyear:'Real de referencia', tb_period:'Período', tb_month:'Mes', tb_from:'Desde', tb_to:'Hasta',
     tb_currency:'Moneda', tb_view:'Vista', tb_showreal:'Ver Real',
     tb_annual:'Anual', tb_grid:'Grilla', tb_charts:'Gráficos', tb_indicators:'TC / IPC',
     tb_yes:'Sí', tb_no:'No', lbl_unsaved:'sin guardar', lbl_save:'Guardar',
@@ -731,9 +1190,14 @@ const LANGS = {
     months:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
     months_s:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
     copy_real:'📋 Copiar Real ×', ppto_suffix:'Presupuesto',
+    tab_resumen:'Resumen', tab_detalle:'Detalle', tab_versiones:'Versiones',
+    sbd_title:'Análisis por Sección del Período',
+    sbd_section:'Sección', sbd_var:'Crec. Ppto vs Real',
+    sbd_result:'Resultado Neto', sbd_income:'Ingreso', sbd_expense:'Gasto',
+    kpi_crec_ppto:'Crec. Ppto',
   },
   en: {
-    tb_year:'Budget Year', tb_refyear:'Reference Actual', tb_period:'Period', tb_month:'Month',
+    tb_year:'Budget Year', tb_refyear:'Reference Actual', tb_period:'Period', tb_month:'Month', tb_from:'From', tb_to:'To',
     tb_currency:'Currency', tb_view:'View', tb_showreal:'Show Actual',
     tb_annual:'Annual', tb_grid:'Grid', tb_charts:'Charts', tb_indicators:'FX / CPI',
     tb_yes:'Yes', tb_no:'No', lbl_unsaved:'unsaved', lbl_save:'Save',
@@ -760,6 +1224,11 @@ const LANGS = {
     months:['January','February','March','April','May','June','July','August','September','October','November','December'],
     months_s:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
     copy_real:'📋 Copy Actual ×', ppto_suffix:'Budget',
+    tab_resumen:'Summary', tab_detalle:'Detail', tab_versiones:'Versions',
+    sbd_title:'Section Analysis by Period',
+    sbd_section:'Section', sbd_var:'Budget Growth vs Prior Year',
+    sbd_result:'Net Income', sbd_income:'Income', sbd_expense:'Expense',
+    kpi_crec_ppto:'Budget Growth',
   }
 };
 let curLang = localStorage.getItem('merlin_lang') || 'es';
@@ -773,17 +1242,18 @@ function setLang(lang) {
   if (btn_es) { btn_es.style.background = lang==='es' ? '#2563eb' : '#fff'; btn_es.style.color = lang==='es' ? '#fff' : '#6b7280'; }
   if (btn_en) { btn_en.style.background = lang==='en' ? '#2563eb' : '#fff'; btn_en.style.color = lang==='en' ? '#fff' : '#6b7280'; }
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
-  // Update month selector
-  const sel = document.getElementById('sel-mes');
-  if (sel) {
-    const mos = L('months');
-    Array.from(sel.options).forEach((o,i) => { if(i>0) o.text = mos[i-1]; });
-  }
+  // Update month selectors
+  const mos = L('months');
+  ['sel-desde','sel-hasta','up-from','up-to','ver-inp-from','ver-inp-to'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) Array.from(sel.options).forEach((o,i) => { o.text = mos[i]; });
+  });
   // Sidebar dynamic labels
   const s = {sb_entities:'Entidades',sb_holding:'Holding',sb_filters:'Filtros',sb_indicators:'Indicadores'};
   document.querySelectorAll('.sb-sec[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
   // Re-render if data loaded
   if (S.data) render();
+  if (S.data && S.activeTab === 'resumen') renderSectionBreakdown();
 }
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -793,6 +1263,7 @@ const S = {
   consCountries: ['ar','mx','us'],
   period: 'anual', periodMonths: [0,1,2,3,4,5,6,7,8,9,10,11],
   view: 'grid',
+  activeTab: 'resumen',
   data: null,
   dirty: new Map(),
   dirtyRates: new Map(),  // key: 'tc:month' or 'ipc:month', value: number
@@ -812,10 +1283,21 @@ const FLAGS = {
 const ENTITY_FULL = {AR:'Ases Consulting S.A.', MX:'Data Quality Mexico SAPI de CV', US:'Data Quality USA LLC'};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+const isDual   = () => S.currency==='DUAL' && S.country==='AR';
+const isARS    = () => S.currency==='ARS'  && S.country==='AR';
+const tc       = mi => (S.data?.rates_budget?.[mi]) || 1500;
+const tcAvg    = ()  => S.data?.rates_budget ? S.data.rates_budget.reduce((a,v)=>a+v,0)/S.data.rates_budget.length : 1500;
+
+const fmtN = (v, pref='') => {
+  if (!v && v !== 0) return '—';
+  const a=Math.abs(v), s=v<0?'-':'';
+  return s+pref+Math.round(a).toLocaleString('es-AR');
+};
+
 const fmt = (v, compact=false) => {
   if (v === null || v === undefined || (!v && v !== 0)) return '—';
   const a = Math.abs(v), s = v < 0 ? '-' : '';
-  const prefix = (S.currency==='ARS' && S.country==='AR') ? '$ ' : 'USD ';
+  const prefix = (isARS()||isDual()) ? '$ ' : 'USD ';
   if (compact) {
     if (a >= 1e6) return s+prefix+(a/1e6).toFixed(1)+'M';
     if (a >= 1000) return s+prefix+Math.round(a/1000)+'K';
@@ -826,22 +1308,55 @@ const fmt = (v, compact=false) => {
 const pct = v => v === null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
 
 const avgRate  = arr => arr.reduce((a,v)=>a+v,0)/12;
-const toDisp   = (usd, mi) => (S.currency==='ARS'&&S.country==='AR'&&S.data) ? usd*(S.data.rates_budget[mi]||1500) : usd;
-const toUSD    = (disp,mi) => (S.currency==='ARS'&&S.country==='AR'&&S.data) ? disp/(S.data.rates_budget[mi]||1500) : disp;
-const toRDisp  = (usd, mi) => (S.currency==='ARS'&&S.country==='AR'&&S.data) ? usd*(S.data.rates_real[mi]||1500) : usd;
-const curLabel = () => S.currency==='ARS'&&S.country==='AR' ? 'ARS' : 'USD';
+const toDisp   = (usd, mi) => (isARS()&&S.data) ? usd*tc(mi) : usd;
+const toUSD    = (disp,mi) => (isARS()&&S.data) ? disp/tc(mi) : disp;
+const toRDisp  = (usd, mi) => ((isARS()||isDual())&&S.data) ? usd*(S.data.rates_real[mi]||1500) : usd;
+const curLabel = () => isARS() ? 'ARS' : isDual() ? '$ ARS | USD' : 'USD';
+
+// ── Dual-mode cell helpers ──
+// Returns HTML for a cell showing ARS + USD stacked
+function dualHtml(usd, mi) {
+  if (!usd) return '<div class="ci-val">—</div>';
+  const ars = usd * tc(mi);
+  return `<div class="ci-val">$ ${fmtN(ars)}</div><div class="ci-usd">USD ${fmtN(usd)}</div>`;
+}
+// For section/group header cells (plain td.innerHTML)
+function dualTxt(usd, mi) {
+  if (!usd) return '—';
+  const ars = usd * tc(mi);
+  return `<span style="display:block;font-weight:700">$ ${fmtN(ars)}</span><span class="ci-usd" style="display:block">USD ${fmtN(usd)}</span>`;
+}
+// For total column (sum of per-month ARS + total USD)
+function dualTotHtml(usdArr, miArr) {
+  const totalUsd = miArr.reduce((s,m)=>s+(usdArr[m]||0),0);
+  const totalArs = miArr.reduce((s,m)=>s+(usdArr[m]||0)*tc(m),0);
+  if (!totalUsd) return '<div class="ci-val">—</div>';
+  return `<div class="ci-val">$ ${fmtN(totalArs)}</div><div class="ci-usd">USD ${fmtN(totalUsd)}</div>`;
+}
+function dualTotTxt(usdArr, miArr) {
+  const totalUsd = miArr.reduce((s,m)=>s+(usdArr[m]||0),0);
+  const totalArs = miArr.reduce((s,m)=>s+(usdArr[m]||0)*tc(m),0);
+  if (!totalUsd) return '—';
+  return `<span style="display:block;font-weight:700">$ ${fmtN(totalArs)}</span><span class="ci-usd" style="display:block">USD ${fmtN(totalUsd)}</span>`;
+}
 
 function buildTotCell(a, acBgt) {
-  const bgtTotDisp  = S.periodMonths.reduce((x,m)=>x+toDisp(acBgt[m]||0,m), 0);
-  const realTotDisp = S.periodMonths.reduce((x,m)=>x+toRDisp(a.real[m]||0,m), 0);
   const bgtUsd  = S.periodMonths.reduce((x,m)=>x+(acBgt[m]||0), 0);
   const realUsd = S.periodMonths.reduce((x,m)=>x+(a.real[m]||0), 0);
-  const rH = S.showReal && realTotDisp ? `<div class="ci-real">Real: ${fmt(realTotDisp)}</div>` : '';
   let varH = '';
   if(S.showReal && realUsd && bgtUsd){
     const vp = (bgtUsd-realUsd)/realUsd*100;
     varH = `<div class="ci-var ${vp>=0?'pos':'neg'}">${vp>=0?'▲':'▼'}${Math.abs(vp).toFixed(1)}%</div>`;
   }
+  if(isDual()){
+    const bgtArs = S.periodMonths.reduce((x,m)=>x+(acBgt[m]||0)*tc(m), 0);
+    const realArs= S.periodMonths.reduce((x,m)=>x+(a.real[m]||0)*(S.data?.rates_real?.[m]||tc(m)), 0);
+    const rH = S.showReal && realUsd ? `<div class="ci-ars">Real: $ ${fmtN(realArs)} / USD ${fmtN(realUsd)}</div>` : '';
+    return `<div class="ci">${bgtUsd?`<div class="ci-val">$ ${fmtN(bgtArs)}</div><div class="ci-usd">USD ${fmtN(bgtUsd)}</div>`:'<div class="ci-val">—</div>'}${rH}${varH}</div>`;
+  }
+  const bgtTotDisp  = S.periodMonths.reduce((x,m)=>x+toDisp(acBgt[m]||0,m), 0);
+  const realTotDisp = S.periodMonths.reduce((x,m)=>x+toRDisp(a.real[m]||0,m), 0);
+  const rH = S.showReal && realTotDisp ? `<div class="ci-real">Real: ${fmt(realTotDisp)}</div>` : '';
   return `<div class="ci"><div class="ci-val">${bgtTotDisp?fmt(bgtTotDisp):'—'}</div>${rH}${varH}</div>`;
 }
 
@@ -882,28 +1397,75 @@ function updateKPIs() {
   const t = calcTotals();
   const df = S.currency==='ARS'&&S.data ? avgRate(S.data.rates_budget) : 1;
   const rf = S.currency==='ARS'&&S.data ? avgRate(S.data.rates_real)   : 1;
+  const yr = S.budgetYear;
+  const ryr = S.realYear;
+
+  // ── Ingresos ──
+  const ingYrEl = document.getElementById('kpi-ing-yr'); if (ingYrEl) ingYrEl.textContent = yr;
   document.getElementById('kpi-ing').textContent = fmt(t.ing*df);
+  document.getElementById('kpi-mar-ing').textContent = 'Margen: '+(t.ing>0?pct(t.mar):'—');
+  document.getElementById('kpi-real-yr-ing').textContent = ryr;
+  document.getElementById('kpi-ing-real').textContent = t.ingR ? fmt(t.ingR*rf) : '—';
+  document.getElementById('kpi-ing-real-sub').textContent = '';
+  if (t.ingR) {
+    const crec = t.ingR !== 0 ? (t.ing - t.ingR) / Math.abs(t.ingR) * 100 : 0;
+    const cobEl = document.getElementById('kpi-cob');
+    cobEl.textContent = (crec>=0?'+':'')+crec.toFixed(1)+'%';
+    cobEl.className = 'kpi-val '+(crec>=0?'c-green':'c-neg');
+    document.getElementById('kpi-cob-sub').textContent = `Ppto ${yr} vs Real ${ryr}`;
+  } else {
+    document.getElementById('kpi-cob').textContent = '—';
+    document.getElementById('kpi-cob').className = 'kpi-val c-green';
+    document.getElementById('kpi-cob-sub').textContent = '';
+  }
+
+  // ── Gastos ──
   document.getElementById('kpi-gas').textContent = fmt(t.gas*df);
+  document.getElementById('kpi-real-yr-gas').textContent = ryr;
+  document.getElementById('kpi-gas-real').textContent = t.gasR ? fmt(t.gasR*rf) : '—';
+  document.getElementById('kpi-gas-real-sub').textContent = '';
+  if (t.gasR) {
+    const crec = t.gasR !== 0 ? (t.gas - t.gasR) / Math.abs(t.gasR) * 100 : 0;
+    const ejEl = document.getElementById('kpi-ejec');
+    ejEl.textContent = (crec>=0?'+':'')+crec.toFixed(1)+'%';
+    ejEl.className = 'kpi-val '+(crec>=0?'c-amber':'c-green');
+    document.getElementById('kpi-ejec-sub').textContent = `Ppto ${yr} vs Real ${ryr}`;
+  } else {
+    document.getElementById('kpi-ejec').textContent = '—';
+    document.getElementById('kpi-ejec').className = 'kpi-val c-amber';
+    document.getElementById('kpi-ejec-sub').textContent = '';
+  }
+
+  // ── Resultado ──
   const resEl = document.getElementById('kpi-res');
   resEl.textContent = fmt(t.res*df);
   resEl.className = 'kpi-val '+(t.res>=0?'c-green':'c-neg');
   document.getElementById('kpi-mar').textContent = 'Margen: '+(t.ing>0?pct(t.mar):'—');
-  // Real reference
-  document.getElementById('kpi-real-yr').textContent = S.realYear;
-  document.getElementById('kpi-res-real').textContent = fmt(t.resR*rf);
+  document.getElementById('kpi-real-yr').textContent = ryr;
   const rResEl = document.getElementById('kpi-res-real');
-  rResEl.className='kpi-val '+(t.resR>=0?'c-green':'c-neg');
-  document.getElementById('kpi-mar-real').textContent='Margen: '+(t.ingR>0?pct(t.marR):'—');
-  // Comparisons
-  if (t.ingR>0) {
-    const v=((t.ing-t.ingR)/t.ingR*100);
-    document.getElementById('kpi-ing-cmp').textContent=`Real ${S.realYear}: ${fmt(t.ingR*rf)} (${pct(v)} vs ppto)`;
-  } else document.getElementById('kpi-ing-cmp').textContent='';
-  if (t.gasR>0) {
-    const v=((t.gas-t.gasR)/t.gasR*100);
-    document.getElementById('kpi-gas-cmp').textContent=`Real ${S.realYear}: ${fmt(t.gasR*rf)} (${pct(v)} vs ppto)`;
-  } else document.getElementById('kpi-gas-cmp').textContent='';
-  document.getElementById('kpi-real-card').style.display = S.showReal ? '' : 'none';
+  rResEl.textContent = t.ingR||t.gasR ? fmt(t.resR*rf) : '—';
+  rResEl.className = 'kpi-val '+(t.resR>=0?'c-green':'c-neg');
+  document.getElementById('kpi-mar-real').textContent = 'Margen: '+(t.ingR>0?pct(t.marR):'—');
+  if (t.ingR||t.gasR) {
+    const crescAmt = t.res - t.resR;  // Ppto result - Real result (how much more profit budget targets)
+    const crescPct = t.resR !== 0 ? (crescAmt / Math.abs(t.resR) * 100) : 0;
+    const devEl = document.getElementById('kpi-dev');
+    devEl.textContent = (crescAmt>=0?'+':'')+fmt(crescAmt*df);
+    devEl.className = 'kpi-val '+(crescAmt>=0?'c-green':'c-neg');
+    document.getElementById('kpi-dev-sub').textContent = `${crescPct>=0?'+':''}${crescPct.toFixed(1)}% Ppto ${yr} vs Real ${ryr}`;
+  } else {
+    document.getElementById('kpi-dev').textContent = '—';
+    document.getElementById('kpi-dev').className = 'kpi-val c-purple';
+    document.getElementById('kpi-dev-sub').textContent = '';
+  }
+
+  // ── Visibility ──
+  const showR = S.showReal;
+  ['kpi-real-card','kpi-real-card-ing','kpi-real-card-gas','kpi-cob-card','kpi-ejec-card','kpi-dev-card'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = showR ? '' : 'none';
+  });
+  if (S.activeTab === 'resumen') renderSectionBreakdown();
 }
 
 // ─── Render ───────────────────────────────────────────────────────────────────
@@ -911,41 +1473,63 @@ function renderGrid() {
   if (!S.data) return;
   // Header
   const periodLabel = S.period==='anual' ? `${S.budgetYear}` : S.period.toUpperCase();
-  document.getElementById('grid-head').innerHTML = `<tr>
-    <th class="col-name">${L('th_account')} (${curLabel()})</th>
-    ${S.periodMonths.map(m=>`<th>${L('months_s')[m].toUpperCase()}</th>`).join('')}
-    <th class="col-total">${periodLabel}</th>
-  </tr>`;
+  const tcAvgDisp = isDual() && S.data?.rates_budget
+    ? `TC prom $ ${Math.round(S.data.rates_budget.slice(0,S.periodMonths.length+1).reduce((a,v,i)=>S.periodMonths.includes(i)?a+v:a,0)/S.periodMonths.length).toLocaleString('es-AR')}`
+    : '';
+  const thTotLabel = isDual() ? `${periodLabel}<span class="th-cur">${tcAvgDisp}</span>` : periodLabel;
+  if (isDual()) {
+    // 2-row header: Row1 = month name colspan=2, Row2 = PESOS | USD TC $x.xxx
+    const row1Months = S.periodMonths.map(m =>
+      `<th class="th-month-grp" colspan="2">${L('months')[m].toUpperCase()}</th>`
+    ).join('');
+    const row2Months = S.periodMonths.map(m =>
+      `<th class="th-ars">PESOS</th><th class="th-usd">USD<span class="th-cur">TC $ ${Math.round(tc(m)).toLocaleString('es-AR')}</span></th>`
+    ).join('');
+    const tcAvg = Math.round(S.data.rates_budget.slice(0,S.periodMonths.length+1).reduce((a,v,i)=>S.periodMonths.includes(i)?a+v:a,0)/S.periodMonths.length);
+    document.getElementById('grid-head').innerHTML =
+      `<tr><th class="col-name" rowspan="2">${L('th_account')} (${curLabel()})</th>${row1Months}<th class="th-month-grp" colspan="2">${periodLabel}</th></tr>` +
+      `<tr>${row2Months}<th class="th-ars">PESOS</th><th class="th-usd">USD<span class="th-cur">TC prom<br>$ ${tcAvg.toLocaleString('es-AR')}</span></th></tr>`;
+  } else {
+    const thMonthFn = m => `<th>${L('months_s')[m].toUpperCase()}</th>`;
+    document.getElementById('grid-head').innerHTML = `<tr>
+      <th class="col-name">${L('th_account')} (${curLabel()})</th>
+      ${S.periodMonths.map(m=>thMonthFn(m)).join('')}
+      <th class="col-total">${thTotLabel}</th>
+    </tr>`;
+  }
 
   const incSecs = S.data.sections.filter(s=>s.type==='income');
   const expSecs = S.data.sections.filter(s=>s.type==='expense');
 
-  const ncols = 2 + S.periodMonths.length;
+  // ncols: 1 (name) + months*(1 or 2) + total*(1 or 2)
+  const ncols = 1 + (isDual() ? (S.periodMonths.length + 1) * 2 : S.periodMonths.length + 1);
+  // Grand total cells: in DUAL split, use -a (ARS) and -u (USD) suffixed IDs
+  const grandCells = pre => S.periodMonths.map(m => isDual()
+    ? `<td class="cell-ars" id="${pre}-m${m}a">—</td><td class="cell-usd-s" id="${pre}-m${m}u">—</td>`
+    : `<td id="${pre}-m${m}">—</td>`
+  ).join('');
+
   let html = '';
-  // Income: group header → sections → TOTAL INGRESOS
+  // Ingresos: group header (already shows total) → sections → accounts
   html += buildSectionGroup(incSecs, false);
-  html += `<tr class="row-grand grand-ing" id="row-grand-ing">
-    <td class="col-name">${L('total_ing')}</td>
-    ${S.periodMonths.map(m=>`<td id="gi-m${m}">—</td>`).join('')}
-    <td class="col-total" id="gi-tot">—</td>
-  </tr>`;
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
+  // Gastos: group header (already shows total) → sections → accounts
   html += buildSectionGroup(expSecs, true);
-  html += `<tr class="row-grand grand-gas" id="row-grand-gas">
-    <td class="col-name">${L('total_gas')}</td>
-    ${S.periodMonths.map(m=>`<td id="gg-m${m}">—</td>`).join('')}
-    <td class="col-total" id="gg-tot">—</td>
-  </tr>`;
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
+  // Resultado = Ingresos - Gastos
   html += `<tr class="row-grand grand-res" id="row-grand-res">
     <td class="col-name">${L('resultado')}</td>
-    ${S.periodMonths.map(m=>`<td id="gr-m${m}">—</td>`).join('')}
-    <td class="col-total" id="gr-tot">—</td>
+    ${grandCells('gr')}
+    ${isDual()
+      ? `<td class="cell-ars c-tot" id="gr-tot-a">—</td><td class="cell-usd-s c-tot" id="gr-tot-u">—</td>`
+      : `<td class="col-total" id="gr-tot">—</td>`}
   </tr>
   <tr class="row-grand grand-mar">
     <td class="col-name" style="padding-left:20px">${L('margen')}</td>
-    ${S.periodMonths.map(m=>`<td id="gm-m${m}">—</td>`).join('')}
-    <td class="col-total" id="gm-tot">—</td>
+    ${S.periodMonths.map(m=>isDual()?`<td id="gm-m${m}" colspan="2">—</td>`:`<td id="gm-m${m}">—</td>`).join('')}
+    ${isDual()
+      ? `<td class="cell-ars c-tot" id="gm-tot" colspan="2" style="text-align:right;padding:10px 14px">—</td>`
+      : `<td class="col-total" id="gm-tot">—</td>`}
   </tr>`;
 
   document.getElementById('grid-body').innerHTML = html;
@@ -953,6 +1537,7 @@ function renderGrid() {
   updateKPIs();
   applyCollapsed();
   initGridResize();
+  initTopScroll();
   if (S.view==='charts') buildPPCharts();
 }
 
@@ -964,14 +1549,31 @@ function buildSectionGroup(secs, isGas) {
   const grpB = new Array(12).fill(0);
   for (const sec of secs) for (const a of sec.accounts) for (const m of S.periodMonths) grpB[m]+=getBgt(a.code,m);
   const grpTot = S.periodMonths.reduce((x,m)=>x+grpB[m],0);
+  const grpTotDisp = isDual() ? dualTotTxt(grpB,S.periodMonths) : (grpTot?fmt(isDual()?grpTot:toDisp(grpTot,0)):'—');
+  // Helpers for dual-split row cells (group/section header rows)
+  const dsMth = (arr, m) => isDual()
+    ? `<td class="cell-ars" data-m="${m}" data-ccy="a">${arr[m]?`$ ${fmtN(arr[m]*tc(m))}`:'—'}</td><td class="cell-usd-s" data-m="${m}" data-ccy="u">${arr[m]?`USD ${fmtN(arr[m])}`:'—'}</td>`
+    : `<td>${arr[m]?fmt(toDisp(arr[m],m)):'—'}</td>`;
+
+  // Helper: total column cells (2 in DUAL, 1 otherwise)
+  const dsTot = (arr, id) => {
+    if (isDual()) {
+      const tUsd = S.periodMonths.reduce((x,m)=>x+(arr[m]||0),0);
+      const tArs = S.periodMonths.reduce((x,m)=>x+(arr[m]||0)*tc(m),0);
+      const idA = id ? ` id="${id}-tot-a"` : ''; const idU = id ? ` id="${id}-tot-u"` : '';
+      return `<td class="cell-ars c-tot"${idA}>${tArs?`$ ${fmtN(tArs)}`:'—'}</td><td class="cell-usd-s c-tot"${idU}>${tUsd?`USD ${fmtN(tUsd)}`:'—'}</td>`;
+    }
+    const tot = S.periodMonths.reduce((x,m)=>x+(arr[m]||0),0);
+    return `<td class="col-total">${tot?fmt(tot):'—'}</td>`;
+  };
+
   let h = `<tr class="row-group" id="${grpId}" onclick="toggleGrp('${grp}')">
     <td class="col-name" data-label="${baseLabel}">▶ ${baseLabel}</td>
-    ${S.periodMonths.map(m=>`<td>${grpB[m]?fmt(toDisp(grpB[m],m)):'—'}</td>`).join('')}
-    <td class="col-total">${grpTot?fmt(grpTot):'—'}</td>
+    ${S.periodMonths.map(m=>dsMth(grpB,m)).join('')}
+    ${dsTot(grpB, grpId)}
   </tr>`;
 
   for (const sec of secs) {
-    // Pre-compute section arrays
     const secBgt = new Array(12).fill(0);
     const secReal= new Array(12).fill(0);
     for (const a of sec.accounts)
@@ -983,33 +1585,48 @@ function buildSectionGroup(secs, isGas) {
 
     h += `<tr class="${secCls}" id="${sid}" data-grp="${grp}" data-sec-code="${sec.code}" onclick="toggleSec('${sid}')">
       <td class="col-name">${Ls(sec.code)||sec.name}</td>
-      ${S.periodMonths.map(m=>`<td>${secBgt[m]?fmt(toDisp(secBgt[m],m)):'—'}</td>`).join('')}
-      <td class="col-total">${secBgtTot?fmt(secBgtTot):'—'}</td>
+      ${S.periodMonths.map(m=>dsMth(secBgt,m)).join('')}
+      ${dsTot(secBgt, sid)}
     </tr>`;
 
-    // Account rows
+    // Account rows — skip rows with no data in the selected period
     for (const a of secs.flatMap(s=>s===sec?s.accounts:[])) {
       const rid = `ra_${a.code.replace(/[^a-zA-Z0-9]/g,'_')}`;
       const acBgt = Array.from({length:12},(_,m)=>getBgt(a.code,m));
+      const hasAnyData = S.periodMonths.some(m => (acBgt[m]||0) !== 0 || (S.showReal && (a.real[m]||0) !== 0));
+      if (!hasAnyData) continue;
       h += `<tr class="row-acct" id="${rid}" data-sid="${sid}">
         <td class="col-name" title="${a.name} (${a.code})"><div class="acct-name-wrap"><span class="acct-name-txt">${a.name}</span><span class="acct-code-lbl">${a.code}</span></div></td>
         ${S.periodMonths.map(m=>{
           const usd = acBgt[m];
-          const disp = toDisp(usd,m);
           const rUsd = a.real[m]||0;
-          const rDisp= toRDisp(rUsd,m);
           let varH='';
           if(S.showReal&&rUsd&&usd){
             const vp=((usd-rUsd)/rUsd*100);
             varH=`<div class="ci-var ${vp>=0?'pos':'neg'}">${vp>=0?'▲':'▼'}${Math.abs(vp).toFixed(1)}%</div>`;
           }
+          if(isDual()){
+            // ARS cell (editable)
+            const arsVal = usd * tc(m);
+            const rArs = rUsd ? rUsd * (S.data?.rates_real?.[m]||tc(m)) : 0;
+            const rHa = S.showReal&&rArs ? `<span class="ds-ars-sub">Real: $ ${fmtN(rArs)}</span>` : '';
+            const varTxt = varH ? varH.replace(/<[^>]+>/g,'') : '';
+            const varCol = varTxt ? (usd>rUsd?'#15803d':'#dc2626') : '';
+            const arsCont = `${usd?`$ ${fmtN(arsVal)}`:''}${rHa?`<br>${rHa}`:''}${varTxt?`<br><span class="ds-ars-sub" style="color:${varCol}">${varTxt}</span>`:''}`;
+            const arsCell = `<td class="cell-ars" data-code="${a.code}" data-m="${m+1}" data-ccy="ARS" onclick="startEdit(this,'${a.code}',${m},'ARS')">${arsCont}</td>`;
+            // USD cell (editable in USD)
+            const rHu = S.showReal&&rUsd ? `<span class="ds-ars-sub" style="color:#64748b">Real: ${fmtN(rUsd)}</span>` : '';
+            const usdCont = `${usd?`USD ${fmtN(usd)}`:''}${rHu?`<br>${rHu}`:''}`;
+            const usdCell = `<td class="cell-usd-s" data-code="${a.code}" data-m="${m+1}" data-ccy="USD" onclick="startEdit(this,'${a.code}',${m},'USD')">${usdCont}</td>`;
+            return arsCell + usdCell;
+          }
+          const disp = toDisp(usd,m);
+          const rDisp= toRDisp(rUsd,m);
           const rH=S.showReal&&rUsd?`<div class="ci-real">Real: ${fmt(rDisp)}</div>`:'';
-          return `<td class="cell-bgt" data-code="${a.code}" data-m="${m+1}" onclick="startEdit(this,'${a.code}',${m})">
-            <div class="ci">
-              <div class="ci-val">${disp?fmt(disp):''}</div>${rH}${varH}
-            </div></td>`;
+          const cellInner=`<div class="ci"><div class="ci-val">${disp?fmt(disp):''}</div>${rH}${varH}</div>`;
+          return `<td class="cell-bgt" data-code="${a.code}" data-m="${m+1}" onclick="startEdit(this,'${a.code}',${m})">${cellInner}</td>`;
         }).join('')}
-        <td class="cell-tot" id="${rid}-tot">${buildTotCell(a, acBgt)}</td>
+        ${isDual() ? dsTot(acBgt, rid) : `<td class="cell-tot" id="${rid}-tot">${buildTotCell(a, acBgt)}</td>`}
       </tr>`;
     }
   }
@@ -1032,29 +1649,61 @@ function updateGrandTotals() {
   const marT=ingT>0?resT/ingT*100:0;
 
   for(const m of S.periodMonths){
-    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=fmt(toDisp(v,m));};
-    set(`gi-m${m}`,ingA[m]);
-    set(`gg-m${m}`,gasA[m]);
-    const re=document.getElementById(`gr-m${m}`);
-    if(re){re.textContent=fmt(toDisp(resA[m],m));re.className=resA[m]>=0?'c-pos':'c-neg';}
+    if(isDual()){
+      // Dual split: only write RESULTADO cells (INGRESOS/GASTOS totals live in the group header rows)
+      const re=document.getElementById(`gr-m${m}a`);
+      if(re){re.textContent=resA[m]?`$ ${fmtN(resA[m]*tc(m))}`:'—';re.className='cell-ars'+(resA[m]>=0?' c-pos':' c-neg');}
+      const reu=document.getElementById(`gr-m${m}u`);
+      if(reu){reu.textContent=resA[m]?`USD ${fmtN(resA[m])}`:'—';reu.className='cell-usd-s'+(resA[m]>=0?' c-pos':' c-neg');}
+    } else {
+      const re=document.getElementById(`gr-m${m}`);
+      if(re){re.textContent=fmt(toDisp(resA[m],m));re.className=resA[m]>=0?'c-pos':'c-neg';}
+    }
     const me=document.getElementById(`gm-m${m}`);
     if(me){const p=ingA[m]>0?resA[m]/ingA[m]*100:null;me.textContent=p!==null?pct(p):'—';me.style.color=p!==null?(p>=0?'#16a34a':'#dc2626'):'#94a3b8';}
   }
-  // Totals column — sum converted display values per month
+  // Totals column — only RESULTADO (group header rows handle INGRESOS/GASTOS col-total)
   const ingTDisp=S.periodMonths.reduce((x,m)=>x+toDisp(ingA[m],m),0);
   const gasTDisp=S.periodMonths.reduce((x,m)=>x+toDisp(gasA[m],m),0);
   const resTDisp=ingTDisp-gasTDisp;
-  const setT=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=fmt(v);};
-  setT('gi-tot',ingTDisp); setT('gg-tot',gasTDisp);
-  const re=document.getElementById('gr-tot');
-  if(re){re.textContent=fmt(resTDisp);re.className=resTDisp>=0?'c-pos':'c-neg';}
+  if(isDual()){
+    const resTUsd=S.periodMonths.reduce((x,m)=>x+resA[m],0);
+    const resTA=S.periodMonths.reduce((x,m)=>x+resA[m]*tc(m),0);
+    const ra=document.getElementById('gr-tot-a');
+    if(ra){ra.textContent=resTA?`$ ${fmtN(resTA)}`:'—';ra.className='cell-ars c-tot'+(resTDisp>=0?' c-pos':' c-neg');}
+    const ru=document.getElementById('gr-tot-u');
+    if(ru){ru.textContent=resTUsd?`USD ${fmtN(resTUsd)}`:'—';ru.className='cell-usd-s c-tot'+(resTDisp>=0?' c-pos':' c-neg');}
+  } else {
+    const re=document.getElementById('gr-tot');
+    if(re){re.textContent=fmt(resTDisp);re.className=resTDisp>=0?'c-pos':'c-neg';}
+  }
   const me=document.getElementById('gm-tot');
   if(me){me.textContent=pct(marT);me.style.color=marT>=0?'#16a34a':'#dc2626';}
   // Update group header rows
   const updGrp=(id,arr,totDisp)=>{
     const row=document.getElementById(id); if(!row) return;
-    row.querySelectorAll('td:not(.col-name):not(.col-total)').forEach((td,m)=>td.textContent=arr[m]?fmt(toDisp(arr[m],m)):'—');
-    const t=row.querySelector('.col-total'); if(t) t.textContent=totDisp?fmt(totDisp):'—';
+    if(isDual()){
+      S.periodMonths.forEach(m=>{
+        const ta=row.querySelector(`td[data-m="${m}"][data-ccy="a"]`);
+        const tu=row.querySelector(`td[data-m="${m}"][data-ccy="u"]`);
+        if(ta) ta.textContent=arr[m]?`$ ${fmtN(arr[m]*tc(m))}`:'—';
+        if(tu) tu.textContent=arr[m]?`USD ${fmtN(arr[m])}`:'—';
+      });
+      // Total split cells
+      const totUsd=S.periodMonths.reduce((x,m)=>x+(arr[m]||0),0);
+      const totArs=S.periodMonths.reduce((x,m)=>x+(arr[m]||0)*tc(m),0);
+      const ta=document.getElementById(`${id}-tot-a`);
+      const tu=document.getElementById(`${id}-tot-u`);
+      if(ta) ta.textContent=totArs?`$ ${fmtN(totArs)}`:'—';
+      if(tu) tu.textContent=totUsd?`USD ${fmtN(totUsd)}`:'—';
+    } else {
+      row.querySelectorAll('td:not(.col-name):not(.col-total)').forEach((td,idx)=>{
+        const m=S.periodMonths[idx];
+        td.textContent=arr[m]?fmt(toDisp(arr[m],m)):'—';
+      });
+      const t=row.querySelector('.col-total');
+      if(t) t.textContent=totDisp?fmt(totDisp):'—';
+    }
   };
   updGrp('rg-ing',ingA,ingTDisp); updGrp('rg-gas',gasA,gasTDisp);
   // Section headers & account totals
@@ -1071,17 +1720,47 @@ function updateSecHeaders() {
     const secBTotDisp=S.periodMonths.reduce((x,m)=>x+toDisp(secB[m],m),0);
     const secR=document.getElementById(sid);
     if(secR) {
-      const cells=secR.querySelectorAll('td:not(.col-name):not(.col-total)');
-      cells.forEach((td,idx)=>{const m=S.periodMonths[idx];td.textContent=secB[m]?fmt(toDisp(secB[m],m)):'—';});
-      const totEl=secR.querySelector('.col-total');
-      if(totEl) totEl.textContent=secBTotDisp?fmt(secBTotDisp):'—';
+      if(isDual()){
+        S.periodMonths.forEach(m=>{
+          const ta=secR.querySelector(`td[data-m="${m}"][data-ccy="a"]`);
+          const tu=secR.querySelector(`td[data-m="${m}"][data-ccy="u"]`);
+          if(ta) ta.textContent=secB[m]?`$ ${fmtN(secB[m]*tc(m))}`:'—';
+          if(tu) tu.textContent=secB[m]?`USD ${fmtN(secB[m])}`:'—';
+        });
+      } else {
+        const cells=secR.querySelectorAll('td:not(.col-name):not(.col-total)');
+        cells.forEach((td,idx)=>{
+          const m=S.periodMonths[idx];
+          td.textContent=secB[m]?fmt(toDisp(secB[m],m)):'—';
+        });
+      }
+      if(isDual()){
+        const secTotUsd=S.periodMonths.reduce((x,m)=>x+(secB[m]||0),0);
+        const secTotArs=S.periodMonths.reduce((x,m)=>x+(secB[m]||0)*tc(m),0);
+        const ta=document.getElementById(`${sid}-tot-a`);
+        const tu=document.getElementById(`${sid}-tot-u`);
+        if(ta) ta.textContent=secTotArs?`$ ${fmtN(secTotArs)}`:'—';
+        if(tu) tu.textContent=secTotUsd?`USD ${fmtN(secTotUsd)}`:'—';
+      } else {
+        const totEl=secR.querySelector('.col-total');
+        if(totEl) totEl.textContent=secBTotDisp?fmt(secBTotDisp):'—';
+      }
     }
     // Account row totals
     for(const a of sec.accounts){
       const rid=`ra_${a.code.replace(/[^a-zA-Z0-9]/g,'_')}`;
       const acBgt=Array.from({length:12},(_,m)=>getBgt(a.code,m));
-      const el=document.getElementById(`${rid}-tot`);
-      if(el) el.innerHTML=buildTotCell(a, acBgt);
+      if(isDual()){
+        const tUsd=S.periodMonths.reduce((x,m)=>x+(acBgt[m]||0),0);
+        const tArs=S.periodMonths.reduce((x,m)=>x+(acBgt[m]||0)*tc(m),0);
+        const ta=document.getElementById(`${rid}-tot-a`);
+        const tu=document.getElementById(`${rid}-tot-u`);
+        if(ta) ta.textContent=tArs?`$ ${fmtN(tArs)}`:'—';
+        if(tu) tu.textContent=tUsd?`USD ${fmtN(tUsd)}`:'—';
+      } else {
+        const el=document.getElementById(`${rid}-tot`);
+        if(el) el.innerHTML=buildTotCell(a, acBgt);
+      }
     }
   }
 }
@@ -1089,41 +1768,52 @@ function updateSecHeaders() {
 // ─── Cell editing ─────────────────────────────────────────────────────────────
 let activeEdit=null;
 
-function startEdit(td, code, mi) { // mi: 0-11
+function startEdit(td, code, mi, ccy) { // mi: 0-11, ccy: 'ARS'|'USD'|undefined
   if(activeEdit) commitEdit();
   const usd=getBgt(code,mi);
-  const disp=toDisp(usd,mi);
+  // ccy determines edit currency: ARS cell edits ARS, USD cell edits USD, legacy modes use old logic
+  const editInArs = ccy==='ARS' || (ccy===undefined && (isARS()||isDual()));
+  const disp = editInArs ? usd*tc(mi) : usd;
   td.classList.add('editing');
   td.innerHTML=`<input type="number" step="any" value="${disp?Math.round(disp):''}" placeholder="0"
     onkeydown="handleKey(event,'${code}',${mi})" onblur="commitEdit()" autocomplete="off">`;
   const inp=td.querySelector('input');
   inp.focus(); inp.select();
-  activeEdit={td,code,mi};
+  activeEdit={td,code,mi,ccy};
 }
 
 function commitEdit(){
   if(!activeEdit) return;
-  const {td,code,mi}=activeEdit;
+  const {td,code,mi,ccy}=activeEdit;
   const inp=td.querySelector('input');
   if(!inp){activeEdit=null;return;}
   const disp=parseFloat(inp.value)||0;
-  const usd=toUSD(disp,mi);
+  // Convert input back to USD
+  const editInArs = ccy==='ARS' || (ccy===undefined && (isARS()||isDual()));
+  const usd = editInArs ? disp/tc(mi) : disp;
   const old=getBgt(code,mi);
   const k=`${code}:${mi+1}`;
   if(Math.abs(usd-old)>0.01){ S.dirty.set(k,usd); updateDirtyBadge(); }
   activeEdit=null;
   td.classList.remove('editing');
-  // Re-render cell
   const rUsd=getReal(code,mi);
-  const rDisp=toRDisp(rUsd,mi);
-  let varH='';
-  if(S.showReal&&rUsd&&usd){
-    const vp=((usd-rUsd)/rUsd*100);
-    varH=`<div class="ci-var ${vp>=0?'pos':'neg'}">${vp>=0?'▲':'▼'}${Math.abs(vp).toFixed(1)}%</div>`;
+  if(isDual()){
+    // Refresh BOTH split cells for this account+month
+    const arsCell=document.querySelector(`td.cell-ars[data-code="${code}"][data-m="${mi+1}"]`);
+    const usdCell=document.querySelector(`td.cell-usd-s[data-code="${code}"][data-m="${mi+1}"]`);
+    const arsV=usd*tc(mi); const rArs=rUsd*(S.data?.rates_real?.[mi]||tc(mi));
+    const rHa=S.showReal&&rArs?`<span class="ds-ars-sub">Real: $ ${fmtN(rArs)}</span>`:'';
+    if(arsCell) arsCell.innerHTML=`${usd?`$ ${fmtN(arsV)}`:''}${rHa?`<br>${rHa}`:''}`;
+    const rHu=S.showReal&&rUsd?`<span class="ds-ars-sub" style="color:#64748b">Real: ${fmtN(rUsd)}</span>`:'';
+    if(usdCell) usdCell.innerHTML=`${usd?`USD ${fmtN(usd)}`:''}${rHu?`<br>${rHu}`:''}`;
+  } else {
+    const dispNew=toDisp(usd,mi);
+    const rDisp=toRDisp(rUsd,mi);
+    let varH='';
+    if(S.showReal&&rUsd&&usd){const vp=((usd-rUsd)/rUsd*100);varH=`<div class="ci-var ${vp>=0?'pos':'neg'}">${vp>=0?'▲':'▼'}${Math.abs(vp).toFixed(1)}%</div>`;}
+    const rH=S.showReal&&rUsd?`<div class="ci-real">Real: ${fmt(rDisp)}</div>`:'';
+    td.innerHTML=`<div class="ci"><div class="ci-val">${dispNew?fmt(dispNew):''}</div>${rH}${varH}</div>`;
   }
-  const rH=S.showReal&&rUsd?`<div class="ci-real">Real: ${fmt(rDisp)}</div>`:'';
-  const dispNew=toDisp(usd,mi);
-  td.innerHTML=`<div class="ci"><div class="ci-val">${dispNew?fmt(dispNew):''}</div>${rH}${varH}</div>`;
   updateGrandTotals();
 }
 
@@ -1133,8 +1823,13 @@ function handleKey(e,code,mi){
     if(e.key==='Tab'){
       const nm=e.shiftKey?mi-1:mi+1;
       if(nm>=0&&nm<12){
-        const next=document.querySelector(`td[data-code="${code}"][data-m="${nm+1}"]`);
-        if(next) startEdit(next,code,nm);
+        // In DUAL split, preserve the currency column (ARS vs USD)
+        const ccySel=activeEdit?.ccy;
+        const sel=isDual()&&ccySel
+          ? `td[data-code="${code}"][data-m="${nm+1}"][data-ccy="${ccySel}"]`
+          : `td[data-code="${code}"][data-m="${nm+1}"]`;
+        const next=document.querySelector(sel);
+        if(next) startEdit(next,code,nm,ccySel);
       }
     } else { // Enter → next account same month
       const codes=[];
@@ -1142,8 +1837,12 @@ function handleKey(e,code,mi){
       const idx=codes.indexOf(code);
       if(idx>=0&&idx<codes.length-1){
         const nc=codes[idx+1];
-        const next=document.querySelector(`td[data-code="${nc}"][data-m="${mi+1}"]`);
-        if(next) startEdit(next,nc,mi);
+        const ccySel=activeEdit?.ccy;
+        const sel=isDual()&&ccySel
+          ? `td[data-code="${nc}"][data-m="${mi+1}"][data-ccy="${ccySel}"]`
+          : `td[data-code="${nc}"][data-m="${mi+1}"]`;
+        const next=document.querySelector(sel);
+        if(next) startEdit(next,nc,mi,ccySel);
       }
     }
   } else if(e.key==='Escape'){
@@ -1332,25 +2031,55 @@ async function renderConsolidado(){
 
     // ── Update KPIs with consolidated totals ──────────────────────────────────
     document.getElementById('kpi-ing').textContent = fmt(ingP.tot);
+    document.getElementById('kpi-real-yr-ing').textContent = S.realYear;
+    document.getElementById('kpi-ing-real').textContent = ingR.tot ? fmt(ingR.tot) : '—';
+    if (ingR.tot) {
+      const cob = ingP.tot>0 ? ingR.tot/ingP.tot*100 : 0;
+      document.getElementById('kpi-cob').textContent = cob.toFixed(1)+'%';
+      document.getElementById('kpi-cob').className = 'kpi-val '+(cob>=100?'c-green':cob>=80?'c-amber':'c-neg');
+      document.getElementById('kpi-ing-real-sub').textContent = pct((ingR.tot-ingP.tot)/ingP.tot*100)+' vs ppto';
+    } else {
+      document.getElementById('kpi-cob').textContent='—';
+      document.getElementById('kpi-cob').className='kpi-val c-teal';
+      document.getElementById('kpi-ing-real-sub').textContent='';
+    }
     document.getElementById('kpi-gas').textContent = fmt(gasP.tot);
+    document.getElementById('kpi-real-yr-gas').textContent = S.realYear;
+    document.getElementById('kpi-gas-real').textContent = gasR.tot ? fmt(gasR.tot) : '—';
+    if (gasR.tot) {
+      const ejec = gasP.tot>0 ? gasR.tot/gasP.tot*100 : 0;
+      document.getElementById('kpi-ejec').textContent = ejec.toFixed(1)+'%';
+      document.getElementById('kpi-ejec').className = 'kpi-val '+(ejec<=80?'c-green':ejec<=100?'c-amber':'c-neg');
+      document.getElementById('kpi-gas-real-sub').textContent = pct((gasR.tot-gasP.tot)/gasP.tot*100)+' vs ppto';
+    } else {
+      document.getElementById('kpi-ejec').textContent='—';
+      document.getElementById('kpi-ejec').className='kpi-val c-amber';
+      document.getElementById('kpi-gas-real-sub').textContent='';
+    }
     const resEl = document.getElementById('kpi-res');
     resEl.textContent = fmt(resP.tot);
     resEl.className = 'kpi-val '+(resP.tot>=0?'c-green':'c-neg');
     document.getElementById('kpi-mar').textContent = 'Margen: '+(ingP.tot>0?pct(resP.tot/ingP.tot*100):'—');
     document.getElementById('kpi-real-yr').textContent = S.realYear;
     const rResEl = document.getElementById('kpi-res-real');
-    rResEl.textContent = fmt(resR.tot);
+    rResEl.textContent = ingR.tot||gasR.tot ? fmt(resR.tot) : '—';
     rResEl.className = 'kpi-val '+(resR.tot>=0?'c-green':'c-neg');
     document.getElementById('kpi-mar-real').textContent = 'Margen: '+(ingR.tot>0?pct(resR.tot/ingR.tot*100):'—');
-    if (ingR.tot>0) {
-      const v=(ingP.tot-ingR.tot)/ingR.tot*100;
-      document.getElementById('kpi-ing-cmp').textContent=`Real ${S.realYear}: ${fmt(ingR.tot)} (${pct(v)} vs ppto)`;
-    } else document.getElementById('kpi-ing-cmp').textContent='';
-    if (gasR.tot>0) {
-      const v=(gasP.tot-gasR.tot)/gasR.tot*100;
-      document.getElementById('kpi-gas-cmp').textContent=`Real ${S.realYear}: ${fmt(gasR.tot)} (${pct(v)} vs ppto)`;
-    } else document.getElementById('kpi-gas-cmp').textContent='';
-    document.getElementById('kpi-real-card').style.display = showR ? '' : 'none';
+    if (ingR.tot||gasR.tot) {
+      const dev = resR.tot - resP.tot;
+      const devEl = document.getElementById('kpi-dev');
+      devEl.textContent = (dev>=0?'+':'')+fmt(dev);
+      devEl.className = 'kpi-val '+(dev>=0?'c-green':'c-neg');
+      document.getElementById('kpi-dev-sub').textContent = resP.tot!==0 ? pct(dev/Math.abs(resP.tot)*100)+' vs ppto' : '';
+    } else {
+      document.getElementById('kpi-dev').textContent='—';
+      document.getElementById('kpi-dev').className='kpi-val c-purple';
+      document.getElementById('kpi-dev-sub').textContent='';
+    }
+    ['kpi-real-card','kpi-real-card-ing','kpi-real-card-gas','kpi-cob-card','kpi-ejec-card','kpi-dev-card'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = showR ? '' : 'none';
+    });
 
     // ── Header ────────────────────────────────────────────────────────────────
     const hdrCols = sel.map(c=>c.toUpperCase()).map(c=>`<th class="th-sub" colspan="${cols}">${FLAGS[c]} ${ENTITY_FULL[c]}</th>`).join('')
@@ -2109,6 +2838,7 @@ function setView(v) {
   S.view = v;
   ['grid','charts','indicadores'].forEach(k=>document.getElementById('btn-v-'+k.replace('indicadores','ind'))?.classList.toggle('on',k===v));
   document.getElementById('grid-wrap').style.display      = v==='grid'        ? '' : 'none';
+  document.getElementById('grid-top-scroll').style.display= v==='grid'        ? '' : 'none';
   document.getElementById('chart-wrap').style.display     = v==='charts'      ? 'flex' : 'none';
   document.getElementById('ind-wrap').style.display       = v==='indicadores' ? 'block' : 'none';
   document.getElementById('tc-abm-wrap').style.display    = v==='tc-abm'      ? 'block' : 'none';
@@ -2123,6 +2853,189 @@ function setView(v) {
   if (v==='indicadores') renderIndicadores();
   if (v==='tc-abm')      renderTCABM();
   if (v==='cons-map')    renderConsMap();
+}
+
+function setTab(tab) {
+  S.activeTab = tab;
+  ['resumen','detalle','versiones'].forEach(t => {
+    document.getElementById('tab-'+t)?.classList.toggle('active', t===tab);
+    document.getElementById('tbtn-'+t)?.classList.toggle('active', t===tab);
+  });
+  if (tab === 'detalle')   setView(S.view);
+  if (tab === 'resumen')   renderSectionBreakdown();
+  if (tab === 'versiones') loadVersions();
+}
+
+function renderSectionBreakdown() {
+  const el = document.getElementById('sbd-content');
+  if (!el) return;
+  if (!S.data || !S.data.sections || S.country === 'CON') {
+    el.innerHTML = '<p style="color:#94a3b8;font-size:13px;padding:8px 0">No hay datos disponibles para esta vista.</p>';
+    return;
+  }
+  const pm   = S.periodMonths;
+  const cv   = S.data.current_version;   // {id, num, label} or null
+  const pv   = S.data.prev_version;      // {id, num, label, sections:{code->total}} or null
+  const hasPv = !!pv;
+
+  // Column header labels
+  const curLabel  = cv ? `V${cv.num} ${cv.label}` : `Ppto ${S.budgetYear}`;
+  const prevLabel = hasPv ? `V${pv.num} ${pv.label}` : '';
+  const realLabel = `Real ${S.realYear}`;
+
+  // fmt helpers — plain integers, no $ / USD prefix, thousand separator
+  const fmtAmt = v => {
+    if (v === null || v === undefined) return '—';
+    const a = Math.abs(Math.round(v));
+    const s = v < 0 ? '-' : '';
+    return s + a.toLocaleString('es-AR');
+  };
+  const fmtDev = v => {
+    if (v === null || v === undefined) return '—';
+    const a = Math.abs(Math.round(v));
+    const s = v < 0 ? '-' : '+';
+    return s + a.toLocaleString('es-AR');
+  };
+  const varCell = (cur, ref, positive_is_good) => {
+    if (!ref) return '<td class="sbd-amt" style="color:#d1d5db">—</td><td class="sbd-var-cell" style="color:#d1d5db">—</td>';
+    const dev = cur - ref;
+    const vpct = ref !== 0 ? (dev / Math.abs(ref) * 100) : 0;
+    // For expenses: spending MORE is BAD
+    const good = positive_is_good ? dev >= 0 : dev <= 0;
+    const cls  = good ? 'sbd-pct-good' : 'sbd-pct-bad';
+    const sign = dev >= 0 ? '+' : '';
+    return `<td class="sbd-amt ${cls}">${fmtAmt(ref)}</td><td class="sbd-var-cell"><div class="${cls} sbd-var-pct">${sign}${vpct.toFixed(1)}%</div><div class="${cls} sbd-var-amt">${fmtDev(dev)}</div></td>`;
+  };
+
+  // Currency conversion factors
+  const inARS  = isARS() && S.data.rates_budget;
+  const dfB    = m => inARS ? (S.data.rates_budget[m] || 1) : 1;   // budget TC per month
+  const dfR    = m => inARS ? (S.data.rates_real[m]   || 1) : 1;   // real TC per month
+  const dfAvgB = inARS ? avgRate(S.data.rates_budget) : 1;          // avg for prev_version totals
+
+  // Aggregate per section + group totals
+  const incSecs = S.data.sections.filter(s => s.type === 'income');
+  const expSecs = S.data.sections.filter(s => s.type === 'expense');
+
+  const secTotals = {}; // code -> {bgt, real, prev}
+  for (const sec of S.data.sections) {
+    let bgt = 0, real = 0;
+    for (const a of sec.accounts) {
+      for (const m of pm) {
+        bgt  += getBgt(a.code, m) * dfB(m);
+        real += (a.real[m] || 0)  * dfR(m);
+      }
+    }
+    // prev_version has annual USD total per section — scale by avg budget TC
+    const prevUsd = hasPv ? (pv.sections[sec.code] || 0) : 0;
+    const prev = prevUsd * dfAvgB;
+    secTotals[sec.code] = {bgt, real, prev};
+  }
+
+  const groupTot = (secs) => secs.reduce((acc, s) => {
+    const t = secTotals[s.code];
+    return {bgt: acc.bgt+t.bgt, real: acc.real+t.real, prev: acc.prev+t.prev};
+  }, {bgt:0, real:0, prev:0});
+
+  const ingT = groupTot(incSecs);
+  const gasT = groupTot(expSecs);
+  const resB = ingT.bgt  - gasT.bgt;
+  const resR = ingT.real - gasT.real;
+  const resP = hasPv ? (ingT.prev - gasT.prev) : 0;
+
+  // Build section rows for a group
+  const buildGroupRows = (secs, positive_is_good) => secs.map(sec => {
+    const {bgt, real, prev} = secTotals[sec.code];
+    const tag = sec.type === 'income'
+      ? `<span class="sbd-type inc">${L('sbd_income')}</span>`
+      : `<span class="sbd-type exp">${L('sbd_expense')}</span>`;
+    return `<tr class="sbd-row-sec">
+      <td class="sbd-cell-name"><span class="sbd-sec-name">${_esc(sec.name)}</span>${tag}</td>
+      <td class="sbd-amt">${fmtAmt(bgt)}</td>
+      ${hasPv ? varCell(bgt, prev, positive_is_good) : ''}
+      ${varCell(bgt, real, positive_is_good)}
+    </tr>`;
+  }).join('');
+
+  // Group header row
+  const groupHeader = (label, cls, tot) => {
+    const {bgt, real, prev} = tot;
+    const positive_is_good = cls === 'ing';
+    return `<tr class="sbd-row-group sbd-grp-${cls}">
+      <td class="sbd-cell-name"><span class="sbd-grp-label">${label}</span></td>
+      <td class="sbd-amt sbd-grp-amt">${fmtAmt(bgt)}</td>
+      ${hasPv ? varCell(bgt, prev, positive_is_good) : ''}
+      ${varCell(bgt, real, positive_is_good)}
+    </tr>`;
+  };
+
+  // Thead
+  const pvHead = hasPv
+    ? `<th class="ra sbd-th-prev" colspan="2">${prevLabel}</th>`
+    : '';
+  const thead = `<thead>
+    <tr>
+      <th rowspan="2" style="min-width:220px">${L('sbd_section')}</th>
+      <th class="ra sbd-th-cur" rowspan="2">${curLabel}</th>
+      ${hasPv ? `<th class="ra sbd-th-prev" colspan="2">${prevLabel}</th>` : ''}
+      <th class="ra sbd-th-real" colspan="2">${realLabel}</th>
+    </tr>
+    <tr>
+      ${hasPv ? '<th class="ra sbd-th-prev-sub">Total</th><th class="ra sbd-th-prev-sub">Var vs actual</th>' : ''}
+      <th class="ra sbd-th-real-sub">Total</th>
+      <th class="ra sbd-th-real-sub" style="min-width:160px">CREC. ${S.budgetYear} vs ${S.realYear}</th>
+    </tr>
+  </thead>`;
+
+  // Resultado + Margen bruto rows
+  const resResB = resB >= 0, resResR = resR >= 0;
+  const resDevR = resB - resR, resDevPctR = resR !== 0 ? (resDevR/Math.abs(resR)*100) : 0;
+  const resClsB = resResB ? 'sbd-pct-good' : 'sbd-pct-bad';
+  const resClsR = resDevR >= 0 ? 'sbd-pct-good' : 'sbd-pct-bad';
+  const resSignR = resDevR >= 0 ? '+' : '';
+  const resPrevCell = hasPv
+    ? `<td class="sbd-amt ${resP>=0?'sbd-pct-good':'sbd-pct-bad'}">${fmtAmt(resP)}</td>
+       <td class="sbd-var-cell">${(()=>{const d=resB-resP,p=resP!==0?(d/Math.abs(resP)*100):0,s=d>=0?'+':'',c=d>=0?'sbd-pct-good':'sbd-pct-bad';return `<div class="${c} sbd-var-pct">${s}${p.toFixed(1)}%</div><div class="${c} sbd-var-amt">${fmtDev(d)}</div>`;})()}</td>`
+    : '';
+
+  // Margen bruto = Resultado / Ingresos
+  const pct = v => v !== null && !isNaN(v) ? (v >= 0 ? '+' : '') + v.toFixed(1) + '%' : '—';
+  const marB  = ingT.bgt  > 0 ? resB / ingT.bgt  * 100 : null;
+  const marR  = ingT.real > 0 ? resR / ingT.real * 100 : null;
+  const marP  = hasPv && ingT.prev > 0 ? resP / ingT.prev * 100 : null;
+  const marCls = v => v === null ? '' : v >= 0 ? 'sbd-pct-good' : 'sbd-pct-bad';
+  const marPrevCells = hasPv
+    ? `<td class="sbd-margin-val ${marCls(marP)}">${pct(marP)}</td><td class="sbd-margin-val" style="color:#94a3b8">—</td>`
+    : '';
+
+  el.innerHTML = `<table class="sbd-tbl sbd-tbl-v2">
+    ${thead}
+    <tbody>
+      ${groupHeader('INGRESOS', 'ing', ingT)}
+      ${buildGroupRows(incSecs, true)}
+      ${groupHeader('GASTOS OPERATIVOS', 'gas', gasT)}
+      ${buildGroupRows(expSecs, false)}
+    </tbody>
+    <tfoot>
+      <tr class="sbd-row-result">
+        <td class="sbd-cell-name"><span class="sbd-res-label">Resultado Neto</span></td>
+        <td class="sbd-amt ${resClsB}">${fmtAmt(resB)}</td>
+        ${resPrevCell}
+        <td class="sbd-amt ${resResR?'sbd-pct-good':'sbd-pct-bad'}">${fmtAmt(resR)}</td>
+        <td class="sbd-var-cell">
+          <div class="${resClsR} sbd-var-pct">${resSignR}${resDevPctR.toFixed(1)}%</div>
+          <div class="${resClsR} sbd-var-amt">${fmtDev(resDevR)}</div>
+        </td>
+      </tr>
+      <tr class="sbd-row-margin">
+        <td class="sbd-cell-name"><span class="sbd-margin-label">Margen bruto</span></td>
+        <td class="sbd-margin-val ${marCls(marB)}">${pct(marB)}</td>
+        ${marPrevCells}
+        <td class="sbd-margin-val ${marCls(marR)}">${pct(marR)}</td>
+        <td class="sbd-margin-val" style="color:#94a3b8">—</td>
+      </tr>
+    </tfoot>
+  </table>`;
 }
 
 function destroyPPCharts() {
@@ -2238,6 +3151,26 @@ function buildPPCharts() {
   }
 }
 
+// ─── Top scroll mirror (synced with grid-wrap horizontal scroll) ──────────────
+function initTopScroll() {
+  const ts = document.getElementById('grid-top-scroll');
+  const ti = document.getElementById('grid-top-scroll-inner');
+  const gw = document.getElementById('grid-wrap');
+  if (!ts || !ti || !gw) return;
+  const syncW = () => { ti.style.width = gw.scrollWidth + 'px'; };
+  syncW();
+  if (!ts._obs) {
+    ts._obs = new ResizeObserver(syncW);
+    ts._obs.observe(gw);
+  }
+  if (!ts._bound) {
+    ts._bound = true;
+    let busy = false;
+    ts.addEventListener('scroll', () => { if (!busy) { busy = true; gw.scrollLeft = ts.scrollLeft; busy = false; } });
+    gw.addEventListener('scroll', () => { if (!busy) { busy = true; ts.scrollLeft = gw.scrollLeft; busy = false; } });
+  }
+}
+
 // ─── Grid column resize ───────────────────────────────────────────────────────
 function initGridResize() {
   document.querySelectorAll('#grid thead th').forEach(th => {
@@ -2303,8 +3236,16 @@ async function loadData(){
   setLoad(true);
   S.dirty.clear(); updateDirtyBadge();
   collapsed.clear(); collapsedGroups.clear();
+  // Refresh version badge; reload versions tab if active
+  fetch(`/api/budget/versions?country=${S.country}&year=${S.budgetYear}`)
+    .then(r=>r.json()).then(d=>{
+      const b=document.getElementById('ver-badge');
+      if(d.length){b.textContent=d.length;b.style.display='';}else{b.style.display='none';}
+      if(S.activeTab==='versiones') loadVersions();
+    }).catch(()=>{});
   if(S.country==='CON'){
     document.getElementById('grid-wrap').style.display='none';
+    document.getElementById('grid-top-scroll').style.display='none';
     document.getElementById('chart-wrap').style.display='none';
     document.getElementById('ind-wrap').style.display='none';
     document.getElementById('tc-abm-wrap').style.display='none';
@@ -2316,8 +3257,9 @@ async function loadData(){
     try{
       const r=await fetch(`/api/budget_data?country=${S.country}&budget_year=${S.budgetYear}&real_year=${S.realYear}`);
       S.data=await r.json();
-      document.getElementById('grid-wrap').style.display    = S.view==='grid'        ? '' : 'none';
-      document.getElementById('chart-wrap').style.display   = S.view==='charts'      ? 'flex' : 'none';
+      document.getElementById('grid-wrap').style.display      = S.view==='grid'  ? '' : 'none';
+      document.getElementById('grid-top-scroll').style.display= S.view==='grid'  ? '' : 'none';
+      document.getElementById('chart-wrap').style.display     = S.view==='charts'? 'flex' : 'none';
       document.getElementById('ind-wrap').style.display     = S.view==='indicadores' ? 'block' : 'none';
       document.getElementById('tc-abm-wrap').style.display    = S.view==='tc-abm'      ? 'block' : 'none';
       document.getElementById('cons-map-wrap').style.display  = S.view==='cons-map'    ? 'block' : 'none';
@@ -2328,6 +3270,7 @@ async function loadData(){
       if(S.view==='charts')      buildPPCharts();
       if(S.view==='indicadores') renderIndicadores();
       if(S.view==='tc-abm')      renderTCABM();
+      if(S.activeTab==='resumen') renderSectionBreakdown();
     }catch(e){showToast('❌ Error cargando datos: '+e.message);}
   }
   setLoad(false);
@@ -2337,8 +3280,10 @@ async function loadData(){
 function syncToolbar(){
   const titles={AR:'🇦🇷 Argentina',MX:'🇲🇽 México',US:'🇺🇸 EEUU',CON:'🌐 Consolidado Holding'};
   document.getElementById('tb-title').textContent=`${titles[S.country]} — Presupuesto ${S.budgetYear}`;
-  document.getElementById('cur-grp').style.display=S.country==='AR'?'':'none';
-  document.getElementById('btn-v-ind').style.display=S.country==='AR'?'':'none';
+  const curGrp=document.getElementById('cur-grp');
+  if(curGrp) curGrp.style.display=S.country==='AR'?'':'none';
+  const vInd=document.getElementById('btn-v-ind');
+  if(vInd) vInd.style.display=S.country==='AR'?'':'none';
 }
 
 // ─── Controls ─────────────────────────────────────────────────────────────────
@@ -2348,6 +3293,7 @@ function setCountry(c){
   document.querySelectorAll('.sb-item').forEach(el=>el.classList.toggle('active',el.dataset.c===c));
   document.getElementById('sb-ind')?.classList.remove('active');
   if (S.view==='indicadores' && c!=='AR') S.view='grid';
+  if (c==='CON' && S.activeTab==='resumen') setTab('detalle');
   loadData();
 }
 function onYearChange(){
@@ -2364,7 +3310,9 @@ function setCurrency(c){
   S.currency=c;
   document.getElementById('btn-usd').classList.toggle('on',c==='USD');
   document.getElementById('btn-ars').classList.toggle('on',c==='ARS');
+  document.getElementById('btn-dual').classList.toggle('on',c==='DUAL');
   if(S.country!=='CON') renderGrid();
+  if(S.activeTab==='resumen') renderSectionBreakdown();
 }
 function setShowReal(v){
   S.showReal=v;
@@ -2376,17 +3324,338 @@ function setShowReal(v){
 function setPeriod(p){
   S.period=p; S.periodMonths=PERIODS[p];
   ['anual','q1','q2','q3','q4'].forEach(k=>document.getElementById(`btn-p-${k}`).classList.toggle('on',k===p));
-  const sm=document.getElementById('sel-mes'); if(sm) sm.value='';
+  const months=PERIODS[p];
+  const sd=document.getElementById('sel-desde'); if(sd) sd.value=months[0];
+  const sh=document.getElementById('sel-hasta'); if(sh) sh.value=months[months.length-1];
   if(S.country!=='CON') renderGrid();
   else renderConsolidado();
 }
-function setMonth(val){
-  if(val===''){setPeriod('anual');return;}
-  const mi=parseInt(val);
-  S.period='mes'; S.periodMonths=[mi];
+function setMonthRange(){
+  const from=parseInt(document.getElementById('sel-desde').value);
+  const to=parseInt(document.getElementById('sel-hasta').value);
+  const f=Math.min(from,to), t=Math.max(from,to);
+  S.period='rango'; S.periodMonths=Array.from({length:t-f+1},(_,i)=>f+i);
   ['anual','q1','q2','q3','q4'].forEach(k=>document.getElementById(`btn-p-${k}`).classList.remove('on'));
   if(S.country!=='CON') renderGrid();
   else renderConsolidado();
+}
+
+// ─── Budget versioning ────────────────────────────────────────────────────────
+const MO_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const VER_STATUS_LABEL = {cargado:'Cargado',revisado:'Revisado',aprobado:'Aprobado',publicado:'Publicado 🔒'};
+const VER_STATUS_CLASS = {cargado:'status-cargado',revisado:'status-revisado',aprobado:'status-aprobado',publicado:'status-publicado'};
+const VER_TRANSITIONS  = {cargado:['revisado'],revisado:['aprobado','cargado'],aprobado:['publicado','revisado'],publicado:[]};
+const VER_BTN_LABEL    = {revisado:'✓ Marcar Revisado',aprobado:'✓ Aprobar',publicado:'🔒 Publicar'};
+const VER_BACK_LABEL   = {cargado:'← Reabrir',revisado:'← Devolver a Revisión'};
+
+let _verLoading = false;
+
+function toggleVersionPanel(){ setTab('versiones'); }
+
+function printPDF() {
+  const countryName = {AR:'Argentina',MX:'México',US:'EEUU',CON:'Consolidado Holding'}[S.country] || S.country;
+  const periodLabel = {anual:'Anual',q1:'Q1',q2:'Q2',q3:'Q3',q4:'Q4'}[S.period] || S.period.toUpperCase();
+  const cur = S.currency === 'ARS' ? 'ARS ($)' : 'USD';
+  const now = new Date().toLocaleDateString('es-AR', {day:'2-digit', month:'long', year:'numeric'});
+  document.getElementById('print-hdr-title').textContent =
+    `${countryName} — Presupuesto ${S.budgetYear}  ·  Real de referencia ${S.realYear}`;
+  document.getElementById('print-hdr-meta').innerHTML =
+    `Período: <strong>${periodLabel}</strong> &nbsp;|&nbsp; Moneda: <strong>${cur}</strong> &nbsp;|&nbsp; Generado: ${now}`;
+
+  const exec = () => {
+    // Snapshot and expand all collapsed sections/groups
+    const snapSecs   = new Set(collapsed);
+    const snapGroups = new Set(collapsedGroups);
+    collapsed.clear();
+    collapsedGroups.clear();
+    syncRowVisibility();
+
+    const prev = document.title;
+    document.title = `PPTO_${S.country}_${S.budgetYear}_${S.period}_${S.currency}`;
+    window.print();
+    document.title = prev;
+
+    // Restore collapsed state
+    snapSecs.forEach(s => collapsed.add(s));
+    snapGroups.forEach(s => collapsedGroups.add(s));
+    syncRowVisibility();
+  };
+
+  if (S.activeTab !== 'detalle' || S.view !== 'grid') {
+    setTab('detalle');
+    setView('grid');
+    setTimeout(exec, 400);
+  } else {
+    exec();
+  }
+}
+
+function fmtVerAmt(v){
+  if (!v && v !== 0) return '—';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e6) return s+'USD '+(a/1e6).toFixed(2)+'M';
+  if (a >= 1000) return s+'USD '+Math.round(a/1000).toLocaleString('es-AR')+'K';
+  return s+'USD '+Math.round(a).toLocaleString('es-AR');
+}
+function fmtVerDate(ts){
+  if (!ts) return '—';
+  try {
+    const d = new Date(ts.includes('T') ? ts : ts+' UTC');
+    const pad = n=>String(n).padStart(2,'0');
+    return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } catch{ return ts; }
+}
+function fmtEffDate(d){ if(!d) return ''; const p=d.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d; }
+
+function verHistoryHtml(v){
+  const rows = [];
+  if (v.created_at) rows.push(`<span class="ver-history-entry"><span class="ver-history-ts">${fmtVerDate(v.created_at)}</span><span class="ver-history-who">${v.created_by||'—'}</span><span style="color:#94a3b8">cargó</span></span>`);
+  if (v.reviewed_at) rows.push(`<span class="ver-history-entry"><span class="ver-history-ts">${fmtVerDate(v.reviewed_at)}</span><span class="ver-history-who">${v.reviewed_by||'—'}</span><span style="color:#1d4ed8">revisó</span></span>`);
+  if (v.approved_at) rows.push(`<span class="ver-history-entry"><span class="ver-history-ts">${fmtVerDate(v.approved_at)}</span><span class="ver-history-who">${v.approved_by||'—'}</span><span style="color:#a16207">aprobó</span></span>`);
+  if (v.published_at) rows.push(`<span class="ver-history-entry"><span class="ver-history-ts">${fmtVerDate(v.published_at)}</span><span class="ver-history-who">${v.published_by||'—'}</span><span style="color:#15803d">publicó</span></span>`);
+  return rows.length ? `<div class="ver-history-row">${rows.join('')}</div>` : '';
+}
+
+async function loadVersions(){
+  if (_verLoading) return;
+  _verLoading = true;
+  const wrap = document.getElementById('ver-table-wrap');
+  wrap.innerHTML = '<div class="ver-empty">Cargando...</div>';
+  try {
+    const r    = await fetch(`/api/budget/versions?country=${S.country}&year=${S.budgetYear}`);
+    const data = await r.json();
+    const badge = document.getElementById('ver-badge');
+    if (data.length){ badge.textContent=data.length; badge.style.display=''; }
+    else { badge.style.display='none'; }
+    if (!data.length){
+      wrap.innerHTML='<div class="ver-empty">No hay versiones guardadas para este país y año.<br>Usá <strong>+ Guardar versión actual</strong> para crear un punto de control.</div>';
+      return;
+    }
+    let html = `<table class="ver-table"><thead><tr>
+      <th>Versión</th><th>Estado</th><th>Responsable</th><th>Período</th>
+      <th>Fecha vigencia</th><th>Trazabilidad</th>
+      <th class="ra">Ingresos</th><th class="ra">Gastos</th><th class="ra">Resultado</th>
+      <th>Acciones</th></tr></thead><tbody>`;
+    for (const v of data){
+      const st      = v.status || 'cargado';
+      const res     = v.total_ing - v.total_gas;
+      const rCls    = res >= 0 ? 'res-pos' : 'res-neg';
+      const period  = `${MO_SHORT[v.month_from-1]}–${MO_SHORT[v.month_to-1]}`;
+      const isPub   = st === 'publicado';
+      const fwdList = VER_TRANSITIONS[st] || [];
+      const fwd     = fwdList[0] || null;   // primary forward target
+      const back    = fwdList[1] || null;   // backward target (if any)
+      // Forward button
+      const fwdHtml = fwd
+        ? `<button class="ver-btn ${fwd==='publicado'?'ver-btn-pub':'ver-btn-fwd'}"
+              onclick="transitionVersion(${v.id},'${fwd}','${v.label}')"
+              title="${VER_BTN_LABEL[fwd]}">${VER_BTN_LABEL[fwd]}</button>`
+        : '';
+      // Back button
+      const backHtml = back
+        ? `<button class="ver-btn ver-btn-back"
+              onclick="transitionVersion(${v.id},'${back}','${v.label}')"
+              title="${VER_BACK_LABEL[back]}">${VER_BACK_LABEL[back]}</button>`
+        : '';
+      // Restore + Delete (locked for publicado)
+      const restoreHtml = `<button class="ver-btn ver-btn-restore" ${isPub?'disabled title="Publicado — no se puede restaurar sobre el presupuesto activo"':''}
+          onclick="${isPub?'':'restoreVersion('+v.id+',\''+v.label+'\','+v.month_from+','+v.month_to+')'}"
+          >↩ Restaurar</button>`;
+      const delHtml = isPub
+        ? `<button class="ver-btn ver-btn-del" disabled title="Publicado — no se puede eliminar">🗑</button>`
+        : `<button class="ver-btn ver-btn-del" onclick="deleteVersion(${v.id},'${v.label}')" title="Eliminar esta versión">🗑</button>`;
+
+      html += `<tr>
+        <td><span class="ver-num">V${v.version_num}</span><span class="ver-label">${_esc(v.label)}</span>
+            ${v.notes?`<div style="font-size:9.5px;color:#94a3b8;margin-top:2px;font-style:italic">${_esc(v.notes)}</div>`:''}</td>
+        <td><span class="status-badge ${VER_STATUS_CLASS[st]}">${VER_STATUS_LABEL[st]}</span></td>
+        <td><span class="ver-owner">${_esc(v.owner||'—')}</span></td>
+        <td><span class="ver-period">${period}</span></td>
+        <td><span class="ver-effdate">${v.effective_date?fmtEffDate(v.effective_date):'—'}</span></td>
+        <td>${verHistoryHtml(v)}</td>
+        <td><span class="ver-amt ing">${fmtVerAmt(v.total_ing)}</span></td>
+        <td><span class="ver-amt gas">${fmtVerAmt(v.total_gas)}</span></td>
+        <td><span class="ver-amt ${rCls}">${fmtVerAmt(res)}</span></td>
+        <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding:7px 6px">
+          ${fwdHtml}${backHtml}${restoreHtml}${delHtml}
+        </td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  } catch(e){
+    wrap.innerHTML=`<div class="ver-empty" style="color:#dc2626">Error cargando versiones: ${e.message}</div>`;
+  } finally { _verLoading=false; }
+}
+
+function _esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function openSaveVersionModal(){
+  const from = Math.min(...S.periodMonths)+1;
+  const to   = Math.max(...S.periodMonths)+1;
+  document.getElementById('ver-inp-from').value    = from;
+  document.getElementById('ver-inp-to').value      = to;
+  document.getElementById('ver-inp-label').value   = '';
+  document.getElementById('ver-inp-owner').value   = '';
+  document.getElementById('ver-inp-effdate').value = '';
+  document.getElementById('ver-inp-notes').value   = '';
+  document.getElementById('ver-modal-info').style.display = 'none';
+  document.getElementById('ver-btn-confirm').disabled = false;
+  document.getElementById('ver-btn-confirm').textContent = '💾 Guardar versión';
+  document.getElementById('ver-modal-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('ver-inp-label').focus(), 80);
+}
+function closeVersionModal(){
+  document.getElementById('ver-modal-overlay').classList.remove('open');
+}
+
+async function saveVersion(){
+  const label   = document.getElementById('ver-inp-label').value.trim();
+  const owner   = document.getElementById('ver-inp-owner').value.trim();
+  if (!label){ document.getElementById('ver-inp-label').focus(); return; }
+  if (!owner){ document.getElementById('ver-inp-owner').focus(); return; }
+  const mFrom   = parseInt(document.getElementById('ver-inp-from').value);
+  const mTo     = parseInt(document.getElementById('ver-inp-to').value);
+  const effDate = document.getElementById('ver-inp-effdate').value;
+  const notes   = document.getElementById('ver-inp-notes').value.trim();
+  const btn     = document.getElementById('ver-btn-confirm');
+  const info    = document.getElementById('ver-modal-info');
+  btn.disabled  = true; btn.textContent = '⏳ Guardando...';
+  try {
+    const r   = await fetch('/api/budget/version/save',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({country:S.country, year:S.budgetYear, label, owner,
+                            month_from:mFrom, month_to:mTo,
+                            effective_date:effDate, notes})
+    });
+    const res = await r.json();
+    if (res.ok){
+      closeVersionModal();
+      showToast(`✓ Versión V${res.version_num} guardada (${res.rows_saved} registros)`);
+      if (S.activeTab==='versiones') loadVersions();
+    } else {
+      info.textContent='Error: '+(res.error||'No se pudo guardar'); info.style.display='';
+    }
+  } catch(e){ info.textContent='Error de red: '+e.message; info.style.display=''; }
+  finally { btn.disabled=false; btn.textContent='💾 Guardar versión'; }
+}
+
+async function transitionVersion(vid, newStatus, label){
+  const ACTION_MSG = {
+    revisado: `¿Marcar "${label}" como Revisado?\n\nEl presupuesto pasará a estado de revisión.`,
+    aprobado: `¿Aprobar "${label}"?\n\nEl presupuesto quedará aprobado.`,
+    publicado: `¿PUBLICAR "${label}"?\n\n🔒 Una vez publicado, NO podrá ser modificado ni eliminado.\n\nEsta acción es IRREVERSIBLE. ¿Confirmar?`,
+    cargado:  `¿Devolver "${label}" a estado Cargado?\n\nSe reabrirá para correcciones.`,
+  };
+  if (!confirm(ACTION_MSG[newStatus] || `¿Cambiar estado a ${newStatus}?`)) return;
+  try {
+    const r   = await fetch('/api/budget/version/transition',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({version_id:vid, new_status:newStatus})
+    });
+    const res = await r.json();
+    if (res.ok){
+      const stLabel = VER_STATUS_LABEL[newStatus];
+      showToast(`✓ "${label}" → ${stLabel}`);
+      if (S.activeTab==='versiones') loadVersions();
+    } else {
+      showToast('Error: '+(res.error||'No se pudo cambiar estado'));
+    }
+  } catch(e){ showToast('Error de red: '+e.message); }
+}
+
+async function restoreVersion(vid, label, mFrom, mTo){
+  const period=`${MO_SHORT[mFrom-1]}–${MO_SHORT[mTo-1]}`;
+  if (!confirm(`¿Restaurar "${label}" (${period})?\n\nEsto REEMPLAZARÁ el presupuesto activo para esos meses.`)) return;
+  try {
+    const r   = await fetch('/api/budget/version/restore',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({version_id:vid})
+    });
+    const res = await r.json();
+    if (res.ok){
+      showToast(`✓ Presupuesto restaurado desde "${label}" (${res.rows_restored} registros)`);
+      await loadData();
+      if (S.activeTab==='versiones') loadVersions();
+    } else { showToast('Error: '+(res.error||'No se pudo restaurar')); }
+  } catch(e){ showToast('Error de red: '+e.message); }
+}
+
+async function deleteVersion(vid, label){
+  if (!confirm(`¿Eliminar la versión "${label}" del historial?\n\nEsta acción no se puede deshacer.`)) return;
+  try {
+    const r   = await fetch('/api/budget/version/delete',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({version_id:vid})
+    });
+    const res = await r.json();
+    if (res.ok){ showToast(`✓ Versión "${label}" eliminada`); if(S.activeTab==='versiones') loadVersions(); }
+    else { showToast('Error: '+(res.error||'No se pudo eliminar')); }
+  } catch(e){ showToast('Error de red: '+e.message); }
+}
+
+// ─── Upload Excel ──────────────────────────────────────────────────────────────
+let _upFile = null;
+
+function upFileSelected(inp) {
+  _upFile = inp.files[0] || null;
+  const nm  = document.getElementById('up-file-name');
+  const btn = document.getElementById('up-btn-confirm');
+  const zone = document.getElementById('up-file-zone');
+  if (_upFile) {
+    nm.textContent = _upFile.name;
+    zone.style.borderColor = '#22c55e';
+    btn.disabled = false;
+  } else {
+    nm.textContent = '';
+    zone.style.borderColor = '';
+    btn.disabled = true;
+  }
+  document.getElementById('up-status').className = 'up-status';
+}
+
+async function uploadBudget() {
+  if (!_upFile) return;
+  const btn  = document.getElementById('up-btn-confirm');
+  const stat = document.getElementById('up-status');
+  const mFrom = parseInt(document.getElementById('up-from').value);
+  const mTo   = parseInt(document.getElementById('up-to').value);
+  if (mFrom > mTo) {
+    stat.className = 'up-status err';
+    stat.textContent = 'Mes desde no puede ser mayor que Mes hasta.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = '⏳ Procesando...'; stat.className = 'up-status';
+  try {
+    const b64 = await new Promise((res,rej) => {
+      const rd = new FileReader();
+      rd.onload = e => res(e.target.result.split(',')[1]);
+      rd.onerror = rej;
+      rd.readAsDataURL(_upFile);
+    });
+    const resp = await fetch('/api/budget/upload', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({country:S.country, year:S.budgetYear, month_from:mFrom, month_to:mTo, file_b64:b64, filename:_upFile.name})
+    });
+    const result = await resp.json();
+    if (!resp.ok) throw new Error(result.error || resp.statusText);
+    stat.className = 'up-status ok';
+    stat.textContent = `✅ ${result.rows_upserted} filas importadas (meses ${mFrom}–${mTo}). Recargando...`;
+    _upFile = null;
+    document.getElementById('up-file-inp').value = '';
+    document.getElementById('up-file-name').textContent = '';
+    document.getElementById('up-file-zone').style.borderColor = '';
+    btn.disabled = true;
+    setTimeout(() => { loadData(); }, 1200);
+  } catch(e) {
+    stat.className = 'up-status err';
+    stat.textContent = '❌ ' + e.message;
+    btn.disabled = false;
+  } finally {
+    btn.textContent = '⬆ Cargar al presupuesto';
+  }
 }
 
 // ─── Toast ────────────────────────────────────────────────────────────────────

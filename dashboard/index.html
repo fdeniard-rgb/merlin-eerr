@@ -148,6 +148,17 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 
 .row-acc{cursor:pointer}
 .row-acc td{background:#fff;color:#374151}
+.row-acc.reorder-on{cursor:default;background:#faf5ff!important}
+.row-acc.reorder-on td{background:#faf5ff!important}
+.row-acc.reorder-on:hover td{background:#f3e8ff!important}
+.reo-ctrl{display:inline-flex;align-items:center;gap:2px;margin-right:6px;vertical-align:middle}
+.reo-ctrl button{padding:0 5px;border:1px solid #c4b5fd;border-radius:3px;background:#f5f3ff;color:#6d28d9;cursor:pointer;font-size:11px;font-weight:900;line-height:1.6;min-width:18px}
+.reo-ctrl button:hover{background:#6d28d9;color:#fff}
+.reo-ctrl select{font-size:10px;padding:1px 3px;border-radius:3px;border:1px solid #c4b5fd;color:#6d28d9;background:#f5f3ff;cursor:pointer;max-width:140px}
+.reo-ctrl select optgroup{font-size:9px;color:#9ca3af;font-weight:700}
+.reo-ctrl select option{color:#374151;font-size:10px}
+.btn-reorder{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #c4b5fd;background:#f5f3ff;color:#6d28d9;transition:all .15s}
+.btn-reorder.active{background:#6d28d9;color:#fff;border-color:#6d28d9}
 
 .row-sub td{background:#f9fafb!important;font-weight:700;border-top:1px solid #e5e7eb!important;border-bottom:1px solid #e5e7eb!important}
 .row-sub td.tc{background:#f9fafb!important}
@@ -1177,21 +1188,24 @@ function monthVal(info, m){
 function accTotal(info){
   return ms().reduce((a,m)=>a+monthVal(info,m),0);
 }
-// Get ppto total for a code over filtered months
-function pptoCodes(code, yearKey){
+// Get ppto total for a code over specific months (defaults to ms() if not provided)
+function pptoCodes(code, yearKey, months){
   const arr=DATA.ppto_2026?.[code];
   if(!arr) return 0;
+  const mts = months || ms();
   if(curCur==='ars'){
     const rates=DATA.rates?.[yearKey]||[];
-    return ms().reduce((a,m)=>a+(arr[m]||0)*(rates[m]||1500),0);
+    return mts.reduce((a,m)=>a+(arr[m]||0)*(rates[m]||1500),0);
   }
-  return ms().reduce((a,m)=>a+(arr[m]||0),0);
+  return mts.reduce((a,m)=>a+(arr[m]||0),0);
 }
-// Get 2025 reference value for a code
-function yoyVal(code, sec){
+// Get 2025 reference value for a code over specific months (defaults to ms() if not provided)
+// monthVal already handles ARS via vals_ars — no rate multiplication needed
+function yoyVal(code, sec, months){
   const info=DATA.arg2025?.details?.[sec]?.[code];
   if(!info) return 0;
-  return accTotal(info);
+  const mts = months || ms();
+  return mts.reduce((a,m)=>a+monthVal(info,m),0);
 }
 
 // ── Currency toggle ───────────────────────────────────────────────────────────
@@ -1202,7 +1216,88 @@ function setCur(c){
 }
 
 // ── P&L Builder ───────────────────────────────────────────────────────────────
+// ── P&L Row Reorder ──────────────────────────────────────────────────────────
+let _plOrder={};
+try{_plOrder=JSON.parse(localStorage.getItem('pl_order_v1')||'{}');}catch{}
+function _savePLO(){localStorage.setItem('pl_order_v1',JSON.stringify(_plOrder));}
+const _reoMode={};
+const _plArgs={};
+const _reoSecOrd={}; // { dataId: { sec: [code,...] } }
+
+function _plEffSec(did,code,nat){return _plOrder[did]?.[code]?.sec??nat;}
+function _plPos(did,code){return _plOrder[did]?.[code]?.pos??1e9;}
+
+function _getDispEntries(did,targetSec,details,allSecs,excl=new Set()){
+  const res=[];
+  for(const sec of allSecs){
+    for(const [code,info] of Object.entries(details[sec]||{})){
+      if(excl.has(code)) continue;
+      if(_plEffSec(did,code,sec)===targetSec)
+        res.push({code,info,naturalSec:sec,pos:_plPos(did,code)});
+    }
+  }
+  res.sort((a,b)=>a.pos-b.pos||a.code.localeCompare(b.code));
+  return res;
+}
+
+function toggleReorderMode(did){
+  _reoMode[did]=!_reoMode[did];
+  if(_reoMode[did]){
+    const allSecs=[...INC_SECS,...gasSecs(did)];
+    allSecs.forEach(sec=>{
+      const key=did+'-'+sec;
+      grpState[key]=false;
+      document.querySelectorAll(`tr[data-grp="${key}"]`).forEach(tr=>tr.style.display='');
+      const tog=document.getElementById('tog-'+key);
+      if(tog) tog.textContent='▼';
+    });
+  }
+  const btn=document.getElementById('reo-btn-'+did);
+  if(btn) btn.className='btn-reorder'+(_reoMode[did]?' active':'');
+  if(btn) btn.textContent=_reoMode[did]?'✓ Listo':'⇅ Reordenar';
+  const a=_plArgs[did]||{};
+  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+}
+
+function moveRow(did,code,dir){
+  const nat=Object.keys(DATA[did]?.details||{}).find(s=>DATA[did].details[s][code]);
+  const eff=_plEffSec(did,code,nat);
+  const ord=((_reoSecOrd[did]||{})[eff])||[];
+  const idx=ord.indexOf(code);
+  if(idx<0)return;
+  const swp=idx+dir;
+  if(swp<0||swp>=ord.length)return;
+  const sc2=ord[swp];
+  if(!_plOrder[did])_plOrder[did]={};
+  ord.forEach((c,i)=>{if(!_plOrder[did][c])_plOrder[did][c]={};_plOrder[did][c].pos=i;});
+  const tmp=_plOrder[did][code].pos;
+  _plOrder[did][code].pos=_plOrder[did][sc2].pos;
+  _plOrder[did][sc2].pos=tmp;
+  _savePLO();
+  const a=_plArgs[did]||{};
+  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+}
+
+function moveRowToSec(did,code,newSec){
+  if(!_plOrder[did])_plOrder[did]={};
+  if(!_plOrder[did][code])_plOrder[did][code]={};
+  if(newSec==='__orig__'){delete _plOrder[did][code].sec;}
+  else _plOrder[did][code].sec=newSec;
+  _plOrder[did][code].pos=1e9;
+  _savePLO();
+  const a=_plArgs[did]||{};
+  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+}
+
+function resetPLOrder(did){
+  delete _plOrder[did];
+  _savePLO();
+  const a=_plArgs[did]||{};
+  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+}
+
 function buildPL(dataId, hasPpto, hasYoy){
+  _plArgs[dataId]={hasPpto,hasYoy};
   const d=DATA[dataId];
   const tbody=document.getElementById(dataId+'-pl-body');
   const thead=document.getElementById(dataId+'-thead');
@@ -1220,8 +1315,14 @@ function buildPL(dataId, hasPpto, hasYoy){
 
   // ── Thead ──
   const thMonth = msList.map(m=>`<th class="th-month">${LANGS[curLang].months[m]}</th>`).join('');
-  const thPpto  = hasPpto ? `<th class="th-ppto">${L('th_ppto')}</th><th class="th-var">${L('th_var')}</th>` : '';
-  const thYoy   = hasYoy  ? `<th class="th-yoy">2025</th><th class="th-yoy">YOY%</th>` : '';
+  const pptoLabel = hasPpto && NM < 12
+    ? `${L('th_ppto')} (${LANGS[curLang].months[msList[0]]}–${LANGS[curLang].months[msList[NM-1]]})`
+    : L('th_ppto');
+  const thPpto  = hasPpto ? `<th class="th-ppto">${pptoLabel}</th><th class="th-var">${L('th_var')}</th>` : '';
+  const yoyLabel = hasYoy && NM < 12
+    ? `2025 (${LANGS[curLang].months[msList[0]]}–${LANGS[curLang].months[msList[NM-1]]})`
+    : '2025';
+  const thYoy   = hasYoy  ? `<th class="th-yoy">${yoyLabel}</th><th class="th-yoy">YOY%</th>` : '';
   thead.innerHTML = `<tr>
     <th class="th-concept">${L('th_concept')}</th>
     ${thMonth}
@@ -1269,6 +1370,7 @@ function buildPL(dataId, hasPpto, hasYoy){
 
   // ── Compute section monthly arrays and totals ──
   // Returns {monthly: [12], total, ppto, yoy} per section
+  // ppto is summed only over msList (months with real data) for apples-to-apples comparison
   function secData(secs, excl=new Set()){
     const monthly=new Array(12).fill(0);
     let total=0, ppto=0, yoy=0;
@@ -1277,8 +1379,8 @@ function buildPL(dataId, hasPpto, hasYoy){
         if(excl.has(code)) continue;
         for(let m=0;m<12;m++) monthly[m]+=monthVal(info,m);
         total += accTotal(info);
-        if(hasPpto) ppto += pptoCodes(code, yearKey);
-        if(hasYoy)  yoy  += yoyVal(code, sec);
+        if(hasPpto) ppto += pptoCodes(code, yearKey, msList);
+        if(hasYoy)  yoy  += yoyVal(code, sec, msList);
       }
     }
     return {monthly, total, ppto, yoy};
@@ -1310,37 +1412,54 @@ function buildPL(dataId, hasPpto, hasYoy){
   // ══ INGRESOS ══
   rows += divRowData(L('row_ing'), ing.monthly, ing.total, ing.ppto, ing.yoy, false);
 
+  const _reoAllSecs=[...INC_SECS,...gasSecs(dataId)];
+  const _specialExcl=new Set([ACCIONES_CODE,FCI_CODE]);
+  if(!_reoSecOrd[dataId])_reoSecOrd[dataId]={};
+
   for(const sec of INC_SECS){
-    const codes=details[sec]||{};
     const isOtros=sec==='00_2';
     const hasFci=isOtros&&fciInfo;
     const hasAcciones=isOtros&&accionesInfo;
-    if(!Object.keys(codes).length&&!hasFci&&!hasAcciones) continue;
+    const dispEntries=_getDispEntries(dataId,sec,details,_reoAllSecs,_specialExcl);
+    if(!dispEntries.length&&!hasFci&&!hasAcciones) continue;
 
+    _reoSecOrd[dataId][sec]=[];
     const secM=new Array(12).fill(0);
-    let secT=0, secP=0, secY=0;
+    let secT=0,secP=0,secY=0;
     const acRows=[];
 
-    for(const [code,info] of Object.entries(codes)){
-      if(code===ACCIONES_CODE) continue;  // reclassified to Otros Ingresos
+    for(const {code,info,naturalSec} of dispEntries){
       for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
       const tot=accTotal(info);
-      const p=hasPpto?pptoCodes(code,yearKey):0;
-      const y=hasYoy?yoyVal(code,sec):0;
+      const p=hasPpto?pptoCodes(code,yearKey,msList):0;
+      const y=hasYoy?yoyVal(code,naturalSec,msList):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${acctName(info).replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+      _reoSecOrd[dataId][sec].push(code);
+      const _ingOpts=INC_SECS.filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const _gasOpts=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const reoCtrl=_reoMode[dataId]?`<div class="reo-ctrl">
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)">↓</button>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()">
+          <option value="${sec}">${Ls(sec)} ✓</option>
+          ${_ingOpts?`<optgroup label="— Ingresos —">${_ingOpts}</optgroup>`:''}
+          <optgroup label="— Gastos —">${_gasOpts}</optgroup>
+          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar</option>`:''}
+        </select>
+      </div>`:'';
+      acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${code}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${code}','${acctName(info).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+        <td class="tc ind2">${reoCtrl}${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
         ${mCells(info)}
         ${totCell(tot)}
         ${pptoVarCells(tot,p,false)}
         ${yoyCells(tot,y)}
       </tr>`);
     }
-    // Inject Tenencia de Acciones into Otros Ingresos (same sign — it's a real income account)
+    // Inject Tenencia de Acciones into Otros Ingresos (fixed, not movable)
     if(hasAcciones){
       const aTot=accTotal(accionesInfo);
-      const aP=hasPpto?pptoCodes(ACCIONES_CODE,yearKey):0;
-      const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1'):0;
+      const aP=hasPpto?pptoCodes(ACCIONES_CODE,yearKey,msList):0;
+      const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1',msList):0;
       for(let m=0;m<12;m++) secM[m]+=monthVal(accionesInfo,m);
       secT+=aTot; secP+=aP; secY+=aY;
       acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="showTxns('${ACCIONES_CODE}','${acctName(accionesInfo).replace(/'/g,"\\'")}','${yearKey}')">
@@ -1351,7 +1470,7 @@ function buildPL(dataId, hasPpto, hasYoy){
         ${yoyCells(aTot,aY)}
       </tr>`);
     }
-    // Inject FCI into Otros Ingresos (negated — stored as expense, displayed as income)
+    // Inject FCI into Otros Ingresos (fixed, not movable)
     if(hasFci){
       const fciTot=-accTotal(fciInfo);
       for(let m=0;m<12;m++) secM[m]+=-monthVal(fciInfo,m);
@@ -1379,7 +1498,7 @@ function buildPL(dataId, hasPpto, hasYoy){
       ${pptoVarCells(secT,secP,false)}
       ${yoyCells(secT,secY)}
     </tr>`;
-    rows+=secCol ? acRows.map(r=>r.replace('class="row-acc"','class="row-acc" style="display:none"')).join('') : acRows.join('');
+    rows+=secCol ? acRows.map(r=>r.replace(/class="row-acc(\s+reorder-on)?"/,'class="row-acc$1" style="display:none"')).join('') : acRows.join('');
   }
 
   // Total Ingresos
@@ -1395,22 +1514,35 @@ function buildPL(dataId, hasPpto, hasYoy){
   rows += divRowData(L('row_gas'), gas.monthly, gas.total, gas.ppto, gas.yoy, true);
 
   for(const sec of gasSecs(dataId)){
-    const codes=details[sec]||{};
-    if(!Object.keys(codes).length) continue;
+    const dispEntries=_getDispEntries(dataId,sec,details,_reoAllSecs,new Set([FCI_CODE]));
+    if(!dispEntries.length) continue;
 
+    _reoSecOrd[dataId][sec]=[];
     const secM=new Array(12).fill(0);
-    let secT=0, secP=0, secY=0;
+    let secT=0,secP=0,secY=0;
     const acRows=[];
 
-    for(const [code,info] of Object.entries(codes)){
-      if(code===FCI_CODE) continue;  // reclassified to Otros Ingresos
+    for(const {code,info,naturalSec} of dispEntries){
       for(let m=0;m<12;m++) secM[m]+=monthVal(info,m);
       const tot=accTotal(info);
-      const p=hasPpto?pptoCodes(code,yearKey):0;
-      const y=hasYoy?yoyVal(code,sec):0;
+      const p=hasPpto?pptoCodes(code,yearKey,msList):0;
+      const y=hasYoy?yoyVal(code,naturalSec,msList):0;
       secT+=tot; secP+=p; secY+=y;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${code}" onclick="showTxns('${code}','${acctName(info).replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
+      _reoSecOrd[dataId][sec].push(code);
+      const _ingOpts2=INC_SECS.filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const _gasOpts2=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const reoCtrl=_reoMode[dataId]?`<div class="reo-ctrl">
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)">↓</button>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()">
+          <option value="${sec}">${Ls(sec)} ✓</option>
+          ${_ingOpts2?`<optgroup label="— Ingresos —">${_ingOpts2}</optgroup>`:''}
+          ${_gasOpts2?`<optgroup label="— Gastos —">${_gasOpts2}</optgroup>`:''}
+          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar</option>`:''}
+        </select>
+      </div>`:'';
+      acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${code}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${code}','${acctName(info).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+        <td class="tc ind2">${reoCtrl}${acctName(info)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${code})</span></td>
         ${mCells(info)}
         ${totCell(tot)}
         ${pptoVarCells(tot,p,true)}
@@ -1418,7 +1550,6 @@ function buildPL(dataId, hasPpto, hasYoy){
       </tr>`);
     }
 
-    // Default collapsed on first load; preserve state on re-render
     const grpKey=dataId+'-'+sec;
     if(!(grpKey in grpState)) grpState[grpKey]=true;
     const secCol=grpState[grpKey];
@@ -1432,7 +1563,7 @@ function buildPL(dataId, hasPpto, hasYoy){
       ${pptoVarCells(secT,secP,true)}
       ${yoyCells(secT,secY)}
     </tr>`;
-    rows+=secCol ? acRows.map(r=>r.replace('class="row-acc"','class="row-acc" style="display:none"')).join('') : acRows.join('');
+    rows+=secCol ? acRows.map(r=>r.replace(/class="row-acc(\s+reorder-on)?"/,'class="row-acc$1" style="display:none"')).join('') : acRows.join('');
   }
 
   rows+=`<tr class="row-tot">
@@ -1478,6 +1609,40 @@ function buildPL(dataId, hasPpto, hasYoy){
     _wrap.onscroll=()=>{ _top.scrollLeft=_wrap.scrollLeft; _sizer.style.width=_wrap.scrollWidth+'px'; };
   }
 
+  // ── Reorder button (inject next to PDF button, idempotent) ──
+  (()=>{
+    const bid='reo-btn-'+dataId;
+    let rbtn=document.getElementById(bid);
+    if(!rbtn){
+      const pdfQ=document.querySelector(`[onclick*="exportPDF('${dataId}')"]`);
+      if(pdfQ){
+        rbtn=document.createElement('button');
+        rbtn.id=bid;
+        rbtn.onclick=()=>toggleReorderMode(dataId);
+        pdfQ.after(rbtn);
+      }
+    }
+    if(rbtn){
+      rbtn.className='btn-reorder'+(_reoMode[dataId]?' active':'');
+      rbtn.textContent=_reoMode[dataId]?'✓ Listo':'⇅ Reordenar';
+    }
+    if(_reoMode[dataId]){
+      let rst=document.getElementById('reo-rst-'+dataId);
+      if(!rst&&rbtn){
+        rst=document.createElement('button');
+        rst.id='reo-rst-'+dataId;
+        rst.className='btn-reorder';
+        rst.style.cssText='margin-left:4px;background:#fff5f5;border-color:#fca5a5;color:#dc2626';
+        rst.textContent='↺ Reset';
+        rst.onclick=()=>resetPLOrder(dataId);
+        rbtn.after(rst);
+      }
+    } else {
+      const rst=document.getElementById('reo-rst-'+dataId);
+      if(rst) rst.remove();
+    }
+  })();
+
   // ── KPI cards ──
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   set(dataId+'-kpi-ing', fmt(ing.total,false));
@@ -1487,11 +1652,14 @@ function buildPL(dataId, hasPpto, hasYoy){
   const re=document.getElementById(dataId+'-kpi-res');
   if(re) re.className='kpi-val '+(resTotal>=0?'npos':'nneg');
   if(hasPpto&&ing.ppto>0){
+    const periodNote = NM < 12
+      ? ` (${LANGS[curLang].months[msList[0]]}–${LANGS[curLang].months[msList[NM-1]]})`
+      : '';
     set(dataId+'-kpi-exec', pct(ing.total,ing.ppto));
-    set(dataId+'-kpi-ing-sub','Ppto: '+fmt(ing.ppto,false));
-    set(dataId+'-kpi-gas-sub','Ppto: '+fmt(gas.ppto,false));
+    set(dataId+'-kpi-ing-sub','Ppto'+periodNote+': '+fmt(ing.ppto,false));
+    set(dataId+'-kpi-gas-sub','Ppto'+periodNote+': '+fmt(gas.ppto,false));
     const vr=resTotal-resPpto;
-    set(dataId+'-kpi-res-sub',(vr>=0?'+':'')+fmt(vr,false)+' vs ppto');
+    set(dataId+'-kpi-res-sub',(vr>=0?'+':'')+fmt(vr,false)+' vs ppto'+periodNote);
   }
   if(hasYoy&&ing.yoy>0){
     const yp=vpct(ing.total,ing.yoy);
