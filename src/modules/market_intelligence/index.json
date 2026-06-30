@@ -1,0 +1,23 @@
+{
+  "module": "LATAM Market Intelligence",
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031",
+  "db_schemas": ["market_intelligence", "competitor_intelligence", "partner_scouting"],
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "agents": [
+    { "id": "agente-ar", "country": "AR", "path": "argentina/" },
+    { "id": "agente-mx", "country": "MX", "path": "mexico/" },
+    { "id": "agente-br", "country": "BR", "path": "brazil/" },
+    { "id": "agente-co", "country": "CO", "path": "colombia/" },
+    { "id": "agente-cl", "country": "CL", "path": "chile/" },
+    { "id": "agente-pe", "country": "PE", "path": "peru/" },
+    { "id": "agente-ec", "country": "EC", "path": "ecuador/" },
+    { "id": "agente-py", "country": "PY", "path": "paraguay/" },
+    { "id": "agente-uy", "country": "UY", "path": "uruguay/" }
+  ]
+}

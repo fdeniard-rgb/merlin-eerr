@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "BR",
+    "country_name": "Brazil",
+    "generated_by": "agente-br",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-BR-001",
+      "name": "Serasa Experian Brasil",
+      "website_url": "https://www.serasaexperian.com.br",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation",
+        "Prospecting"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/serasaexperian"
+        }
+      },
+      "local_clients": [
+        "Itau Unibanco",
+        "Bradesco",
+        "Nubank",
+        "Magazine Luiza"
+      ],
+      "market_position": "LIDER ABSOLUTO. Serasa es sinonimo de bureau de credito en Brasil. 150M+ registros.",
+      "merlin_differentiation": "Serasa es fuente de datos crediticios. Merlin aporta normalizacion de CPF/CNPJ, DQ operacional post-onboarding y API tiempo real que Serasa no cubre."
+    },
+    {
+      "id": "C-BR-002",
+      "name": "Boa Vista / SPC Brasil",
+      "website_url": "https://www.boavistascpc.com.br",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/boa-vista-servicos"
+        }
+      },
+      "local_clients": [
+        "Lojistas",
+        "Bancos regionais",
+        "Financeiras"
+      ],
+      "market_position": "Segundo bureau. Fuerte en retail y comercio.",
+      "merlin_differentiation": "Complementario como fuente. Merlin agrega capa DQ operacional y enriquecimiento de contactabilidad."
+    },
+    {
+      "id": "C-BR-003",
+      "name": "Neoway (TOTVS)",
+      "website_url": "https://neoway.com.br",
+      "core_services": [
+        "Normalization",
+        "Enrichment",
+        "Deduplication",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/neoway"
+        }
+      },
+      "local_clients": [
+        "Bancos",
+        "Seguradoras",
+        "Telecom",
+        "E-commerce"
+      ],
+      "market_position": "COMPETIDOR DIRECTO MAS CERCANO. Plataforma de Data Quality y Analytics B2B con foco en mercado brasileiro. Adquirida por TOTVS (2021).",
+      "merlin_differentiation": "Neoway es el Deyde de Brasil. Merlin tiene ventaja en cobertura LGPD-compliance y API-first nativa para integracion con core bancario."
+    },
+    {
+      "id": "C-BR-004",
+      "name": "Unico (unico.io)",
+      "website_url": "https://unico.io",
+      "core_services": [
+        "KYC",
+        "AML",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Fabio Battistin",
+          "linkedin": "linkedin.com/in/fabiobattistin"
+        }
+      },
+      "local_clients": [
+        "Santander Brasil",
+        "iFood",
+        "Carrefour",
+        "Vivo"
+      ],
+      "market_position": "Lider en biometria e identidade digital en Brasil. 40M+ verificaciones anuales.",
+      "merlin_differentiation": "Unico valida identidad en onboarding. Merlin gestiona calidad del dato a lo largo del ciclo de vida del cliente en el CRM/core."
+    },
+    {
+      "id": "C-BR-005",
+      "name": "idwall",
+      "website_url": "https://idwall.co",
+      "core_services": [
+        "KYC",
+        "Validation",
+        "AML"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Nilson Filho",
+          "linkedin": "linkedin.com/in/nilsonfilho"
+        }
+      },
+      "local_clients": [
+        "Fintechs brasileiras",
+        "Ifood",
+        "Startups LGPD-compliant"
+      ],
+      "market_position": "KYC/identity verification para el ecosistema startup y fintech brasilero.",
+      "merlin_differentiation": "idwall es onboarding. Merlin es calidad de datos del CRM completo post-alta."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Neoway/TOTVS"
+    ],
+    "complementary_players": [
+      "Serasa Experian",
+      "Boa Vista"
+    ],
+    "global_disruptors_entering": [
+      "Sumsub",
+      "Jumio"
+    ],
+    "merlin_white_spaces": [
+      "DQ operacional LGPD-compliant para bases de datos de clientes",
+      "Normalizacion masiva CPF/CNPJ para Open Finance Brasil",
+      "Deduplicacion post-M&A bancario (sector consolidandose)",
+      "Data Quality continua para fintechs bajo supervision BCB"
+    ],
+    "threat_level": "ALTO"
+  }
+}

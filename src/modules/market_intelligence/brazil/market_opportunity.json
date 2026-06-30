@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "BR",
+    "country_name": "Brazil",
+    "generated_by": "agente-br",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Neobanks",
+      "Retail E-commerce",
+      "Insurtech",
+      "Telecomunicaciones"
+    ]
+  },
+  "demographics": {
+    "total_population": 215300000,
+    "population_source": "IBGE 2026",
+    "economic_active_population": 107000000,
+    "banked_population_pct": 87,
+    "digital_payment_accounts": 165000000,
+    "pix_transactions_monthly": 4800000000,
+    "fintech_credit_users": 45000000,
+    "internet_penetration_pct": 84,
+    "smartphone_penetration_pct": 80,
+    "notes": "Brasil es el mayor mercado fintech de LATAM. Nubank es el neobank mas grande del mundo fuera de Asia. LGPD obliga a todas las empresas a garantizar calidad y proteccion de datos personales."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 180,
+      "data_density_score": "CRITICAL",
+      "regulator": "BCB - Banco Central do Brasil / BACEN",
+      "key_pain_points": [
+        "Compliance LGPD con datos de clientes bancarios",
+        "Normalizacion de CPF/CNPJ para onboarding digital",
+        "Deduplicacion en core bancario post-fusiones",
+        "Validacion de contactabilidad para recupero de credito"
+      ],
+      "sources": [
+        "bcb.gov.br",
+        "febraban.org.br"
+      ]
+    },
+    "fintech": {
+      "entity_count": 1200,
+      "data_density_score": "CRITICAL",
+      "regulator": "BCB - Resolucion 4.893 / ANPD",
+      "key_pain_points": [
+        "LGPD compliance en bases de datos de clientes",
+        "KYC/AML para fintechs aberto bancario (Open Finance BR)",
+        "Enrichment de leads para credito alternativo",
+        "Prevencion de fraude en Pix y onboarding digital"
+      ],
+      "sources": [
+        "fintechlab.com.br",
+        "anpd.gov.br"
+      ]
+    },
+    "insurance": {
+      "entity_count": 130,
+      "data_density_score": "CRITICAL",
+      "regulator": "SUSEP - Superintendencia de Seguros Privados",
+      "key_pain_points": [
+        "Normalizacion de datos de asegurados",
+        "Deteccion fraude siniestros via data quality",
+        "Segmentacion actuarial de carteras",
+        "Onboarding digital sin friccion bajo SUSEP"
+      ],
+      "sources": [
+        "susep.gov.br",
+        "cnseg.org.br"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 1510,
+    "average_deal_size_usd": {
+      "enterprise_bank": 180000,
+      "mid_fintech": 60000,
+      "insurance_company": 70000
+    },
+    "tam_usd_full_penetration": 224400000,
+    "sam_usd_30pct_reachable": 67320000,
+    "som_usd_year1_target_5pct": 3366000,
+    "data_quality_market_global_cagr_pct": 19.2,
+    "latam_cloud_cagr_pct": 21.0,
+    "projected_tam_2031_usd": 530000000,
+    "sources": [
+      "IDC Brasil Cloud Market 2026",
+      "Mordor Intelligence",
+      "FEBRABAN Tech Report 2025"
+    ]
+  }
+}

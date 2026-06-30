@@ -1,0 +1,29 @@
+{
+  "agent_id": "agente-ar",
+  "country": "AR",
+  "country_name": "Argentina",
+  "commit_tag": "feat(market-ar): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Banca Tradicional",
+    "Fintech (Mercado Pago ecosystem)",
+    "Seguros",
+    "Logística BtoC"
+  ],
+  "local_vectors": [
+    "AFIP compliance",
+    "BCRA financial data sources"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

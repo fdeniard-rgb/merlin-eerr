@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "AR",
+    "country_name": "Argentina",
+    "generated_by": "agente-ar",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": ["Bancos", "Fintech", "Seguros"],
+    "ideal_partner_profile": "Consultoras tech y BI con portfolio activo en verticales financieras que representen Snowflake, AWS, Salesforce o Microsoft y tengan capacidad de co-venta"
+  },
+
+  "partners": [
+
+    {
+      "id": "P-AR-001",
+      "partner_name": "Accenture Argentina",
+      "website_url": "https://www.accenture.com/ar-es",
+      "type": "Global SI / Big Tech Partner",
+      "headquarters": "Buenos Aires, Argentina (Maipú 1300)",
+      "represented_brands": ["Snowflake", "AWS", "Salesforce", "Microsoft Azure", "Google Cloud"],
+      "target_segments_served": ["Banca privada", "Seguros", "Fintech enterprise", "Telecom"],
+      "partnership_value_proposition": "Accenture firmó en diciembre 2025 una expansión de su colaboración con Snowflake para escalar IA generativa. Tienen el Accenture Snowflake Business Group. Co-venta en proyectos de modernización de datos y IA para banca argentina es el camino natural de entrada.",
+      "alliance_tier": "TIER 1 - Prioritario",
+      "key_alliance_contact": {
+        "role": "Managing Director / Data & AI Practice Lead AR",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Accenture+Argentina+Data+Analytics+Director",
+        "note": "Buscar: Managing Director Data & AI Argentina en LinkedIn"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "800-1200 profesionales en Argentina",
+        "engagement_model": "Co-sell + Referral"
+      },
+      "sources": [
+        "newsroom.accenture.com - Accenture and Snowflake Drive Enterprise Reinvention",
+        "hireinsouth.com - Outsourcing Software Development to Argentina 2026"
+      ]
+    },
+
+    {
+      "id": "P-AR-002",
+      "partner_name": "Deloitte Argentina (Deloitte & Co. S.A.)",
+      "website_url": "https://www2.deloitte.com/ar/es.html",
+      "type": "Big 4 / Consulting & Advisory",
+      "headquarters": "Buenos Aires, Argentina (Florida 234)",
+      "represented_brands": ["Microsoft Azure", "Salesforce", "AWS", "SAP"],
+      "target_segments_served": ["Banca pública y privada", "Seguros", "Gobierno", "Retail"],
+      "partnership_value_proposition": "Primera consultora internacional en operar en Argentina (desde 1908). 2,000 profesionales. Su práctica de Technology & Transformation tiene proyectos activos de modernización de datos en entidades financieras. La práctica de Risk Advisory es el puente natural hacia KYC/AML Compliance.",
+      "alliance_tier": "TIER 1 - Prioritario",
+      "key_alliance_contact": {
+        "role": "Partner - Technology & Transformation / Risk Advisory",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Argentina+Partner+Data+Analytics",
+        "note": "Referidos por Deloitte seguros: publicó informe 'Seguros: Proyección del negocio y estrategia 2025' - contacto desde su área de FSI"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "2000 profesionales",
+        "engagement_model": "Co-sell + Implementation Partner"
+      },
+      "sources": [
+        "dnb.com - DELOITTE & CO. S.A. Company Profile Buenos Aires",
+        "deloitte.com/latam - Seguros: Proyección del negocio y estrategia del sector 2025"
+      ]
+    },
+
+    {
+      "id": "P-AR-003",
+      "partner_name": "PwC Argentina",
+      "website_url": "https://www.pwc.com.ar",
+      "type": "Big 4 / Consulting & Advisory",
+      "headquarters": "Buenos Aires, Argentina (Bouchard 557)",
+      "represented_brands": ["Microsoft Azure", "Salesforce", "AWS", "Oracle"],
+      "target_segments_served": ["Banca", "Seguros", "Fintech regulado", "Gobierno"],
+      "partnership_value_proposition": "PwC tiene una práctica activa de Data Governance, Risk Assurance y Compliance para el sector financiero argentino. Su línea PwC Digital Services es el canal de entrada para una alianza en Data Quality para KYC/AML.",
+      "alliance_tier": "TIER 1 - Prioritario",
+      "key_alliance_contact": {
+        "role": "Socio - Digital Services / Consultoría Financiera",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Argentina+Socio+Digital+Data",
+        "note": "PwC Argentina tiene práctica de Alliances formalmente estructurada"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "1500+ profesionales",
+        "engagement_model": "Co-sell + Referral"
+      },
+      "sources": ["pwc.com.ar - Servicios de Consultoría Tecnológica"]
+    },
+
+    {
+      "id": "P-AR-004",
+      "partner_name": "EY Argentina (Ernst & Young)",
+      "website_url": "https://www.ey.com/es_ar",
+      "type": "Big 4 / Consulting & Advisory",
+      "headquarters": "Buenos Aires, Argentina (Leandro N. Alem 1460)",
+      "represented_brands": ["Microsoft (Gold Partner)", "AWS", "Salesforce"],
+      "target_segments_served": ["Fintech", "Banca", "Seguros", "Capital Markets"],
+      "partnership_value_proposition": "EY tiene una práctica de Financial Services Innovation activa. Su EY Alliances & Ecosystems program es formalmente estructurado. EY anunció $250M en inversión en AI con Microsoft/OpenAI, lo que los convierte en canal interesante para Data Quality + AI.",
+      "alliance_tier": "TIER 1 - Prioritario",
+      "key_alliance_contact": {
+        "role": "Partner FSI / Alliances Lead AR",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=EY+Argentina+Partner+Financial+Services+Data",
+        "note": "EY Argentina tiene oficina en Buenos Aires con práctica FSI dedicada"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "1000+ profesionales",
+        "engagement_model": "Co-sell + Referral"
+      },
+      "sources": ["glassdoor.com - EY Buenos Aires profiles 2025"]
+    },
+
+    {
+      "id": "P-AR-005",
+      "partner_name": "KPMG Argentina",
+      "website_url": "https://home.kpmg/ar",
+      "type": "Big 4 / Consulting & Advisory",
+      "headquarters": "Buenos Aires, Argentina (Bouchard 710)",
+      "represented_brands": ["Microsoft Azure", "AWS", "SAP"],
+      "target_segments_served": ["Banca", "Seguros", "Gobierno", "Retail"],
+      "partnership_value_proposition": "KPMG tiene práctica de Data & Analytics y Governance Risk & Compliance (GRC) con foco en sector financiero. Su práctica de AML Advisory es directamente complementaria a la propuesta de valor de Merlin en KYC/AML.",
+      "alliance_tier": "TIER 2 - Desarrollo",
+      "key_alliance_contact": {
+        "role": "Socio - Risk Consulting / Data & Analytics",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=KPMG+Argentina+Socio+Data+Analytics+Risk",
+        "note": "KPMG Argentina tiene práctica formal de Risk Advisory con casos en banca"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "1000+ profesionales",
+        "engagement_model": "Co-sell + Referral"
+      }
+    },
+
+    {
+      "id": "P-AR-006",
+      "partner_name": "Globant",
+      "website_url": "https://www.globant.com",
+      "type": "Tech Services Unicorn / Software Factory",
+      "headquarters": "Buenos Aires, Argentina (Alcorta 2411 – sede principal)",
+      "represented_brands": ["AWS", "Google Cloud", "Salesforce", "Microsoft Azure"],
+      "target_segments_served": ["Banca digital", "Fintech", "Retail", "Telecom"],
+      "partnership_value_proposition": "Globant es el unicornio tecnológico más grande de Argentina (NYSE: GLOB). Tiene studios especializados en Banking & Financial Services. Su rol como integrador en proyectos de transformación digital bancaria lo convierte en un canal natural de distribución/integración de Merlin.",
+      "alliance_tier": "TIER 1 - Prioritario",
+      "key_alliance_contact": {
+        "role": "VP Alliances & Partnerships / Studio Lead Financial Services",
+        "linkedin_search": "linkedin.com/company/globant/people/?keywords=alliances+financial+services",
+        "note": "Globant tiene un programa formal de ISV Partners. Contacto recomendado: Director del Banking Studio o VP de Alianzas Estratégicas."
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "6000+ en Argentina / 30000+ global",
+        "engagement_model": "ISV Partner + Co-sell + Reseller"
+      },
+      "sources": [
+        "svitla.com - Top 5 Nearshore Software Development Companies in Argentina",
+        "hireinsouth.com - Buenos Aires tech landscape 2026"
+      ]
+    },
+
+    {
+      "id": "P-AR-007",
+      "partner_name": "Virtual Company Services",
+      "website_url": "https://appexchange.salesforce.com/appxConsultingListingDetail?listingId=a0N30000001gj3qEAA",
+      "type": "Salesforce Consulting Partner",
+      "headquarters": "Buenos Aires, Argentina",
+      "represented_brands": ["Salesforce (Partner desde 2004)"],
+      "target_segments_served": ["Banca", "Seguros", "Fintech", "Retail"],
+      "partnership_value_proposition": "Partner de Salesforce en Argentina y LATAM desde 2004. 20+ años de expertise en implementación de Salesforce Financial Services Cloud. Integrar Merlin como solución de Data Quality dentro del ecosistema Salesforce es una propuesta de alto valor para sus clientes bancarios.",
+      "alliance_tier": "TIER 2 - Desarrollo",
+      "key_alliance_contact": {
+        "role": "CEO / Partner Manager",
+        "linkedin_search": "linkedin.com/company/virtual-company-services-argentina",
+        "note": "Empresa boutique, contacto directo con fundador/CEO es factible"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "50-200 profesionales",
+        "engagement_model": "Reseller + Integration Partner"
+      },
+      "sources": ["appexchange.salesforce.com - Virtual Company Services listing Argentina"]
+    },
+
+    {
+      "id": "P-AR-008",
+      "partner_name": "NaNLABS",
+      "website_url": "https://nanlabs.com",
+      "type": "AWS Consulting Partner / Software Development",
+      "headquarters": "Buenos Aires, Argentina",
+      "represented_brands": ["AWS", "Google Cloud"],
+      "target_segments_served": ["Fintech", "Startups", "Scale-ups tecnológicas"],
+      "partnership_value_proposition": "Consultora AWS con portfolio en fintech y startups tecnológicas. Canal natural para llevar Merlin a fintechs que se construyen en AWS y necesitan data quality como infraestructura.",
+      "alliance_tier": "TIER 3 - Prospecto",
+      "key_alliance_contact": {
+        "role": "CEO / Head of Partnerships",
+        "linkedin_search": "linkedin.com/company/nanlabs/people/",
+        "note": "Empresa mid-size, contacto con founders factible vía LinkedIn"
+      },
+      "qualification": {
+        "represents_cloud_brands": true,
+        "has_financial_vertical_portfolio": true,
+        "local_headcount_estimate": "100-300 profesionales",
+        "engagement_model": "Referral + Integration"
+      },
+      "sources": ["clutch.co - Top AWS Partners in Argentina Jun 2026"]
+    }
+  ],
+
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": ["Accenture Argentina", "Deloitte Argentina", "PwC Argentina", "EY Argentina", "Globant"],
+    "tier_2_development": ["KPMG Argentina", "Virtual Company Services"],
+    "tier_3_prospects": ["NaNLABS", "RockinDev"],
+    "recommended_first_contact_sequence": [
+      "1. Globant - canal más ágil, foco fintech, modelo ISV formal",
+      "2. Deloitte - mayor penetración en banca y seguros, práctica Risk Advisory activa",
+      "3. Accenture - mayor escala, vía alianza Snowflake/Data & AI"
+    ],
+    "go_to_market_model": "Co-sell: Merlin provee licencia SaaS + soporte técnico. Partner implementa y gestiona la relación con el cliente final. Split sugerido: 70% Merlin / 30% Partner en ingresos de licencia.",
+    "salesforce_investment_note": "Salesforce anunció inversión de USD 500M en Argentina en 5 años (enero 2025). Esto generará mayor demanda de proyectos Salesforce FSC donde Merlin puede embeberse como solución de DQ nativa."
+  }
+}

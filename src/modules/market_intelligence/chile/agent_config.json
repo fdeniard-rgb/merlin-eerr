@@ -1,0 +1,28 @@
+{
+  "agent_id": "agente-cl",
+  "country": "CL",
+  "country_name": "Chile",
+  "commit_tag": "feat(market-cl): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Retail Consolidado (Falabella/Cencosud)",
+    "Insurtech",
+    "Banca",
+    "Isapres/Salud"
+  ],
+  "local_vectors": [
+    "CMF regulatory matrix"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

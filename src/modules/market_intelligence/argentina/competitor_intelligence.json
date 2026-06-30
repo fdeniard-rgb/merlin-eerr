@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "AR",
+    "country_name": "Argentina",
+    "generated_by": "agente-ar",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": ["Bancos", "Fintech", "Seguros"],
+    "matrix_dimensions": ["Data Quality", "KYC/AML", "Segmentation/Prospecting"]
+  },
+
+  "competitors": [
+
+    {
+      "id": "C-AR-001",
+      "name": "Equifax Argentina / Veraz",
+      "website_url": "https://www.veraz.com.ar",
+      "parent_company": "Equifax Inc. (NYSE: EFX)",
+      "origin": "Local (filial de multinacional EE.UU.)",
+      "founded": 1984,
+      "headquarters": "Buenos Aires, Argentina",
+      "core_services": ["Data Enrichment", "Validation", "KYC", "Segmentation", "Prospecting"],
+      "service_detail": {
+        "data_quality": "Líder en bureau de crédito. Normalización, enriquecimiento y validación de datos de personas físicas y jurídicas con fuentes propias.",
+        "kyc_aml": "Verifica identidad y estado crediticio. Integración con sistemas de onboarding bancario y fintech.",
+        "segmentation": "Segmentación de bases para campañas de marketing financiero. Propensión al crédito."
+      },
+      "target_verticals": ["Banca", "Fintech", "Seguros", "Retail", "Telecom"],
+      "market_position": "LÍDER DE MERCADO en bureau de datos crediticios. 'Veraz' es sinónimo de informe crediticio en Argentina.",
+      "strengths": [
+        "Posicionamiento de marca dominante",
+        "Base de datos histórica de décadas",
+        "Integración profunda con el sistema bancario",
+        "Cobertura AFIP/BCRA"
+      ],
+      "weaknesses": [
+        "Modelo legacy, integración por batch (no tiempo real nativo)",
+        "No cubre normalización de direcciones postales",
+        "Foco en crédito, débil en calidad de datos operacional"
+      ],
+      "key_executives": {
+        "ceo_latam": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/equifax" },
+        "country_manager_ar": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/equifax-argentina" }
+      },
+      "local_clients": ["Banco Galicia", "Banco Santander Argentina", "Naranja X", "Mercado Crédito"],
+      "merlin_differentiation": "Merlin se diferencia en normalización de direcciones, validación de contactabilidad (teléfono/email) y API tiempo real para onboarding. Veraz es complementario (fuente de datos), no sustituto directo en DQ operacional."
+    },
+
+    {
+      "id": "C-AR-002",
+      "name": "Experian / Fidelitas",
+      "website_url": "https://www.fidelitas.com.ar",
+      "parent_company": "Experian PLC (LON: EXPN)",
+      "origin": "Local (filial de multinacional Reino Unido)",
+      "headquarters": "Buenos Aires, Argentina",
+      "core_services": ["Data Enrichment", "Validation", "KYC", "Segmentation"],
+      "service_detail": {
+        "data_quality": "Experian Qualitas: normalización, deduplicación, enriquecimiento y validación de bases B2B y B2C. Fuerte en Data Management.",
+        "kyc_aml": "Verificación de identidad y scoring de riesgo crediticio.",
+        "segmentation": "Segmentación para marketing directo y analítica de clientes."
+      },
+      "target_verticals": ["Banca", "Fintech", "Retail", "Seguros"],
+      "market_position": "Segundo player en bureau de crédito. Reconocido en data management con producto 'Qualitas'.",
+      "strengths": [
+        "Producto Qualitas con capacidades de normalización y deduplicación",
+        "Respaldo de multinacional con R&D global",
+        "Experiencia en Data Management para banca"
+      ],
+      "weaknesses": [
+        "Menor penetración de marca que Veraz en Argentina",
+        "Ciclos de venta largos y modelos enterprise",
+        "Poca presencia en el ecosistema fintech nativo"
+      ],
+      "key_executives": {
+        "general_manager_ar": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/experian" }
+      },
+      "local_clients": ["BBVA Argentina", "HSBC Argentina", "compañías de seguros medianas"],
+      "merlin_differentiation": "Merlin tiene modelo SaaS con API-first más ágil. Qualitas/Experian es más orientado a proyectos de Data Governance de largo plazo."
+    },
+
+    {
+      "id": "C-AR-003",
+      "name": "Nosis",
+      "website_url": "https://www.nosis.com",
+      "origin": "Local argentino",
+      "headquarters": "Buenos Aires, Argentina",
+      "core_services": ["Data Enrichment", "Validation", "Segmentation"],
+      "service_detail": {
+        "data_quality": "Enriquecimiento de datos usando fuentes del mayor bureau crediticio de Argentina. Herramienta self-service para comparar y completar registros faltantes.",
+        "kyc": "Sistema de Alertas Crediticios (SAC net) accesible vía web. Consultas de CUIT/CUIL y estado deudor.",
+        "segmentation": "Normalización de datos de marketing con información crediticia y demográfica."
+      },
+      "target_verticals": ["Banca", "Fintech", "Retail", "Seguros"],
+      "market_position": "Jugador especializado mid-market. Muy fuerte en fintech y PYMEs financieras.",
+      "strengths": [
+        "Bajo costo de acceso, modelo API y web",
+        "Muy adoptado en el ecosistema fintech argentino",
+        "Integración nativa con plataformas de onboarding digital locales"
+      ],
+      "weaknesses": [
+        "Alcance acotado a datos crediticios argentinos",
+        "Sin capacidades robustas de deduplicación o normalización postal avanzada",
+        "No tiene presencia internacional fuera de Argentina"
+      ],
+      "key_executives": {
+        "ceo": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/nosis" }
+      },
+      "local_clients": ["Soluciones Andinas (integrador)", "múltiples fintech SMB"],
+      "merlin_differentiation": "Nosis es fuente de datos. Merlin es la capa de procesamiento que consume Nosis y otras fuentes para normalizar, deduplicar y enriquecer con lógica de negocio propia."
+    },
+
+    {
+      "id": "C-AR-004",
+      "name": "Soluciones Andinas",
+      "website_url": "https://solucionesandinas.com.ar",
+      "origin": "Local argentino",
+      "headquarters": "Argentina",
+      "core_services": ["KYC", "Validation", "Normalization"],
+      "service_detail": {
+        "kyc": "Plataforma de onboarding digital con verificación de identidad, reconocimiento facial y consulta a servicios antifraude. Integra Nosis para informes crediticios.",
+        "validation": "Validación de documentos y datos de personas físicas en el proceso de alta de clientes."
+      },
+      "target_verticals": ["Fintech", "Banca", "Seguros"],
+      "market_position": "Competidor directo en onboarding digital KYC para el segmento fintech y banca digital.",
+      "strengths": [
+        "Producto nativo para el mercado argentino",
+        "Integración con fuentes locales (Nosis, RENAPER)",
+        "Ciclos de implementación cortos"
+      ],
+      "weaknesses": [
+        "No tiene capacidades de data quality post-onboarding (normalización masiva, deduplicación de CRM)",
+        "Sin presencia regional",
+        "Equipo y escala limitados"
+      ],
+      "key_executives": {
+        "ceo": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/soluciones-andinas" }
+      },
+      "local_clients": ["Fintechs locales de crédito"],
+      "merlin_differentiation": "Merlin cubre el ciclo completo: antes del onboarding (normalización de prospectos), durante (validación) y post-onboarding (calidad continua del CRM/core bancario)."
+    },
+
+    {
+      "id": "C-AR-005",
+      "name": "Deyde (Data Quality España/LATAM)",
+      "website_url": "https://deyde.com",
+      "origin": "España con expansión LATAM",
+      "headquarters": "Madrid, España / operaciones en Argentina",
+      "core_services": ["Normalization", "Enrichment", "Deduplication", "Segmentation"],
+      "service_detail": {
+        "data_quality": "Empresa especializada exclusivamente en calidad y enriquecimiento de datos. Normalización postal, validación de emails y teléfonos, deduplicación y segmentación.",
+        "enrichment": "Enriquecimiento de datos de clientes con información demográfica, socioeconómica y de comportamiento."
+      },
+      "target_verticals": ["Banca", "Seguros", "Retail", "Telecom"],
+      "market_position": "Competidor directo más cercano al core de Merlin en capacidades de Data Quality.",
+      "strengths": [
+        "Especialización exclusiva en Data Quality (similar a Merlin)",
+        "Presencia en España y LATAM con casos de éxito",
+        "Cobertura de normalización postal avanzada"
+      ],
+      "weaknesses": [
+        "Sin fuerte presencia de marca en Argentina",
+        "Modelo más orientado a proyectos que SaaS",
+        "No tiene API nativa para integración real-time en onboarding"
+      ],
+      "key_executives": {
+        "ceo": { "name": "A confirmar vía LinkedIn", "linkedin": "linkedin.com/company/deyde" }
+      },
+      "local_clients": ["Clientes de banca y retail en España, presencia incipiente en LATAM"],
+      "merlin_differentiation": "Merlin tiene 30+ años de expertise específico en Argentina y LATAM con cobertura de fuentes locales (AFIP, BCRA, RENAPER). Deyde tiene fortaleza en España."
+    },
+
+    {
+      "id": "C-AR-006",
+      "name": "Sumsub (KYC/AML Global)",
+      "website_url": "https://sumsub.com",
+      "origin": "Global (UK/EE.UU.)",
+      "headquarters": "Londres, UK",
+      "core_services": ["KYC", "AML", "Validation"],
+      "service_detail": {
+        "kyc": "Plataforma full-cycle KYC/KYB/AML. Soporta 14,000+ tipos de documentos de 200+ países. Verificaciones en < 30 segundos.",
+        "aml": "Screening AML contra listas internacionales de sanciones y PEPs.",
+        "biometrics": "Reconocimiento facial y liveness detection para verificación de identidad."
+      },
+      "target_verticals": ["Fintech", "Crypto", "Banca Digital"],
+      "market_position": "Player global entrante al mercado argentino vía fintechs con operación internacional.",
+      "strengths": [
+        "50,000+ verificaciones diarias globales",
+        "SDK flexible y moderno",
+        "Fuerte en onboarding digital de fintechs"
+      ],
+      "weaknesses": [
+        "No cubre data quality post-onboarding (normalización de CRM, deduplicación masiva)",
+        "Sin cobertura de fuentes locales argentinas (AFIP, BCRA)",
+        "Precio alto para el mercado argentino SMB fintech"
+      ],
+      "key_executives": {
+        "ceo": { "name": "Andrew Novoselsky", "linkedin": "linkedin.com/in/andrew-novoselsky" }
+      },
+      "local_clients": ["Fintechs argentinas con operación global o cripto"],
+      "merlin_differentiation": "Merlin complementa Sumsub: mientras Sumsub valida la identidad en el onboarding, Merlin gestiona la calidad de datos del CRM completo y el ciclo de vida del cliente."
+    }
+  ],
+
+  "competitive_landscape_summary": {
+    "direct_competitors": ["Deyde", "Soluciones Andinas"],
+    "complementary_players": ["Equifax/Veraz", "Nosis", "Experian/Fidelitas"],
+    "global_disruptors_entering": ["Sumsub"],
+    "merlin_white_spaces": [
+      "Normalización postal masiva para core bancario legacy (ningún competidor la hace bien en AR)",
+      "API tiempo real de enriquecimiento para onboarding fintech (Nosis/Veraz son batch)",
+      "Deduplicación de clientes entre sistemas fusionados (M&A bancario)",
+      "Data Quality continua post-onboarding (KPIs de calidad de datos en producción)"
+    ],
+    "threat_level": "MEDIO-ALTO",
+    "threat_notes": "Veraz/Equifax podría expandir su oferta hacia normalización operacional. El mayor riesgo es que fintechs grandes (Mercado Pago, Naranja X) desarrollen capacidades internas."
+  }
+}

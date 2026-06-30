@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "MX",
+    "country_name": "Mexico",
+    "generated_by": "agente-mx",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Retail",
+      "Telecomunicaciones",
+      "Fintech",
+      "Salud Privada"
+    ]
+  },
+  "demographics": {
+    "total_population": 130861000,
+    "population_source": "INEGI proyeccion 2026",
+    "economic_active_population": 57800000,
+    "banked_population_pct": 68,
+    "digital_payment_accounts": 85000000,
+    "psp_accounts": 22000000,
+    "fintech_credit_users": 18500000,
+    "internet_penetration_pct": 78,
+    "smartphone_penetration_pct": 72,
+    "notes": "Mexico es el segundo mayor mercado fintech de LATAM. CDMX, Monterrey y Guadalajara concentran el 60% del volumen empresarial."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 51,
+      "data_density_score": "CRITICAL",
+      "regulator": "CNBV - Comision Nacional Bancaria y de Valores",
+      "key_pain_points": [
+        "KYC/AML bajo Ley Fintech y CNBV",
+        "Normalizacion de CURP/RFC para onboarding digital",
+        "Deduplicacion en sistemas legacy bancarios",
+        "Validacion de contactabilidad para cartera de credito"
+      ],
+      "sources": [
+        "cnbv.gob.mx",
+        "banxico.org.mx"
+      ]
+    },
+    "fintech": {
+      "entity_count": 650,
+      "data_density_score": "CRITICAL",
+      "regulator": "CNBV - Ley Fintech 2018 / ITF licenciadas: 174",
+      "key_pain_points": [
+        "Cumplimiento KYC/AML Ley Fintech",
+        "Validacion de identidad en tiempo real",
+        "Prevencion de fraude en onboarding",
+        "Enriquecimiento de leads para scoring alternativo"
+      ],
+      "sources": [
+        "finnovista.com",
+        "condusef.gob.mx"
+      ]
+    },
+    "insurance": {
+      "entity_count": 110,
+      "data_density_score": "HIGH",
+      "regulator": "CNSF - Comision Nacional de Seguros y Fianzas",
+      "key_pain_points": [
+        "Validacion datos de asegurados",
+        "Deteccion fraude en siniestros",
+        "Segmentacion para cross-sell",
+        "Onboarding digital polizas"
+      ],
+      "sources": [
+        "cnsf.gob.mx"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 811,
+    "average_deal_size_usd": {
+      "enterprise_bank": 150000,
+      "mid_fintech": 55000,
+      "insurance_company": 65000
+    },
+    "tam_usd_full_penetration": 122650000,
+    "sam_usd_30pct_reachable": 36795000,
+    "som_usd_year1_target_5pct": 1839750,
+    "data_quality_market_global_cagr_pct": 18.5,
+    "latam_cloud_cagr_pct": 18.2,
+    "projected_tam_2031_usd": 290000000,
+    "sources": [
+      "Mordor Intelligence: Data Quality Tools Market 2025-2030",
+      "IDC Mexico Cloud Market 2026"
+    ]
+  }
+}

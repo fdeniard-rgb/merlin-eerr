@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "EC",
+    "country_name": "Ecuador",
+    "generated_by": "agente-ec",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-EC-001",
+      "name": "Equifax Ecuador / Bureau Crediticio",
+      "website_url": "https://www.equifax.com.ec",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/equifax-ecuador"
+        }
+      },
+      "local_clients": [
+        "Produbanco",
+        "Banco Pichincha",
+        "Banco Guayaquil",
+        "Cooperativas"
+      ],
+      "market_position": "Unico bureau de credito formal en Ecuador. Monopolio de facto en datos crediticios.",
+      "merlin_differentiation": "Equifax ES la fuente unica de datos crediticios. Merlin aporta DQ operacional (normalizacion cedula, contactabilidad) que el bureau no cubre."
+    },
+    {
+      "id": "C-EC-002",
+      "name": "Truora Ecuador",
+      "website_url": "https://www.truora.com",
+      "core_services": [
+        "KYC",
+        "AML",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Daniel Bilbao",
+          "linkedin": "linkedin.com/in/daniel-bilbao-truora"
+        }
+      },
+      "local_clients": [
+        "Fintechs ecuatorianas",
+        "Gig economy apps"
+      ],
+      "market_position": "KYC regional con presencia incipiente en Ecuador.",
+      "merlin_differentiation": "Truora es onboarding. Merlin es DQ del ciclo de vida completo."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [],
+    "complementary_players": [
+      "Equifax Ecuador"
+    ],
+    "merlin_white_spaces": [
+      "DQ para cooperativas de ahorro (segmento huerfano de solucion DQ dedicada)",
+      "Normalizacion masiva cedula/RUC para LOPDP compliance",
+      "API enriquecimiento para fintechs incipientes bajo SB"
+    ],
+    "threat_level": "BAJO-MEDIO"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "CL",
+    "country_name": "Chile",
+    "generated_by": "agente-cl",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Retail Consolidado",
+      "Insurtech",
+      "Banca",
+      "Isapres/Salud"
+    ]
+  },
+  "demographics": {
+    "total_population": 19800000,
+    "population_source": "INE proyeccion 2026",
+    "economic_active_population": 9400000,
+    "banked_population_pct": 74,
+    "digital_payment_accounts": 15000000,
+    "fintech_credit_users": 2800000,
+    "internet_penetration_pct": 90,
+    "smartphone_penetration_pct": 88,
+    "notes": "Chile tiene el mayor ingreso per capita de LATAM. Ecosistema fintech maduro post-Ley Fintech (2023). Mayor penetracion de tarjetas de credito retail de LATAM (Falabella, Cencosud, Ripley)."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 23,
+      "data_density_score": "CRITICAL",
+      "regulator": "CMF - Comision para el Mercado Financiero",
+      "key_pain_points": [
+        "Ley Fintech CMF: compliance KYC/AML",
+        "Normalizacion de RUT para onboarding digital",
+        "Portabilidad financiera: DQ entre bancos",
+        "Deteccion fraude en banca digital"
+      ],
+      "sources": [
+        "cmfchile.cl",
+        "abif.cl"
+      ]
+    },
+    "fintech": {
+      "entity_count": 200,
+      "data_density_score": "HIGH",
+      "regulator": "CMF / FinteChile",
+      "key_pain_points": [
+        "Compliance Ley Fintech 2023 bajo CMF",
+        "KYC/AML para neobancos y PSAV",
+        "Scoring alternativo con datos no convencionales",
+        "Data quality en open banking / Portabilidad"
+      ],
+      "sources": [
+        "fintechile.cl"
+      ]
+    },
+    "insurance": {
+      "entity_count": 62,
+      "data_density_score": "HIGH",
+      "regulator": "CMF (ex-SVS)",
+      "key_pain_points": [
+        "Normalizacion asegurados",
+        "Fraude siniestros",
+        "Segmentacion isapres/seguros complementarios",
+        "Onboarding digital polizas"
+      ],
+      "sources": [
+        "cmfchile.cl"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 285,
+    "average_deal_size_usd": {
+      "enterprise_bank": 100000,
+      "mid_fintech": 48000,
+      "insurance_company": 58000
+    },
+    "tam_usd_full_penetration": 35440000,
+    "sam_usd_30pct_reachable": 10632000,
+    "som_usd_year1_target_5pct": 531600,
+    "data_quality_market_global_cagr_pct": 15.2,
+    "latam_cloud_cagr_pct": 16.0,
+    "projected_tam_2031_usd": 80000000,
+    "sources": [
+      "Mordor Intelligence",
+      "IDC Chile 2025",
+      "CMF Estadisticas 2025"
+    ]
+  }
+}

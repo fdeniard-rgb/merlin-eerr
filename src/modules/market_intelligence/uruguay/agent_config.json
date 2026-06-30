@@ -1,0 +1,29 @@
+{
+  "agent_id": "agente-uy",
+  "country": "UY",
+  "country_name": "Uruguay",
+  "commit_tag": "feat(market-uy): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Tech Hubs",
+    "Fintechs de Exportación",
+    "Seguros",
+    "Salud Mutual"
+  ],
+  "local_vectors": [
+    "AGESIC regulations",
+    "Free Zone corporate indicators"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

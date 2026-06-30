@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "CO",
+    "country_name": "Colombia",
+    "generated_by": "agente-co",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Sector Financiero",
+      "Telecomunicaciones",
+      "Salud (EPS)",
+      "Logistica"
+    ]
+  },
+  "demographics": {
+    "total_population": 52100000,
+    "population_source": "DANE proyeccion 2026",
+    "economic_active_population": 26000000,
+    "banked_population_pct": 71,
+    "digital_payment_accounts": 38000000,
+    "fintech_credit_users": 6500000,
+    "internet_penetration_pct": 73,
+    "smartphone_penetration_pct": 70,
+    "notes": "Colombia es el tercer mayor ecosistema fintech de LATAM. Bogota es hub tech regional. Ley 1581 de proteccion de datos exige calidad y veracidad de datos personales."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 30,
+      "data_density_score": "CRITICAL",
+      "regulator": "SFC - Superintendencia Financiera de Colombia",
+      "key_pain_points": [
+        "KYC/AML bajo Sarlaft y normas SFC",
+        "Normalizacion de cedula/NIT para onboarding",
+        "Deduplicacion de clientes en sistemas heredados",
+        "Validacion de datos para SARLAFT"
+      ],
+      "sources": [
+        "superfinanciera.gov.co",
+        "asobancaria.com"
+      ]
+    },
+    "fintech": {
+      "entity_count": 400,
+      "data_density_score": "CRITICAL",
+      "regulator": "SFC / Colombia Fintech / Ley 1266",
+      "key_pain_points": [
+        "KYC onboarding digital bajo SFC",
+        "Compliance Ley 1581 en bases de datos",
+        "Scoring alternativo con datos no convencionales",
+        "Validacion de identidad biometrica"
+      ],
+      "sources": [
+        "colombiafintech.co",
+        "superindustria.gov.co"
+      ]
+    },
+    "insurance": {
+      "entity_count": 37,
+      "data_density_score": "HIGH",
+      "regulator": "SFC / Fasecolda",
+      "key_pain_points": [
+        "Normalizacion datos de asegurados",
+        "Fraude en siniestros",
+        "Segmentacion cartera",
+        "Onboarding digital polizas"
+      ],
+      "sources": [
+        "fasecolda.com"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 467,
+    "average_deal_size_usd": {
+      "enterprise_bank": 90000,
+      "mid_fintech": 42000,
+      "insurance_company": 55000
+    },
+    "tam_usd_full_penetration": 57830000,
+    "sam_usd_30pct_reachable": 17349000,
+    "som_usd_year1_target_5pct": 867450,
+    "data_quality_market_global_cagr_pct": 16.8,
+    "latam_cloud_cagr_pct": 17.5,
+    "projected_tam_2031_usd": 130000000,
+    "sources": [
+      "Mordor Intelligence",
+      "Colombia Fintech Report 2025"
+    ]
+  }
+}

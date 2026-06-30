@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "CL",
+    "country_name": "Chile",
+    "generated_by": "agente-cl",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-CL-001",
+      "partner_name": "Sonda",
+      "website_url": "https://www.sonda.com",
+      "represented_brands": [
+        "AWS",
+        "Azure",
+        "Oracle",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Gobierno",
+        "Retail",
+        "Salud",
+        "Telecomunicaciones"
+      ],
+      "key_alliance_contact": {
+        "role": "Director de Alianzas Tecnologicas",
+        "linkedin_search": "linkedin.com/company/sonda/people/?keywords=alianzas+director",
+        "engagement_model": "ISV Partner + Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Sonda es la mayor empresa de IT de LATAM con sede en Chile. Canal prioritario para llevar Merlin a banca y gobierno chileno con el respaldo de la mayor integradora regional."
+    },
+    {
+      "id": "P-CL-002",
+      "partner_name": "Accenture Chile",
+      "website_url": "https://www.accenture.com/cl-es",
+      "represented_brands": [
+        "Snowflake",
+        "AWS",
+        "Salesforce",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Retail",
+        "Seguros",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Managing Director Data & AI Chile",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Accenture+Chile+Data+Analytics",
+        "engagement_model": "Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Accenture Chile tiene proyectos activos en BancoEstado y retail financiero. Canal natural para Data Quality compliance CMF/Ley Fintech."
+    },
+    {
+      "id": "P-CL-003",
+      "partner_name": "Deloitte Chile",
+      "website_url": "https://www2.deloitte.com/cl/es.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Technology & Risk Advisory Chile",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Chile+Socio+Risk",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Chile lidera Risk Advisory y compliance CMF. Canal para DQ KYC/AML en banca y seguros chilenos."
+    },
+    {
+      "id": "P-CL-004",
+      "partner_name": "Everis / NTT Data Chile",
+      "website_url": "https://www.nttdata.com/cl/es/",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Retail",
+        "Gobierno",
+        "Salud"
+      ],
+      "key_alliance_contact": {
+        "role": "Director de Servicios Digitales Chile",
+        "linkedin_search": "linkedin.com/company/nttdatachile/people/?keywords=director+digital",
+        "engagement_model": "Co-sell + Integration",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "NTT Data/Everis tiene fuerte presencia en banca chilena y gobierno. Canal para Data Quality en proyectos de modernizacion de core bancario."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Sonda",
+      "Accenture Chile",
+      "Deloitte Chile"
+    ],
+    "tier_2_development": [
+      "Everis/NTT Data Chile"
+    ],
+    "recommended_first_contact": [
+      "1. Sonda - mayor SI de LATAM, sede en Chile, canal natural para mercado local",
+      "2. Deloitte CL - Risk Advisory CMF activo",
+      "3. Accenture CL - proyectos retail financiero activos"
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "EC",
+    "country_name": "Ecuador",
+    "generated_by": "agente-ec",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-EC-001",
+      "partner_name": "Deloitte Ecuador",
+      "website_url": "https://www2.deloitte.com/ec/es.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Cooperativas",
+        "Gobierno",
+        "Seguros"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Risk Advisory Ecuador",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Ecuador+Socio",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Ecuador tiene practica activa en sector bancario y cooperativo. Canal para KYC/AML y LOPDP compliance con Merlin."
+    },
+    {
+      "id": "P-EC-002",
+      "partner_name": "PwC Ecuador",
+      "website_url": "https://www.pwc.com/ec",
+      "represented_brands": [
+        "Azure",
+        "Salesforce"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Digital & Advisory Ecuador",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Ecuador+Socio",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "PwC Ecuador tiene practica de compliance activa. Canal para Data Governance en banca y cooperativas ecuatorianas."
+    },
+    {
+      "id": "P-EC-003",
+      "partner_name": "Stefanini Ecuador",
+      "website_url": "https://stefanini.com/es/latam/ecuador",
+      "represented_brands": [
+        "AWS",
+        "Azure",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Country Manager Ecuador",
+        "linkedin_search": "linkedin.com/company/stefanini/people/?keywords=ecuador",
+        "engagement_model": "Integration Partner",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "Stefanini es una de las mayores consultoras tech de LATAM con presencia en Ecuador. Canal para implementaciones de Data Quality en banca y sector publico."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Deloitte Ecuador",
+      "PwC Ecuador"
+    ],
+    "tier_2_development": [
+      "Stefanini Ecuador"
+    ],
+    "recommended_first_contact": [
+      "1. Deloitte EC - sector bancario y cooperativo",
+      "2. PwC EC - compliance LOPDP activo"
+    ]
+  }
+}

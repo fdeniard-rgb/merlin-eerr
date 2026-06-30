@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "BR",
+    "country_name": "Brazil",
+    "generated_by": "agente-br",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-BR-001",
+      "partner_name": "Accenture Brasil",
+      "website_url": "https://www.accenture.com/br-pt",
+      "represented_brands": [
+        "Snowflake",
+        "AWS",
+        "Salesforce",
+        "Azure",
+        "GCP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Telecom",
+        "Retail",
+        "Fintech"
+      ],
+      "key_alliance_contact": {
+        "role": "Managing Director Data & AI Brasil",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Accenture+Brasil+Data+AI+Director",
+        "engagement_model": "Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Mayor SI del Brasil. Snowflake Business Group activo. Canal prioritario para Data Quality en modernizacion de datos bancarios y LGPD compliance."
+    },
+    {
+      "id": "P-BR-002",
+      "partner_name": "Deloitte Brasil",
+      "website_url": "https://www2.deloitte.com/br/pt.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "Salesforce",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Governo",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Technology & Transformation Brasil",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Brasil+Socio+Data",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Brasil lidera praticas de Risk Advisory y LGPD compliance. Puerta de entrada a grandes bancos y seguradoras."
+    },
+    {
+      "id": "P-BR-003",
+      "partner_name": "CI&T",
+      "website_url": "https://ciandt.com",
+      "represented_brands": [
+        "AWS",
+        "GCP",
+        "Azure",
+        "Snowflake"
+      ],
+      "target_segments_served": [
+        "Banca digital",
+        "Fintech",
+        "Retail",
+        "Consumer Goods"
+      ],
+      "key_alliance_contact": {
+        "role": "VP Alliances & Ecosystems",
+        "linkedin_search": "linkedin.com/company/ciandt/people/?keywords=alliances",
+        "engagement_model": "ISV Partner + Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "CI&T es el unicornio tech brasilero (NYSE: CIIT). 6000+ profesionales. Canal prioritario para llevar Merlin a fintechs y bancos digitales en Brasil."
+    },
+    {
+      "id": "P-BR-004",
+      "partner_name": "PwC Brasil",
+      "website_url": "https://www.pwc.com.br",
+      "represented_brands": [
+        "Azure",
+        "Salesforce",
+        "AWS"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Fintech regulado"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Digital & Technology Brasil",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Brasil+Socio+Digital+Data",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "PwC Brasil lidera Data Governance y LGPD Advisory. Canal natural para DQ compliance en sector financiero regulado."
+    },
+    {
+      "id": "P-BR-005",
+      "partner_name": "TOTVS (canal no-Neoway)",
+      "website_url": "https://www.totvs.com",
+      "represented_brands": [
+        "AWS",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "PMEs",
+        "Retail",
+        "Industria",
+        "Saude"
+      ],
+      "key_alliance_contact": {
+        "role": "Director de Aliancas Tecnologicas",
+        "linkedin_search": "linkedin.com/company/totvs/people/?keywords=alliances+technology",
+        "engagement_model": "Reseller + Integration",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "TOTVS es el mayor ERP de Brasil (>50% market share en PMEs). Canal para llevar Merlin al segmento medio y PME via integracion con su plataforma."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "CI&T",
+      "Accenture Brasil",
+      "Deloitte Brasil"
+    ],
+    "tier_2_development": [
+      "PwC Brasil",
+      "TOTVS"
+    ],
+    "recommended_first_contact": [
+      "1. CI&T - canal mas agil, foco fintech/banca digital, ISV program",
+      "2. Deloitte BR - banca y seguros, LGPD Advisory activo",
+      "3. Accenture BR - escala maxima, Snowflake/Data AI"
+    ]
+  }
+}

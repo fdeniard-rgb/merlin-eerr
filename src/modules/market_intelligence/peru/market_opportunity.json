@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "PE",
+    "country_name": "Peru",
+    "generated_by": "agente-pe",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Banca Comercial",
+      "Cajas Municipales/Microfinanzas",
+      "Retail",
+      "Telecomunicaciones"
+    ]
+  },
+  "demographics": {
+    "total_population": 33400000,
+    "population_source": "INEI proyeccion 2026",
+    "economic_active_population": 17500000,
+    "banked_population_pct": 57,
+    "digital_payment_accounts": 18000000,
+    "fintech_credit_users": 3200000,
+    "internet_penetration_pct": 72,
+    "smartphone_penetration_pct": 67,
+    "notes": "Peru tiene el ecosistema de microfinanzas mas solido de LATAM (Cajas Municipales). La digitalizacion bancaria se acelero post-pandemia. SBS es uno de los reguladores mas solidos de la region."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 63,
+      "data_density_score": "CRITICAL",
+      "regulator": "SBS - Superintendencia de Banca, Seguros y AFP",
+      "key_pain_points": [
+        "KYC/AML bajo norma SBS PLAFT",
+        "Normalizacion DNI/RUC para onboarding",
+        "Deduplicacion cajas municipales vs bancos",
+        "Validacion datos para scoring microfinanzas"
+      ],
+      "sources": [
+        "sbs.gob.pe",
+        "asbanc.com.pe"
+      ]
+    },
+    "fintech": {
+      "entity_count": 200,
+      "data_density_score": "HIGH",
+      "regulator": "SBS / SUNAT / regulacion en desarrollo",
+      "key_pain_points": [
+        "KYC para billeteras digitales (Yape, Plin)",
+        "Scoring alternativo para inclusion financiera",
+        "Validacion identidad biometrica",
+        "Compliance datos personales Ley 29733"
+      ],
+      "sources": [
+        "fintech.pe"
+      ]
+    },
+    "insurance": {
+      "entity_count": 80,
+      "data_density_score": "HIGH",
+      "regulator": "SBS",
+      "key_pain_points": [
+        "Normalizacion datos asegurados",
+        "Fraude siniestros",
+        "Segmentacion AFP/seguros",
+        "Onboarding digital"
+      ],
+      "sources": [
+        "sbs.gob.pe"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 343,
+    "average_deal_size_usd": {
+      "enterprise_bank": 75000,
+      "mid_fintech": 38000,
+      "insurance_company": 48000
+    },
+    "tam_usd_full_penetration": 31765000,
+    "sam_usd_30pct_reachable": 9529500,
+    "som_usd_year1_target_5pct": 476475,
+    "data_quality_market_global_cagr_pct": 16.5,
+    "latam_cloud_cagr_pct": 15.8,
+    "projected_tam_2031_usd": 70000000,
+    "sources": [
+      "Mordor Intelligence",
+      "SBS Estadisticas 2025",
+      "FinTech Peru 2025"
+    ]
+  }
+}

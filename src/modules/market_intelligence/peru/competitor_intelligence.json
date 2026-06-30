@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "PE",
+    "country_name": "Peru",
+    "generated_by": "agente-pe",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-PE-001",
+      "name": "Equifax Peru / Infocorp",
+      "website_url": "https://www.equifax.com.pe",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation",
+        "Prospecting"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/equifax-peru"
+        }
+      },
+      "local_clients": [
+        "BCP",
+        "BBVA Peru",
+        "Interbank",
+        "Cajas Municipales"
+      ],
+      "market_position": "LIDER bureau de credito en Peru. Infocorp es la marca historica de referencia crediticia.",
+      "merlin_differentiation": "Infocorp/Equifax es fuente crediticia. Merlin aporta normalizacion DNI/RUC, DQ operacional y API tiempo real para onboarding microfinanzas."
+    },
+    {
+      "id": "C-PE-002",
+      "name": "Sentinel Peru",
+      "website_url": "https://www.sentinel.pe",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/sentinel-peru"
+        }
+      },
+      "local_clients": [
+        "Bancos peruanos",
+        "Financieras",
+        "Cajas rurales"
+      ],
+      "market_position": "Segundo bureau de credito. Fuerte en microfinanzas y sector cooperativo.",
+      "merlin_differentiation": "Sentinel es fuente de datos. Merlin es la capa DQ operacional que lo complementa."
+    },
+    {
+      "id": "C-PE-003",
+      "name": "Truora Peru",
+      "website_url": "https://www.truora.com",
+      "core_services": [
+        "KYC",
+        "AML",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Daniel Bilbao",
+          "linkedin": "linkedin.com/in/daniel-bilbao-truora"
+        }
+      },
+      "local_clients": [
+        "Fintechs peruanas",
+        "Apps gig economy"
+      ],
+      "market_position": "KYC regional con presencia en Peru.",
+      "merlin_differentiation": "Truora es onboarding. Merlin es DQ del ciclo de vida del cliente en el CRM."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Truora"
+    ],
+    "complementary_players": [
+      "Equifax/Infocorp",
+      "Sentinel"
+    ],
+    "merlin_white_spaces": [
+      "DQ para microfinanzas (Cajas Municipales): segmento sin solucion DQ dedicada",
+      "Normalizacion DNI masiva para inclusion financiera",
+      "API enriquecimiento para Yape/Plin ecosistema billeteras digitales"
+    ],
+    "threat_level": "MEDIO"
+  }
+}

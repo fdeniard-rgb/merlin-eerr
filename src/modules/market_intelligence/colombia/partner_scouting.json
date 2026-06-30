@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "CO",
+    "country_name": "Colombia",
+    "generated_by": "agente-co",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-CO-001",
+      "partner_name": "Accenture Colombia",
+      "website_url": "https://www.accenture.com/co-es",
+      "represented_brands": [
+        "Snowflake",
+        "AWS",
+        "Salesforce",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Telecom",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Managing Director Data & AI Colombia",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Accenture+Colombia+Data",
+        "engagement_model": "Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Accenture Colombia tiene practica activa FSI con proyectos en Bancolombia y Davivienda. Canal natural para Data Quality compliance SFC."
+    },
+    {
+      "id": "P-CO-002",
+      "partner_name": "Deloitte Colombia",
+      "website_url": "https://www2.deloitte.com/co/es.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Technology & Transformation CO",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Colombia+Socio+Data",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Colombia tiene practica Risk Advisory activa. Canal para KYC/AML compliance y Data Quality bajo SFC y Ley 1581."
+    },
+    {
+      "id": "P-CO-003",
+      "partner_name": "Pragma",
+      "website_url": "https://pragma.com.co",
+      "represented_brands": [
+        "AWS",
+        "GCP",
+        "Salesforce"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Fintech",
+        "Retail",
+        "Salud"
+      ],
+      "key_alliance_contact": {
+        "role": "Director de Alianzas Tecnologicas",
+        "linkedin_search": "linkedin.com/company/pragma-co/people/?keywords=alianzas",
+        "engagement_model": "Integration Partner",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "Mayor consultora tech nativa colombiana. 800+ profesionales. Canal para llevar Merlin a medianas empresas y startups fintech colombianas."
+    },
+    {
+      "id": "P-CO-004",
+      "partner_name": "Globant Colombia",
+      "website_url": "https://www.globant.com",
+      "represented_brands": [
+        "AWS",
+        "GCP",
+        "Salesforce",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "Banca digital",
+        "Fintech",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Studio Lead Financial Services CO",
+        "linkedin_search": "linkedin.com/company/globant/people/?keywords=financial+colombia",
+        "engagement_model": "ISV Partner + Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Globant tiene oficina en Bogota y Medellin. Canal para proyectos de transformacion digital bancaria donde Merlin puede embeberse como capa DQ."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Globant Colombia",
+      "Accenture Colombia",
+      "Deloitte Colombia"
+    ],
+    "tier_2_development": [
+      "Pragma"
+    ],
+    "recommended_first_contact": [
+      "1. Globant CO - canal agil, ISV program, foco fintech",
+      "2. Deloitte CO - banca y seguros, Risk Advisory SFC",
+      "3. Pragma - canal mid-market nativo colombiano"
+    ]
+  }
+}

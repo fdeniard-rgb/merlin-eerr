@@ -1,0 +1,29 @@
+{
+  "agent_id": "agente-mx",
+  "country": "MX",
+  "country_name": "México",
+  "commit_tag": "feat(market-mx): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Retail Giants",
+    "Telecomunicaciones",
+    "Fintech (Ley Fintech)",
+    "Salud Privada"
+  ],
+  "local_vectors": [
+    "CNBV regulations",
+    "Banxico market data"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

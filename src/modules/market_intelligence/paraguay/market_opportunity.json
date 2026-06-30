@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "PY",
+    "country_name": "Paraguay",
+    "generated_by": "agente-py",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Telecomunicaciones",
+      "Banca Retail",
+      "Logistica",
+      "Consumo Masivo"
+    ]
+  },
+  "demographics": {
+    "total_population": 7500000,
+    "population_source": "DGEEC proyeccion 2026",
+    "economic_active_population": 3600000,
+    "banked_population_pct": 45,
+    "digital_payment_accounts": 4200000,
+    "fintech_credit_users": 580000,
+    "internet_penetration_pct": 65,
+    "smartphone_penetration_pct": 60,
+    "notes": "Paraguay tiene una de las economias de mayor crecimiento de LATAM (6-7% PIB). Hub de re-exportacion. El BCP impulsa activamente la inclusion financiera digital. Mercado emergente con bajo nivel de competencia en Data Quality."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 18,
+      "data_density_score": "HIGH",
+      "regulator": "BCP - Banco Central del Paraguay",
+      "key_pain_points": [
+        "KYC/AML bajo resolucion BCP",
+        "Normalizacion cedula/RUC para onboarding",
+        "Inclusion financiera digital",
+        "Deteccion fraude transacciones electronicos"
+      ],
+      "sources": [
+        "bcp.gov.py",
+        "asoban.org.py"
+      ]
+    },
+    "fintech": {
+      "entity_count": 50,
+      "data_density_score": "MEDIUM",
+      "regulator": "BCP / regulacion incipiente",
+      "key_pain_points": [
+        "KYC para billeteras digitales (Tigo Money, Personal Pay)",
+        "Scoring alternativo para no bancarizados",
+        "PDPDP compliance",
+        "Validacion identidad"
+      ],
+      "sources": [
+        "bcp.gov.py"
+      ]
+    },
+    "insurance": {
+      "entity_count": 30,
+      "data_density_score": "MEDIUM",
+      "regulator": "SIS - Superintendencia de Seguros",
+      "key_pain_points": [
+        "Normalizacion datos asegurados",
+        "Inclusion seguros digitales",
+        "Segmentacion cartera"
+      ],
+      "sources": [
+        "sis.gov.py"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 98,
+    "average_deal_size_usd": {
+      "enterprise_bank": 45000,
+      "mid_fintech": 25000,
+      "insurance_company": 35000
+    },
+    "tam_usd_full_penetration": 7110000,
+    "sam_usd_30pct_reachable": 2133000,
+    "som_usd_year1_target_5pct": 106650,
+    "data_quality_market_global_cagr_pct": 13.5,
+    "latam_cloud_cagr_pct": 13.0,
+    "projected_tam_2031_usd": 15000000,
+    "sources": [
+      "BCP Estadisticas 2025",
+      "ASOBAN Paraguay"
+    ]
+  }
+}

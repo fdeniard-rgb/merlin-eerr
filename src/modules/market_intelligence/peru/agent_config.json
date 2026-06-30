@@ -1,0 +1,28 @@
+{
+  "agent_id": "agente-pe",
+  "country": "PE",
+  "country_name": "Perú",
+  "commit_tag": "feat(market-pe): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Banca Comercial",
+    "Cajas Municipales/Microfinanzas",
+    "Retail",
+    "Telecomunicaciones"
+  ],
+  "local_vectors": [
+    "SBS (Superintendencia de Banca y Seguros) analytics"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

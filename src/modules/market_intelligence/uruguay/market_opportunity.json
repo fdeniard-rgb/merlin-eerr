@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "UY",
+    "country_name": "Uruguay",
+    "generated_by": "agente-uy",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Tech Hubs",
+      "Fintechs de Exportacion",
+      "Seguros",
+      "Salud Mutual"
+    ]
+  },
+  "demographics": {
+    "total_population": 3540000,
+    "population_source": "INE proyeccion 2026",
+    "economic_active_population": 1750000,
+    "banked_population_pct": 78,
+    "digital_payment_accounts": 3200000,
+    "fintech_credit_users": 420000,
+    "internet_penetration_pct": 88,
+    "smartphone_penetration_pct": 82,
+    "notes": "Uruguay es el hub tecnologico mas maduro de LATAM por habitante. AGESIC (Agencia de Gobierno Electronico y Sociedad de la Informacion) lidera la digitalizacion. La Ley 18.331 de proteccion de datos es la mas antigua de LATAM (2008). Zona Franca Tecnologica facilita exportacion de software."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 13,
+      "data_density_score": "HIGH",
+      "regulator": "BCU - Banco Central del Uruguay",
+      "key_pain_points": [
+        "KYC/AML bajo SIPLAFT y BCU",
+        "Normalizacion CI/RUT para onboarding digital",
+        "Portabilidad financiera bajo regulacion BCU",
+        "Compliance Ley 18.331 datos personales"
+      ],
+      "sources": [
+        "bcu.gub.uy",
+        "aba.com.uy"
+      ]
+    },
+    "fintech": {
+      "entity_count": 80,
+      "data_density_score": "HIGH",
+      "regulator": "BCU / AGESIC / Ley 19.484",
+      "key_pain_points": [
+        "KYC para emisoras de dinero electronico",
+        "Compliance AGESIC datos personales",
+        "Scoring alternativo fintechs exportadoras",
+        "Validacion identidad digital Cédula.uy"
+      ],
+      "sources": [
+        "agesic.gub.uy",
+        "lachambre.org.uy"
+      ]
+    },
+    "insurance": {
+      "entity_count": 25,
+      "data_density_score": "MEDIUM",
+      "regulator": "BCU / BSE (monopolio estatal en algunos ramos)",
+      "key_pain_points": [
+        "Normalizacion datos asegurados",
+        "Segmentacion mutualistas/seguros",
+        "Onboarding digital polizas"
+      ],
+      "sources": [
+        "bcu.gub.uy"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 118,
+    "average_deal_size_usd": {
+      "enterprise_bank": 80000,
+      "mid_fintech": 55000,
+      "insurance_company": 50000
+    },
+    "tam_usd_full_penetration": 13840000,
+    "sam_usd_30pct_reachable": 4152000,
+    "som_usd_year1_target_5pct": 207600,
+    "data_quality_market_global_cagr_pct": 14.2,
+    "latam_cloud_cagr_pct": 14.5,
+    "projected_tam_2031_usd": 30000000,
+    "sources": [
+      "BCU Estadisticas 2025",
+      "AGESIC Informe Digital Uruguay 2025",
+      "CUTI Uruguay Software Report"
+    ]
+  }
+}

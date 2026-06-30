@@ -1,0 +1,29 @@
+{
+  "agent_id": "agente-br",
+  "country": "BR",
+  "country_name": "Brasil",
+  "commit_tag": "feat(market-br): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Neobanks (Nubank ecosystem)",
+    "Retail E-commerce",
+    "Insurtech",
+    "Telecomunicaciones"
+  ],
+  "local_vectors": [
+    "LGPD regulatory constraints",
+    "ANPD compliance frameworks"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

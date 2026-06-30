@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "CO",
+    "country_name": "Colombia",
+    "generated_by": "agente-co",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-CO-001",
+      "name": "Datacredito Experian Colombia",
+      "website_url": "https://www.datacredito.com.co",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation",
+        "Prospecting"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/datacredito"
+        }
+      },
+      "local_clients": [
+        "Bancolombia",
+        "Davivienda",
+        "Banco de Bogota",
+        "Claro Colombia"
+      ],
+      "market_position": "LIDER de bureau de credito en Colombia. Producto Midatacrédito para consumidores.",
+      "merlin_differentiation": "Datacredito es fuente crediticia. Merlin aporta DQ operacional, normalizacion de cedula/NIT y API tiempo real para onboarding fintech."
+    },
+    {
+      "id": "C-CO-002",
+      "name": "TransUnion Colombia",
+      "website_url": "https://www.transunion.com.co",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/transunion"
+        }
+      },
+      "local_clients": [
+        "Bancolombia",
+        "Fintech colombianas",
+        "Cooperativas financieras"
+      ],
+      "market_position": "Segundo bureau. Fuerte en sector cooperativo y microfinanzas.",
+      "merlin_differentiation": "TransUnion es fuente de datos. Merlin es la capa de procesamiento DQ que lo complementa."
+    },
+    {
+      "id": "C-CO-003",
+      "name": "Truora",
+      "website_url": "https://www.truora.com",
+      "core_services": [
+        "KYC",
+        "AML",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Daniel Bilbao",
+          "linkedin": "linkedin.com/in/daniel-bilbao-truora"
+        }
+      },
+      "local_clients": [
+        "Rappi",
+        "Cabify",
+        "Fintechs latinoamericanas"
+      ],
+      "market_position": "KYC/AML regional con HQ en Colombia. Opera en 18 paises LATAM.",
+      "merlin_differentiation": "Truora es verificacion de identidad en onboarding. Merlin gestiona calidad del dato del CRM y ciclo de vida post-alta."
+    },
+    {
+      "id": "C-CO-004",
+      "name": "Taulia / Pragma Data",
+      "website_url": "https://pragma.com.co",
+      "core_services": [
+        "Normalization",
+        "Validation",
+        "Enrichment"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/pragma-co"
+        }
+      },
+      "local_clients": [
+        "Bancolombia (como proveedor tech)",
+        "Empresas colombianas"
+      ],
+      "market_position": "Consultora tech local con practica de datos. Competidor indirecto.",
+      "merlin_differentiation": "Merlin es producto SaaS especializado; Pragma es consultora de implementacion."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Truora"
+    ],
+    "complementary_players": [
+      "Datacredito Experian",
+      "TransUnion"
+    ],
+    "merlin_white_spaces": [
+      "Normalizacion masiva cedula/NIT para onboarding bancario",
+      "DQ compliance Ley 1581 para bases de datos de clientes",
+      "API tiempo real enriquecimiento para fintechs bajo SFC"
+    ],
+    "threat_level": "MEDIO-ALTO"
+  }
+}

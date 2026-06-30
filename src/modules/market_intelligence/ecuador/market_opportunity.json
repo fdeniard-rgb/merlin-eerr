@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "EC",
+    "country_name": "Ecuador",
+    "generated_by": "agente-ec",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": [
+      "Sistema Financiero/Cooperativas",
+      "Retail Nacional",
+      "Logistica"
+    ]
+  },
+  "demographics": {
+    "total_population": 18200000,
+    "population_source": "INEC proyeccion 2026",
+    "economic_active_population": 8100000,
+    "banked_population_pct": 55,
+    "digital_payment_accounts": 9500000,
+    "fintech_credit_users": 1200000,
+    "internet_penetration_pct": 68,
+    "smartphone_penetration_pct": 62,
+    "notes": "Ecuador tiene el sistema cooperativo de ahorro y credito mas grande de LATAM en relacion a su PIB. La regulacion de datos bajo la LOPDP (Ley Organica de Proteccion de Datos Personales 2021) crea demanda de calidad de datos."
+  },
+  "volume_targets": {
+    "banking": {
+      "entity_count": 82,
+      "data_density_score": "HIGH",
+      "regulator": "SB - Superintendencia de Bancos / SEPS (cooperativas)",
+      "key_pain_points": [
+        "KYC bajo resolucion SB y SEPS",
+        "Normalizacion cedula/RUC para onboarding",
+        "Deduplicacion cooperativas vs bancos",
+        "Compliance LOPDP en bases de datos"
+      ],
+      "sources": [
+        "superbancos.gob.ec",
+        "seps.gob.ec"
+      ]
+    },
+    "fintech": {
+      "entity_count": 80,
+      "data_density_score": "MEDIUM",
+      "regulator": "SB / SEPS / regulacion incipiente",
+      "key_pain_points": [
+        "KYC para nuevas fintechs bajo SB",
+        "Scoring alternativo inclusion financiera",
+        "LOPDP compliance",
+        "Validacion identidad biometrica"
+      ],
+      "sources": [
+        "fintech.ec"
+      ]
+    },
+    "insurance": {
+      "entity_count": 42,
+      "data_density_score": "MEDIUM",
+      "regulator": "Superintendencia de Companias, Valores y Seguros",
+      "key_pain_points": [
+        "Normalizacion datos asegurados",
+        "Segmentacion cartera",
+        "Onboarding digital"
+      ],
+      "sources": [
+        "supercias.gob.ec"
+      ]
+    }
+  },
+  "tam_estimation": {
+    "total_addressable_companies": 204,
+    "average_deal_size_usd": {
+      "enterprise_bank": 55000,
+      "mid_fintech": 30000,
+      "insurance_company": 40000
+    },
+    "tam_usd_full_penetration": 15710000,
+    "sam_usd_30pct_reachable": 4713000,
+    "som_usd_year1_target_5pct": 235650,
+    "data_quality_market_global_cagr_pct": 14.8,
+    "latam_cloud_cagr_pct": 14.0,
+    "projected_tam_2031_usd": 34000000,
+    "sources": [
+      "Superintendencia de Bancos Ecuador",
+      "SEPS Estadisticas 2025"
+    ]
+  }
+}

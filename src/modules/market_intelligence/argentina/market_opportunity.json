@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "skill": "analyze-market-opportunity",
+    "country": "AR",
+    "country_name": "Argentina",
+    "generated_by": "agente-ar",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12",
+    "focus_verticals": ["Bancos", "Fintech", "Seguros"]
+  },
+
+  "demographics": {
+    "total_population": 46800000,
+    "population_source": "INDEC proyección 2026",
+    "economic_active_population": 21500000,
+    "banked_population_pct": 83,
+    "digital_payment_accounts": 51900000,
+    "psp_accounts_bcra": 14500000,
+    "fintech_credit_users": 8100000,
+    "internet_penetration_pct": 88,
+    "smartphone_penetration_pct": 82,
+    "notes": "Argentina tiene una de las tasas de bancarización más altas de LATAM. Buenos Aires concentra el 40% del volumen empresarial del país."
+  },
+
+  "volume_targets": {
+    "banking": {
+      "entity_count": 80,
+      "breakdown": {
+        "bancos_publicos_nacionales": 3,
+        "bancos_provinciales_municipales": 17,
+        "bancos_privados_capital_argentino": 31,
+        "bancos_privados_capital_extranjero": 19,
+        "compañias_financieras": 10
+      },
+      "regulator": "BCRA - Banco Central de la República Argentina",
+      "data_density_score": "CRITICAL",
+      "key_pain_points": [
+        "Normalización de domicilios para scoring crediticio",
+        "Deduplicación de personas físicas entre sistemas legacy",
+        "Enriquecimiento de datos para onboarding digital",
+        "Validación de datos en tiempo real vía API"
+      ],
+      "sources": ["bcra.gob.ar/en/financial-institutions-2/", "introduccionalaeconomia.com/sistema-financiero-argentino/"]
+    },
+
+    "fintech": {
+      "entity_count": 1000,
+      "entity_count_notes": "939 empresas core + 88 proveedoras asociadas (consultoras, legales, dev)",
+      "credit_companies": 34,
+      "payment_service_providers": 120,
+      "employees": 40000,
+      "revenue_growth_2026_pct": 35,
+      "credit_market_share_pct": 25,
+      "regulator": "BCRA - Cámara Argentina Fintech",
+      "data_density_score": "CRITICAL",
+      "key_pain_points": [
+        "Validación de identidad en tiempo real (biometría + documentos)",
+        "Prevención de fraude en onboarding digital",
+        "KYC/AML compliance bajo normativa BCRA/UIF",
+        "Enriquecimiento de leads para scoring alternativo"
+      ],
+      "sources": [
+        "infobae.com - La industria fintech argentina ya abarca a 1.000 empresas",
+        "miradorprovincial.com - El segmento fintech ya brinda crédito a más de 8,1 millones"
+      ]
+    },
+
+    "seguros_insurtech": {
+      "entity_count": 204,
+      "breakdown": {
+        "aseguradoras": 189,
+        "reaseguradoras_locales": 15,
+        "tipo_predominante": "Sociedades Anónimas (157 entidades)"
+      },
+      "market_production_ars_billions": 19800,
+      "nominal_growth_yoy_pct": 46.4,
+      "real_growth_yoy_pct": 5.0,
+      "gdp_share_pct": 2.8,
+      "per_capita_spend_ars_annual": 412701,
+      "regulator": "SSN - Superintendencia de Seguros de la Nación",
+      "innovation_hub": "SSN InsurTech Mesa de Innovación activa",
+      "data_density_score": "HIGH",
+      "key_pain_points": [
+        "Validación y normalización de datos de asegurados",
+        "Detección de fraude en siniestros via data quality",
+        "Segmentación de carteras para cross-sell/upsell",
+        "Onboarding digital de pólizas sin fricción"
+      ],
+      "sources": [
+        "argentina.gob.ar/superintendencia-de-seguros/estadisticas",
+        "tiempodeseguros.com.ar - Situación del mercado asegurador a marzo 2025"
+      ]
+    }
+  },
+
+  "tam_estimation": {
+    "methodology": "Basado en company count × promedio deal size ARR + CAGR proyectado para el mercado de Data Quality Management",
+    "total_addressable_companies": 1284,
+    "companies_breakdown": {
+      "bancos": 80,
+      "fintechs": 1000,
+      "aseguradoras_insurtech": 204
+    },
+    "average_deal_size_usd": {
+      "enterprise_bank": 120000,
+      "mid_fintech": 48000,
+      "insurance_company": 60000
+    },
+    "tam_usd_full_penetration": 97500000,
+    "sam_usd_30pct_reachable": 29250000,
+    "som_usd_year1_target_5pct": 1462500,
+    "data_quality_market_global_cagr_pct": 17.93,
+    "latam_cloud_cagr_pct": 16.4,
+    "argentina_latam_share_pct": 15,
+    "projected_tam_2031_usd": 225000000,
+    "sources": [
+      "Mordor Intelligence: Data Quality Tools Market 2025-2030",
+      "Technavio: Latin America Cloud Computing Market 2026-2030"
+    ]
+  },
+
+  "regulatory_context": {
+    "bcra_kyc_aml": "El BCRA exige cumplimiento KYC/AML para todas las entidades financieras. La UIF (Unidad de Información Financiera) regula prevención de lavado de dinero.",
+    "afip_data": "AFIP es fuente primaria para validación de CUIT/CUIL/CDI, actividad económica y estado fiscal de personas y empresas.",
+    "ley_proteccion_datos": "Ley 25.326 de Protección de Datos Personales. Actualización bajo discusión en 2026 con influencia GDPR.",
+    "decreto_698_2024": "Liberalización del sistema de pagos de transporte público. Abre oportunidades fintech.",
+    "ssn_insurtech_hub": "La SSN tiene una mesa de innovación InsurTech activa que facilita el onboarding de soluciones tecnológicas al sector asegurador."
+  }
+}

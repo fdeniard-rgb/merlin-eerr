@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "PY",
+    "country_name": "Paraguay",
+    "generated_by": "agente-py",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-PY-001",
+      "partner_name": "PwC Paraguay",
+      "website_url": "https://www.pwc.com/py",
+      "represented_brands": [
+        "Azure",
+        "AWS"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Advisory Paraguay",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Paraguay+Socio",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "PwC Paraguay tiene practica de compliance BCP. Canal para DQ y KYC/AML en banca paraguaya."
+    },
+    {
+      "id": "P-PY-002",
+      "partner_name": "KPMG Paraguay",
+      "website_url": "https://home.kpmg/py",
+      "represented_brands": [
+        "Azure",
+        "AWS"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Risk Advisory Paraguay",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=KPMG+Paraguay+Socio",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "KPMG Paraguay tiene practica de Risk Advisory con foco en banca. Canal complementario a PwC para sector financiero paraguayo."
+    },
+    {
+      "id": "P-PY-003",
+      "partner_name": "Stefanini Paraguay",
+      "website_url": "https://stefanini.com/es/latam/paraguay",
+      "represented_brands": [
+        "AWS",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Telecom",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Country Manager Paraguay",
+        "linkedin_search": "linkedin.com/company/stefanini/people/?keywords=paraguay",
+        "engagement_model": "Integration Partner",
+        "alliance_tier": "TIER 3"
+      },
+      "partnership_value_proposition": "Stefanini tiene presencia en Paraguay para proyectos de outsourcing tech. Canal para implementaciones de Data Quality en banca y telecom."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "PwC Paraguay"
+    ],
+    "tier_2_development": [
+      "KPMG Paraguay",
+      "Stefanini Paraguay"
+    ],
+    "recommended_first_contact": [
+      "1. PwC PY - canal mas estructurado, compliance BCP",
+      "2. KPMG PY - Risk Advisory banca"
+    ]
+  }
+}

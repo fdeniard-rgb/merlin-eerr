@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "MX",
+    "country_name": "Mexico",
+    "generated_by": "agente-mx",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-MX-001",
+      "partner_name": "Accenture Mexico",
+      "website_url": "https://www.accenture.com/mx-es",
+      "represented_brands": [
+        "Snowflake",
+        "AWS",
+        "Salesforce",
+        "Microsoft Azure",
+        "Google Cloud"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Retail",
+        "Telecom",
+        "Fintech enterprise"
+      ],
+      "key_alliance_contact": {
+        "role": "Managing Director Data & AI MX",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Accenture+Mexico+Data+AI+Director",
+        "engagement_model": "Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Accenture tiene Snowflake Business Group activo en Mexico. Canal prioritario para modernizacion de datos en banca y retail."
+    },
+    {
+      "id": "P-MX-002",
+      "partner_name": "Deloitte Mexico",
+      "website_url": "https://www2.deloitte.com/mx/es.html",
+      "represented_brands": [
+        "Microsoft Azure",
+        "AWS",
+        "Salesforce",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio - Technology & Transformation MX",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Mexico+Socio+Data+Analytics",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Mexico tiene practica FSI robusta con proyectos activos de modernizacion de datos. Puerta de entrada a banca y seguros regulados."
+    },
+    {
+      "id": "P-MX-003",
+      "partner_name": "PwC Mexico",
+      "website_url": "https://www.pwc.com/mx",
+      "represented_brands": [
+        "Microsoft Azure",
+        "Salesforce",
+        "AWS"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Fintech regulado",
+        "Seguros",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio - Digital & Technology MX",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Mexico+Socio+Digital+Data",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "PwC Mexico tiene practica de Risk Assurance y Data Governance activa. Canal natural para KYC/AML compliance bajo CNBV."
+    },
+    {
+      "id": "P-MX-004",
+      "partner_name": "Softtek",
+      "website_url": "https://www.softtek.com",
+      "represented_brands": [
+        "AWS",
+        "Microsoft Azure",
+        "Salesforce",
+        "Google Cloud"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Retail",
+        "Manufactura",
+        "Telecom"
+      ],
+      "key_alliance_contact": {
+        "role": "VP Alliances & Innovation",
+        "linkedin_search": "linkedin.com/company/softtek/people/?keywords=alliances+director",
+        "engagement_model": "ISV Partner + Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Softtek es la mayor empresa de nearshore software de Mexico (NYSE-listada). Canal prioritario para llevar Merlin a corporativos mexicanos y nearshore clients en EEUU."
+    },
+    {
+      "id": "P-MX-005",
+      "partner_name": "Wizeline",
+      "website_url": "https://www.wizeline.com",
+      "represented_brands": [
+        "GCP",
+        "AWS",
+        "Snowflake"
+      ],
+      "target_segments_served": [
+        "Fintech",
+        "Startups",
+        "Scale-ups"
+      ],
+      "key_alliance_contact": {
+        "role": "Head of Partnerships",
+        "linkedin_search": "linkedin.com/company/wizeline/people/?keywords=partnerships",
+        "engagement_model": "Referral + Integration",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "Consultora de producto y datos con foco en fintech y tech companies. Canal para llevar Merlin al ecosistema startup mexicano."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Accenture Mexico",
+      "Deloitte Mexico",
+      "Softtek"
+    ],
+    "tier_2_development": [
+      "PwC Mexico",
+      "Wizeline"
+    ],
+    "recommended_first_contact": [
+      "1. Softtek - canal mas agil, ISV program, foco banca+retail",
+      "2. Deloitte MX - banca y seguros, Risk Advisory activo",
+      "3. Accenture MX - escala, alianza Snowflake"
+    ]
+  }
+}

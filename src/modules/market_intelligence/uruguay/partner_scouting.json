@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "UY",
+    "country_name": "Uruguay",
+    "generated_by": "agente-uy",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-UY-001",
+      "partner_name": "Globant Uruguay",
+      "website_url": "https://www.globant.com",
+      "represented_brands": [
+        "AWS",
+        "GCP",
+        "Salesforce",
+        "Azure"
+      ],
+      "target_segments_served": [
+        "Fintech",
+        "Banca digital",
+        "Tech exportadora",
+        "Retail"
+      ],
+      "key_alliance_contact": {
+        "role": "VP Alliances Uruguay / Studio Lead FS",
+        "linkedin_search": "linkedin.com/company/globant/people/?keywords=uruguay+alliances",
+        "engagement_model": "ISV Partner + Co-sell",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Globant tiene sede importante en Montevideo. Canal para llevar Merlin a las fintechs de exportacion y bancos digitales que operan desde Uruguay."
+    },
+    {
+      "id": "P-UY-002",
+      "partner_name": "Deloitte Uruguay",
+      "website_url": "https://www2.deloitte.com/uy/es.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Gobierno",
+        "AFP"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Risk Advisory Uruguay",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Uruguay+Socio",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Uruguay tiene practica activa en BCU compliance y sector bancario. Canal para KYC/AML DQ en banca uruguaya."
+    },
+    {
+      "id": "P-UY-003",
+      "partner_name": "PwC Uruguay",
+      "website_url": "https://www.pwc.com/uy",
+      "represented_brands": [
+        "Azure",
+        "Salesforce"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "Zona Franca"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Digital & Advisory Uruguay",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Uruguay+Socio",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "PwC Uruguay tiene practica de Zona Franca y sector financiero. Canal para Data Quality en empresas tech exportadoras y banca uruguaya."
+    },
+    {
+      "id": "P-UY-004",
+      "partner_name": "Quanam",
+      "website_url": "https://quanam.com",
+      "represented_brands": [
+        "Salesforce",
+        "AWS",
+        "MicroStrategy"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Retail",
+        "Gobierno",
+        "Seguros"
+      ],
+      "key_alliance_contact": {
+        "role": "Director Comercial / Head of Alliances",
+        "linkedin_search": "linkedin.com/company/quanam/people/?keywords=director+alianzas",
+        "engagement_model": "Reseller + Integration",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "Quanam es la mayor consultora BI/analytics nativa uruguaya. 300+ profesionales. Canal para llevar Merlin al mercado mid-market y PME uruguaya como extension de sus servicios de datos."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Globant Uruguay",
+      "Deloitte Uruguay",
+      "PwC Uruguay"
+    ],
+    "tier_2_development": [
+      "Quanam"
+    ],
+    "recommended_first_contact": [
+      "1. Globant UY - fintech exportacion, ISV program",
+      "2. Deloitte UY - BCU compliance, banca",
+      "3. Quanam - canal mid-market nativo uruguayo"
+    ]
+  }
+}

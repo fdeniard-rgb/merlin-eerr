@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "UY",
+    "country_name": "Uruguay",
+    "generated_by": "agente-uy",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-UY-001",
+      "name": "Equifax Uruguay",
+      "website_url": "https://www.equifax.com.uy",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/equifax-uruguay"
+        }
+      },
+      "local_clients": [
+        "Banco Republica (BROU)",
+        "Itau Uruguay",
+        "HSBC Uruguay"
+      ],
+      "market_position": "Unico bureau de credito relevante en Uruguay.",
+      "merlin_differentiation": "Equifax es fuente crediticia. Merlin aporta DQ operacional, normalizacion CI uruguaya y API tiempo real que el bureau no cubre."
+    },
+    {
+      "id": "C-UY-002",
+      "name": "BEVSA",
+      "website_url": "https://www.bevsa.com.uy",
+      "core_services": [
+        "Validation",
+        "Normalization"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/bevsa"
+        }
+      },
+      "local_clients": [
+        "Bancos uruguayos (interbancario)"
+      ],
+      "market_position": "Sociedad de bolsa y procesadora de pagos interbancarios. No es DQ directamente.",
+      "merlin_differentiation": "BEVSA opera como infraestructura bancaria. Merlin opera a nivel de CRM y onboarding de cada entidad."
+    },
+    {
+      "id": "C-UY-003",
+      "name": "Quanam Analytics",
+      "website_url": "https://quanam.com",
+      "core_services": [
+        "Enrichment",
+        "Segmentation",
+        "Normalization"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/quanam"
+        }
+      },
+      "local_clients": [
+        "Empresas uruguayas",
+        "Bancos locales"
+      ],
+      "market_position": "Consultora BI/analytics local con capacidades de data management. Competidor indirecto.",
+      "merlin_differentiation": "Quanam es consultora de implementacion. Merlin es producto SaaS especializado en DQ."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Quanam Analytics"
+    ],
+    "complementary_players": [
+      "Equifax Uruguay",
+      "BEVSA"
+    ],
+    "merlin_white_spaces": [
+      "DQ para fintechs de exportacion (Uruguay exporta software, fintechs necesitan DQ para operar en LATAM)",
+      "Normalizacion CI uruguaya para plataformas digitales",
+      "AGESIC compliance datos personales Ley 18.331"
+    ],
+    "threat_level": "BAJO"
+  }
+}

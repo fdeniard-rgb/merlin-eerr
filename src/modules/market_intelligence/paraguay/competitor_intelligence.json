@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "PY",
+    "country_name": "Paraguay",
+    "generated_by": "agente-py",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-PY-001",
+      "name": "Informconf",
+      "website_url": "https://www.informconf.com.py",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/informconf"
+        }
+      },
+      "local_clients": [
+        "Bancos paraguayos",
+        "Financieras",
+        "Cooperativas"
+      ],
+      "market_position": "UNICO bureau de credito local en Paraguay. Monopolio de facto.",
+      "merlin_differentiation": "Informconf ES la fuente de datos crediticios. Merlin aporta DQ operacional (normalizacion de cedula paraguaya, contactabilidad) que el bureau no cubre."
+    },
+    {
+      "id": "C-PY-002",
+      "name": "Equifax Paraguay",
+      "website_url": "https://www.equifax.com.py",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/equifax"
+        }
+      },
+      "local_clients": [
+        "Bancos privados paraguayos"
+      ],
+      "market_position": "Segundo player, menor presencia que Informconf.",
+      "merlin_differentiation": "Equifax es fuente crediticia. Merlin aporta capa DQ operacional."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [],
+    "complementary_players": [
+      "Informconf",
+      "Equifax Paraguay"
+    ],
+    "merlin_white_spaces": [
+      "Mercado practicamente sin competidores directos de Data Quality",
+      "Normalizacion de cedula paraguaya para inclusion financiera digital",
+      "DQ para billeteras digitales (Tigo Money lidera con 2M+ usuarios)"
+    ],
+    "threat_level": "BAJO"
+  }
+}

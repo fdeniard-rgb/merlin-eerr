@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "skill": "scout-partners",
+    "country": "PE",
+    "country_name": "Peru",
+    "generated_by": "agente-pe",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "partners": [
+    {
+      "id": "P-PE-001",
+      "partner_name": "Deloitte Peru",
+      "website_url": "https://www2.deloitte.com/pe/es.html",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "SAP"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "AFP",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Technology & Risk Advisory Peru",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=Deloitte+Peru+Socio+Data",
+        "engagement_model": "Co-sell + Implementation",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "Deloitte Peru lidera Risk Advisory SBS. Canal natural para KYC/AML DQ en banca y AFP peruanos."
+    },
+    {
+      "id": "P-PE-002",
+      "partner_name": "PwC Peru",
+      "website_url": "https://www.pwc.com/pe",
+      "represented_brands": [
+        "Azure",
+        "Salesforce",
+        "AWS"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Seguros",
+        "AFP",
+        "Gobierno"
+      ],
+      "key_alliance_contact": {
+        "role": "Socio Digital & Technology Peru",
+        "linkedin_search": "linkedin.com/search/results/people/?keywords=PwC+Peru+Socio+Digital+Data",
+        "engagement_model": "Co-sell + Referral",
+        "alliance_tier": "TIER 1"
+      },
+      "partnership_value_proposition": "PwC Peru tiene practica de compliance SBS activa. Canal para Data Governance y KYC/AML en sector financiero peruano."
+    },
+    {
+      "id": "P-PE-003",
+      "partner_name": "Indra Peru",
+      "website_url": "https://www.indracompany.com/es/pais/peru",
+      "represented_brands": [
+        "Azure",
+        "AWS",
+        "Oracle"
+      ],
+      "target_segments_served": [
+        "Banca",
+        "Gobierno",
+        "Telecomunicaciones"
+      ],
+      "key_alliance_contact": {
+        "role": "Director Comercial Peru",
+        "linkedin_search": "linkedin.com/company/indra/people/?keywords=peru+director",
+        "engagement_model": "Integration Partner",
+        "alliance_tier": "TIER 2"
+      },
+      "partnership_value_proposition": "Indra tiene fuerte presencia en core bancario peruano y proyectos de modernizacion tecnologica. Canal para integrar Merlin en proyectos de transformacion bancaria."
+    }
+  ],
+  "partner_strategy_summary": {
+    "tier_1_immediate_targets": [
+      "Deloitte Peru",
+      "PwC Peru"
+    ],
+    "tier_2_development": [
+      "Indra Peru"
+    ],
+    "recommended_first_contact": [
+      "1. Deloitte PE - Risk Advisory SBS activo",
+      "2. PwC PE - compliance y DQ en banca y AFP"
+    ]
+  }
+}

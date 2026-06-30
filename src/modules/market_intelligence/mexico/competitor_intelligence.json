@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "MX",
+    "country_name": "Mexico",
+    "generated_by": "agente-mx",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-MX-001",
+      "name": "Buro de Credito",
+      "website_url": "https://www.burodecredito.com.mx",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation",
+        "Prospecting"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/buro-de-credito"
+        }
+      },
+      "local_clients": [
+        "BBVA Mexico",
+        "Citibanamex",
+        "Santander Mexico",
+        "Banorte"
+      ],
+      "market_position": "LIDER ABSOLUTO de bureau de credito en Mexico. 'Consultar el Buro' es sinonimo de evaluacion crediticia.",
+      "merlin_differentiation": "Buro es fuente de datos crediticios. Merlin aporta normalizacion de CURP/RFC, validacion postal y enriquecimiento de contactabilidad operacional que Buro no cubre."
+    },
+    {
+      "id": "C-MX-002",
+      "name": "Circulo de Credito",
+      "website_url": "https://www.circulodecredito.com.mx",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/circulo-de-credito"
+        }
+      },
+      "local_clients": [
+        "Banorte",
+        "Infonavit",
+        "Financieras SOFOM"
+      ],
+      "market_position": "Segundo bureau de credito. Fuerte en sector hipotecario y SOFOM.",
+      "merlin_differentiation": "Complementario como fuente; Merlin agrega capa de DQ operacional y API tiempo real."
+    },
+    {
+      "id": "C-MX-003",
+      "name": "Kiban / Identidad Digital",
+      "website_url": "https://kiban.mx",
+      "core_services": [
+        "KYC",
+        "Validation",
+        "AML"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/kiban"
+        }
+      },
+      "local_clients": [
+        "Fintechs licenciadas CNBV",
+        "SOFOMES digitales"
+      ],
+      "market_position": "Player KYC nativo para el ecosistema fintech mexicano bajo Ley Fintech.",
+      "merlin_differentiation": "Merlin cubre ciclo completo DQ post-onboarding; Kiban se focaliza en el proceso de alta."
+    },
+    {
+      "id": "C-MX-004",
+      "name": "Deyde Mexico",
+      "website_url": "https://deyde.com",
+      "core_services": [
+        "Normalization",
+        "Enrichment",
+        "Deduplication",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/deyde"
+        }
+      },
+      "local_clients": [
+        "Clientes retail y banca en Mexico"
+      ],
+      "market_position": "Competidor directo en Data Quality con presencia hispana.",
+      "merlin_differentiation": "Merlin tiene integracion nativa con CURP, RFC y RENAPO. Deyde tiene fortaleza en normalizacion postal hispanica pero sin cobertura de fuentes locales mexicanas."
+    },
+    {
+      "id": "C-MX-005",
+      "name": "Sumsub",
+      "website_url": "https://sumsub.com",
+      "core_services": [
+        "KYC",
+        "AML",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Andrew Novoselsky",
+          "linkedin": "linkedin.com/in/andrew-novoselsky"
+        }
+      },
+      "local_clients": [
+        "Fintechs crypto y globales operando en Mexico"
+      ],
+      "market_position": "Entrante global via fintechs con operacion internacional.",
+      "merlin_differentiation": "Merlin tiene cobertura CURP/RFC/RENAPO nativa; Sumsub es global-generic sin fuentes locales mexicanas."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Deyde Mexico",
+      "Kiban"
+    ],
+    "complementary_players": [
+      "Buro de Credito",
+      "Circulo de Credito"
+    ],
+    "global_disruptors_entering": [
+      "Sumsub"
+    ],
+    "merlin_white_spaces": [
+      "Normalizacion masiva de RFC/CURP para core bancario",
+      "API tiempo real para onboarding fintech bajo Ley Fintech",
+      "DQ continua post-onboarding para cartera de credito SOFOM"
+    ],
+    "threat_level": "ALTO"
+  }
+}

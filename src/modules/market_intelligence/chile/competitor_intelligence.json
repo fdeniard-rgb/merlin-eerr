@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "skill": "scout-competitors",
+    "country": "CL",
+    "country_name": "Chile",
+    "generated_by": "agente-cl",
+    "owner": "Fernando Deniard",
+    "generated_at": "2026-06-12"
+  },
+  "competitors": [
+    {
+      "id": "C-CL-001",
+      "name": "Equifax Chile",
+      "website_url": "https://www.equifax.cl",
+      "core_services": [
+        "Enrichment",
+        "Validation",
+        "KYC",
+        "Segmentation",
+        "Prospecting"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/equifax-chile"
+        }
+      },
+      "local_clients": [
+        "Banco de Chile",
+        "BancoEstado",
+        "Falabella Retail",
+        "Cencosud"
+      ],
+      "market_position": "LIDER bureau de credito. Muy integrado con el sector retail financiero chileno.",
+      "merlin_differentiation": "Equifax es fuente crediticia. Merlin aporta DQ operacional, normalizacion de RUT y API tiempo real para onboarding bajo Ley Fintech CMF."
+    },
+    {
+      "id": "C-CL-002",
+      "name": "SINACOFI",
+      "website_url": "https://www.sinacofi.cl",
+      "core_services": [
+        "Normalization",
+        "Validation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/sinacofi"
+        }
+      },
+      "local_clients": [
+        "Bancos chilenos (via ABIF)"
+      ],
+      "market_position": "Plataforma de integracion bancaria. Capa de normalizacion interbancaria bajo ABIF.",
+      "merlin_differentiation": "SINACOFI opera a nivel de infraestructura interbancaria. Merlin opera a nivel de CRM/onboarding individual de cada entidad."
+    },
+    {
+      "id": "C-CL-003",
+      "name": "Fintoc",
+      "website_url": "https://fintoc.com",
+      "core_services": [
+        "Validation",
+        "Enrichment"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "Joaquin Dominguez",
+          "linkedin": "linkedin.com/in/joaquindominguez"
+        }
+      },
+      "local_clients": [
+        "Fintechs chilenas",
+        "Empresas open banking"
+      ],
+      "market_position": "Plataforma open banking/financial data en Chile. Lider en portabilidad financiera.",
+      "merlin_differentiation": "Fintoc es conector de datos bancarios. Merlin procesa y normaliza esos datos para DQ operacional."
+    },
+    {
+      "id": "C-CL-004",
+      "name": "Deyde Chile",
+      "website_url": "https://deyde.com",
+      "core_services": [
+        "Normalization",
+        "Enrichment",
+        "Deduplication",
+        "Segmentation"
+      ],
+      "key_executives": {
+        "ceo": {
+          "name": "A confirmar via LinkedIn",
+          "linkedin": "linkedin.com/company/deyde"
+        }
+      },
+      "local_clients": [
+        "Retail chileno",
+        "Banca"
+      ],
+      "market_position": "Competidor directo en normalizacion y DQ con presencia en Chile.",
+      "merlin_differentiation": "Merlin tiene integracion nativa con RUT chileno y fuentes CMF. Deyde tiene fortaleza postal hispanica generica."
+    }
+  ],
+  "competitive_landscape_summary": {
+    "direct_competitors": [
+      "Deyde Chile"
+    ],
+    "complementary_players": [
+      "Equifax Chile",
+      "SINACOFI",
+      "Fintoc"
+    ],
+    "merlin_white_spaces": [
+      "DQ compliance Ley Fintech CMF 2023",
+      "Normalizacion RUT masiva para portabilidad financiera",
+      "API enriquecimiento tiempo real para neobancos",
+      "Deduplicacion en retail financiero (Falabella/Cencosud tienen millones de clientes)"
+    ],
+    "threat_level": "MEDIO"
+  }
+}

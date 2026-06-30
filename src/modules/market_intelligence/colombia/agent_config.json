@@ -1,0 +1,29 @@
+{
+  "agent_id": "agente-co",
+  "country": "CO",
+  "country_name": "Colombia",
+  "commit_tag": "feat(market-co): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Sector Financiero",
+    "Telecomunicaciones",
+    "Salud (EPS)",
+    "Operadores Logísticos"
+  ],
+  "local_vectors": [
+    "Superfinanciera (SFC) documentation",
+    "Ley 1581 compliance"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}

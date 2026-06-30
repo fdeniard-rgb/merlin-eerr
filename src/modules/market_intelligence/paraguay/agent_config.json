@@ -1,0 +1,28 @@
+{
+  "agent_id": "agente-py",
+  "country": "PY",
+  "country_name": "Paraguay",
+  "commit_tag": "feat(market-py): update growth & partner metrics - Fernando Deniard",
+  "vertical_focus": [
+    "Telecomunicaciones",
+    "Banca Retail",
+    "Logística de Distribución",
+    "Consumo Masivo"
+  ],
+  "local_vectors": [
+    "BCP (Banco Central del Paraguay) structural market reports"
+  ],
+  "db_target": {
+    "market_intelligence": true,
+    "competitor_intelligence": true,
+    "partner_scouting": true
+  },
+  "skills": [
+    "analyze-market-opportunity",
+    "scout-competitors",
+    "scout-partners",
+    "forecast-data-growth"
+  ],
+  "owner": "Fernando Deniard",
+  "horizon": "2026-2031"
+}
