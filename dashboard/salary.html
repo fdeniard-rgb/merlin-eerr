@@ -271,6 +271,64 @@ tr.collapsed+tr.row-child{display:none}
 .view-tab.active{color:#fff;border-bottom-color:#60a5fa}
 #view-salary{display:flex;flex-direction:column;flex:1;overflow-y:auto;min-height:0}
 #view-org{display:none;flex:1;overflow:hidden;flex-direction:column}
+#view-colabs{display:none;flex:1;flex-direction:column;overflow:hidden}
+#view-areas{display:none;flex:1;flex-direction:column;overflow:hidden}
+#view-roles{display:none;flex:1;flex-direction:column;overflow:hidden}
+#view-celulas{display:none;flex:1;flex-direction:column;overflow:hidden}
+/* ── Células ── */
+.cel-grid{display:flex;flex-wrap:wrap;gap:16px;padding:20px;align-content:flex-start;overflow-y:auto;flex:1}
+.cel-card{background:#fff;border-radius:14px;border:2px solid #e2e8f0;min-width:280px;max-width:340px;flex:1;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:box-shadow .15s}
+.cel-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.cel-card.cel-inactive{opacity:.55;border-style:dashed}
+.cel-hdr{padding:14px 16px 10px;border-bottom:1px solid #f1f5f9}
+.cel-code{display:inline-block;font-size:10px;font-weight:900;padding:2px 9px;border-radius:5px;background:#0f766e;color:#fff;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.cel-name{font-size:14px;font-weight:800;color:#1e293b;line-height:1.25;margin-bottom:3px}
+.cel-purpose{font-size:11px;color:#64748b;font-style:italic;line-height:1.4}
+.cel-meta{display:flex;gap:10px;padding:8px 16px;border-bottom:1px solid #f8fafc;flex-wrap:wrap}
+.cel-meta-item{font-size:10.5px;color:#94a3b8;display:flex;align-items:center;gap:3px}
+.cel-meta-item strong{color:#475569;font-weight:700}
+.cel-status-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;align-self:center}
+.cel-status-active{background:#dcfce7;color:#16a34a}
+.cel-status-ended{background:#fee2e2;color:#dc2626}
+.cel-members{padding:10px 16px;flex:1}
+.cel-members-title{font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.cel-member-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f8fafc}
+.cel-member-row:last-child{border-bottom:none}
+.cel-member-name{font-size:11.5px;font-weight:600;color:#1e293b;flex:1}
+.cel-member-area{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:4px;color:#fff;background:#64748b}
+.cel-member-role{font-size:10px;color:#94a3b8;font-style:italic}
+.cel-member-del{background:none;border:none;cursor:pointer;color:#dc2626;opacity:.4;font-size:12px;padding:0 2px;line-height:1;transition:.1s}
+.cel-member-del:hover{opacity:1}
+.cel-footer{padding:10px 16px;display:flex;gap:6px;border-top:1px solid #f1f5f9}
+.cel-btn-add{flex:1;font-size:11px;padding:6px 10px;border-radius:7px;border:1.5px dashed #cbd5e1;background:none;cursor:pointer;color:#64748b;font-family:inherit;font-weight:700;transition:.12s}
+.cel-btn-add:hover{border-color:#0f766e;color:#0f766e;background:#f0fdfa}
+.cel-btn-edit{font-size:11px;padding:6px 10px;border-radius:7px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;color:#475569;font-family:inherit;font-weight:700;transition:.12s}
+.cel-btn-edit:hover{border-color:#3b82f6;color:#1d4ed8}
+.cel-btn-del{font-size:11px;padding:6px 10px;border-radius:7px;border:1.5px solid #fee2e2;background:#fff5f5;cursor:pointer;color:#dc2626;font-family:inherit;font-weight:700;transition:.12s}
+.cel-btn-del:hover{background:#fee2e2}
+/* ── Estructura tree ── */
+.est-div-card{background:#fff;border-radius:12px;border:2px solid #e2e8f0;margin-bottom:18px;overflow:hidden}
+.est-div-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid #e2e8f0;background:#f8fafc}
+.est-div-code{font-size:11px;font-weight:900;padding:3px 9px;border-radius:6px;color:#fff;letter-spacing:.8px;text-transform:uppercase}
+.est-div-name{font-size:14px;font-weight:800;color:#1e293b;flex:1}
+.est-div-sub{font-size:11px;color:#94a3b8;font-style:italic}
+.est-div-actions{display:flex;gap:6px;margin-left:auto}
+.est-dir-row{display:flex;align-items:stretch;border-bottom:1px solid #f1f5f9}
+.est-dir-row:last-child{border-bottom:none}
+.est-dir-stripe{width:4px;flex-shrink:0}
+.est-dir-body{flex:1;padding:10px 14px}
+.est-dir-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.est-dir-code{font-size:10px;font-weight:900;padding:2px 8px;border-radius:5px;color:#fff;letter-spacing:.5px;text-transform:uppercase}
+.est-dir-name{font-size:13px;font-weight:700;color:#1e293b;flex:1}
+.est-dir-actions{display:flex;gap:4px}
+.est-areas-row{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 8px}
+.est-area-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:#f1f5f9;border:1.5px solid #e2e8f0;font-size:11.5px;font-weight:600;color:#1e293b;cursor:default}
+.est-area-chip .chip-code{font-size:10px;font-weight:900;padding:1px 6px;border-radius:4px;color:#fff}
+.est-area-chip .chip-actions{display:flex;gap:2px;opacity:0;transition:.12s}
+.est-area-chip:hover .chip-actions{opacity:1}
+.est-no-areas{font-size:11px;color:#94a3b8;font-style:italic;padding:4px 0 8px}
+.est-add-btn{font-size:10.5px;padding:3px 9px;border-radius:5px;border:1.5px dashed #cbd5e1;background:none;cursor:pointer;color:#64748b;font-family:inherit;font-weight:600;transition:.12s}
+.est-add-btn:hover{border-color:#3b82f6;color:#3b82f6;background:#eff6ff}
 
 /* ── Org chart panel ── */
 #org-canvas{flex:1;overflow:auto;padding:28px 32px 60px;cursor:grab}
@@ -282,6 +340,7 @@ tr.collapsed+tr.row-child{display:none}
 .org-zoom{display:flex;gap:6px;align-items:center}
 .org-zoom-btn{background:#f1f5f9;border:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:700;width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .org-zoom-btn:hover{background:#e2e8f0}
+@keyframes org-spin{to{transform:rotate(360deg)}}
 .org-zoom-lbl{font-size:11px;font-weight:700;color:#64748b;min-width:36px;text-align:center}
 
 /* ── Org nodes ── */
@@ -303,31 +362,47 @@ tr.collapsed+tr.row-child{display:none}
 
 /* ── Org layout ── */
 .ov-stem{width:2px;background:#cbd5e1;margin:0 auto}
+.ov-stem.spacer{background:transparent}
 .ov-tree{display:flex;flex-direction:column;align-items:center}
+.ov-staff-card{background:#fff;border:2px dashed #94a3b8;border-radius:14px;min-width:160px;max-width:220px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.ov-staff-hdr{padding:8px 12px 7px;font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#fff;text-align:center}
+.ov-staff-body{padding:8px 10px;display:flex;flex-direction:column;gap:5px;align-items:center;min-height:32px}
+.org-connector-svg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible;z-index:0}
 .ov-branch{display:flex;gap:14px;position:relative;padding-top:20px}
 .ov-branch::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#cbd5e1}
 .ov-branch-item{display:flex;flex-direction:column;align-items:center;position:relative}
 .ov-branch-item::before{content:'';position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:2px;height:20px;background:#cbd5e1}
-.ov-dirs{display:flex;gap:18px;align-items:flex-start}
-.ov-div{border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
-.ov-div.op  {background:#d1fae5;border:2px solid #6ee7b7}
-.ov-div.tech{background:#dbeafe;border:2px solid #93c5fd}
-.ov-div.biz {background:#fef9c3;border:2px solid #fde68a}
-.ov-div-lbl{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;text-align:center}
-.ov-div.op   .ov-div-lbl{color:#065f46}
-.ov-div.tech .ov-div-lbl{color:#1e3a8a}
-.ov-div.biz  .ov-div-lbl{color:#78350f}
-.ov-div-sub{font-size:9px;font-style:italic;text-align:center;opacity:.6;margin-top:-6px}
-.ov-div.op   .on-dir{border-color:#059669;background:#a7f3d0}.ov-div.op   .on-dir .on-name{color:#065f46}.ov-div.op   .on-dir .on-role{color:#059669}.ov-div.op   .on-dir-tag{background:#059669;color:#fff}
-.ov-div.tech .on-dir{border-color:#2563eb;background:#bfdbfe}.ov-div.tech .on-dir .on-name{color:#1e3a8a}.ov-div.tech .on-dir .on-role{color:#2563eb}.ov-div.tech .on-dir-tag{background:#2563eb;color:#fff}
-.ov-div.biz  .on-dir{border-color:#d97706;background:#fde68a}.ov-div.biz  .on-dir .on-name{color:#78350f}.ov-div.biz  .on-dir .on-role{color:#d97706}.ov-div.biz  .on-dir-tag{background:#d97706;color:#fff}
-.ov-centers{display:flex;gap:10px;align-items:flex-start}
-.ov-area-col{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:130px;max-width:150px}
-.ov-area-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;text-align:center;padding:4px 8px;border-radius:5px;color:#fff;width:100%}
-.ov-div.op   .ov-area-title{background:#059669}
+.ov-dirs{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+/* ── Division cards ── */
+.ov-div{border-radius:16px;min-width:320px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12);border:2px solid transparent}
+.ov-div.op  {background:#f0fdfa;border-color:#2dd4bf}
+.ov-div.tech{background:#eff6ff;border-color:#93c5fd}
+.ov-div.biz {background:#fffbeb;border-color:#fcd34d}
+/* ── Division header band (colored) ── */
+.ov-div-hdr{padding:16px 18px 14px;display:flex;flex-direction:column;gap:0}
+.ov-div.op   .ov-div-hdr{background:linear-gradient(135deg,#0d9488 0%,#059669 100%)}
+.ov-div.tech .ov-div-hdr{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)}
+.ov-div.biz  .ov-div-hdr{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%)}
+.ov-div-lbl{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:#fff;line-height:1.2}
+.ov-div-sub{font-size:9.5px;font-style:italic;color:rgba(255,255,255,.75);margin-top:3px}
+/* ── Responsible person inside header ── */
+.ov-div-resp{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.18);border-radius:10px;padding:9px 12px;margin-top:12px;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px)}
+.ov-div-resp-avatar{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1.5px solid rgba(255,255,255,.4)}
+.ov-div-resp-name{font-size:11.5px;font-weight:800;color:#fff;line-height:1.25}
+.ov-div-resp-title{font-size:9.5px;color:rgba(255,255,255,.8);font-weight:500;margin-top:1px}
+.ov-div-resp.no-resp .ov-div-resp-name{font-style:italic;font-weight:400;color:rgba(255,255,255,.55)}
+/* ── Division body ── */
+.ov-div-body{padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ov-centers{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.ov-area-col{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:130px;max-width:155px}
+.ov-area-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;text-align:center;padding:4px 8px;border-radius:5px;color:#fff;width:100%;box-sizing:border-box}
+.ov-div.op   .ov-area-title{background:#0d9488}
 .ov-div.tech .ov-area-title{background:#2563eb}
 .ov-div.biz  .ov-area-title{background:#d97706}
-.ov-area-box{background:rgba(255,255,255,.55);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.ov-area-box{background:rgba(255,255,255,.65);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+/* ── Hierarchy groups within division ── */
+.ov-group{display:flex;flex-direction:column;gap:8px;align-items:center;border-radius:10px;padding:12px 12px 14px;border:1.5px solid rgba(0,0,0,.1);background:rgba(255,255,255,.45);box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.ov-group-lbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;text-align:center;padding:4px 12px;border-radius:20px;color:#fff;background:rgba(0,0,0,.3);white-space:nowrap;align-self:stretch}
 </style>
 </head>
 <body>
@@ -343,16 +418,13 @@ tr.collapsed+tr.row-child{display:none}
   <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
   <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
   <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
-  <a class="sb-item active" href="/merlin-eerr/salarios">💰 Salarios</a>
+  <a class="sb-item active" href="/merlin-eerr/salarios">👥 Gestión del Talento</a>
   <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
   <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
   <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
   <div class="sb-sec">Administración</div>
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Administración</a>
-  <a class="sb-item" id="sb-emp-abm"   onclick="openEmpDrawer()"   href="#" style="display:none;color:#6ee7b7">👤 Gestión Colaboradores</a>
-  <a class="sb-item" id="sb-areas-abm" onclick="openAreasDrawer()" href="#" style="display:none;color:#fcd34d">🏷️ Gestión de Áreas</a>
-  <a class="sb-item" id="sb-org"       onclick="setView('org')"    href="#"              style="color:#f9a8d4">🏢 Organigrama</a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
   <div class="sb-user" id="sb-user"></div>
@@ -360,12 +432,16 @@ tr.collapsed+tr.row-child{display:none}
 
 <div id="main">
   <div class="page-hdr">
-    <div class="page-title">💰 Salarios y Honorarios<span id="hdr-country">🇦🇷 Argentina</span></div>
+    <div class="page-title">👥 Gestión del Talento<span id="hdr-country">🇦🇷 Argentina</span></div>
   </div>
   <!-- View tabs -->
   <div class="view-tabs">
-    <div class="view-tab active" id="tab-sal" onclick="setView('salary')">📊 Salarios</div>
-    <div class="view-tab"        id="tab-org" onclick="setView('org')">🏢 Organigrama</div>
+    <div class="view-tab active" id="tab-sal"       onclick="setView('salary')">📊 Salarios</div>
+    <div class="view-tab"        id="tab-colabs"    onclick="setView('colabs')"    style="display:none">👤 Colaboradores</div>
+    <div class="view-tab"        id="tab-areas"     onclick="setView('areas')"     style="display:none">🏗️ Estructura</div>
+    <div class="view-tab"        id="tab-celulas"   onclick="setView('celulas')"   style="display:none">🔬 Células</div>
+    <div class="view-tab"        id="tab-roles"     onclick="setView('roles')"     style="display:none">🎭 Roles</div>
+    <div class="view-tab"        id="tab-org"       onclick="setView('org')">🏢 Organigrama</div>
   </div>
 
   <!-- ═══════════ SALARY VIEW ═══════════ -->
@@ -563,11 +639,15 @@ tr.collapsed+tr.row-child{display:none}
   <div id="view-org">
     <div class="org-topbar">
       <div class="org-stats" id="org-stats"></div>
+      <button id="btn-org-reload" onclick="refreshOrgChart()"
+        style="display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;border:1.5px solid #2563eb;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">
+        <span id="btn-org-icon" style="display:inline-block;font-size:15px">⟳</span> Actualizar Organigrama
+      </button>
       <div class="org-zoom">
         <button class="org-zoom-btn" onclick="orgZoom(-0.1)">−</button>
         <div class="org-zoom-lbl" id="org-zoom-lbl">85%</div>
         <button class="org-zoom-btn" onclick="orgZoom(+0.1)">+</button>
-        <button class="org-zoom-btn" onclick="orgResetZoom()" title="Reset">⟳</button>
+        <button class="org-zoom-btn" onclick="orgResetZoom()" title="Reset zoom">↺</button>
       </div>
     </div>
     <div id="org-canvas">
@@ -575,20 +655,12 @@ tr.collapsed+tr.row-child{display:none}
     </div>
   </div><!-- /view-org -->
 
-</div><!-- /main -->
-
-<!-- ── Employee ABM Drawer ──────────────────────────────────────── -->
-<div class="emp-drawer-bg" id="emp-drawer-bg" onclick="bgCloseDrawer(event)">
-  <div class="emp-drawer">
-    <div class="drawer-hdr">
-      <h2>👥 Gestión de Colaboradores</h2>
-      <button class="drawer-close" onclick="closeEmpDrawer()">✕</button>
-    </div>
+  <!-- ═══════════ COLABS VIEW ═══════════ -->
+  <div id="view-colabs">
     <div class="drawer-toolbar" style="flex-wrap:wrap;gap:8px">
       <input type="text" id="emp-abm-search" placeholder="Buscar colaborador..."
              style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit;outline:none;width:190px;flex-shrink:0"
              oninput="applyEmpAbmFilter()">
-      <!-- Status filter -->
       <div style="display:flex;gap:3px;flex-shrink:0;background:#f1f5f9;border-radius:7px;padding:2px">
         <button class="btn-f active" id="sf-all"      onclick="setAbmStatusFilter('all')"
                 style="padding:3px 11px;font-size:11.5px;border-radius:5px">Todos</button>
@@ -609,20 +681,26 @@ tr.collapsed+tr.row-child{display:none}
       <div class="emp-tbl-wrap">
         <table id="emp-abm-tbl">
           <colgroup>
+            <col id="abm-legajo" style="width:75px">
             <col id="abm0" style="width:200px">
             <col id="abm1" style="width:140px">
-            <col id="abm2" style="width:90px">
-            <col id="abm3" style="width:210px">
-            <col id="abm4" style="width:70px">
-            <col id="abm5" style="width:80px">
+            <col id="abm2" style="width:130px">
+            <col id="abm3" style="width:90px">
+            <col id="abm4" style="width:210px">
+            <col id="abm5" style="width:70px">
             <col id="abm6" style="width:80px">
-            <col id="abm7" style="width:170px">
+            <col id="abm7" style="width:80px">
+            <col id="abm8" style="width:170px">
           </colgroup>
           <thead><tr>
+            <th data-col="legajo" onclick="sortAbm(this)" style="text-align:center">
+              Legajo<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="employee_name" onclick="sortAbm(this)">
               Colaborador<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="area" onclick="sortAbm(this)">
               Área actual<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="role_code" onclick="sortAbm(this)">
+              Rol<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="is_active" onclick="sortAbm(this)" style="text-align:center">
               Estado<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="proveedor_complemento" onclick="sortAbm(this)">
@@ -640,36 +718,179 @@ tr.collapsed+tr.row-child{display:none}
         </table>
       </div>
     </div>
-  </div>
-</div>
+  </div><!-- /view-colabs -->
+
+  <!-- ═══════════ ESTRUCTURA VIEW ═══════════ -->
+  <div id="view-areas">
+    <div class="drawer-toolbar" style="gap:8px">
+      <button class="btn-reload" onclick="openDivisionModal(null)" style="font-size:12px;padding:5px 14px">+ Dirección</button>
+      <button class="btn-reload" onclick="openAreaModal(null)" style="font-size:12px;padding:5px 14px;background:#059669">+ Área</button>
+      <span class="drawer-count" id="areas-count"></span>
+    </div>
+    <div class="drawer-body" style="overflow-y:auto;padding:16px 20px">
+      <div id="estructura-tree"></div>
+    </div>
+  </div><!-- /view-areas -->
+
+  <!-- ═══════════ CÉLULAS VIEW ═══════════ -->
+  <div id="view-celulas">
+    <div class="drawer-toolbar" style="gap:8px">
+      <button class="btn-reload" onclick="openCelulaModal(null)" style="font-size:12px;padding:5px 16px;background:#0f766e">+ Nueva célula</button>
+      <span class="drawer-count" id="celulas-count"></span>
+      <span style="margin-left:auto;font-size:11px;color:#94a3b8;font-style:italic">Las células son equipos de trabajo transversales a la estructura jerárquica</span>
+    </div>
+    <div id="cel-grid" class="cel-grid"></div>
+  </div><!-- /view-celulas -->
+
+  <!-- ═══════════ ROLES VIEW ═══════════ -->
+  <div id="view-roles" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+    <div class="drawer-toolbar" style="flex-wrap:wrap;gap:8px">
+      <button class="btn-reload" onclick="openRoleModal(null)" style="font-size:12px;padding:5px 14px">+ Nuevo rol</button>
+      <input type="text" id="roles-search" placeholder="Buscar código, nombre, descripción..."
+             style="padding:5px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit;outline:none;width:240px;flex-shrink:0"
+             oninput="filterRoles(this.value)">
+      <div style="display:flex;gap:3px;flex-shrink:0;background:#f1f5f9;border-radius:7px;padding:2px">
+        <button class="btn-f active" id="rsf-all"      onclick="setRolesStatusFilter('all')"      style="padding:3px 11px;font-size:11.5px;border-radius:5px">Todos</button>
+        <button class="btn-f"        id="rsf-active"   onclick="setRolesStatusFilter('active')"   style="padding:3px 11px;font-size:11.5px;border-radius:5px">● Activos</button>
+        <button class="btn-f"        id="rsf-inactive" onclick="setRolesStatusFilter('inactive')" style="padding:3px 11px;font-size:11.5px;border-radius:5px">○ Inactivos</button>
+      </div>
+      <span class="drawer-count" id="roles-count" style="margin-left:auto"></span>
+    </div>
+    <div class="drawer-body">
+      <div class="emp-tbl-wrap">
+        <table class="areas-tbl" id="roles-tbl">
+          <colgroup>
+            <col id="role-c0" style="width:90px">
+            <col id="role-c1" style="width:200px">
+            <col id="role-c2" style="width:auto">
+            <col id="role-c3" style="width:90px">
+            <col id="role-c4" style="width:160px">
+          </colgroup>
+          <thead><tr>
+            <th data-col="code" onclick="sortRoles(this)" class="sortable sort-asc">
+              Código<span class="sort-icon">↑</span><div class="col-resize-handle"></div></th>
+            <th data-col="name" onclick="sortRoles(this)" class="sortable sort-none">
+              Nombre<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="description" onclick="sortRoles(this)" class="sortable sort-none">
+              Descripción (Job Description)<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="is_active" onclick="sortRoles(this)" class="sortable sort-none" style="text-align:center">
+              Estado<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="th-nosort" style="text-align:center">Acciones</th>
+          </tr></thead>
+          <tbody id="roles-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /view-roles -->
+
+</div><!-- /main -->
 
 <!-- ── Edit Employee Modal ──────────────────────────────────────── -->
 <div class="emp-modal-bg" id="emp-edit-modal">
-  <div class="emp-modal">
+  <div class="emp-modal" style="max-width:560px;width:96vw">
     <input type="hidden" id="em-old-name">
     <input type="hidden" id="em-old-area">
 
     <!-- Header -->
     <div class="em-header">
-      <div class="em-header-label">Modificar colaborador</div>
+      <div class="em-header-label">Editar colaborador</div>
       <div class="em-header-name" id="em-header-name">—</div>
       <div class="em-header-area">
         <span id="em-header-area-badge" class="emp-area-tag" style="font-size:10px;padding:1px 7px"></span>
         <span id="em-header-area-name"></span>
       </div>
+      <button onclick="closeEmpModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7);line-height:1">✕</button>
     </div>
 
-    <div class="em-body">
+    <div class="em-body" style="padding:0">
 
-      <!-- Area selector -->
-      <div class="em-section">
-        <div class="em-section-label">Nueva área</div>
-        <div class="em-area-grid" id="em-area-grid"></div>
+      <!-- ── Datos básicos ───────────────────────────────────────── -->
+      <div class="em-section" style="border-bottom:1px solid #e2e8f0;padding:16px 20px">
+        <div class="em-section-label" style="margin-bottom:12px">Datos del colaborador</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <!-- Nombre -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Nombre completo</label>
+            <input type="text" id="em-new-name"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-weight:700;font-family:inherit;outline:none;text-transform:uppercase;color:#1e293b;box-sizing:border-box"
+              onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
+          </div>
+          <!-- Legajo -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Nro. de Legajo</label>
+            <input type="text" id="em-legajo"
+              placeholder="Ej: 1042"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:monospace;font-weight:700;outline:none;color:#475569;box-sizing:border-box"
+              onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
+          </div>
+          <!-- Estado -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Estado</label>
+            <div style="display:flex;gap:6px">
+              <button type="button" id="em-btn-active"
+                onclick="setEmpStatus(true)"
+                style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #16a34a;background:#f0fdf4;color:#16a34a;transition:all .12s">
+                ● Activo
+              </button>
+              <button type="button" id="em-btn-inactive"
+                onclick="setEmpStatus(false)"
+                style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8;transition:all .12s">
+                ○ Inactivo
+              </button>
+            </div>
+          </div>
+          <!-- Proveedor -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Proveedor complemento</label>
+            <input type="text" id="em-proveedor"
+              placeholder="Nombre proveedor (opcional)"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;text-transform:uppercase;color:#1e293b;box-sizing:border-box"
+              onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
+          </div>
+          <!-- Rol -->
+          <div style="grid-column:1/-1">
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Rol / Posición</label>
+            <select id="em-role-code"
+              style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b;box-sizing:border-box"
+              onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
+              <option value="">— Sin rol asignado —</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <!-- Scope -->
-      <div class="em-section">
-        <div class="em-section-label">Aplicar a</div>
+      <!-- ── Área / Dirección / Sin Asignar toggle ────────────────────────────── -->
+      <div class="em-section" style="border-bottom:1px solid #e2e8f0;padding:16px 20px">
+        <div style="display:flex;gap:6px;margin-bottom:14px">
+          <button type="button" id="em-mode-area" onclick="setEmpMode('area')"
+            style="flex:1;padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #1d4ed8;background:#1d4ed8;color:#fff;transition:all .12s">
+            Asignar a Área
+          </button>
+          <button type="button" id="em-mode-div" onclick="setEmpMode('division')"
+            style="flex:1;padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;transition:all .12s">
+            Asignar a Dirección
+          </button>
+          <button type="button" id="em-mode-none" onclick="setEmpMode('none')"
+            style="flex:1;padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;transition:all .12s">
+            Sin Asignar
+          </button>
+        </div>
+        <div id="em-area-section">
+          <div class="em-section-label" style="margin-bottom:10px">Área</div>
+          <div class="em-area-grid" id="em-area-grid"></div>
+        </div>
+        <div id="em-div-section" style="display:none">
+          <div class="em-section-label" style="margin-bottom:10px">Dirección</div>
+          <div id="em-div-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+        </div>
+        <div id="em-none-section" style="display:none;font-size:12px;color:#64748b;background:#f8fafc;border:1px dashed #e2e8f0;border-radius:8px;padding:12px;text-align:center">
+          Este colaborador no pertenece a ninguna área ni dirección (ej: Directorio, CEO).
+        </div>
+      </div>
+
+      <!-- ── Scope ───────────────────────────────────────────────── -->
+      <div class="em-section" id="em-scope-section" style="padding:16px 20px">
+        <div class="em-section-label" style="margin-bottom:10px">Aplicar cambio de área a</div>
         <div class="em-scope-opts">
           <label class="em-scope-opt selected" id="em-scope-all" onclick="setScope('all')">
             <input type="radio" name="em-scope" value="all" checked>
@@ -697,50 +918,12 @@ tr.collapsed+tr.row-child{display:none}
         </div>
       </div>
 
-      <div class="emp-modal-err" id="em-err"></div>
+      <div class="emp-modal-err" id="em-err" style="margin:0 20px 12px"></div>
     </div>
 
     <div class="em-footer">
       <button class="btn-cancel" onclick="closeEmpModal()">Cancelar</button>
       <button class="btn-save" id="em-save-btn" onclick="saveEmpEdit()">Guardar cambios</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── Areas ABM Drawer ──────────────────────────────────────────── -->
-<div class="emp-drawer-bg" id="areas-drawer-bg" onclick="bgCloseAreasDrawer(event)">
-  <div class="emp-drawer">
-    <div class="drawer-hdr">
-      <h2>🏷️ Gestión de Áreas</h2>
-      <button class="drawer-close" onclick="closeAreasDrawer()">✕</button>
-    </div>
-    <div class="drawer-toolbar">
-      <button class="btn-reload" onclick="openAreaModal(null)" style="font-size:12px;padding:5px 14px">+ Nueva área</button>
-      <span class="drawer-count" id="areas-count"></span>
-      <button onclick="deleteAllAreas()" style="margin-left:auto;font-size:11px;padding:4px 12px;background:#dc2626;color:#fff;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-family:inherit">🗑 Borrar todas</button>
-    </div>
-    <div class="drawer-body">
-      <div class="emp-tbl-wrap">
-        <table class="areas-tbl" id="areas-tbl">
-          <colgroup>
-            <col style="width:110px">
-            <col style="width:200px">
-            <col style="width:160px">
-            <col style="width:130px">
-            <col style="width:90px">
-            <col style="width:175px">
-          </colgroup>
-          <thead><tr>
-            <th>Código</th>
-            <th>Nombre</th>
-            <th>Área padre</th>
-            <th>Color</th>
-            <th style="text-align:right">Colabs.</th>
-            <th style="text-align:center">Acciones</th>
-          </tr></thead>
-          <tbody id="areas-tbody"></tbody>
-        </table>
-      </div>
     </div>
   </div>
 </div>
@@ -788,18 +971,27 @@ tr.collapsed+tr.row-child{display:none}
                  oninput="updateAreaPreview()">
         </div>
       </div>
-      <div class="em-section" style="margin-bottom:16px">
-        <div class="em-section-label">Área padre <span style="font-weight:400;color:#94a3b8;text-transform:none">(opcional — para crear sub-áreas)</span></div>
-        <select id="ar-parent" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
-          <option value="" class="parent-select-opt opt-none">— Sin área padre (nivel raíz) —</option>
+      <div class="em-section" style="margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;background:#f8fafc;border:1.5px dashed #94a3b8;border-radius:9px;user-select:none">
+          <input type="checkbox" id="ar-is-ceo-direct" onchange="toggleCeoDirect(this.checked)"
+                 style="width:16px;height:16px;accent-color:#1d4ed8;cursor:pointer;flex-shrink:0">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:#1e293b">Línea directa al CEO</div>
+            <div style="font-size:11px;color:#64748b;margin-top:1px">Esta área se conecta al CEO con línea punteada (no pertenece a ninguna dirección)</div>
+          </div>
+        </label>
+      </div>
+      <div id="ar-division-row" class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Dirección</div>
+        <select id="ar-division" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="">— Sin dirección —</option>
         </select>
       </div>
       <div class="em-section" style="margin-bottom:16px">
-        <div class="em-section-label">Tipo de área</div>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <button class="ar-type-btn selected" id="ar-type-op"  onclick="setArType(0)">⚙️ Operativa</button>
-          <button class="ar-type-btn ar-type-dir" id="ar-type-dir" onclick="setArType(1)">👔 Dirección</button>
-        </div>
+        <div class="em-section-label">Manager del Área</div>
+        <select id="ar-manager" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="">— Sin manager —</option>
+        </select>
       </div>
       <div class="em-section">
         <div class="em-section-label">Color</div>
@@ -815,6 +1007,214 @@ tr.collapsed+tr.row-child{display:none}
     <div class="em-footer">
       <button class="btn-cancel" onclick="closeAreaModal()">Cancelar</button>
       <button class="btn-save" id="ar-save-btn" onclick="saveArea()">Guardar área</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Dirección Edit Modal ───────────────────────────────────────── -->
+<div class="emp-modal-bg" id="division-edit-modal">
+  <div class="emp-modal" style="max-width:520px">
+    <input type="hidden" id="div-old-code">
+    <div class="em-header" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8)">
+      <div class="em-header-label" id="div-header-label">Nueva dirección</div>
+      <div class="em-header-name" id="div-header-name">—</div>
+      <button onclick="closeDivisionModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7);line-height:1">✕</button>
+    </div>
+    <div class="em-body">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Código</div>
+          <input type="text" id="div-code" maxlength="12" placeholder="Ej: OPS"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:14px;font-weight:800;font-family:inherit;outline:none;text-transform:uppercase;letter-spacing:1px"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Nombre</div>
+          <input type="text" id="div-name" placeholder="Ej: Operación y Producto"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Subtítulo <span style="font-weight:400;color:#94a3b8;text-transform:none">(opcional)</span></div>
+        <input type="text" id="div-subtitle" placeholder="Ej: Innovación de producto y procesos"
+               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Responsable de la Dirección</div>
+        <select id="div-director-emp" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="">— Sin responsable —</option>
+        </select>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Rol / Título del responsable</div>
+        <select id="div-director-title" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="">— Sin rol asignado —</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Color / clase visual</div>
+          <select id="div-color-class" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc">
+            <option value="op">Verde (Operación)</option>
+            <option value="tech">Azul (Tecnología)</option>
+            <option value="biz">Amarillo (Negocio)</option>
+          </select>
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Orden</div>
+          <input type="number" id="div-sort-order" value="0" min="0"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="emp-modal-err" id="div-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeDivisionModal()">Cancelar</button>
+      <button class="btn-save" id="div-save-btn" onclick="saveDivision()">Guardar dirección</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Rol Edit Modal ─────────────────────────────────────────────── -->
+<div class="emp-modal-bg" id="role-edit-modal">
+  <div class="emp-modal" style="max-width:480px">
+    <input type="hidden" id="rol-id">
+    <div class="em-header" style="background:linear-gradient(135deg,#065f46,#0f766e)">
+      <div class="em-header-label" id="rol-header-label">Nuevo rol</div>
+      <div class="em-header-name" id="rol-header-name">—</div>
+      <button onclick="closeRoleModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7);line-height:1">✕</button>
+    </div>
+    <div class="em-body">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Código</div>
+          <input type="text" id="rol-code" maxlength="12" placeholder="Ej: DEV"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:14px;font-weight:800;font-family:inherit;outline:none;text-transform:uppercase;letter-spacing:1px"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Nombre corto</div>
+          <input type="text" id="rol-name" placeholder="Ej: Developer"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Descripción / Job Description</div>
+        <textarea id="rol-description" rows="3" placeholder="Descripción del rol y responsabilidades..."
+                  style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box"></textarea>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Estado</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="rol-btn-active" onclick="setRolStatus(true)"
+                  style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #16a34a;background:#f0fdf4;color:#16a34a">● Activo</button>
+          <button type="button" id="rol-btn-inactive" onclick="setRolStatus(false)"
+                  style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8">○ Inactivo</button>
+        </div>
+      </div>
+      <div class="emp-modal-err" id="rol-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeRoleModal()">Cancelar</button>
+      <button class="btn-save" id="rol-save-btn" onclick="saveRole()" style="background:#0f766e">Guardar rol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Célula Edit Modal ─────────────────────────────────────────── -->
+<div class="emp-modal-bg" id="celula-edit-modal">
+  <div class="emp-modal" style="max-width:540px">
+    <input type="hidden" id="cel-id">
+    <div class="em-header" style="background:linear-gradient(135deg,#064e3b,#0f766e)">
+      <div class="em-header-label" id="cel-header-label">Nueva célula</div>
+      <div class="em-header-name" id="cel-header-name">—</div>
+      <button onclick="closeCelulaModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7)">✕</button>
+    </div>
+    <div class="em-body">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:14px;margin-bottom:16px">
+        <div class="em-section">
+          <div class="em-section-label">Código</div>
+          <input type="text" id="cel-code" maxlength="10" placeholder="Ej: SQUAD-01"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-weight:800;font-family:inherit;outline:none;text-transform:uppercase;letter-spacing:.5px"
+                 oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Nombre</div>
+          <input type="text" id="cel-name" placeholder="Ej: Squad Onboarding Digital"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Descripción</div>
+        <textarea id="cel-description" rows="2" placeholder="Descripción de la célula..."
+                  style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box"></textarea>
+      </div>
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Propósito / Objetivo</div>
+        <textarea id="cel-purpose" rows="2" placeholder="¿Para qué existe esta célula? ¿Qué problema resuelve?"
+                  style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none;resize:vertical;box-sizing:border-box"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="em-section">
+          <div class="em-section-label">Fecha de inicio</div>
+          <input type="date" id="cel-created-date"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none">
+        </div>
+        <div class="em-section">
+          <div class="em-section-label">Fecha de fin <span style="font-weight:400;color:#94a3b8;text-transform:none">(vacío = sin fin)</span></div>
+          <input type="date" id="cel-end-date"
+                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Estado</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="cel-btn-active" onclick="setCelStatus(true)"
+                  style="flex:1;padding:7px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #16a34a;background:#f0fdf4;color:#16a34a">● Activa</button>
+          <button type="button" id="cel-btn-inactive" onclick="setCelStatus(false)"
+                  style="flex:1;padding:7px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8">○ Finalizada</button>
+        </div>
+      </div>
+      <div class="emp-modal-err" id="cel-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeCelulaModal()">Cancelar</button>
+      <button class="btn-save" id="cel-save-btn" onclick="saveCelula()" style="background:#0f766e">Guardar célula</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Agregar Miembro Modal ──────────────────────────────────────── -->
+<div class="emp-modal-bg" id="celula-member-modal">
+  <div class="emp-modal" style="max-width:460px">
+    <input type="hidden" id="cm-celula-id">
+    <div class="em-header" style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8)">
+      <div class="em-header-label">Agregar colaborador</div>
+      <div class="em-header-name" id="cm-celula-name">—</div>
+      <button onclick="closeMemberModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7)">✕</button>
+    </div>
+    <div class="em-body">
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Colaborador</div>
+        <select id="cm-employee" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b">
+          <option value="">— Seleccioná un colaborador —</option>
+        </select>
+      </div>
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Rol en la célula <span style="font-weight:400;color:#94a3b8;text-transform:none">(opcional)</span></div>
+        <input type="text" id="cm-role" placeholder="Ej: Tech Lead, Product Owner, Dev..."
+               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
+      </div>
+      <div class="em-section" style="margin-bottom:14px">
+        <div class="em-section-label">Fecha de incorporación <span style="font-weight:400;color:#94a3b8;text-transform:none">(opcional)</span></div>
+        <input type="date" id="cm-joined-date"
+               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none">
+      </div>
+      <div class="emp-modal-err" id="cm-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeMemberModal()">Cancelar</button>
+      <button class="btn-save" id="cm-save-btn" onclick="saveMember()" style="background:#1d4ed8">Agregar</button>
     </div>
   </div>
 </div>
@@ -876,7 +1276,9 @@ const MONTHS = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
 const MONTHS_SHORT = ['','Ene','Feb','Mar','Abr','May','Jun',
                        'Jul','Ago','Sep','Oct','Nov','Dic'];
 const AREA_COLORS = { ADM:'#1d4ed8', COM:'#059669', DES:'#7c3aed', SOP:'#d97706' };
-let _allAreas = []; // loaded from /api/areas
+let _allAreas      = [];
+let _allDivisions  = [];
+let _allRoles      = [];
 
 let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null,
           lang:'es', currency:'ARS', exchangeRate:1 };
@@ -886,16 +1288,23 @@ let _areaSort     = { col:null, dir:'asc' };
 let _empSort      = { col:'_total_real', dir:'desc' };
 let _empAreaFilter = new Set(['ADM','COM','DES','SOP']);
 
-// ── Areas (dynamic) ───────────────────────────────────────────────────────────
+// ── Areas / Divisions (dynamic) ───────────────────────────────────────────────
 async function loadAreas() {
-  const r = await fetch('/api/areas');
-  const d = await r.json();
-  _allAreas = d.areas || [];
-  _orgPositions = {};   // reset org chart layout on any area change
+  const [rA, rDiv] = await Promise.all([
+    fetch('/api/areas'),
+    fetch('/api/divisions'),
+  ]);
+  const dA   = await rA.json();
+  const dDiv = await rDiv.json();
+  _allAreas     = dA.areas       || [];
+  _allDivisions = dDiv.divisions || [];
+  _orgPositions  = {};
   _allAreas.forEach(a => {
     AREA_COLORS[a.code]      = a.color;
     AREA_NAMES_LOCAL[a.code] = a.name;
   });
+  // Keep ABM pills in sync whenever areas reload
+  if (typeof _buildAbmPills === 'function' && _abmRows.length) _buildAbmPills();
 }
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
@@ -905,7 +1314,7 @@ async function init() {
     if (r.status === 401) { location.href = '/login?next=/merlin-eerr/salarios'; return; }
     if (!r.ok) { showToast('Error al cargar sesión (' + r.status + ')'); return; }
     const me = await r.json();
-    await loadAreas();
+    await Promise.all([loadAreas(), loadRoles()]);
     renderSidebar(me);
     buildAreaPills();
     initColResize(document.getElementById('area-tbl'), 'ac');
@@ -927,8 +1336,10 @@ function renderSidebar(me) {
     document.getElementById('sb-admin-link').style.display='';
     document.getElementById('btn-reload').style.display='';
     document.getElementById('btn-sync-comp').style.display='';
-    document.getElementById('sb-emp-abm').style.display='';
-    document.getElementById('sb-areas-abm').style.display='';
+    document.getElementById('tab-colabs').style.display='';
+    document.getElementById('tab-areas').style.display='';
+    document.getElementById('tab-celulas').style.display='';
+    document.getElementById('tab-roles').style.display='';
   }
 }
 async function logout(){ await fetch('/logout',{method:'POST'}); location.href='/login'; }
@@ -1085,7 +1496,7 @@ async function loadHistory() {
 // ── i18n & currency ──────────────────────────────────────────────────────────
 const TR = {
   es: {
-    pageTitle:'Salarios y Honorarios', filterLabel:'Filtros', yearLabel:'Año:',
+    pageTitle:'Gestión del Talento', filterLabel:'Filtros', yearLabel:'Año:',
     periodLabel:'Período:', annual:'Anual',
     kpiMasa:'Masa Salarial Total', kpiHC:'Headcount', kpiAvg:'Costo Promedio / Colaborador',
     kpiVar:'Variación vs Mes Anterior', people:'personas', areas:'áreas',
@@ -1101,7 +1512,7 @@ const TR = {
     hsLabel:'Hs/mes:',
   },
   en: {
-    pageTitle:'Salaries & Fees', filterLabel:'Filters', yearLabel:'Year:',
+    pageTitle:'Talent Management', filterLabel:'Filters', yearLabel:'Year:',
     periodLabel:'Period:', annual:'Annual',
     kpiMasa:'Total Payroll', kpiHC:'Headcount', kpiAvg:'Avg Cost / Employee',
     kpiVar:'Change vs Prior Month', people:'people', areas:'areas',
@@ -1147,7 +1558,7 @@ function setLang(lang) {
 
 function applyTranslations() {
   // Page header
-  document.querySelector('.page-title').childNodes[0].textContent = '💰 ' + t('pageTitle');
+  document.querySelector('.page-title').childNodes[0].textContent = '👥 ' + t('pageTitle');
   // Filter bar labels
   const flabel = document.querySelector('.flabel');
   if (flabel) flabel.textContent = t('filterLabel');
@@ -1516,15 +1927,13 @@ let _abmRows = [];
 let _abmAreaFilter = new Set();
 let _abmSort = { col: 'area', dir: 'asc' };
 let _abmResizeDone = false;
+let _rolesSort         = { col: 'code', dir: 'asc' };
+let _rolesFilter       = '';
+let _rolesStatusFilter = 'all';
+let _rolesResizeDone   = false;
 
 function openEmpDrawer() {
-  document.getElementById('emp-drawer-bg').classList.add('show');
-  document.body.style.overflow = 'hidden';
-  if (!_abmResizeDone) {
-    initColResize(document.getElementById('emp-abm-tbl'), 'abm');
-    _abmResizeDone = true;
-  }
-  loadEmployees();
+  setView('colabs');
 }
 
 function sortAbm(th) {
@@ -1548,13 +1957,8 @@ function sortAbm(th) {
   });
   applyEmpAbmFilter();
 }
-function closeEmpDrawer() {
-  document.getElementById('emp-drawer-bg').classList.remove('show');
-  document.body.style.overflow = '';
-}
-function bgCloseDrawer(e) {
-  if (e.target === document.getElementById('emp-drawer-bg')) closeEmpDrawer();
-}
+function closeEmpDrawer() { setView('salary'); }
+function bgCloseDrawer(e) {}
 
 function _buildAbmPills() {
   // Init filter with all known areas
@@ -1644,8 +2048,11 @@ function setAbmStatusFilter(v) {
 
 function applyEmpAbmFilter() {
   const q = (document.getElementById('emp-abm-search').value || '').toLowerCase().trim();
+  const knownCodes = _allAreas.map(a => a.code);
+  const allOn = knownCodes.length === 0 || knownCodes.every(c => _abmAreaFilter.has(c));
   let rows = _abmRows.filter(e => {
-    if (!_abmAreaFilter.has(e.area)) return false;
+    // When all pills are selected, show everyone (including DIR or other unlisted areas)
+    if (!allOn && !_abmAreaFilter.has(e.area)) return false;
     if (q && !e.employee_name.toLowerCase().includes(q)) return false;
     if (_abmStatusFilter === 'active'   && e.is_active === 0) return false;
     if (_abmStatusFilter === 'inactive' && e.is_active !== 0) return false;
@@ -1666,7 +2073,7 @@ function applyEmpAbmFilter() {
   document.getElementById('emp-abm-count').textContent = `${rows.length} registro${rows.length !== 1 ? 's' : ''}${suffix}`;
   const tbody = document.getElementById('emp-abm-tbody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="no-data">Sin resultados</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="no-data">Sin resultados</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(e => {
@@ -1675,9 +2082,22 @@ function applyEmpAbmFilter() {
     const active = e.is_active !== 0;
     const prov   = e.proveedor_complemento || '';
     return `<tr class="${active ? '' : 'emp-inactive-row'}">
+      <td style="text-align:center">${e.legajo ? `<span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:2px 7px;font-family:monospace">${e.legajo}</span>` : '<span style="color:#cbd5e1;font-size:11px">—</span>'}</td>
       <td title="${e.employee_name}">${e.employee_name}</td>
-      <td><span class="emp-area-tag" style="background:${col}">${e.area}</span>
-          <span style="font-size:11px;color:#64748b;margin-left:5px">${AREA_NAMES_LOCAL[e.area] || ''}</span></td>
+      <td>${e.division_code && (!e.area || e.area === 'DIR')
+        ? (() => {
+            const div = _allDivisions.find(d => d.code === e.division_code);
+            const divColors = { op:'#059669', tech:'#2563eb', biz:'#d97706' };
+            const dc = div ? (divColors[div.color_class] || '#64748b') : '#64748b';
+            return `<span class="emp-area-tag" style="background:${dc}">${e.division_code}</span>
+                    <span style="font-size:11px;color:#64748b;margin-left:5px">${div ? div.name : ''}</span>`;
+          })()
+        : `<span class="emp-area-tag" style="background:${col}">${e.area}</span>
+           <span style="font-size:11px;color:#64748b;margin-left:5px">${AREA_NAMES_LOCAL[e.area] || ''}</span>`
+      }</td>
+      <td>${e.role_code
+        ? (() => { const rol = _allRoles.find(r => r.code === e.role_code); return `<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;white-space:nowrap" title="${rol ? rol.name : ''}">${e.role_code}</span>` + (rol ? `<span style="font-size:10px;color:#64748b;margin-left:4px">${rol.name}</span>` : ''); })()
+        : '<span style="font-size:10.5px;color:#cbd5e1">—</span>'}</td>
       <td style="text-align:center">
         <button class="emp-status-badge ${active ? 'emp-status-active' : 'emp-status-inactive'}"
                 onclick="toggleEmpStatus('${esc(e.employee_name)}', ${active})"
@@ -1711,6 +2131,7 @@ function renderAbmSummary(rows) {
   const minFrom = rows.reduce((m, e) => Math.min(m, e.first_ym || 999999), 999999);
   const maxTo   = rows.reduce((m, e) => Math.max(m, e.last_ym  || 0),      0);
   tfoot.innerHTML = `<tr>
+    <td></td>
     <td class="td-left">TOTAL (${n} colaborador${n !== 1 ? 'es' : ''})</td>
     <td></td><td></td><td></td>
     <td style="text-align:right">${totPer}</td>
@@ -1738,32 +2159,145 @@ function setScope(v) {
 }
 
 function openEmpModal(name, area) {
+  // Find full employee record
+  const emp = _abmRows.find(e => e.employee_name === name) || {};
+  const currentArea   = emp.area || area;
+  const currentActive   = emp.is_active !== 0;
+  const currentProv     = emp.proveedor_complemento || '';
+  const currentRole     = emp.role_code || '';
+  const currentLegajo   = emp.legajo || '';
+  const currentDivCode  = emp.division_code || '';
+
   document.getElementById('em-old-name').value = name;
-  document.getElementById('em-old-area').value = area;
+  document.getElementById('em-old-area').value = currentArea;
+
   // Header
   document.getElementById('em-header-name').textContent = name;
   const badge = document.getElementById('em-header-area-badge');
-  badge.textContent = area;
-  badge.style.background = AREA_COLORS[area] || '#64748b';
-  document.getElementById('em-header-area-name').textContent = AREA_NAMES_LOCAL[area] || area;
-  // Build area buttons from dynamic list
+  badge.textContent = currentArea;
+  badge.style.background = AREA_COLORS[currentArea] || '#64748b';
+  document.getElementById('em-header-area-name').textContent = AREA_NAMES_LOCAL[currentArea] || currentArea;
+
+  // Basic data fields
+  document.getElementById('em-new-name').value  = name;
+  document.getElementById('em-legajo').value    = currentLegajo;
+  document.getElementById('em-proveedor').value = currentProv;
+  setEmpStatus(currentActive);
+
+  // Role selector
+  const roleSel = document.getElementById('em-role-code');
+  roleSel.innerHTML = '<option value="">— Sin rol asignado —</option>' +
+    _allRoles.filter(r => r.is_active).map(r =>
+      `<option value="${r.code}"${r.code===currentRole?' selected':''}>${r.code} — ${r.name}</option>`
+    ).join('');
+  roleSel.value = currentRole;
+
+  // Mode: division if division_code is set; 'none' if no division and no real area (DIR placeholder); else area
+  const mode = currentDivCode ? 'division' : (!currentArea || currentArea === 'DIR') ? 'none' : 'area';
+  setEmpMode(mode);
+
+  // Area grid
   document.getElementById('em-area-grid').innerHTML = _allAreas.map(a =>
     `<button type="button" class="em-area-btn" data-area="${a.code}" onclick="selectArea('${a.code}')">
        <span class="area-code">${a.code}</span>${a.name}
      </button>`).join('');
-  selectArea(area);
+  if (mode === 'area') selectArea(currentArea);
+
+  // Division grid
+  _buildDivGrid(currentDivCode);
+
   // Scope — reset to "all"
   setScope('all');
+
   // Year select
   const years = [...new Set(_abmRows.flatMap(r => [
     Math.floor(r.first_ym / 100), Math.floor(r.last_ym / 100)
-  ]))].sort((a, b) => a - b);
+  ]))].filter(Boolean).sort((a, b) => a - b);
   const yr = document.getElementById('em-from-year');
   yr.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
   yr.value = years[years.length - 1] || new Date().getFullYear();
+
   document.getElementById('em-err').style.display = 'none';
   document.getElementById('em-save-btn').disabled = false;
   document.getElementById('emp-edit-modal').classList.add('show');
+}
+
+function setEmpStatus(active) {
+  const btnA = document.getElementById('em-btn-active');
+  const btnI = document.getElementById('em-btn-inactive');
+  if (!btnA || !btnI) return;
+  if (active) {
+    btnA.style.cssText = 'flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;border:2px solid #16a34a;background:#16a34a;color:#fff;transition:all .12s';
+    btnI.style.cssText = 'flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8;transition:all .12s';
+  } else {
+    btnA.style.cssText = 'flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8;transition:all .12s';
+    btnI.style.cssText = 'flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;border:2px solid #dc2626;background:#dc2626;color:#fff;transition:all .12s';
+  }
+  btnA.dataset.selected = active ? '1' : '0';
+  btnI.dataset.selected = active ? '0' : '1';
+}
+
+let _emMode = 'area';
+
+function setEmpMode(mode) {
+  _emMode = mode;
+  const isDiv  = mode === 'division';
+  const isNone = mode === 'none';
+  const btnA  = document.getElementById('em-mode-area');
+  const btnD  = document.getElementById('em-mode-div');
+  const btnN  = document.getElementById('em-mode-none');
+  const aS    = document.getElementById('em-area-section');
+  const dS    = document.getElementById('em-div-section');
+  const nS    = document.getElementById('em-none-section');
+  const scope = document.getElementById('em-scope-section');
+  const ON  = 'flex:1;padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #1d4ed8;background:#1d4ed8;color:#fff;transition:all .12s';
+  const OFF = 'flex:1;padding:6px 10px;border-radius:7px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#64748b;transition:all .12s';
+  btnA.style.cssText = mode === 'area'     ? ON : OFF;
+  btnD.style.cssText = isDiv               ? ON : OFF;
+  btnN.style.cssText = isNone              ? ON : OFF;
+  if (aS) aS.style.display = mode === 'area' ? '' : 'none';
+  if (dS) dS.style.display = isDiv  ? '' : 'none';
+  if (nS) nS.style.display = isNone ? '' : 'none';
+  if (scope) scope.style.display = mode === 'area' ? '' : 'none';
+}
+
+function _buildDivGrid(selectedCode) {
+  const divColors = { op:'#059669', tech:'#2563eb', biz:'#d97706' };
+  document.getElementById('em-div-grid').innerHTML = _allDivisions.map(div => {
+    const col = divColors[div.color_class] || '#64748b';
+    const sel = (div.code === selectedCode);
+    return `<button type="button" data-divcode="${div.code}"
+      onclick="selectDivision('${div.code}')"
+      style="padding:12px 8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;
+             border:2px solid ${sel ? col : '#e2e8f0'};
+             background:${sel ? col : '#f8fafc'};
+             color:${sel ? '#fff' : '#475569'};
+             text-align:center;transition:all .12s;line-height:1.3">
+      <div style="font-size:14px;font-weight:900;margin-bottom:3px">${div.code}</div>
+      ${div.name}
+    </button>`;
+  }).join('');
+}
+
+function selectDivision(code) {
+  document.querySelectorAll('#em-div-grid button').forEach(b => {
+    const divColors = { op:'#059669', tech:'#2563eb', biz:'#d97706' };
+    const div = _allDivisions.find(d => d.code === b.dataset.divcode);
+    const col = div ? (divColors[div.color_class] || '#64748b') : '#64748b';
+    const sel = b.dataset.divcode === code;
+    b.style.border     = `2px solid ${sel ? col : '#e2e8f0'}`;
+    b.style.background = sel ? col : '#f8fafc';
+    b.style.color      = sel ? '#fff' : '#475569';
+  });
+}
+
+function _getSelectedDivision() {
+  const btn = document.querySelector('#em-div-grid button[style*="color: rgb(255"]');
+  // simpler: check which button has white text
+  for (const b of document.querySelectorAll('#em-div-grid button')) {
+    if (b.style.color === 'rgb(255, 255, 255)' || b.style.color === '#fff') return b.dataset.divcode;
+  }
+  return '';
 }
 
 function closeEmpModal() {
@@ -1773,38 +2307,54 @@ function closeEmpModal() {
 async function saveEmpEdit() {
   const btn = document.getElementById('em-save-btn');
   btn.disabled = true; btn.textContent = 'Guardando…';
-  const scope    = document.querySelector('input[name="em-scope"]:checked').value;
-  const from_ym  = scope === 'from'
+
+  const old_name   = document.getElementById('em-old-name').value;
+  const old_area   = document.getElementById('em-old-area').value;
+  const new_name   = (document.getElementById('em-new-name').value || '').trim().toUpperCase();
+  const proveedor  = (document.getElementById('em-proveedor').value || '').trim().toUpperCase();
+  const is_active  = document.getElementById('em-btn-active').dataset.selected === '1';
+
+  const scope   = document.querySelector('input[name="em-scope"]:checked').value;
+  const from_ym = scope === 'from'
     ? parseInt(document.getElementById('em-from-year').value) * 100 + parseInt(document.getElementById('em-from-month').value)
     : 0;
+  const isDivMode  = _emMode === 'division';
+  const isNoneMode = _emMode === 'none';
   const selectedAreaBtn = document.querySelector('.em-area-btn.selected');
-  const new_area = selectedAreaBtn ? selectedAreaBtn.dataset.area : '';
-  if (!new_area) {
-    const err = document.getElementById('em-err');
+  const new_area    = isNoneMode ? 'DIR' : (isDivMode ? '' : (selectedAreaBtn ? selectedAreaBtn.dataset.area : ''));
+  const division_code = isDivMode ? _getSelectedDivision() : '';
+
+  const err = document.getElementById('em-err');
+  if (!new_name) {
+    err.textContent = 'El nombre no puede estar vacío'; err.style.display = '';
+    btn.disabled = false; btn.textContent = 'Guardar cambios'; return;
+  }
+  if (_emMode === 'area' && !new_area) {
     err.textContent = 'Seleccioná un área'; err.style.display = '';
     btn.disabled = false; btn.textContent = 'Guardar cambios'; return;
   }
-  const payload = {
-    employee_name: document.getElementById('em-old-name').value,
-    old_area:      document.getElementById('em-old-area').value,
-    new_area,
-    from_ym,
-  };
+  if (isDivMode && !division_code) {
+    err.textContent = 'Seleccioná una dirección'; err.style.display = '';
+    btn.disabled = false; btn.textContent = 'Guardar cambios'; return;
+  }
+  err.style.display = 'none';
+
+  const role_code = (document.getElementById('em-role-code').value || '').trim();
+  const legajo    = (document.getElementById('em-legajo').value || '').trim();
+
   try {
-    const r = await fetch('/api/employees/update', {
+    const r = await fetch('/api/employees/full-update', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ old_name, new_name, old_area, new_area, is_active, proveedor_complemento: proveedor, role_code, legajo, division_code, from_ym }),
     });
     const d = await r.json();
     if (d.ok) {
       closeEmpModal();
-      showToast(`✓ ${d.affected} registro${d.affected !== 1 ? 's' : ''} actualizados`);
+      showToast('✓ Colaborador actualizado');
       await loadEmployees();
       await loadMonthly();
     } else {
-      const err = document.getElementById('em-err');
-      err.textContent = d.error || 'Error al guardar';
-      err.style.display = '';
+      err.textContent = d.error || 'Error al guardar'; err.style.display = '';
     }
   } catch(e) { showToast('⚠ Error de red'); }
   finally { btn.disabled = false; btn.textContent = 'Guardar cambios'; }
@@ -1990,18 +2540,9 @@ const PRESET_COLORS = [
   '#7c3aed','#9333ea','#6d28d9','#475569',
 ];
 
-function openAreasDrawer() {
-  document.getElementById('areas-drawer-bg').classList.add('show');
-  document.body.style.overflow = 'hidden';
-  loadAreasTable();
-}
-function closeAreasDrawer() {
-  document.getElementById('areas-drawer-bg').classList.remove('show');
-  document.body.style.overflow = '';
-}
-function bgCloseAreasDrawer(e) {
-  if (e.target === document.getElementById('areas-drawer-bg')) closeAreasDrawer();
-}
+function openAreasDrawer() { setView('areas'); }
+function closeAreasDrawer() { setView('salary'); }
+function bgCloseAreasDrawer(e) {}
 
 // ── Organigrama ───────────────────────────────────────────────────────────────
 function openOrgDrawer() {
@@ -2198,77 +2739,523 @@ function _fmtARS(v) {
   return '$ ' + Math.round(v).toLocaleString('es-AR');
 }
 
-async function loadAreasTable() {
+// ── ESTRUCTURA: 3-level hierarchy view ───────────────────────────────────────
+
+async function loadStructure() {
   await loadAreas();
-  renderAreasTree();
+  renderStructure();
 }
 
-let _areasByParent = {};
+// kept for backward-compat calls
+async function loadAreasTable() { await loadStructure(); }
 
-// Build tree: roots first, then children indented
-function renderAreasTree() {
-  const n = _allAreas.length;
-  document.getElementById('areas-count').textContent = `${n} área${n !== 1 ? 's' : ''}`;
-  const tbody = document.getElementById('areas-tbody');
-  if (!n) { tbody.innerHTML = '<tr><td colspan="6" class="no-data">Sin áreas definidas</td></tr>'; return; }
+function renderStructure() {
+  const esc = s => String(s||'').replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+  const tree = document.getElementById('estructura-tree');
+  const totalDivs  = _allDivisions.length;
+  const totalAreas = _allAreas.length;
+  document.getElementById('areas-count').textContent =
+    `${totalDivs} direcci${totalDivs!==1?'ones':'ón'} · ${totalAreas} área${totalAreas!==1?'s':''}`;
 
-  _areasByParent = {};
+  const divColorMap = {op:'#059669', tech:'#2563eb', biz:'#d97706'};
+
+  // Build a map of areas grouped by division_code
+  const areasByDiv = {};
   _allAreas.forEach(a => {
-    const p = a.parent_code || '';
-    (_areasByParent[p] = _areasByParent[p] || []).push(a);
+    const dc = a.division_code || '';
+    (areasByDiv[dc] = areasByDiv[dc] || []).push(a);
   });
-  const byParent = _areasByParent;
-  const roots = byParent[''] || [];
 
-  let rows = '';
-  roots.forEach(a => {
-    const children = byParent[a.code] || [];
-    const hasChildren = children.length > 0;
-    rows += _areaRow(a, false, hasChildren, null);
-    children.forEach(c => { rows += _areaRow(c, true, false, a); });
-  });
-  // Orphans: areas whose parent doesn't exist
-  _allAreas.filter(a => a.parent_code && !_allAreas.find(x => x.code === a.parent_code))
-           .forEach(a => { rows += _areaRow(a, false, false, null); });
+  let html = '';
 
-  tbody.innerHTML = rows;
+  for (const div of _allDivisions) {
+    const bgColor   = divColorMap[div.color_class] || '#64748b';
+    const divAreas  = areasByDiv[div.code] || [];
+
+    const areaChips = divAreas.map(a => `
+      <div class="est-area-chip" title="${esc(a.name)}">
+        <span class="chip-code" style="background:${a.color}">${esc(a.code)}</span>
+        <span style="flex:1">${esc(a.name)}</span>
+        <div class="chip-actions">
+          <button style="background:none;border:none;cursor:pointer;font-size:12px;padding:0 3px;line-height:1" onclick="openAreaModal('${esc(a.code)}')" title="Editar">✏️</button>
+          <button style="background:none;border:none;cursor:pointer;font-size:12px;padding:0 3px;line-height:1;color:#dc2626" onclick="deleteArea('${esc(a.code)}')" title="Eliminar">🗑</button>
+        </div>
+      </div>`).join('');
+
+    html += `
+      <div class="est-div-card">
+        <div class="est-div-hdr">
+          <span class="est-div-code" style="background:${bgColor}">${esc(div.code)}</span>
+          <div style="flex:1;min-width:0">
+            <div class="est-div-name">${esc(div.name)}</div>
+            ${div.subtitle ? `<div class="est-div-sub">${esc(div.subtitle)}</div>` : ''}
+          </div>
+          ${div.director_emp ? `<div style="display:flex;align-items:center;gap:6px;margin-right:12px;padding:4px 10px;border-radius:8px;background:#f1f5f9;border:1px solid #e2e8f0">
+            <span style="font-size:13px">👤</span>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#1e293b;line-height:1.2">${orgFmtName(div.director_emp)}</div>
+              <div style="font-size:9.5px;color:#64748b;font-weight:600">${esc(div.director_role_code||div.director_title||'')}</div>
+            </div>
+          </div>` : ''}
+          <div class="est-div-actions">
+            <button class="est-add-btn" onclick="openAreaModal(null,'${esc(div.code)}')">+ Área</button>
+            <button class="btn-sm btn-edit-sm" style="margin-left:6px" onclick="openDivisionModal('${esc(div.code)}')">✏️ Editar</button>
+            <button class="btn-sm btn-del-sm" style="margin-left:4px" onclick="deleteDivision('${esc(div.code)}')">🗑</button>
+          </div>
+        </div>
+        <div style="padding:12px 16px 14px">
+          ${divAreas.length
+            ? `<div class="est-areas-row">${areaChips}</div>`
+            : `<div class="est-no-areas">Sin áreas — <a href="#" style="color:#3b82f6;font-style:normal;font-weight:600" onclick="openAreaModal(null,'${esc(div.code)}');return false">+ agregar área</a></div>`}
+        </div>
+      </div>`;
+  }
+
+  // Orphan areas (no division)
+  const orphans = areasByDiv[''] || [];
+  if (orphans.length) {
+    const orphChips = orphans.map(a => `
+      <div class="est-area-chip">
+        <span class="chip-code" style="background:${a.color}">${esc(a.code)}</span>
+        <span style="flex:1">${esc(a.name)}</span>
+        <div class="chip-actions">
+          <button style="background:none;border:none;cursor:pointer;font-size:12px;padding:0 3px" onclick="openAreaModal('${esc(a.code)}')">✏️</button>
+          <button style="background:none;border:none;cursor:pointer;font-size:12px;padding:0 3px;color:#dc2626" onclick="deleteArea('${esc(a.code)}')">🗑</button>
+        </div>
+      </div>`).join('');
+    html += `<div class="est-div-card" style="border-color:#fed7aa">
+      <div class="est-div-hdr" style="background:#fff7ed">
+        <span class="est-div-code" style="background:#ea580c">SIN DIR</span>
+        <div class="est-div-name" style="color:#9a3412">Áreas sin dirección asignada</div>
+      </div>
+      <div style="padding:12px 16px 14px"><div class="est-areas-row">${orphChips}</div></div>
+    </div>`;
+  }
+
+  tree.innerHTML = html || `<div style="padding:60px;text-align:center;color:#94a3b8;font-size:14px">
+    Sin estructura definida.<br><br>
+    <button class="btn-reload" onclick="openDivisionModal(null)" style="font-size:13px;padding:8px 20px">+ Crear primera dirección</button>
+  </div>`;
 }
 
-function _areaRow(a, isChild, hasChildren, parent) {
-  const esc = v => String(v).replace(/'/g, "\\'");
-  const canDelete = (a.employee_count ?? 0) === 0 && !(_areasByParent[a.code]?.length);
-  const parentLabel = parent
-    ? `<span class="emp-area-tag" style="background:${parent.color};font-size:10px;padding:1px 6px">${parent.code}</span>
-       <span style="font-size:11px;color:#64748b;margin-left:4px">${parent.name}</span>`
-    : `<span style="font-size:11px;color:#94a3b8">—</span>`;
-  const toggleBtn = hasChildren
-    ? `<button class="toggle-btn" onclick="toggleChildren(this,'${esc(a.code)}')" title="Expandir/colapsar">▼</button>`
-    : '';
-  return `<tr class="${isChild ? 'row-child' : 'row-parent'}" data-code="${a.code}" data-parent="${a.parent_code || ''}">
-    <td><span class="emp-area-tag" style="background:${a.color};font-size:11px">${a.code}</span>${toggleBtn}</td>
-    <td style="font-weight:${isChild ? '500' : '700'}">
-      ${isChild ? '<span class="tree-connector"></span>' : ''}${a.name}${a.is_direction ? '<span class="dir-badge-tbl">Dir</span>' : ''}
-    </td>
-    <td>${parentLabel}</td>
-    <td><div style="display:flex;align-items:center;gap:7px">
-          <div style="width:18px;height:18px;border-radius:4px;background:${a.color};flex-shrink:0;border:1px solid rgba(0,0,0,.1)"></div>
-          <span style="font-size:10.5px;color:#64748b;font-family:monospace">${a.color}</span>
-        </div></td>
-    <td style="text-align:right">${a.employee_count ?? 0}</td>
-    <td class="td-actions">
-      <button class="btn-sm btn-edit-sm" onclick="openAreaModal('${esc(a.code)}')">✏️ Editar</button>
-      <button class="btn-sm btn-del-sm" onclick="deleteArea('${esc(a.code)}')" style="margin-left:4px"
-        ${!canDelete ? `disabled title="${(a.employee_count ?? 0) > 0 ? 'Tiene empleados' : 'Tiene sub-áreas'}"` : ''}>🗑</button>
-    </td>
-  </tr>`;
+// ── ROLES ─────────────────────────────────────────────────────────────────────
+
+async function loadRoles() {
+  const r = await fetch('/api/roles');
+  const d = await r.json();
+  _allRoles = d.roles || [];
+  renderRolesTable();
 }
 
-function toggleChildren(btn, parentCode) {
-  const rows = document.querySelectorAll(`#areas-tbody tr[data-parent="${parentCode}"]`);
-  const hiding = btn.textContent === '▼';
-  rows.forEach(r => r.style.display = hiding ? 'none' : '');
-  btn.textContent = hiding ? '▶' : '▼';
-  btn.title = hiding ? 'Expandir' : 'Colapsar';
+function sortRoles(th) {
+  const col = th.dataset.col;
+  if (_rolesSort.col === col) {
+    _rolesSort.dir = _rolesSort.dir === 'asc' ? 'desc' : 'asc';
+  } else {
+    _rolesSort.col = col;
+    _rolesSort.dir = (col === 'code' || col === 'name' || col === 'description') ? 'asc' : 'desc';
+  }
+  document.querySelectorAll('#roles-tbl thead th').forEach(t => {
+    t.classList.remove('sort-asc', 'sort-desc', 'sort-none');
+    const si = t.querySelector('.sort-icon');
+    if (t.dataset.col === col) {
+      t.classList.add(_rolesSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      if (si) si.textContent = _rolesSort.dir === 'asc' ? '↑' : '↓';
+    } else if (t.dataset.col) {
+      t.classList.add('sort-none');
+      if (si) si.textContent = '⇅';
+    }
+  });
+  renderRolesTable();
+}
+
+function filterRoles(val) {
+  _rolesFilter = (val || '').toLowerCase().trim();
+  renderRolesTable();
+}
+
+function setRolesStatusFilter(v) {
+  _rolesStatusFilter = v;
+  ['all','active','inactive'].forEach(s => {
+    document.getElementById('rsf-' + s)?.classList.toggle('active', s === v);
+  });
+  renderRolesTable();
+}
+
+function renderRolesTable() {
+  const q = _rolesFilter;
+  let rows = _allRoles.filter(r => {
+    if (_rolesStatusFilter === 'active'   && !r.is_active) return false;
+    if (_rolesStatusFilter === 'inactive' &&  r.is_active) return false;
+    if (q) {
+      const haystack = `${r.code} ${r.name} ${r.description||''}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (_rolesSort.col) {
+    const col = _rolesSort.col, dir = _rolesSort.dir;
+    rows = rows.slice().sort((a, b) => {
+      const av = a[col] ?? '', bv = b[col] ?? '';
+      if (typeof av === 'string') return dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      return dir === 'asc' ? av - bv : bv - av;
+    });
+  }
+
+  const total = _allRoles.length;
+  const shown = rows.length;
+  document.getElementById('roles-count').textContent =
+    shown === total ? `${total} rol${total !== 1 ? 'es' : ''}` : `${shown} de ${total} roles`;
+
+  const tbody = document.getElementById('roles-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="no-data">${q || _rolesStatusFilter !== 'all' ? 'Sin resultados' : 'Sin roles definidos'}</td></tr>`;
+    return;
+  }
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="emp-area-tag" style="background:#0f766e;font-size:11px">${esc(r.code)}</span></td>
+      <td style="font-weight:700">${esc(r.name)}</td>
+      <td style="font-size:11.5px;color:#475569">${esc(r.description||'—')}</td>
+      <td style="text-align:center">
+        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;
+          background:${r.is_active?'#dcfce7':'#fee2e2'};color:${r.is_active?'#16a34a':'#dc2626'}">
+          ${r.is_active ? 'Activo' : 'Inactivo'}
+        </span>
+      </td>
+      <td class="td-actions">
+        <button class="btn-sm btn-edit-sm" onclick="openRoleModal(${r.id})">✏️ Editar</button>
+        <button class="btn-sm btn-del-sm" style="margin-left:4px" onclick="deleteRole(${r.id})">🗑</button>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Division CRUD ─────────────────────────────────────────────────────────────
+
+async function openDivisionModal(code) {
+  const existing = code ? _allDivisions.find(d => d.code === code) : null;
+  document.getElementById('div-old-code').value = code || '';
+  document.getElementById('div-header-label').textContent = existing ? 'Editar dirección' : 'Nueva dirección';
+  document.getElementById('div-header-name').textContent  = existing?.name || '—';
+  document.getElementById('div-code').value           = existing?.code || '';
+  document.getElementById('div-code').readOnly         = !!existing;
+  document.getElementById('div-name').value            = existing?.name || '';
+  document.getElementById('div-subtitle').value        = existing?.subtitle || '';
+  const currentDirTitle = (existing?.director_title || '').toUpperCase();
+  const dirTitleSel = document.getElementById('div-director-title');
+  dirTitleSel.innerHTML = '<option value="">— Sin rol asignado —</option>' +
+    _allRoles.filter(r => r.is_active).map(r =>
+      `<option value="${r.code}"${r.code.toUpperCase()===currentDirTitle?' selected':''}>${r.code} — ${r.name}</option>`
+    ).join('');
+  dirTitleSel.value = currentDirTitle;
+  document.getElementById('div-color-class').value     = existing?.color_class || 'op';
+  document.getElementById('div-sort-order').value      = existing?.sort_order ?? 0;
+  document.getElementById('div-err').style.display     = 'none';
+
+  // Populate employee dropdown — fetch if not yet loaded
+  if (!_abmRows || !_abmRows.length) {
+    const r = await fetch('/api/employees/list');
+    const d = await r.json();
+    _abmRows = d.employees || [];
+  }
+  const currentDir = (existing?.director_emp || '').toUpperCase();
+  const sel = document.getElementById('div-director-emp');
+  sel.innerHTML = '<option value="">— Sin responsable —</option>' +
+    _abmRows
+      .filter(e => e.is_active !== 0)
+      .sort((a,b) => a.employee_name.localeCompare(b.employee_name))
+      .map(e => {
+        const label = typeof orgFmtName === 'function' ? orgFmtName(e.employee_name) : e.employee_name;
+        const isSelected = e.employee_name.toUpperCase() === currentDir;
+        return `<option value="${e.employee_name}"${isSelected ? ' selected' : ''}>${label}${e.area ? ' ['+e.area+']' : ''}</option>`;
+      }).join('');
+
+  document.getElementById('division-edit-modal').classList.add('show');
+}
+function closeDivisionModal() { document.getElementById('division-edit-modal').classList.remove('show'); }
+
+async function saveDivision() {
+  const btn = document.getElementById('div-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const payload = {
+    code:          document.getElementById('div-code').value.trim().toUpperCase(),
+    name:          document.getElementById('div-name').value.trim(),
+    subtitle:      document.getElementById('div-subtitle').value.trim(),
+    director_emp:  document.getElementById('div-director-emp').value.trim(),
+    director_title:document.getElementById('div-director-title').value.trim(),
+    color_class:   document.getElementById('div-color-class').value,
+    sort_order:    parseInt(document.getElementById('div-sort-order').value) || 0,
+    old_code:      document.getElementById('div-old-code').value.trim().toUpperCase(),
+    country_code:  'AR',
+  };
+  try {
+    const r = await fetch('/api/divisions/save', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.ok) { closeDivisionModal(); showToast('✓ Dirección guardada'); await loadStructure(); }
+    else { const err=document.getElementById('div-err'); err.textContent=d.error||'Error'; err.style.display=''; }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled=false; btn.textContent='Guardar dirección'; }
+}
+
+async function deleteDivision(code) {
+  if (!confirm(`¿Eliminar la dirección "${code}"? Las áreas asignadas quedarán sin dirección.`)) return;
+  const r = await fetch('/api/divisions/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,country_code:'AR'})});
+  const d = await r.json();
+  if (d.ok) { showToast('✓ Dirección eliminada'); await loadStructure(); }
+  else showToast('⚠ ' + (d.error||'Error'));
+}
+
+// ── Role CRUD ─────────────────────────────────────────────────────────────────
+
+let _rolIsActive = true;
+function setRolStatus(v) {
+  _rolIsActive = v;
+  document.getElementById('rol-btn-active').style.background   = v ? '#dcfce7' : '#f8fafc';
+  document.getElementById('rol-btn-active').style.color        = v ? '#16a34a' : '#94a3b8';
+  document.getElementById('rol-btn-active').style.borderColor  = v ? '#16a34a' : '#e2e8f0';
+  document.getElementById('rol-btn-inactive').style.background = !v ? '#fee2e2' : '#f8fafc';
+  document.getElementById('rol-btn-inactive').style.color      = !v ? '#dc2626' : '#94a3b8';
+  document.getElementById('rol-btn-inactive').style.borderColor= !v ? '#dc2626' : '#e2e8f0';
+}
+
+function openRoleModal(id) {
+  const existing = id ? _allRoles.find(r => r.id === id) : null;
+  document.getElementById('rol-id').value          = existing?.id || '';
+  document.getElementById('rol-header-label').textContent = existing ? 'Editar rol' : 'Nuevo rol';
+  document.getElementById('rol-header-name').textContent  = existing?.name || '—';
+  document.getElementById('rol-code').value        = existing?.code || '';
+  document.getElementById('rol-code').readOnly     = !!existing;
+  document.getElementById('rol-name').value        = existing?.name || '';
+  document.getElementById('rol-description').value = existing?.description || '';
+  setRolStatus(existing ? !!existing.is_active : true);
+  document.getElementById('rol-err').style.display = 'none';
+  document.getElementById('role-edit-modal').classList.add('show');
+}
+function closeRoleModal() { document.getElementById('role-edit-modal').classList.remove('show'); }
+
+async function saveRole() {
+  const btn = document.getElementById('rol-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const payload = {
+    id:          document.getElementById('rol-id').value || null,
+    code:        document.getElementById('rol-code').value.trim().toUpperCase(),
+    name:        document.getElementById('rol-name').value.trim(),
+    description: document.getElementById('rol-description').value.trim(),
+    is_active:   _rolIsActive,
+  };
+  try {
+    const r = await fetch('/api/roles/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.ok) { closeRoleModal(); showToast('✓ Rol guardado'); await loadRoles(); }
+    else { const err=document.getElementById('rol-err'); err.textContent=d.error||'Error'; err.style.display=''; }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled=false; btn.textContent='Guardar rol'; }
+}
+
+async function deleteRole(id) {
+  const r = _allRoles.find(x => x.id === id);
+  if (!confirm(`¿Eliminar el rol "${r?.name || id}"?`)) return;
+  const res = await fetch('/api/roles/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d = await res.json();
+  if (d.ok) { showToast('✓ Rol eliminado'); await loadRoles(); }
+  else showToast('⚠ ' + (d.error||'Error'));
+}
+
+// ── CÉLULAS DE TRABAJO ────────────────────────────────────────────────────────
+
+let _allCelulas = [];
+
+async function loadCelulas() {
+  const r = await fetch('/api/celulas');
+  const d = await r.json();
+  _allCelulas = d.celulas || [];
+  renderCelulas();
+}
+
+function renderCelulas() {
+  const n = _allCelulas.length;
+  document.getElementById('celulas-count').textContent = `${n} célula${n!==1?'s':''}`;
+  const grid = document.getElementById('cel-grid');
+  if (!n) {
+    grid.innerHTML = `<div style="padding:60px;text-align:center;color:#94a3b8;font-size:14px;width:100%">
+      Sin células definidas.<br><br>
+      <button class="btn-reload" onclick="openCelulaModal(null)" style="font-size:13px;padding:8px 20px;background:#0f766e">+ Crear primera célula</button>
+    </div>`;
+    return;
+  }
+
+  const fmtDate = s => {
+    if (!s) return null;
+    const [y,m,d] = s.split('-');
+    return d+'/'+m+'/'+y;
+  };
+
+  grid.innerHTML = _allCelulas.map(c => {
+    const isEnded = c.end_date && new Date(c.end_date) < new Date();
+    const statusClass = (c.is_active && !isEnded) ? 'cel-status-active' : 'cel-status-ended';
+    const statusLabel = !c.is_active ? 'Finalizada' : isEnded ? 'Venció' : 'Activa';
+    const membersHtml = (c.members || []).map(m => `
+      <div class="cel-member-row">
+        <div class="cel-member-name">${m.employee_name}</div>
+        ${m.role_in_celula ? `<span class="cel-member-role">${m.role_in_celula}</span>` : ''}
+        <button class="cel-member-del" onclick="removeMember(${c.id},'${m.employee_name.replace(/'/g,'&#39;')}')">✕</button>
+      </div>`).join('');
+    const esc = s => String(s||'').replace(/'/g,'&#39;');
+    return `<div class="cel-card${c.is_active ? '' : ' cel-inactive'}">
+      <div class="cel-hdr">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <span class="cel-code">${c.code}</span>
+          <span class="cel-status-badge ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="cel-name">${c.name}</div>
+        ${c.purpose ? `<div class="cel-purpose">${c.purpose}</div>` : ''}
+      </div>
+      ${c.description ? `<div style="padding:8px 16px;font-size:11.5px;color:#475569;border-bottom:1px solid #f8fafc">${c.description}</div>` : ''}
+      <div class="cel-meta">
+        ${c.created_date ? `<div class="cel-meta-item">📅 <strong>${fmtDate(c.created_date)}</strong></div>` : ''}
+        ${c.end_date ? `<div class="cel-meta-item">🏁 <strong>${fmtDate(c.end_date)}</strong></div>`
+                     : '<div class="cel-meta-item" style="color:#0f766e">∞ <strong>Sin fin definido</strong></div>'}
+        <div class="cel-meta-item">👥 <strong>${(c.members||[]).length} miembro${(c.members||[]).length!==1?'s':''}</strong></div>
+      </div>
+      <div class="cel-members">
+        <div class="cel-members-title">Colaboradores</div>
+        ${membersHtml || '<div class="est-no-areas">Sin miembros aún</div>'}
+      </div>
+      <div class="cel-footer">
+        <button class="cel-btn-add" onclick="openMemberModal(${c.id},'${esc(c.name)}')">+ Colaborador</button>
+        <button class="cel-btn-edit" onclick="openCelulaModal(${c.id})">✏️</button>
+        <button class="cel-btn-del" onclick="deleteCelula(${c.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Célula CRUD ───────────────────────────────────────────────────────────────
+
+let _celIsActive = true;
+function setCelStatus(v) {
+  _celIsActive = v;
+  const btnA = document.getElementById('cel-btn-active');
+  const btnI = document.getElementById('cel-btn-inactive');
+  btnA.style.background  = v ? '#dcfce7' : '#f8fafc';
+  btnA.style.color       = v ? '#16a34a' : '#94a3b8';
+  btnA.style.borderColor = v ? '#16a34a' : '#e2e8f0';
+  btnI.style.background  = !v ? '#fee2e2' : '#f8fafc';
+  btnI.style.color       = !v ? '#dc2626' : '#94a3b8';
+  btnI.style.borderColor = !v ? '#dc2626' : '#e2e8f0';
+}
+
+function openCelulaModal(id) {
+  const existing = id ? _allCelulas.find(c => c.id === id) : null;
+  document.getElementById('cel-id').value              = existing ? existing.id : '';
+  document.getElementById('cel-header-label').textContent = existing ? 'Editar célula' : 'Nueva célula';
+  document.getElementById('cel-header-name').textContent  = existing ? existing.name : '—';
+  document.getElementById('cel-code').value            = existing ? existing.code : '';
+  document.getElementById('cel-code').readOnly         = !!existing;
+  document.getElementById('cel-name').value            = existing ? existing.name : '';
+  document.getElementById('cel-description').value     = existing ? (existing.description||'') : '';
+  document.getElementById('cel-purpose').value         = existing ? (existing.purpose||'') : '';
+  document.getElementById('cel-created-date').value    = existing ? (existing.created_date||'') : '';
+  document.getElementById('cel-end-date').value        = existing ? (existing.end_date||'') : '';
+  setCelStatus(existing ? !!existing.is_active : true);
+  document.getElementById('cel-err').style.display     = 'none';
+  document.getElementById('celula-edit-modal').classList.add('show');
+}
+function closeCelulaModal() { document.getElementById('celula-edit-modal').classList.remove('show'); }
+
+async function saveCelula() {
+  const btn = document.getElementById('cel-save-btn');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  const payload = {
+    id:           document.getElementById('cel-id').value || null,
+    code:         document.getElementById('cel-code').value.trim().toUpperCase(),
+    name:         document.getElementById('cel-name').value.trim(),
+    description:  document.getElementById('cel-description').value.trim(),
+    purpose:      document.getElementById('cel-purpose').value.trim(),
+    created_date: document.getElementById('cel-created-date').value || null,
+    end_date:     document.getElementById('cel-end-date').value || null,
+    is_active:    _celIsActive,
+    country_code: 'AR',
+  };
+  if (!payload.code || !payload.name) {
+    const err = document.getElementById('cel-err');
+    err.textContent = 'Código y nombre son obligatorios';
+    err.style.display = '';
+    btn.disabled = false; btn.textContent = 'Guardar célula'; return;
+  }
+  try {
+    const r = await fetch('/api/celulas/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.ok) { closeCelulaModal(); showToast('✓ Célula guardada'); await loadCelulas(); }
+    else { const err=document.getElementById('cel-err'); err.textContent=d.error||'Error'; err.style.display=''; }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled=false; btn.textContent='Guardar célula'; }
+}
+
+async function deleteCelula(id) {
+  const c = _allCelulas.find(x => x.id === id);
+  if (!confirm('¿Eliminar la célula "' + (c ? c.name : id) + '"? Se eliminarán también sus miembros.')) return;
+  const r = await fetch('/api/celulas/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d = await r.json();
+  if (d.ok) { showToast('✓ Célula eliminada'); await loadCelulas(); }
+  else showToast('⚠ ' + (d.error||'Error'));
+}
+
+// ── Members CRUD ──────────────────────────────────────────────────────────────
+
+function openMemberModal(celulaId, celulaName) {
+  document.getElementById('cm-celula-id').value        = celulaId;
+  document.getElementById('cm-celula-name').textContent = celulaName;
+  document.getElementById('cm-role').value             = '';
+  document.getElementById('cm-joined-date').value      = '';
+  document.getElementById('cm-err').style.display      = 'none';
+
+  const cel = _allCelulas.find(c => c.id == celulaId);
+  const existing = new Set((cel ? cel.members || [] : []).map(m => m.employee_name));
+  const sel = document.getElementById('cm-employee');
+  sel.innerHTML = '<option value="">— Seleccioná un colaborador —</option>' +
+    (_abmRows || [])
+      .filter(e => e.is_active !== 0 && !existing.has(e.employee_name))
+      .sort((a,b) => a.employee_name.localeCompare(b.employee_name))
+      .map(e => {
+        const areaLabel = e.area ? ' [' + e.area + ']' : '';
+        return '<option value="' + e.employee_name + '">' + e.employee_name + areaLabel + '</option>';
+      }).join('');
+  document.getElementById('celula-member-modal').classList.add('show');
+}
+function closeMemberModal() { document.getElementById('celula-member-modal').classList.remove('show'); }
+
+async function saveMember() {
+  const btn = document.getElementById('cm-save-btn');
+  btn.disabled = true; btn.textContent = 'Agregando…';
+  const payload = {
+    celula_id:      document.getElementById('cm-celula-id').value,
+    employee_name:  document.getElementById('cm-employee').value,
+    role_in_celula: document.getElementById('cm-role').value.trim() || null,
+    joined_date:    document.getElementById('cm-joined-date').value || null,
+  };
+  if (!payload.employee_name) {
+    const err = document.getElementById('cm-err');
+    err.textContent = 'Seleccioná un colaborador'; err.style.display = '';
+    btn.disabled = false; btn.textContent = 'Agregar'; return;
+  }
+  try {
+    const r = await fetch('/api/celulas/members/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.ok) { closeMemberModal(); showToast('✓ Colaborador agregado'); await loadCelulas(); }
+    else { const err=document.getElementById('cm-err'); err.textContent=d.error||'Error'; err.style.display=''; }
+  } catch(e) { showToast('⚠ Error de red'); }
+  finally { btn.disabled=false; btn.textContent='Agregar'; }
+}
+
+async function removeMember(celulaId, employeeName) {
+  if (!confirm('¿Quitar a ' + employeeName + ' de la célula?')) return;
+  const r = await fetch('/api/celulas/members/remove',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({celula_id:celulaId, employee_name:employeeName})});
+  const d = await r.json();
+  if (d.ok) { showToast('✓ Colaborador removido'); await loadCelulas(); }
+  else showToast('⚠ ' + (d.error||'Error'));
 }
 
 let _arCurrentColor = '#64748b';
@@ -2305,28 +3292,19 @@ function updateAreaPreview() {
   badge.style.background = _arCurrentColor;
 }
 
-function _buildParentSelect(editingCode, currentParent) {
-  const sel = document.getElementById('ar-parent');
-  sel.innerHTML = `<option value="" class="parent-select-opt opt-none">— Sin área padre (nivel raíz) —</option>`;
-  // Roots only as parents (prevent multi-level loops in simple UI)
-  _allAreas.filter(a => !a.parent_code && a.code !== editingCode).forEach(a => {
+function _buildDivisionSelect(selId, currentDiv) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = '<option value="">— Sin dirección —</option>';
+  _allDivisions.forEach(d => {
     const opt = document.createElement('option');
-    opt.value = a.code;
-    opt.className = 'parent-select-opt';
-    opt.textContent = `${a.code}  —  ${a.name}`;
-    if (a.code === currentParent) opt.selected = true;
+    opt.value = d.code;
+    opt.textContent = `${d.code}  —  ${d.name}`;
+    if (d.code === currentDiv) opt.selected = true;
     sel.appendChild(opt);
   });
 }
 
-let _arIsDirection = 0;
-function setArType(v) {
-  _arIsDirection = v;
-  document.getElementById('ar-type-op').classList.toggle('selected', v === 0);
-  document.getElementById('ar-type-dir').classList.toggle('selected', v === 1);
-}
-
-function openAreaModal(code) {
+async function openAreaModal(code, presetDivCode) {
   const existing = code ? _allAreas.find(a => a.code === code) : null;
   document.getElementById('ar-old-code').value   = code || '';
   document.getElementById('ar-header-label').textContent = existing ? 'Editar área' : 'Nueva área';
@@ -2335,13 +3313,38 @@ function openAreaModal(code) {
   document.getElementById('ar-code').style.background = existing ? '#f1f5f9' : '';
   document.getElementById('ar-name').value        = existing?.name  || '';
   _buildSwatches(existing?.color || PRESET_COLORS[0]);
-  _buildParentSelect(code || '', existing?.parent_code || '');
-  setArType(existing?.is_direction ? 1 : 0);
+  const isCeoDirect = !!(existing?.is_ceo_direct);
+  document.getElementById('ar-is-ceo-direct').checked = isCeoDirect;
+  document.getElementById('ar-division-row').style.display = isCeoDirect ? 'none' : '';
+  _buildDivisionSelect('ar-division', isCeoDirect ? '' : (existing?.division_code || presetDivCode || ''));
+
+  // Populate manager select
+  if (!_abmRows || !_abmRows.length) {
+    const r = await fetch('/api/employees/list');
+    const d = await r.json();
+    _abmRows = d.employees || [];
+  }
+  const currentMgr = (existing?.manager_emp || '').toUpperCase();
+  const mgSel = document.getElementById('ar-manager');
+  mgSel.innerHTML = '<option value="">— Sin manager —</option>' +
+    _abmRows
+      .filter(e => e.is_active !== 0)
+      .sort((a,b) => a.employee_name.localeCompare(b.employee_name))
+      .map(e => {
+        const label = typeof orgFmtName === 'function' ? orgFmtName(e.employee_name) : e.employee_name;
+        const sel   = e.employee_name.toUpperCase() === currentMgr ? ' selected' : '';
+        return `<option value="${e.employee_name}"${sel}>${label}${e.area ? ' ['+e.area+']' : ''}</option>`;
+      }).join('');
+
   updateAreaPreview();
   document.getElementById('ar-err').style.display = 'none';
   document.getElementById('ar-save-btn').disabled = false;
   document.getElementById('ar-save-btn').textContent = 'Guardar área';
   document.getElementById('area-edit-modal').classList.add('show');
+}
+function toggleCeoDirect(checked) {
+  document.getElementById('ar-division-row').style.display = checked ? 'none' : '';
+  if (checked) document.getElementById('ar-division').value = '';
 }
 function closeAreaModal() {
   document.getElementById('area-edit-modal').classList.remove('show');
@@ -2350,14 +3353,19 @@ function closeAreaModal() {
 async function saveArea() {
   const btn = document.getElementById('ar-save-btn');
   btn.disabled = true; btn.textContent = 'Guardando…';
+  const isCeoDirect = document.getElementById('ar-is-ceo-direct').checked;
   const payload = {
-    code:         document.getElementById('ar-code').value.trim().toUpperCase(),
-    name:         document.getElementById('ar-name').value.trim(),
-    color:        _arCurrentColor,
-    old_code:     document.getElementById('ar-old-code').value.trim().toUpperCase(),
-    parent_code:  document.getElementById('ar-parent').value || '',
-    is_direction: !!_arIsDirection,
-    country_code: 'AR',
+    code:          document.getElementById('ar-code').value.trim().toUpperCase(),
+    name:          document.getElementById('ar-name').value.trim(),
+    color:         _arCurrentColor,
+    old_code:      document.getElementById('ar-old-code').value.trim().toUpperCase(),
+    division_code: isCeoDirect ? '' : (document.getElementById('ar-division').value || ''),
+    manager_emp:   document.getElementById('ar-manager').value || '',
+    country_code:  'AR',
+    sort_order:    0,
+    parent_code:   '',
+    is_direction:  false,
+    is_ceo_direct: isCeoDirect,
   };
   try {
     const r = await fetch('/api/areas/save', {
@@ -2457,12 +3465,24 @@ let _orgLoaded = false;
 let _orgZoom   = 0.85;
 
 function setView(v) {
-  document.getElementById('view-salary').style.display = v==='salary' ? 'flex' : 'none';
-  document.getElementById('view-org').style.display    = v==='org'    ? 'flex' : 'none';
-  document.getElementById('tab-sal').classList.toggle('active', v==='salary');
-  document.getElementById('tab-org').classList.toggle('active', v==='org');
-  document.getElementById('sb-org').classList.toggle('active', v==='org');
+  ['salary','org','colabs','areas','celulas','roles'].forEach(n => {
+    document.getElementById('view-'+n).style.display = v===n ? 'flex' : 'none';
+  });
+  ['sal','org','colabs','areas','celulas','roles'].forEach(n => {
+    const key = n==='sal' ? 'salary' : n;
+    document.getElementById('tab-'+n).classList.toggle('active', v===key);
+  });
   if (v==='org' && !_orgLoaded) loadOrgChart();
+  if (v==='colabs') {
+    if (!_abmResizeDone) { initColResize(document.getElementById('emp-abm-tbl'), 'abm'); _abmResizeDone = true; }
+    loadEmployees();
+  }
+  if (v==='areas')   loadStructure();
+  if (v==='celulas') loadCelulas();
+  if (v==='roles') {
+    if (!_rolesResizeDone) { initColResize(document.getElementById('roles-tbl'), 'role-c'); _rolesResizeDone = true; }
+    loadRoles();
+  }
 }
 
 // ── Org chart zoom & drag ─────────────────────────────────────────────────────
@@ -2501,23 +3521,125 @@ function orgNodeEmp(emp){
   return `<div class="${cls}"><div class="on-name">${orgFmtName(emp.name)}</div></div>`;
 }
 
-function orgRenderDiv(div){
-  const dirName = div.director_emp ? orgFmtName(div.director_emp) : '—';
-  const areas = div.areas.map(a=>`
-    <div class="ov-area-col">
-      <div class="ov-area-title">${a.name}</div>
-      <div class="ov-area-box">${a.employees.map(orgNodeEmp).join('')}</div>
-    </div>`).join('');
-  return `<div class="ov-div ${div.color_class}">
-    <div class="ov-div-lbl">${div.name}</div>
-    <div class="ov-div-sub">${div.subtitle||''}</div>
-    <div class="on on-dir">
-      <div class="on-name">${dirName}</div>
-      <div class="on-role">${div.director_title||''}</div>
-      <span class="on-dir-tag">${div.director_title||''}</span>
-    </div>
-    <div class="ov-centers">${areas}</div>
+function orgRenderAreaCol(a){
+  const titleStyle = a.color ? `background:${a.color}` : '';
+  const mgrUpper = (a.manager_emp || '').toUpperCase();
+  const mgrHtml = a.manager_emp
+    ? `<div style="font-size:9.5px;font-weight:700;color:rgba(255,255,255,.9);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">▸ ${orgFmtName(a.manager_emp)}</div>`
+    : '';
+  const members = mgrUpper
+    ? (a.employees||[]).filter(e => (e.name||'').toUpperCase() !== mgrUpper)
+    : (a.employees||[]);
+  return `<div class="ov-area-col">
+    <div class="ov-area-title" style="${titleStyle}">${a.name}${mgrHtml}</div>
+    <div class="ov-area-box">${members.map(orgNodeEmp).join('')}</div>
   </div>`;
+}
+
+function orgRenderDiv(div){
+  const groupsHtml = (div.groups||[]).map(g=>{
+    const areasHtml = g.areas.map(orgRenderAreaCol).join('');
+    return `<div class="ov-group">
+      <div class="ov-group-lbl">${g.name}</div>
+      <div class="ov-centers">${areasHtml}</div>
+    </div>`;
+  }).join('');
+
+  const flatHtml = (div.areas||[]).length
+    ? `<div class="ov-centers">${(div.areas||[]).map(orgRenderAreaCol).join('')}</div>`
+    : '';
+
+  const bodyRows = [];
+  if (groupsHtml) bodyRows.push(`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">${groupsHtml}</div>`);
+  if (flatHtml)   bodyRows.push(flatHtml);
+
+  const totalEmp = (div.areas||[]).reduce((s,a) => s + (a.employees||[]).length, 0)
+    + (div.groups||[]).reduce((s,g) => s + (g.areas||[]).reduce((ss,a) => ss + (a.employees||[]).length, 0), 0);
+
+  const respHtml = div.director_emp
+    ? `<div class="ov-div-resp">
+        <div class="ov-div-resp-avatar">👤</div>
+        <div>
+          <div class="ov-div-resp-name">${orgFmtName(div.director_emp)}</div>
+          <div class="ov-div-resp-title">${div.director_title || 'Director'}</div>
+        </div>
+      </div>`
+    : `<div class="ov-div-resp no-resp" style="opacity:.5">
+        <div class="ov-div-resp-avatar">👤</div>
+        <div><div class="ov-div-resp-name">Sin responsable asignado</div></div>
+      </div>`;
+
+  return `<div class="ov-div ${div.color_class||'op'}">
+    <div class="ov-div-hdr">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div class="ov-div-lbl">${div.name}</div>
+        <div style="background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:4px 14px;display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex-shrink:0">
+          <span style="font-size:19px;font-weight:900;color:#fff;line-height:1">${totalEmp}</span>
+          <span style="font-size:12px;font-weight:800;color:#fff;letter-spacing:.2px">colaborador${totalEmp!==1?'es':''}</span>
+        </div>
+      </div>
+      ${div.subtitle ? `<div class="ov-div-sub">${div.subtitle}</div>` : ''}
+      ${respHtml}
+    </div>
+    <div class="ov-div-body">
+      ${bodyRows.join('') || '<div style="padding:20px;color:#94a3b8;font-size:11px;text-align:center">Sin áreas asignadas</div>'}
+    </div>
+  </div>`;
+}
+
+async function refreshOrgChart(){
+  const btn  = document.getElementById('btn-org-reload');
+  const icon = document.getElementById('btn-org-icon');
+  if (btn) { btn.disabled=true; icon.style.cssText='display:inline-block;font-size:15px;animation:org-spin .7s linear infinite'; }
+  try { await loadOrgChart(); }
+  finally { if (btn) { btn.disabled=false; icon.style.cssText='display:inline-block;font-size:15px'; } }
+}
+
+function _drawOrgLines() {
+  const inner = document.getElementById('org-inner');
+  if (!inner) return;
+  inner.querySelector('.org-connector-svg')?.remove();
+  inner.style.position = 'relative';
+
+  const ceoEl = inner.querySelector('#org-ceo-box');
+  if (!ceoEl) return;
+
+  // ── Size the transversal staff band to match the width of the directions row ──
+  const dirsEl = inner.querySelector('.ov-dirs');
+  const band   = inner.querySelector('#org-staff-band');
+  if (band && dirsEl) band.style.width = dirsEl.offsetWidth + 'px';
+
+  const ceoCX   = ceoEl.offsetLeft + ceoEl.offsetWidth  / 2;
+  const ceoBotY = ceoEl.offsetTop  + ceoEl.offsetHeight;
+
+  const W = inner.scrollWidth  || 2000;
+  const H = inner.scrollHeight || 1000;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'org-connector-svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+
+  const S = '#94a3b8', LW = 2;
+  function L(x1,y1,x2,y2,dash) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg','line');
+    e.setAttribute('x1',Math.round(x1)); e.setAttribute('y1',Math.round(y1));
+    e.setAttribute('x2',Math.round(x2)); e.setAttribute('y2',Math.round(y2));
+    e.setAttribute('stroke',S); e.setAttribute('stroke-width',LW);
+    if (dash) e.setAttribute('stroke-dasharray','8,5');
+    svg.appendChild(e);
+  }
+
+  // ── Solid lines: CEO → direction cards ─────────────────────────────────
+  const divCards = [...inner.querySelectorAll('.ov-div')];
+  if (divCards.length) {
+    const dp = divCards.map(el => ({ cx: el.offsetLeft + el.offsetWidth/2, top: el.offsetTop }));
+    const midY  = ceoBotY + (dp[0].top - ceoBotY) * 0.5;
+    L(ceoCX, ceoBotY, ceoCX, midY);
+    const lx = Math.min(...dp.map(d => d.cx)), rx = Math.max(...dp.map(d => d.cx));
+    if (lx !== rx) L(lx, midY, rx, midY);
+    dp.forEach(d => L(d.cx, midY, d.cx, d.top));
+  }
+
+  inner.appendChild(svg);
 }
 
 async function loadOrgChart(){
@@ -2529,51 +3651,52 @@ async function loadOrgChart(){
 
     const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
     let totalA=0, totalV=0;
-    d.divisions.forEach(div=>div.areas.forEach(a=>a.employees.forEach(e=>{
-      if(e.is_active) totalA++; else totalV++;
-    })));
+    d.divisions.forEach(div=>{
+      (div.areas||[]).forEach(a=>a.employees.forEach(e=>{ if(e.is_active) totalA++; else totalV++; }));
+      (div.groups||[]).forEach(g=>(g.areas||[]).forEach(a=>a.employees.forEach(e=>{ if(e.is_active) totalA++; else totalV++; })));
+    });
     totalA += (d.dir_employees||[]).filter(e=>e.is_active).length;
 
     document.getElementById('org-stats').innerHTML =
       `<span>Colaboradores <strong>${totalA}</strong></span>
        <span>Período <strong>${MONTHS[(d.period.month||1)-1]} ${d.period.year}</strong></span>`;
 
-    const ceo    = d.ceo || {name:'Fernando Deniard', is_active:true};
-    // Directors of each division shown as direct reports under CEO
-    const divDirs = d.divisions.filter(dv=>dv.director_emp).map(dv=>({
-      name: dv.director_emp, title: dv.director_title, color_class: dv.color_class
-    }));
-    const dirColors = {op:'#059669', tech:'#2563eb', biz:'#d97706'};
-    const drHtml = divDirs.length
-      ? `<div class="ov-stem" style="height:20px"></div>
-         <div class="ov-branch">${divDirs.map(dr=>`
-           <div class="ov-branch-item">
-             <div class="on on-emp" style="border:2px solid ${dirColors[dr.color_class]||'#64748b'};background:#f8fafc">
-               <div class="on-name" style="color:#1e293b">${orgFmtName(dr.name)}</div>
-               <div class="on-role" style="color:${dirColors[dr.color_class]||'#64748b'};font-weight:700">${dr.title}</div>
-             </div>
-           </div>`).join('')}</div>
-         <div class="ov-stem" style="height:20px"></div>`
-      : '<div class="ov-stem" style="height:24px"></div>';
+    const ceo = d.ceo || {name:'Fernando Deniard', is_active:true};
+    const staff = d.ceo_staff || [];
+
+    const staffHtml = staff.length ? `
+      <div class="ov-stem spacer" style="height:24px"></div>
+      <div id="org-staff-band" style="display:flex;gap:20px">
+        ${staff.map(a => `
+          <div class="ov-staff-card" id="org-staff-${a.code}" style="flex:1;max-width:none">
+            <div class="ov-staff-hdr" style="background:${a.color||'#64748b'}">${a.name}</div>
+            <div class="ov-staff-body">
+              ${a.employees.map(e=>`<div class="on on-emp"><div class="on-name">${orgFmtName(e.name)}</div></div>`).join('')}
+              ${!a.employees.length?'<div style="font-size:10px;color:#94a3b8;font-style:italic">Sin colaboradores</div>':''}
+            </div>
+          </div>`).join('')}
+      </div>` : '';
 
     document.getElementById('org-inner').innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center">
+      <div style="display:flex;flex-direction:column;align-items:center;position:relative">
         <div class="ov-tree">
           <div class="on on-board">
             <div class="on-name">Directorio de Accionistas</div>
             <div class="on-role">Fernando Deniard · Juan Cruz Deniard · Mateo Deniard</div>
           </div>
           <div class="ov-stem" style="height:20px"></div>
-          <div class="on on-ceo">
+          <div class="on on-ceo" id="org-ceo-box">
             <div class="on-name">${orgFmtName(ceo.name)}</div>
             <div class="on-role">CEO</div>
           </div>
-          ${drHtml}
+          <div class="ov-stem spacer" style="height:24px"></div>
         </div>
         <div class="ov-dirs">${d.divisions.map(orgRenderDiv).join('')}</div>
+        ${staffHtml}
       </div>`;
 
     applyOrgZoom();
+    requestAnimationFrame(() => requestAnimationFrame(() => _drawOrgLines()));
   } catch(e) {
     document.getElementById('org-inner').innerHTML =
       `<div style="padding:60px;text-align:center;color:#dc2626">Error cargando organigrama: ${e.message}</div>`;

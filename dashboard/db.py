@@ -188,7 +188,44 @@ CREATE TABLE IF NOT EXISTS org_divisions (
     director_emp   TEXT,
     director_title TEXT,
     sort_order     INTEGER NOT NULL DEFAULT 0,
+    is_active      INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (code, country_code)
+);
+
+-- ── Org roles ─────────────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS org_roles (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    code        TEXT NOT NULL UNIQUE,
+    name        TEXT NOT NULL,
+    description TEXT,
+    is_active   INTEGER NOT NULL DEFAULT 1,
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+-- ── Células de trabajo ───────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS org_celulas (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    code         TEXT NOT NULL,
+    country_code TEXT NOT NULL DEFAULT 'AR',
+    name         TEXT NOT NULL,
+    description  TEXT,
+    purpose      TEXT,
+    created_date TEXT,
+    end_date     TEXT,
+    is_active    INTEGER NOT NULL DEFAULT 1,
+    created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    UNIQUE(code, country_code)
+);
+
+CREATE TABLE IF NOT EXISTS org_celula_members (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    celula_id    INTEGER NOT NULL REFERENCES org_celulas(id) ON DELETE CASCADE,
+    employee_name TEXT NOT NULL,
+    role_in_celula TEXT,
+    joined_date  TEXT,
+    UNIQUE(celula_id, employee_name)
 );
 
 -- ── Salary employees (status) ────────────────────────────────────────────────
@@ -438,7 +475,7 @@ SECTIONS = {
 
 def connect():
     """Return a WAL-mode connection with foreign keys enabled."""
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=15)
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA journal_mode=WAL')
     con.execute('PRAGMA foreign_keys=ON')
@@ -523,6 +560,7 @@ def init_db():
         ('salary_areas',     'is_direction',         'INTEGER NOT NULL DEFAULT 0'),
         ('salary_details',   'amount_complemento',   'REAL NOT NULL DEFAULT 0'),
         ('salary_employees', 'proveedor_complemento','TEXT'),
+        ('salary_employees', 'area',                "TEXT NOT NULL DEFAULT ''"),
         ('salary_areas',     'division_code',        'TEXT'),
         ('us_license_sales',  'invoice_number',       "TEXT NOT NULL DEFAULT ''"),
         ('budget_versions',   'effective_date',       'TEXT'),
@@ -534,6 +572,12 @@ def init_db():
         ('budget_versions',   'approved_by',          'TEXT'),
         ('budget_versions',   'published_at',         'TEXT'),
         ('budget_versions',   'published_by',         'TEXT'),
+        ('salary_employees',  'role_code',            'TEXT'),
+        ('org_divisions',     'is_active',            'INTEGER NOT NULL DEFAULT 1'),
+        ('salary_employees',  'legajo',               'TEXT'),
+        ('salary_areas',      'manager_emp',          'TEXT'),
+        ('salary_employees',  'division_code',        'TEXT'),
+        ('salary_areas',      'is_ceo_direct',        'INTEGER NOT NULL DEFAULT 0'),
     ]
     for tbl, col, defn in migrations:
         try:
@@ -584,6 +628,28 @@ def init_db():
                 ('retail',     'Retail',               'Retail',       '#ec4899'),
                 ('telecom',    'Telecomunicaciones',   'Telecom',      '#6366f1'),
                 ('utilities',  'Utilities',            'Utilities',    '#84cc16'),
+            ])
+        con.commit()
+
+    # Seed default roles if empty
+    if con.execute("SELECT COUNT(*) FROM org_roles").fetchone()[0] == 0:
+        con.executemany(
+            "INSERT OR IGNORE INTO org_roles (code, name, description) VALUES (?,?,?)",
+            [
+                ('CEO',    'Chief Executive Officer',          'Dirección general de la organización'),
+                ('CTO',    'Chief Technology Officer',         'Dirección tecnológica y de producto'),
+                ('CSMO',   'Chief Sales & Marketing Officer',  'Dirección comercial y marketing'),
+                ('CCIO',   'Chief Customer & Innovation Officer', 'Innovación de producto y procesos'),
+                ('SR_DEV', 'Senior Developer',                 'Desarrollo de software senior'),
+                ('DEV',    'Developer',                        'Desarrollo de software'),
+                ('BA',     'Business Analyst',                 'Análisis de negocio y procesos'),
+                ('PM',     'Project Manager',                  'Gestión de proyectos'),
+                ('QA',     'Quality Analyst',                  'Testing y aseguramiento de calidad'),
+                ('SALES',  'Sales Executive',                  'Ejecutivo de ventas'),
+                ('CSUP',   'Customer Support',                 'Soporte al cliente'),
+                ('ADM',    'Administrativo',                   'Soporte administrativo y back-office'),
+                ('DBA',    'Data & BI Analyst',                'Análisis de datos e inteligencia de negocio'),
+                ('INFRA',  'Infrastructure Engineer',          'Infraestructura y DevOps'),
             ])
         con.commit()
 
@@ -691,6 +757,27 @@ def init_db():
                     (name_en, name_es))
     # Fallback: any account without name_en gets name_es as default
     con.execute('UPDATE accounts SET name_en=name_es WHERE name_en IS NULL OR name_en=""')
+    con.commit()
+
+    # Ensure every employee in salary_details has a salary_employees row
+    con.execute("""
+        INSERT OR IGNORE INTO salary_employees (employee_name, country_code, is_active, area)
+        SELECT DISTINCT employee_name, country_code, 1, ''
+        FROM salary_details
+    """)
+    # Populate area from latest salary_details where not yet set
+    con.execute("""
+        UPDATE salary_employees
+        SET area = (
+            SELECT sd.area FROM salary_details sd
+            WHERE sd.employee_name = salary_employees.employee_name
+              AND sd.country_code  = salary_employees.country_code
+              AND sd.area != ''
+            ORDER BY sd.year DESC, sd.month DESC
+            LIMIT 1
+        )
+        WHERE COALESCE(area, '') = ''
+    """)
     con.commit()
 
     con.close()

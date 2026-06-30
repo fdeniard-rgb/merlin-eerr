@@ -1997,8 +1997,10 @@ class Handler(SimpleHTTPRequestHandler):
             country = qs.get('country', ['AR'])[0]
             con = db.connect()
             rows = con.execute(
-                'SELECT code, name, color, parent_code, sort_order, is_direction FROM salary_areas'
-                ' WHERE country_code=? ORDER BY COALESCE(parent_code,code), sort_order, code',
+                'SELECT code, name, color, division_code, sort_order, manager_emp, is_ceo_direct FROM salary_areas'
+                ' WHERE country_code=? AND (is_direction IS NULL OR is_direction=0)'
+                '   AND code NOT IN (\'DIR\')'
+                ' ORDER BY sort_order, code',
                 (country,)
             ).fetchall()
             counts = dict(con.execute(
@@ -2007,8 +2009,10 @@ class Handler(SimpleHTTPRequestHandler):
             ).fetchall())
             con.close()
             areas = [{'code': r['code'], 'name': r['name'], 'color': r['color'],
-                      'parent_code': r['parent_code'], 'sort_order': r['sort_order'],
-                      'is_direction': bool(r['is_direction']),
+                      'division_code': r['division_code'],
+                      'sort_order': r['sort_order'],
+                      'manager_emp': r['manager_emp'],
+                      'is_ceo_direct': bool(r['is_ceo_direct']),
                       'employee_count': counts.get(r['code'], 0)} for r in rows]
             self._json({'areas': areas})
             return True
@@ -2032,25 +2036,53 @@ class Handler(SimpleHTTPRequestHandler):
                 " FROM org_divisions WHERE country_code=? ORDER BY sort_order", (country,)
             ).fetchall()
 
+            # Check which directors are active
+            director_active = {}
+            for d in div_rows:
+                if d['director_emp']:
+                    row = con.execute(
+                        "SELECT COALESCE(is_active,1) FROM salary_employees"
+                        " WHERE employee_name=? AND country_code=?",
+                        (d['director_emp'], country)).fetchone()
+                    director_active[d['director_emp']] = bool(row[0]) if row else True
+
             # Collect all director names to exclude them from area employee lists
             directors = {d['director_emp'] for d in div_rows if d['director_emp']}
 
-            # All employees for the period
+            # Look up each director's actual role code from salary_employees + org_roles
+            director_role = {}
+            if directors:
+                placeholders = ','.join('?' * len(directors))
+                role_rows = con.execute(
+                    f"SELECT se.employee_name, se.role_code, r.name AS role_name"
+                    f" FROM salary_employees se"
+                    f" LEFT JOIN org_roles r ON r.code = se.role_code"
+                    f" WHERE se.employee_name IN ({placeholders}) AND se.country_code=?",
+                    list(directors) + [country]
+                ).fetchall()
+                for rr in role_rows:
+                    if rr['role_code']:
+                        director_role[rr['employee_name']] = rr['role_code']
+
+            # Active employees for the period — one row per employee, canonical area from salary_employees
             emp_rows = con.execute(
-                "SELECT sd.employee_name, sd.area,"
-                " COALESCE(se.is_active,1) AS is_active"
+                "SELECT sd.employee_name,"
+                " COALESCE(NULLIF(se.area,''), MAX(sd.area)) AS area,"
+                " COALESCE(se.is_active, 1) AS is_active"
                 " FROM salary_details sd"
                 " LEFT JOIN salary_employees se"
                 "   ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code"
                 " WHERE sd.country_code=? AND sd.year=? AND sd.month=?"
-                " ORDER BY sd.area, sd.employee_name",
+                "   AND COALESCE(se.is_active, 1) = 1"
+                " GROUP BY sd.employee_name"
+                " ORDER BY COALESCE(NULLIF(se.area,''), MAX(sd.area)), sd.employee_name",
                 (country, yr, mo)
             ).fetchall()
 
-            # Areas with division mapping
+            # Areas with their division_code (including is_ceo_direct flag)
             area_rows = con.execute(
-                "SELECT code, name, color, division_code FROM salary_areas"
-                " WHERE country_code=? ORDER BY sort_order, code", (country,)
+                "SELECT code, name, color, division_code, sort_order, manager_emp, COALESCE(is_ceo_direct,0) AS is_ceo_direct"
+                " FROM salary_areas WHERE country_code=? ORDER BY sort_order, code", (country,)
             ).fetchall()
             area_map = {r['code']: dict(r) for r in area_rows}
 
@@ -2061,48 +2093,69 @@ class Handler(SimpleHTTPRequestHandler):
                     ceo = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
                     break
 
-            # Build division → {area → [employees]} — exclude CEO and all directors
+            # Build area → [employees] — exclude CEO and all directors
             excluded = directors | ({ceo['name']} if ceo else set())
-            div_areas = {r['code']: {} for r in div_rows}
+            div_emp_by_area = {}
 
             for e in emp_rows:
                 if e['employee_name'] in excluded: continue
-                if e['area'] == 'DIR': continue  # remaining DIR members not shown separately
-                area = e['area']
-                a    = area_map.get(area, {})
-                div  = a.get('division_code') or ''
-                emp  = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
-                if div and div in div_areas:
-                    div_areas[div].setdefault(area, []).append(emp)
+                if e['area'] == 'DIR': continue
+                acode = e['area']
+                emp   = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
+                div_emp_by_area.setdefault(acode, []).append(emp)
 
             divisions = []
             for d in div_rows:
-                dc        = d['code']
-                areas_out = []
-                for acode, emps in div_areas[dc].items():
-                    a = area_map.get(acode, {})
-                    areas_out.append({
-                        'code':  acode,
-                        'name':  a.get('name', acode),
-                        'color': a.get('color', '#64748b'),
-                        'employees': emps,
+                dc = d['code']
+
+                # Areas belonging directly to this division
+                div_areas = []
+                for acode, emps in div_emp_by_area.items():
+                    a = area_map.get(acode)
+                    if a is None: continue
+                    if (a.get('division_code') or '') != dc: continue
+                    div_areas.append({
+                        'code':        acode,
+                        'name':        a.get('name', acode),
+                        'color':       a.get('color', '#64748b'),
+                        'manager_emp': a.get('manager_emp'),
+                        'employees':   emps,
                     })
-                areas_out.sort(key=lambda x: x['name'])
+
+                div_emp = d['director_emp']
+                if div_emp and not director_active.get(div_emp, True):
+                    div_emp = None
+                dyn_title = director_role.get(div_emp or '', '') or (d['director_title'] or '') if div_emp else ''
                 divisions.append({
-                    'code':          dc,
-                    'name':          d['name'],
-                    'subtitle':      d['subtitle'],
-                    'color_class':   d['color_class'],
-                    'director_emp':  d['director_emp'],
-                    'director_title':d['director_title'],
-                    'areas':         areas_out,
+                    'code':           dc,
+                    'name':           d['name'],
+                    'subtitle':       d['subtitle'],
+                    'color_class':    d['color_class'],
+                    'director_emp':   div_emp,
+                    'director_title': dyn_title,
+                    'groups':         [],
+                    'areas':          div_areas,
                 })
+
+            # CEO-direct staff areas (is_ceo_direct=1) with their employees
+            ceo_staff = []
+            for acode, a in area_map.items():
+                if not a.get('is_ceo_direct'): continue
+                emps = [e for e in (div_emp_by_area.get(acode) or [])]
+                ceo_staff.append({
+                    'code':      acode,
+                    'name':      a.get('name', acode),
+                    'color':     a.get('color', '#64748b'),
+                    'employees': emps,
+                })
+            ceo_staff.sort(key=lambda x: x['code'])
 
             con.close()
             self._json({
                 'period':    {'year': yr, 'month': mo},
                 'ceo':       ceo,
                 'divisions': divisions,
+                'ceo_staff': ceo_staff,
             })
             return True
 
@@ -2110,21 +2163,92 @@ class Handler(SimpleHTTPRequestHandler):
             if not self._require_auth('user'): return True
             con = db.connect()
             rows = con.execute(
-                '''SELECT sd.employee_name, sd.area,
-                          COUNT(*) AS months_count,
+                '''SELECT sd.employee_name,
+                          COALESCE(NULLIF(se.area,''), MAX(sd.area)) AS area,
+                          COUNT(DISTINCT sd.year*100+sd.month) AS months_count,
                           MIN(sd.year*100+sd.month) AS first_ym,
                           MAX(sd.year*100+sd.month) AS last_ym,
                           COALESCE(se.is_active, 1) AS is_active,
-                          se.proveedor_complemento
+                          se.proveedor_complemento,
+                          se.role_code,
+                          se.legajo,
+                          se.division_code
                    FROM salary_details sd
                    LEFT JOIN salary_employees se
                      ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code
                    WHERE sd.country_code='AR'
-                   GROUP BY sd.employee_name, sd.area
-                   ORDER BY sd.area, sd.employee_name'''
+                   GROUP BY sd.employee_name
+                   ORDER BY COALESCE(NULLIF(se.area,''), sd.area), sd.employee_name'''
             ).fetchall()
             con.close()
             self._json({'employees': [dict(r) for r in rows]})
+            return True
+
+        if p == '/api/divisions':
+            if not self._require_auth('user'): return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', ['AR'])[0]
+            con     = db.connect()
+            rows    = con.execute(
+                "SELECT code, name, subtitle, color_class, director_emp, director_title,"
+                " sort_order, is_active FROM org_divisions WHERE country_code=? ORDER BY sort_order",
+                (country,)
+            ).fetchall()
+            # Resolve each director's role dynamically
+            div_list = [dict(r) for r in rows]
+            emp_names = [d['director_emp'] for d in div_list if d.get('director_emp')]
+            role_map = {}
+            if emp_names:
+                ph = ','.join('?' * len(emp_names))
+                for rr in con.execute(
+                    f"SELECT se.employee_name, se.role_code FROM salary_employees se"
+                    f" WHERE se.employee_name IN ({ph}) AND se.country_code=?",
+                    emp_names + [country]
+                ).fetchall():
+                    if rr['role_code']:
+                        role_map[rr['employee_name']] = rr['role_code']
+            for d in div_list:
+                de = d.get('director_emp') or ''
+                d['director_role_code'] = role_map.get(de, '') or d.get('director_title', '')
+            con.close()
+            self._json({'divisions': div_list})
+            return True
+
+        if p == '/api/roles':
+            if not self._require_auth('user'): return True
+            con  = db.connect()
+            rows = con.execute(
+                "SELECT id, code, name, description, is_active, created_at"
+                " FROM org_roles ORDER BY name"
+            ).fetchall()
+            con.close()
+            self._json({'roles': [dict(r) for r in rows]})
+            return True
+
+        if p == '/api/celulas':
+            if not self._require_auth('user'): return True
+            qs      = parse_qs(urlparse(self.path).query)
+            country = qs.get('country', ['AR'])[0]
+            con     = db.connect()
+            rows    = con.execute(
+                "SELECT id, code, name, description, purpose, created_date, end_date, is_active, created_at"
+                " FROM org_celulas WHERE country_code=? ORDER BY is_active DESC, created_date DESC",
+                (country,)
+            ).fetchall()
+            celulas = [dict(r) for r in rows]
+            for c in celulas:
+                members = con.execute(
+                    "SELECT m.employee_name, m.role_in_celula, m.joined_date,"
+                    " se.area, COALESCE(se.is_active,1) AS emp_active"
+                    " FROM org_celula_members m"
+                    " LEFT JOIN salary_employees se"
+                    "   ON se.employee_name=m.employee_name AND se.country_code=?"
+                    " WHERE m.celula_id=? ORDER BY m.employee_name",
+                    (country, c['id'])
+                ).fetchall()
+                c['members'] = [dict(m) for m in members]
+            con.close()
+            self._json({'celulas': celulas})
             return True
 
         if p == '/api/us/sales':
@@ -3038,6 +3162,88 @@ class Handler(SimpleHTTPRequestHandler):
             self._json([dict(r) for r in rows])
             return True
 
+        # ── Historical P&L 2022-2025 (anchors the valuation model) ─────────────
+        elif p == '/api/eerr/historical-pl':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con = db.connect()
+            YEARS = [2022, 2023, 2024, 2025]
+            # Section-level totals by year
+            sec_rows = con.execute('''
+                SELECT p.year, s.section_code, s.name_es, s.acct_type, s.sort_order,
+                       COALESCE(SUM(p.amount_usd), 0) AS total_usd
+                FROM pl_monthly p
+                JOIN accounts a ON a.id = p.account_id
+                JOIN account_sections s ON s.id = a.section_id
+                WHERE a.country_id = 1 AND p.year BETWEEN 2022 AND 2025
+                GROUP BY p.year, s.section_code
+                ORDER BY s.sort_order, p.year
+            ''').fetchall()
+            # Account-level detail by year
+            acct_rows = con.execute('''
+                SELECT p.year, a.code, a.name_es, s.section_code, s.acct_type,
+                       COALESCE(SUM(p.amount_usd), 0) AS total_usd
+                FROM pl_monthly p
+                JOIN accounts a ON a.id = p.account_id
+                JOIN account_sections s ON s.id = a.section_id
+                WHERE a.country_id = 1 AND p.year BETWEEN 2022 AND 2025
+                GROUP BY p.year, a.code
+                ORDER BY s.sort_order, a.code, p.year
+            ''').fetchall()
+            con.close()
+
+            # Build section map: {section_code: {year: total}}
+            sec_map = {}
+            for r in sec_rows:
+                sc = r['section_code']
+                if sc not in sec_map:
+                    sec_map[sc] = {'name_es': r['name_es'], 'acct_type': r['acct_type'],
+                                   'sort_order': r['sort_order'], 'by_year': {}}
+                sec_map[sc]['by_year'][r['year']] = r['total_usd']
+
+            # Build account map: {code: {year: total}}
+            acct_map = {}
+            for r in acct_rows:
+                code = r['code']
+                if code not in acct_map:
+                    acct_map[code] = {'name_es': r['name_es'], 'section_code': r['section_code'],
+                                      'acct_type': r['acct_type'], 'by_year': {}}
+                acct_map[code]['by_year'][r['year']] = r['total_usd']
+
+            # Build output: ordered sections with per-year totals
+            sections = []
+            for sc, sm in sorted(sec_map.items(), key=lambda x: x[1]['sort_order']):
+                sections.append({
+                    'code': sc,
+                    'name': sm['name_es'],
+                    'type': sm['acct_type'],
+                    'totals': {str(yr): round(sm['by_year'].get(yr, 0)) for yr in YEARS},
+                    'accounts': [
+                        {'code': code, 'name': am['name_es'],
+                         'totals': {str(yr): round(am['by_year'].get(yr, 0)) for yr in YEARS}}
+                        for code, am in acct_map.items() if am['section_code'] == sc
+                    ]
+                })
+
+            # Aggregate totals
+            def year_total(acct_type, yr):
+                return sum(sm['by_year'].get(yr, 0) for sm in sec_map.values() if sm['acct_type'] == acct_type)
+
+            summary = {}
+            for yr in YEARS:
+                ing  = year_total('income',  yr)
+                gast = year_total('expense', yr)
+                ebit = ing - gast
+                summary[str(yr)] = {
+                    'ingresos': round(ing),
+                    'gastos':   round(gast),
+                    'ebitda':   round(ebit),
+                    'margin':   round(ebit / ing * 100, 1) if ing else 0,
+                }
+
+            self._json({'years': YEARS, 'sections': sections, 'summary': summary})
+            return True
+
         # ── EBITDA & Valuation model ──────────────────────────────────────────
         elif p == '/api/latam/ebitda-valuation':
             sess = self._require_auth('user')
@@ -3542,16 +3748,15 @@ class Handler(SimpleHTTPRequestHandler):
                 name         = (body.get('name', '') or '').strip()
                 color        = (body.get('color', '#64748b') or '#64748b').strip()
                 old_code     = (body.get('old_code', '') or '').strip().upper()
-                parent_code  = (body.get('parent_code', '') or '').strip().upper() or None
-                sort_order   = int(body.get('sort_order', 0) or 0)
-                is_direction = int(bool(body.get('is_direction', False)))
-                country      = (body.get('country_code', 'AR') or 'AR').strip()
+                division_code= (body.get('division_code', '') or '').strip().upper() or None
+                manager_emp   = (body.get('manager_emp', '') or '').strip() or None
+                is_ceo_direct = 1 if body.get('is_ceo_direct') else 0
+                sort_order    = int(body.get('sort_order', 0) or 0)
+                country       = (body.get('country_code', 'AR') or 'AR').strip()
                 if not code or not name:
                     self._json({'ok': False, 'error': 'Código y nombre son requeridos'}); return
                 if len(code) > 8:
                     self._json({'ok': False, 'error': 'Código máximo 8 caracteres'}); return
-                if parent_code == code:
-                    self._json({'ok': False, 'error': 'Un área no puede ser su propio padre'}); return
                 con = db.connect()
                 if old_code and old_code != code:
                     con.execute("UPDATE salary_details SET area=? WHERE area=? AND country_code=?",
@@ -3559,13 +3764,15 @@ class Handler(SimpleHTTPRequestHandler):
                     con.execute("DELETE FROM salary_areas WHERE code=? AND country_code=?",
                                 (old_code, country))
                 con.execute(
-                    "INSERT INTO salary_areas (code, name, color, parent_code, sort_order, is_direction, country_code)"
-                    " VALUES (?,?,?,?,?,?,?)"
+                    "INSERT INTO salary_areas (code, name, color, division_code, sort_order, country_code, manager_emp, is_ceo_direct)"
+                    " VALUES (?,?,?,?,?,?,?,?)"
                     " ON CONFLICT(code, country_code) DO UPDATE SET"
                     "   name=excluded.name, color=excluded.color,"
-                    "   parent_code=excluded.parent_code, sort_order=excluded.sort_order,"
-                    "   is_direction=excluded.is_direction",
-                    (code, name, color, parent_code, sort_order, is_direction, country))
+                    "   division_code=excluded.division_code,"
+                    "   sort_order=excluded.sort_order,"
+                    "   manager_emp=excluded.manager_emp,"
+                    "   is_ceo_direct=excluded.is_ceo_direct",
+                    (code, name, color, division_code, sort_order, country, manager_emp, is_ceo_direct))
                 con.commit(); con.close()
                 self._json({'ok': True})
                 return
@@ -3587,6 +3794,171 @@ class Handler(SimpleHTTPRequestHandler):
                                 'error': f'El área tiene {n} registros asignados. Reasigná los empleados primero.'})
                     return
                 con.execute("DELETE FROM salary_areas WHERE code=? AND country_code=?", (code, country))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Divisions: save (create / update) ────────────────────────
+            if self.path == '/api/divisions/save':
+                if not self._require_auth('admin'): return
+                code      = (body.get('code', '') or '').strip().upper()
+                name      = (body.get('name', '') or '').strip()
+                subtitle  = (body.get('subtitle', '') or '').strip()
+                color_cls = (body.get('color_class', 'op') or 'op').strip()
+                dir_emp   = (body.get('director_emp', '') or '').strip().upper() or None
+                dir_title = (body.get('director_title', '') or '').strip() or None
+                sort_ord  = int(body.get('sort_order', 0) or 0)
+                old_code  = (body.get('old_code', '') or '').strip().upper()
+                country   = (body.get('country_code', 'AR') or 'AR').strip()
+                if not code or not name:
+                    self._json({'ok': False, 'error': 'Código y nombre son requeridos'}); return
+                con = db.connect()
+                if old_code and old_code != code:
+                    con.execute("UPDATE salary_areas SET division_code=? WHERE division_code=? AND country_code=?",
+                                (code, old_code, country))
+                    con.execute("DELETE FROM org_divisions WHERE code=? AND country_code=?", (old_code, country))
+                con.execute(
+                    "INSERT INTO org_divisions (code, country_code, name, subtitle, color_class,"
+                    " director_emp, director_title, sort_order)"
+                    " VALUES (?,?,?,?,?,?,?,?)"
+                    " ON CONFLICT(code, country_code) DO UPDATE SET"
+                    "   name=excluded.name, subtitle=excluded.subtitle,"
+                    "   color_class=excluded.color_class, director_emp=excluded.director_emp,"
+                    "   director_title=excluded.director_title, sort_order=excluded.sort_order",
+                    (code, country, name, subtitle, color_cls, dir_emp, dir_title, sort_ord))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Divisions: delete ─────────────────────────────────────────
+            if self.path == '/api/divisions/delete':
+                if not self._require_auth('admin'): return
+                code    = (body.get('code', '') or '').strip().upper()
+                country = (body.get('country_code', 'AR') or 'AR').strip()
+                if not code: self._json({'ok': False, 'error': 'Falta código'}); return
+                con = db.connect()
+                # Count only real visible areas (exclude orphaned is_direction rows)
+                n = con.execute(
+                    "SELECT COUNT(*) FROM salary_areas"
+                    " WHERE division_code=? AND country_code=?"
+                    "   AND (is_direction IS NULL OR is_direction=0)"
+                    "   AND code NOT IN ('DIR')",
+                    (code, country)).fetchone()[0]
+                if n > 0:
+                    con.close()
+                    self._json({'ok': False, 'error': f'La división tiene {n} área(s) asignada(s). Reasignálas o eliminá las áreas primero.'}); return
+                # Purge orphaned is_direction rows that belonged to this division
+                con.execute(
+                    "DELETE FROM salary_areas WHERE division_code=? AND country_code=? AND is_direction=1",
+                    (code, country))
+                con.execute("DELETE FROM org_divisions WHERE code=? AND country_code=?", (code, country))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Roles: save (create / update) ─────────────────────────────
+            if self.path == '/api/roles/save':
+                if not self._require_auth('admin'): return
+                code    = (body.get('code', '') or '').strip().upper()
+                name    = (body.get('name', '') or '').strip()
+                desc    = (body.get('description', '') or '').strip() or None
+                active  = int(bool(body.get('is_active', True)))
+                old_id  = body.get('id')
+                if not code or not name:
+                    self._json({'ok': False, 'error': 'Código y nombre son requeridos'}); return
+                con = db.connect()
+                if old_id:
+                    con.execute(
+                        "UPDATE org_roles SET code=?, name=?, description=?, is_active=? WHERE id=?",
+                        (code, name, desc, active, old_id))
+                else:
+                    con.execute(
+                        "INSERT INTO org_roles (code, name, description, is_active) VALUES (?,?,?,?)",
+                        (code, name, desc, active))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Roles: delete ──────────────────────────────────────────────
+            if self.path == '/api/roles/delete':
+                if not self._require_auth('admin'): return
+                role_id = body.get('id')
+                if not role_id: self._json({'ok': False, 'error': 'Falta id'}); return
+                con = db.connect()
+                con.execute("DELETE FROM org_roles WHERE id=?", (role_id,))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Células: save (create / update) ──────────────────────────
+            if self.path == '/api/celulas/save':
+                if not self._require_auth('admin'): return
+                cel_id       = body.get('id')
+                code         = (body.get('code', '') or '').strip().upper()
+                name         = (body.get('name', '') or '').strip()
+                description  = (body.get('description', '') or '').strip() or None
+                purpose      = (body.get('purpose', '') or '').strip() or None
+                created_date = (body.get('created_date', '') or '').strip() or None
+                end_date     = (body.get('end_date', '') or '').strip() or None
+                is_active    = int(bool(body.get('is_active', True)))
+                country      = (body.get('country_code', 'AR') or 'AR').strip()
+                if not code or not name:
+                    self._json({'ok': False, 'error': 'Código y nombre son requeridos'}); return
+                con = db.connect()
+                if cel_id:
+                    con.execute(
+                        "UPDATE org_celulas SET code=?, name=?, description=?, purpose=?,"
+                        " created_date=?, end_date=?, is_active=? WHERE id=?",
+                        (code, name, description, purpose, created_date, end_date, is_active, cel_id))
+                else:
+                    con.execute(
+                        "INSERT INTO org_celulas (code, country_code, name, description, purpose, created_date, end_date, is_active)"
+                        " VALUES (?,?,?,?,?,?,?,?)",
+                        (code, country, name, description, purpose, created_date, end_date, is_active))
+                    cel_id = con.execute("SELECT last_insert_rowid()").fetchone()[0]
+                con.commit(); con.close()
+                self._json({'ok': True, 'id': cel_id})
+                return
+
+            # ── Células: delete ───────────────────────────────────────────
+            if self.path == '/api/celulas/delete':
+                if not self._require_auth('admin'): return
+                cel_id = body.get('id')
+                if not cel_id: self._json({'ok': False, 'error': 'Falta id'}); return
+                con = db.connect()
+                con.execute("DELETE FROM org_celulas WHERE id=?", (cel_id,))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Células: add member ───────────────────────────────────────
+            if self.path == '/api/celulas/members/add':
+                if not self._require_auth('admin'): return
+                cel_id        = body.get('celula_id')
+                employee_name = (body.get('employee_name', '') or '').strip()
+                role_in_cel   = (body.get('role_in_celula', '') or '').strip() or None
+                joined_date   = (body.get('joined_date', '') or '').strip() or None
+                if not cel_id or not employee_name:
+                    self._json({'ok': False, 'error': 'Faltan datos'}); return
+                con = db.connect()
+                con.execute(
+                    "INSERT OR REPLACE INTO org_celula_members (celula_id, employee_name, role_in_celula, joined_date)"
+                    " VALUES (?,?,?,?)",
+                    (cel_id, employee_name, role_in_cel, joined_date))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Células: remove member ────────────────────────────────────
+            if self.path == '/api/celulas/members/remove':
+                if not self._require_auth('admin'): return
+                cel_id        = body.get('celula_id')
+                employee_name = (body.get('employee_name', '') or '').strip()
+                if not cel_id or not employee_name:
+                    self._json({'ok': False, 'error': 'Faltan datos'}); return
+                con = db.connect()
+                con.execute("DELETE FROM org_celula_members WHERE celula_id=? AND employee_name=?",
+                            (cel_id, employee_name))
                 con.commit(); con.close()
                 self._json({'ok': True})
                 return
@@ -3647,31 +4019,34 @@ class Handler(SimpleHTTPRequestHandler):
                 year    = int(body.get('year',  2026) or 2026)
                 month   = int(body.get('month', 1)    or 1)
                 country = (body.get('country_code', 'AR') or 'AR').strip()
+                proveedor = (body.get('proveedor_complemento', '') or '').strip().upper() or None
                 if not emp or not area:
                     self._json({'ok': False, 'error': 'Nombre y área son requeridos'}); return
                 con = db.connect()
-                existing = con.execute(
-                    "SELECT COUNT(*) FROM salary_details"
-                    " WHERE employee_name=? AND area=? AND year=? AND month=? AND country_code=?",
-                    (emp, area, year, month, country)).fetchone()[0]
-                if existing:
+                try:
+                    existing = con.execute(
+                        "SELECT COUNT(*) FROM salary_details"
+                        " WHERE employee_name=? AND year=? AND month=? AND country_code=?",
+                        (emp, year, month, country)).fetchone()[0]
+                    if existing:
+                        self._json({'ok': False, 'error': 'Ya existe un registro para ese colaborador en ese período'}); return
+                    con.execute(
+                        "INSERT INTO salary_details"
+                        " (account_code, employee_name, area, year, month,"
+                        "  amount_bruto, amount_no_rem, amount_sac, amount_vac, amount_total, amount_complemento, country_code)"
+                        " VALUES ('',?,?,?,?,0,0,0,0,0,0,?)",
+                        (emp, area, year, month, country))
+                    con.execute(
+                        "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento, area)"
+                        " VALUES (?,?,1,?,?)"
+                        " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+                        "   proveedor_complemento=COALESCE(excluded.proveedor_complemento, proveedor_complemento),"
+                        "   area=excluded.area",
+                        (emp, country, proveedor, area))
+                    con.commit()
+                    self._json({'ok': True})
+                finally:
                     con.close()
-                    self._json({'ok': False, 'error': 'Ya existe un registro para ese colaborador en ese período'}); return
-                con.execute(
-                    "INSERT INTO salary_details"
-                    " (employee_name, area, year, month,"
-                    "  amount_bruto, amount_no_rem, amount_sac, amount_vac, amount_total, amount_complemento, country_code)"
-                    " VALUES (?,?,?,?,0,0,0,0,0,0,?)",
-                    (emp, area, year, month, country))
-                proveedor = (body.get('proveedor_complemento', '') or '').strip().upper() or None
-                con.execute(
-                    "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
-                    " VALUES (?,?,1,?)"
-                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
-                    "   proveedor_complemento=COALESCE(excluded.proveedor_complemento, proveedor_complemento)",
-                    (emp, country, proveedor))
-                con.commit(); con.close()
-                self._json({'ok': True})
                 return
 
             # ── Employees: set active/inactive status ─────────────────────
@@ -3683,13 +4058,16 @@ class Handler(SimpleHTTPRequestHandler):
                 if not emp:
                     self._json({'ok': False, 'error': 'Falta employee_name'}); return
                 con = db.connect()
-                con.execute(
-                    "INSERT INTO salary_employees (employee_name, country_code, is_active)"
-                    " VALUES (?,?,?)"
-                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET is_active=excluded.is_active",
-                    (emp, country, is_active))
-                con.commit(); con.close()
-                self._json({'ok': True})
+                try:
+                    con.execute(
+                        "INSERT INTO salary_employees (employee_name, country_code, is_active)"
+                        " VALUES (?,?,?)"
+                        " ON CONFLICT(employee_name, country_code) DO UPDATE SET is_active=excluded.is_active",
+                        (emp, country, is_active))
+                    con.commit()
+                    self._json({'ok': True})
+                finally:
+                    con.close()
                 return
 
             # ── Employees: set proveedor complemento ──────────────────────
@@ -3701,14 +4079,87 @@ class Handler(SimpleHTTPRequestHandler):
                 if not emp:
                     self._json({'ok': False, 'error': 'Falta employee_name'}); return
                 con = db.connect()
-                con.execute(
-                    "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
-                    " VALUES (?,?,1,?)"
-                    " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
-                    "   proveedor_complemento=excluded.proveedor_complemento",
-                    (emp, country, proveedor))
-                con.commit(); con.close()
-                self._json({'ok': True})
+                try:
+                    con.execute(
+                        "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
+                        " VALUES (?,?,1,?)"
+                        " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+                        "   proveedor_complemento=excluded.proveedor_complemento",
+                        (emp, country, proveedor))
+                    con.commit()
+                    self._json({'ok': True})
+                finally:
+                    con.close()
+                return
+
+            # ── Employees: full edit (name + status + provider + area) ──────
+            if self.path == '/api/employees/full-update':
+                if not self._require_auth('admin'): return
+                old_name  = (body.get('old_name', '') or '').strip()
+                new_name  = (body.get('new_name', '') or '').strip().upper()
+                new_area  = (body.get('new_area', '') or '').strip().upper()
+                old_area  = (body.get('old_area', '') or '').strip().upper()
+                is_active = int(bool(body.get('is_active', True)))
+                proveedor     = (body.get('proveedor_complemento', '') or '').strip().upper() or None
+                role_code     = (body.get('role_code', '') or '').strip().upper() or None
+                legajo        = (body.get('legajo', '') or '').strip() or None
+                division_code = (body.get('division_code', '') or '').strip().upper() or None
+                from_ym       = int(body.get('from_ym', 0) or 0)
+                if not old_name:
+                    self._json({'ok': False, 'error': 'Falta nombre original'}); return
+                effective_name = new_name if new_name else old_name
+                con = db.connect()
+                affected = 0
+                try:
+                    # 1. Rename in salary_details if name changed
+                    if new_name and new_name != old_name:
+                        cur = con.execute(
+                            "UPDATE salary_details SET employee_name=? WHERE employee_name=? AND country_code='AR'",
+                            (new_name, old_name))
+                        affected += cur.rowcount
+                        # Rename in salary_employees (PK rename: delete + insert)
+                        existing = con.execute(
+                            "SELECT is_active, proveedor_complemento FROM salary_employees"
+                            " WHERE employee_name=? AND country_code='AR'", (old_name,)).fetchone()
+                        if existing:
+                            con.execute("DELETE FROM salary_employees WHERE employee_name=? AND country_code='AR'", (old_name,))
+                            con.execute(
+                                "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
+                                " VALUES (?,?,?,?)", (new_name, 'AR', existing[0], existing[1]))
+                    # 2. Update area in salary_details
+                    if new_area and new_area != old_area:
+                        if from_ym and old_area:
+                            yr, mo = divmod(from_ym, 100)
+                            cur = con.execute(
+                                "UPDATE salary_details SET area=? WHERE employee_name=? AND area=? AND country_code='AR'"
+                                " AND (year>? OR (year=? AND month>=?))",
+                                (new_area, effective_name, old_area, yr, yr, mo))
+                        elif old_area:
+                            cur = con.execute(
+                                "UPDATE salary_details SET area=? WHERE employee_name=? AND area=? AND country_code='AR'",
+                                (new_area, effective_name, old_area))
+                        else:
+                            cur = con.execute(
+                                "UPDATE salary_details SET area=? WHERE employee_name=? AND country_code='AR'",
+                                (new_area, effective_name))
+                        affected += cur.rowcount
+                    # 3. Update status, provider, role, legajo, division, and area in salary_employees
+                    canonical_area = new_area if new_area else old_area
+                    con.execute(
+                        "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento, area, role_code, legajo, division_code)"
+                        " VALUES (?,?,?,?,?,?,?,?)"
+                        " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+                        "   is_active=excluded.is_active,"
+                        "   proveedor_complemento=excluded.proveedor_complemento,"
+                        "   area=excluded.area,"
+                        "   role_code=excluded.role_code,"
+                        "   legajo=excluded.legajo,"
+                        "   division_code=excluded.division_code",
+                        (effective_name, 'AR', is_active, proveedor, canonical_area, role_code, legajo, division_code))
+                    con.commit()
+                    self._json({'ok': True, 'affected': affected, 'new_name': effective_name})
+                finally:
+                    con.close()
                 return
 
             # ── Salaries: auto-sync complemento from transactions ─────────

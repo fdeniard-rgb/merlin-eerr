@@ -24,7 +24,9 @@ AREA_COLORS = {
 }
 
 
-def _parse_sheet(ws, year, month, country_code):
+def _parse_sheet(ws, year, month, country_code, valid_areas=None):
+    """valid_areas: set of area codes to accept; None = use hardcoded AREA_NAMES."""
+    accepted = valid_areas if valid_areas is not None else set(AREA_NAMES.keys())
     records = []
     current_account = None
 
@@ -50,7 +52,7 @@ def _parse_sheet(ws, year, month, country_code):
 
         # Only keep rows with a known area
         area = str(raw_area).strip().upper() if raw_area else ''
-        if area not in AREA_NAMES:
+        if area not in accepted:
             continue
 
         def _f(v):
@@ -84,7 +86,7 @@ def _parse_sheet(ws, year, month, country_code):
     return records
 
 
-def parse_ar_excel(filepath=None):
+def parse_ar_excel(filepath=None, valid_areas=None):
     try:
         import openpyxl
     except ImportError:
@@ -112,7 +114,7 @@ def parse_ar_excel(filepath=None):
         except ValueError:
             continue
         ws = wb[sheet_name]
-        recs = _parse_sheet(ws, year, month, 'AR')
+        recs = _parse_sheet(ws, year, month, 'AR', valid_areas=valid_areas)
         all_records.extend(recs)
     return all_records
 
@@ -120,7 +122,7 @@ def parse_ar_excel(filepath=None):
 def load_into_db(con, records):
     if not records:
         return 0
-    # Clear by year/month/country and reload
+    # Clear by year/month/country and reload (amounts only)
     for (y, m) in {(r['year'], r['month']) for r in records}:
         con.execute("DELETE FROM salary_details WHERE year=? AND month=? AND country_code='AR'", (y, m))
     count = 0
@@ -136,13 +138,26 @@ def load_into_db(con, records):
              r['amount_vac'], r['amount_total']),
         )
         count += 1
+    # Auto-register new employees; preserve area/status of existing ones
+    emp_latest_area = {}
+    for r in records:
+        emp_latest_area[r['employee_name']] = r['area']
+    for name, area in emp_latest_area.items():
+        con.execute(
+            "INSERT INTO salary_employees (employee_name, country_code, is_active, area)"
+            " VALUES (?, 'AR', 1, ?)"
+            " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
+            "   area = CASE WHEN COALESCE(area, '') = '' THEN excluded.area ELSE area END",
+            (name, area))
     con.commit()
     return count
 
 
 def load_all(con):
     """Parse AR Excel and load into DB. Returns record count."""
-    records = parse_ar_excel()
+    rows = con.execute("SELECT code FROM salary_areas WHERE country_code='AR'").fetchall()
+    valid_areas = {r[0] for r in rows} if rows else None
+    records = parse_ar_excel(valid_areas=valid_areas)
     n = load_into_db(con, records)
-    print(f'[SalaryParser] {n} registros cargados en salary_details')
+    print(f'[SalaryParser] {n} registros cargados en salary_details (áreas: {valid_areas})')
     return n

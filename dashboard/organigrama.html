@@ -130,6 +130,7 @@ body{font-family:'Montserrat',sans-serif;font-size:13px;color:#1e293b;background
 
 /* Loading / error */
 #loading{position:fixed;inset:0;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#64748b;z-index:100}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -167,11 +168,15 @@ body{font-family:'Montserrat',sans-serif;font-size:13px;color:#1e293b;background
     </div>
     <div class="topbar-right">
       <div class="stats-pill" id="stats-pill"></div>
+      <button id="btn-reload" onclick="loadOrg()" title="Actualizar organigrama"
+        style="display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;border:1.5px solid #2563eb;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s">
+        <span id="btn-reload-icon" style="font-size:14px;display:inline-block">⟳</span> Actualizar Organigrama
+      </button>
       <div class="zoom-ctrl">
         <button class="zoom-btn" onclick="doZoom(-0.1)">−</button>
         <div class="zoom-lbl" id="zoom-lbl">100%</div>
         <button class="zoom-btn" onclick="doZoom(+0.1)">+</button>
-        <button class="zoom-btn" onclick="resetZoom()" title="Reset">⟳</button>
+        <button class="zoom-btn" onclick="resetZoom()" title="Reset zoom">↺</button>
       </div>
     </div>
   </div>
@@ -262,40 +267,27 @@ function renderDivision(div) {
 
 function render(data) {
   const MONTHS_ES = MONTHS;
+  const mo  = data.period.month || 1;
+  const yr  = data.period.year  || 2026;
+  const periodStr = `${MONTHS_ES[mo-1]} ${yr}`;
 
-  // Stats
-  let totalActive = 0, totalVacant = 0;
+  // Count active employees across all areas
+  let totalActive = 0;
   data.divisions.forEach(div => div.areas.forEach(a => {
-    a.employees.forEach(e => { if (e.is_active) totalActive++; else totalVacant++; });
+    totalActive += a.employees.length;
   }));
-  totalActive += (data.dir_employees||[]).filter(e=>e.is_active).length;
+  if (data.ceo) totalActive++;
 
   document.getElementById('stats-pill').innerHTML =
-    `<span>Colaboradores activos <strong>${totalActive}</strong></span>
-     <span>Inactivos <strong>${totalVacant}</strong></span>
-     <span>Período <strong>${MONTHS_ES[(data.period.month||1)-1]} ${data.period.year}</strong></span>`;
+    `<span>👥 Colaboradores activos <strong>${totalActive}</strong></span>
+     <span style="margin-left:8px">📅 Período <strong>${periodStr}</strong></span>`;
 
   document.getElementById('period-lbl').textContent =
-    `Estructura organizacional — ${MONTHS_ES[(data.period.month||1)-1]} ${data.period.year}`;
+    `Estructura organizacional activa · ${periodStr}`;
 
-  // CEO & board
-  const dirEmps = (data.dir_employees||[]);
-  const ceo     = dirEmps[0] || {name:'Fernando Deniard', is_active:true};
-
-  // Direct reports below CEO (the other DIR employees)
-  const dirReports = dirEmps.slice(1);
-  const drHtml = dirReports.length
-    ? `<div class="v-stem" style="height:20px"></div>
-       <div class="top-branch">
-         ${dirReports.map(e=>`
-           <div class="top-branch-item">
-             <div class="node node-emp">
-               <div class="node-name">${esc(fmtName(e.name))}</div>
-             </div>
-           </div>`).join('')}
-       </div>
-       <div class="v-stem" style="height:20px"></div>`
-    : '<div class="v-stem" style="height:24px"></div>';
+  // CEO
+  const ceo = data.ceo || {name:'Fernando Deniard', is_active:true};
+  const drHtml = '<div class="v-stem" style="height:24px"></div>';
 
   const divsHtml = data.divisions.map(renderDivision).join('');
 
@@ -324,7 +316,28 @@ function render(data) {
   applyZoom();
 }
 
-// ── Auth + load ───────────────────────────────────────────────────────────────
+// ── Load / Refresh ────────────────────────────────────────────────────────────
+async function loadOrg() {
+  const btn  = document.getElementById('btn-reload');
+  const icon = document.getElementById('btn-reload-icon');
+  if (btn) { btn.disabled = true; icon.style.animation = 'spin .7s linear infinite'; }
+  try {
+    const r = await fetch('/api/org?country=AR');
+    if (!r.ok) throw new Error('API error ' + r.status);
+    const data = await r.json();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display     = 'flex';
+    render(data);
+  } catch(e) {
+    const ld = document.getElementById('loading');
+    if (ld.style.display !== 'none') ld.textContent = 'Error cargando organigrama. ' + e.message;
+    else alert('Error al actualizar: ' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; icon.style.animation = ''; }
+  }
+}
+
+// ── Auth + initial load ───────────────────────────────────────────────────────
 (async () => {
   try {
     const me = await fetch('/api/me');
@@ -344,15 +357,7 @@ function render(data) {
       const el = document.getElementById('sb-users-link');
       if (el) el.style.display='flex';
     }
-
-    const r = await fetch('/api/org?country=AR');
-    if (!r.ok) throw new Error('API error');
-    const data = await r.json();
-
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('app').style.display     = 'flex';
-    render(data);
-
+    await loadOrg();
   } catch(e) {
     document.getElementById('loading').textContent = 'Error cargando organigrama. ' + e.message;
   }

@@ -120,6 +120,39 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .toast.success{background:#15803d}
 .toast.error{background:#dc2626}
 .loading{text-align:center;padding:40px;color:#94a3b8;font-size:13px}
+
+/* Historical P&L — same classes as EERR module */
+.hpl-wrap{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:28px}
+.hpl-scroll{overflow-x:auto}
+.hpl-table{width:100%;border-collapse:collapse;font-size:12px}
+.hpl-table th{padding:7px 12px;text-align:right;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;border-bottom:2px solid #1e3a5f}
+.hpl-table th.th-concept{text-align:left;min-width:220px;background:#f9fafb;color:#374151}
+.hpl-table th.th-yr{min-width:130px;background:#334155;color:#e2e8f0}
+.hpl-table th.th-cagr{min-width:90px;background:#0f766e;color:#ccfbf1}
+.hpl-table tbody td{padding:5px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #f3f4f6}
+.hpl-table tbody td.tc{text-align:left;background:#fff}
+/* Row types — mirrors EERR */
+.hpl-div td{background:#1e3a5f!important;color:#fff!important;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 12px!important;border:none!important}
+.hpl-div td.tc{background:#1e3a5f!important}
+.hpl-area{cursor:pointer}
+.hpl-area td{background:#f0f4ff!important;color:#1e3a5f;font-size:11px;font-weight:700;padding:5px 12px!important;border-top:1px solid #dbeafe!important;border-bottom:none!important}
+.hpl-area td.tc{background:#f0f4ff!important}
+.hpl-area:hover td{background:#dbeafe!important}
+.hpl-acc td{background:#fff;color:#374151;font-size:12px}
+.hpl-acc td.tc{background:#fff}
+.hpl-acc:hover td{background:#f0f5ff!important}
+.hpl-tot td{background:#eff6ff!important;font-weight:800;font-size:12.5px;border-top:2px solid #2563eb!important;border-bottom:2px solid #2563eb!important;color:#1e3a5f}
+.hpl-tot td.tc{background:#eff6ff!important}
+.hpl-res td{background:#f0fdf4!important;font-weight:800;font-size:13.5px;border-top:3px solid #16a34a!important;border-bottom:1px solid #bbf7d0!important;color:#15803d}
+.hpl-res td.tc{background:#f0fdf4!important}
+.hpl-res.deficit td{background:#fef2f2!important;border-top-color:#dc2626!important;border-bottom-color:#fecdd3!important;color:#b91c1c}
+.hpl-res.deficit td.tc{background:#fef2f2!important}
+.hpl-mar td{background:#f1f5f9!important;color:#475569;font-size:11.5px;font-weight:600;border-top:1px solid #e2e8f0!important}
+.hpl-mar td.tc{background:#f1f5f9!important}
+.hpl-toggle{font-size:9px;margin-right:6px;display:inline-block;width:10px;text-align:center;color:#2563eb}
+.vpos{color:#16a34a!important;font-weight:600}
+.vneg{color:#dc2626!important;font-weight:600}
+.muted{color:#9ca3af}
 </style>
 </head>
 <body>
@@ -161,6 +194,32 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 
   <div class="main-content">
 
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- P&L HISTÓRICO 2022–2025                                          -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <div class="section-header">
+      <div>
+        <div class="section-title">P&amp;L Histórico Merlin Argentina — 2022 a 2025</div>
+        <div class="section-sub">Estado de Resultados real extraído de contabilidad · USD · Ancla para el modelo de valorización</div>
+      </div>
+    </div>
+
+    <div class="charts-row" style="margin-bottom:20px">
+      <div class="chart-card" style="grid-column:1/-1">
+        <div class="chart-title">Revenue · EBITDA · Margen EBITDA % — Histórico 2022–2025 (USD)</div>
+        <div class="chart-dual"><canvas id="chart-pl-hist"></canvas></div>
+      </div>
+    </div>
+
+    <div class="hpl-wrap">
+      <div class="hpl-scroll" id="pl-hist-wrap">
+        <div class="loading">Cargando P&amp;L…</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════ -->
+    <!-- PROYECCIONES EBITDA & VALORIZACIÓN                                -->
+    <!-- ══════════════════════════════════════════════════════════════════ -->
     <div class="section-header">
       <div>
         <div class="section-title">EBITDA & Valorización de Merlin — Expansión LATAM 2025–2031</div>
@@ -766,8 +825,218 @@ async function saveModel(year) {
   else { toast('Error al guardar', 'error'); }
 }
 
+// ── Historical P&L ───────────────────────────────────────────────────────
+let _chartPlHist = null;
+let _plOpen = {};   // section_code → expanded bool (default true)
+
+function fmtUSD(v) {
+  const abs = Math.abs(Math.round(v));
+  const s = abs >= 1e6 ? (abs/1e6).toFixed(2)+'M' : abs >= 1e3 ? (abs/1e3).toFixed(0)+'K' : abs.toString();
+  return (v < 0 ? '–' : '') + '$' + s;
+}
+
+// Format like EERR: $ 3.763.887 (Spanish dots as thousands separator)
+function fmtN(v) {
+  if (v === 0 || v === null || v === undefined) return '<span class="muted">—</span>';
+  const abs = Math.abs(Math.round(v));
+  const str = abs.toLocaleString('es-AR');   // 3.763.887
+  const cls = v < 0 ? 'vneg' : 'vpos';
+  const sign = v < 0 ? '–' : '';
+  return `<span class="${cls}">$ ${sign}${str}</span>`;
+}
+
+function fmtPct(v) {
+  if (v === null || v === undefined) return '—';
+  const color = v < 0 ? '#dc2626' : v < 20 ? '#d97706' : '#16a34a';
+  return `<span style="color:${color};font-weight:700">${v.toFixed(1)}%</span>`;
+}
+
+function cagrStr(v0, vN, n) {
+  if (!v0 || v0 <= 0 || vN <= 0) return '<span class="muted">—</span>';
+  const r = (Math.pow(Math.abs(vN) / Math.abs(v0), 1/n) - 1) * 100;
+  const cls = r >= 0 ? 'vpos' : 'vneg';
+  return `<span class="${cls}">${r >= 0 ? '+' : ''}${r.toFixed(1)}%</span>`;
+}
+
+async function renderHistoricalPL() {
+  let d;
+  try {
+    const r = await fetch('/api/eerr/historical-pl');
+    if (!r.ok) return;
+    d = await r.json();
+  } catch(e) { console.error('historical-pl', e); return; }
+
+  const YEARS = d.years;
+  const S = d.summary;
+  const N = YEARS.length - 1;
+
+  // ── Chart ─────────────────────────────────────────────────────────────
+  const ctx = document.getElementById('chart-pl-hist');
+  if (ctx) {
+    if (_chartPlHist) _chartPlHist.destroy();
+    const revArr    = YEARS.map(y => S[y].ingresos);
+    const ebitArr   = YEARS.map(y => S[y].ebitda);
+    const marginArr = YEARS.map(y => S[y].margin);
+    _chartPlHist = new Chart(ctx, {
+      data: {
+        labels: YEARS.map(String),
+        datasets: [
+          { type:'bar',  label:'Revenue (USD)', data:revArr,  backgroundColor:'rgba(37,99,235,0.75)',  yAxisID:'yUSD', order:2, borderRadius:4, borderSkipped:false },
+          { type:'bar',  label:'EBITDA (USD)',  data:ebitArr, backgroundColor:'rgba(5,150,105,0.85)', yAxisID:'yUSD', order:2, borderRadius:4, borderSkipped:false },
+          { type:'line', label:'Margen EBITDA %', data:marginArr, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.15)',
+            yAxisID:'yPct', tension:0.4, pointRadius:6, pointBackgroundColor:'#f59e0b', borderWidth:2.5, fill:true, order:1 }
+        ]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins: {
+          legend:{labels:{color:'#cbd5e1',font:{size:11}}},
+          tooltip:{callbacks:{label:c=>{const v=c.parsed.y;return c.dataset.yAxisID==='yPct'?` Margen: ${v.toFixed(1)}%`:` ${c.dataset.label}: ${fmtUSD(v)}`;}}}
+        },
+        scales: {
+          yUSD:{ type:'linear', position:'left',  ticks:{color:'#94a3b8',callback:v=>fmtUSD(v)}, grid:{color:'rgba(255,255,255,.06)'} },
+          yPct:{ type:'linear', position:'right', min:0, max:100, ticks:{color:'#f59e0b',callback:v=>v+'%'}, grid:{drawOnChartArea:false} },
+          x:{ ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,.06)'} }
+        }
+      }
+    });
+  }
+
+  // ── Table ─────────────────────────────────────────────────────────────
+  const wrap = $('pl-hist-wrap');
+  if (!wrap) return;
+
+  const incSecs = d.sections.filter(s => s.type === 'income');
+  const expSecs = d.sections.filter(s => s.type === 'expense');
+
+  // Pre-compute group totals
+  const ingTot = {}, expTot = {};
+  YEARS.forEach(y => {
+    ingTot[y] = incSecs.reduce((s, sec) => s + (sec.totals[y] || 0), 0);
+    expTot[y] = expSecs.reduce((s, sec) => s + (sec.totals[y] || 0), 0);
+  });
+
+  const thYears = YEARS.map(y => `<th class="th-yr">${y}</th>`).join('');
+  let html = `<table class="hpl-table">
+  <thead><tr>
+    <th class="th-concept">CUENTA</th>${thYears}
+    <th class="th-cagr">CAGR</th>
+  </tr></thead><tbody>`;
+
+  // ── INGRESOS divider ─────────────────────────────────────────────────
+  const ingAmts = YEARS.map(y => `<td>${fmtN(ingTot[y])}</td>`).join('');
+  html += `<tr class="hpl-div">
+    <td class="tc">▶ INGRESOS</td>${YEARS.map(y=>`<td>${fmtN(ingTot[y])}</td>`).join('')}
+    <td>${cagrStr(ingTot[YEARS[0]], ingTot[YEARS[N]], N)}</td>
+  </tr>`;
+
+  for (const sec of incSecs) {
+    const isOpen = _plOpen[sec.code] !== false;
+    const hasDetail = sec.accounts && sec.accounts.length > 1;
+    const tog = hasDetail
+      ? `<span class="hpl-toggle" id="tog-${sec.code}" onclick="toggleHPL('${sec.code}')">${isOpen?'▾':'▸'}</span>`
+      : '<span class="hpl-toggle" style="opacity:0">▸</span>';
+    const v0 = sec.totals[String(YEARS[0])] || 0;
+    const vN = sec.totals[String(YEARS[N])] || 0;
+    const cells = YEARS.map(y => `<td>${fmtN(sec.totals[String(y)] || 0)}</td>`).join('');
+    html += `<tr class="hpl-area" onclick="toggleHPL('${sec.code}')">
+      <td class="tc" style="padding-left:8px">${tog}${sec.name}</td>${cells}
+      <td>${cagrStr(v0, vN, N)}</td>
+    </tr>`;
+    if (hasDetail) {
+      for (const acct of sec.accounts) {
+        const aCells = YEARS.map(y => `<td class="muted">${fmtN(acct.totals[String(y)] || 0)}</td>`).join('');
+        html += `<tr class="hpl-acc" data-hpl="${sec.code}" style="${isOpen?'':'display:none'}">
+          <td class="tc" style="padding-left:32px;font-size:11px;color:#64748b">${acct.name}</td>${aCells}<td></td>
+        </tr>`;
+      }
+    }
+  }
+
+  // TOTAL INGRESOS
+  const ingTotCells = YEARS.map(y => `<td>${fmtN(ingTot[y])}</td>`).join('');
+  html += `<tr class="hpl-tot">
+    <td class="tc">TOTAL INGRESOS</td>${ingTotCells}
+    <td>${cagrStr(ingTot[YEARS[0]], ingTot[YEARS[N]], N)}</td>
+  </tr>`;
+
+  // ── GASTOS OPERATIVOS divider ─────────────────────────────────────────
+  const gasDivCells = YEARS.map(y => `<td>${fmtN(expTot[y])}</td>`).join('');
+  html += `<tr class="hpl-div" style="background:#1e293b!important">
+    <td class="tc" style="background:#1e293b!important">▶ GASTOS OPERATIVOS</td>${gasDivCells}
+    <td>${cagrStr(expTot[YEARS[0]], expTot[YEARS[N]], N)}</td>
+  </tr>`;
+
+  for (const sec of expSecs) {
+    const isOpen = _plOpen[sec.code] !== false;
+    const hasDetail = sec.accounts && sec.accounts.length > 1;
+    const tog = hasDetail
+      ? `<span class="hpl-toggle" id="tog-${sec.code}" onclick="toggleHPL('${sec.code}')">${isOpen?'▾':'▸'}</span>`
+      : '<span class="hpl-toggle" style="opacity:0">▸</span>';
+    const v0 = sec.totals[String(YEARS[0])] || 0;
+    const vN = sec.totals[String(YEARS[N])] || 0;
+    const cells = YEARS.map(y => {
+      const v = sec.totals[String(y)] || 0;
+      return `<td>${fmtN(v)}</td>`;
+    }).join('');
+    html += `<tr class="hpl-area" onclick="toggleHPL('${sec.code}')">
+      <td class="tc" style="padding-left:8px">${tog}${sec.name}</td>${cells}
+      <td>${cagrStr(Math.abs(v0), Math.abs(vN), N)}</td>
+    </tr>`;
+    if (hasDetail) {
+      for (const acct of sec.accounts) {
+        const aCells = YEARS.map(y => `<td class="muted">${fmtN(acct.totals[String(y)] || 0)}</td>`).join('');
+        html += `<tr class="hpl-acc" data-hpl="${sec.code}" style="${isOpen?'':'display:none'}">
+          <td class="tc" style="padding-left:32px;font-size:11px;color:#64748b">${acct.name}</td>${aCells}<td></td>
+        </tr>`;
+      }
+    }
+  }
+
+  // TOTAL GASTOS
+  const expTotCells = YEARS.map(y => `<td>${fmtN(expTot[y])}</td>`).join('');
+  html += `<tr class="hpl-tot" style="background:#fef2f2!important;color:#991b1b!important">
+    <td class="tc" style="background:#fef2f2!important;color:#991b1b">TOTAL GASTOS</td>${expTotCells}
+    <td>${cagrStr(expTot[YEARS[0]], expTot[YEARS[N]], N)}</td>
+  </tr>`;
+
+  // ── RESULTADO NETO ────────────────────────────────────────────────────
+  const ebitV0 = S[YEARS[0]].ebitda, ebitVN = S[YEARS[N]].ebitda;
+  const allPos = YEARS.every(y => S[y].ebitda >= 0);
+  const resCls = 'hpl-res' + (allPos ? '' : ' deficit');
+  const resCells = YEARS.map(y => {
+    const v = S[y].ebitda;
+    return `<td style="font-weight:800;color:${v<0?'#b91c1c':'#15803d'}">${fmtN(v)}</td>`;
+  }).join('');
+  html += `<tr class="${resCls}">
+    <td class="tc">RESULTADO NETO</td>${resCells}
+    <td>${cagrStr(ebitV0, ebitVN, N)}</td>
+  </tr>`;
+
+  // ── Margen operativo ──────────────────────────────────────────────────
+  const marCells = YEARS.map(y => `<td>${fmtPct(S[y].margin)}</td>`).join('');
+  html += `<tr class="hpl-mar">
+    <td class="tc" style="padding-left:20px;font-style:italic">Margen operativo</td>${marCells}
+    <td></td>
+  </tr>`;
+
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function toggleHPL(code) {
+  _plOpen[code] = !(_plOpen[code] !== false);
+  const tog = document.getElementById('tog-' + code);
+  if (tog) tog.textContent = _plOpen[code] ? '▾' : '▸';
+  document.querySelectorAll(`[data-hpl="${code}"]`).forEach(r => {
+    r.style.display = _plOpen[code] ? '' : 'none';
+  });
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────
 (async function init() {
   await initSession();
+  await renderHistoricalPL();
   await renderValuation();
   await loadProjectionParams();
 })();

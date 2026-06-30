@@ -703,9 +703,11 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 
   <!-- Tab bar -->
   <div id="tab-bar">
-    <button class="tab-btn active" id="tbtn-resumen" onclick="setTab('resumen')">📊 <span data-i18n="tab_resumen">Resumen</span></button>
-    <button class="tab-btn" id="tbtn-detalle" onclick="setTab('detalle')">📋 <span data-i18n="tab_detalle">Detalle</span></button>
-    <button class="tab-btn" id="tbtn-versiones" onclick="setTab('versiones')">📁 <span data-i18n="tab_versiones">Versiones</span> <span id="ver-badge" style="display:none">0</span></button>
+    <button class="tab-btn active" id="tbtn-resumen"   onclick="setTab('resumen')">📊 <span data-i18n="tab_resumen">Resumen</span></button>
+    <button class="tab-btn"        id="tbtn-detalle"   onclick="setTab('detalle')">📋 <span data-i18n="tab_detalle">Detalle</span></button>
+    <button class="tab-btn"        id="tbtn-versiones" onclick="setTab('versiones')">📁 <span data-i18n="tab_versiones">Versiones</span> <span id="ver-badge" style="display:none">0</span></button>
+    <button class="tab-btn"        id="tbtn-tc-abm"    onclick="setTab('tc-abm')" style="display:none">💱 ABM TC Dólar</button>
+    <button class="tab-btn"        id="tbtn-cons-map"  onclick="setTab('cons-map')">🗺️ Mapa Consolidado</button>
   </div>
 
   <!-- Shared filter bar: Período + Moneda (visible en todas las pestañas) -->
@@ -2856,14 +2858,37 @@ function setView(v) {
 }
 
 function setTab(tab) {
+  // Guard: tc-abm only available for Argentina
+  if (tab === 'tc-abm' && S.country !== 'AR') {
+    showToast('ABM TC Dólar disponible sólo para Argentina');
+    return;
+  }
   S.activeTab = tab;
-  ['resumen','detalle','versiones'].forEach(t => {
-    document.getElementById('tab-'+t)?.classList.toggle('active', t===tab);
+
+  // Update tab button states
+  ['resumen','detalle','versiones','tc-abm','cons-map'].forEach(t => {
     document.getElementById('tbtn-'+t)?.classList.toggle('active', t===tab);
   });
+
+  // Show/hide standard tab panes
+  ['resumen','detalle','versiones'].forEach(t => {
+    document.getElementById('tab-'+t)?.classList.toggle('active', t===tab);
+  });
+
+  // Show/hide special view panels
+  const isSpecial = tab === 'tc-abm' || tab === 'cons-map';
+  document.getElementById('tc-abm-wrap').style.display   = tab === 'tc-abm'   ? 'block' : 'none';
+  document.getElementById('cons-map-wrap').style.display = tab === 'cons-map'  ? 'block' : 'none';
+
+  // Shared filter bar only for resumen/detalle
+  const sharedBar = document.getElementById('shared-bar');
+  if (sharedBar) sharedBar.style.display = isSpecial ? 'none' : '';
+
   if (tab === 'detalle')   setView(S.view);
   if (tab === 'resumen')   renderSectionBreakdown();
   if (tab === 'versiones') loadVersions();
+  if (tab === 'tc-abm')    renderTCABM();
+  if (tab === 'cons-map')  renderConsMap();
 }
 
 function renderSectionBreakdown() {
@@ -3261,16 +3286,21 @@ async function loadData(){
       document.getElementById('grid-top-scroll').style.display= S.view==='grid'  ? '' : 'none';
       document.getElementById('chart-wrap').style.display     = S.view==='charts'? 'flex' : 'none';
       document.getElementById('ind-wrap').style.display     = S.view==='indicadores' ? 'block' : 'none';
-      document.getElementById('tc-abm-wrap').style.display    = S.view==='tc-abm'      ? 'block' : 'none';
-      document.getElementById('cons-map-wrap').style.display  = S.view==='cons-map'    ? 'block' : 'none';
       document.getElementById('cons-view').style.display='none';
-      renderGrid();
-      collapseAll();
-      buildSidebarFilter();
-      if(S.view==='charts')      buildPPCharts();
-      if(S.view==='indicadores') renderIndicadores();
-      if(S.view==='tc-abm')      renderTCABM();
-      if(S.activeTab==='resumen') renderSectionBreakdown();
+      // If a special tab (tc-abm / cons-map) was requested, activate it now
+      if (S.activeTab === 'tc-abm' || S.activeTab === 'cons-map') {
+        setTab(S.activeTab);
+      } else {
+        document.getElementById('tc-abm-wrap').style.display   = S.view==='tc-abm'   ? 'block' : 'none';
+        document.getElementById('cons-map-wrap').style.display = S.view==='cons-map' ? 'block' : 'none';
+        renderGrid();
+        collapseAll();
+        buildSidebarFilter();
+        if(S.view==='charts')      buildPPCharts();
+        if(S.view==='indicadores') renderIndicadores();
+        if(S.view==='tc-abm')      renderTCABM();
+        if(S.activeTab==='resumen') renderSectionBreakdown();
+      }
     }catch(e){showToast('❌ Error cargando datos: '+e.message);}
   }
   setLoad(false);
@@ -3284,6 +3314,8 @@ function syncToolbar(){
   if(curGrp) curGrp.style.display=S.country==='AR'?'':'none';
   const vInd=document.getElementById('btn-v-ind');
   if(vInd) vInd.style.display=S.country==='AR'?'':'none';
+  const tcTab=document.getElementById('tbtn-tc-abm');
+  if(tcTab) tcTab.style.display=S.country==='AR'?'':'none';
 }
 
 // ─── Controls ─────────────────────────────────────────────────────────────────
@@ -3292,7 +3324,11 @@ function setCountry(c){
   S.country=c; S.dirty.clear(); updateDirtyBadge(); S.dirtyRates.clear(); indUpdateDirty();
   document.querySelectorAll('.sb-item').forEach(el=>el.classList.toggle('active',el.dataset.c===c));
   document.getElementById('sb-ind')?.classList.remove('active');
+  // ABM TC Dólar tab only for Argentina
+  const tcTab = document.getElementById('tbtn-tc-abm');
+  if (tcTab) tcTab.style.display = c === 'AR' ? '' : 'none';
   if (S.view==='indicadores' && c!=='AR') S.view='grid';
+  if (S.activeTab==='tc-abm' && c!=='AR') { S.activeTab='resumen'; }
   if (c==='CON' && S.activeTab==='resumen') setTab('detalle');
   loadData();
 }
@@ -3671,7 +3707,15 @@ function showToast(msg){
 document.querySelector('.sb-item[data-c="AR"]').classList.add('active');
 setLang(curLang);
 const _pview = sessionStorage.getItem('merlin_pview');
-if (_pview) { S.view = _pview; S.country = 'AR'; sessionStorage.removeItem('merlin_pview'); }
+if (_pview) {
+  sessionStorage.removeItem('merlin_pview');
+  S.country = 'AR';
+  if (_pview === 'tc-abm' || _pview === 'cons-map') {
+    S.activeTab = _pview;
+  } else {
+    S.view = _pview;
+  }
+}
 loadData();
 </script>
 </body>
