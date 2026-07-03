@@ -43,6 +43,11 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .btn-pdf:hover{background:#ede9fe}
 .btn-client{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;cursor:pointer}
 .btn-client:hover{background:rgba(255,255,255,.3)}
+.btn-refresh{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.25);font-family:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.btn-refresh:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.btn-refresh:disabled{opacity:.5;cursor:wait}
+.btn-refresh .spin{display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* Tabs */
 .tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:0 28px;display:flex;flex-shrink:0}
 .tab-btn{padding:12px 20px;font-size:13px;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
@@ -90,6 +95,12 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .clear-f{font-size:11px;color:#94a3b8;cursor:pointer;text-decoration:underline}
 .clear-f:hover{color:#4f46e5}
 .tbl-count{font-size:11px;color:#94a3b8;margin-left:auto}
+/* Currency toggle */
+.curr-toggle{display:none;align-items:center;border:1.5px solid #e2e8f0;border-radius:7px;overflow:hidden;flex-shrink:0}
+.curr-btn{padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:700;border:none;background:#fff;color:#64748b;cursor:pointer;transition:background .12s,color .12s;line-height:1}
+.curr-btn:not(:last-child){border-right:1px solid #e2e8f0}
+.curr-btn.active{background:#4f46e5;color:#fff}
+.curr-btn:hover:not(.active){background:#ede9fe;color:#4f46e5}
 /* Sortable table */
 .tbl-wrap{overflow-x:auto}
 table.dtbl{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -184,8 +195,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
   <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
   <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
-  <div class="sb-sec">Administración</div>
-  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Administración</a>
+  <div class="sb-sec">Configuración General</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
   <div class="sb-user" id="sb-user"></div>
@@ -196,6 +207,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     <div class="page-title">📈 Ventas Merlin<span class="badge">Licencias &amp; Servicios</span></div>
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
+      <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas">↻ Actualizar</button>
       <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
       <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
     </div>
@@ -331,6 +343,10 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
           <option value="">Todas las entidades</option>
           <option value="AR" selected>Argentina</option><option value="MX">México</option><option value="US">EE.UU.</option>
         </select>
+        <div class="curr-toggle" id="curr-toggle">
+          <button class="curr-btn active" id="curr-usd" onclick="setCurrency('USD')">USD</button>
+          <button class="curr-btn" id="curr-local" onclick="setCurrency('LOCAL')">ARS</button>
+        </div>
         <input class="f-input" id="f-search" placeholder="Buscar…" oninput="applyVentasFilter()" style="width:160px">
         <span class="clear-f" onclick="clearVentasFilter()">✕ Limpiar</span>
         <span class="tbl-count" id="ventas-count"></span>
@@ -346,7 +362,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
               <th>Descripción<div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="sth" data-col="entity" onclick="setVentasSort('entity')">Entidad<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="td-c">Recur.<div class="rh" onmousedown="startResize(event,this)"></div></th>
-              <th class="sth td-r" data-col="amount_usd" onclick="setVentasSort('amount_usd')">Monto USD<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-r" data-col="amount_usd" onclick="setVentasSort('amount_usd')"><span id="th-monto-lbl">Monto USD</span><span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="td-r" style="min-width:80px;color:#94a3b8;font-size:10px" title="Tipo de cambio ARS/USD utilizado en la conversión">TC $ARS<div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="sth td-c" data-col="invoice_date" onclick="setVentasSort('invoice_date')">Fecha<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="td-c" style="width:80px">Acciones</th>
             </tr>
@@ -626,6 +643,8 @@ const ENT_COLOR = {AR:'#10b981',MX:'#ef4444',US:'#3b82f6'};
 const PALETTE   = ['#4f46e5','#0369a1','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#65a30d','#ea580c','#db2777'];
 
 let _year=2026, _data=null, _sales=[], _clients=[], _isAdmin=false, _filteredClients=[];
+let _displayCurrency='USD'; // 'USD' or 'LOCAL'
+const LOCAL_CURRENCY={AR:'ARS',MX:'MXN',US:'USD'};
 const _MY_YEARS=[2022,2023,2024,2025,2026];
 let _myData=null; // {year: {map: {cid:total}, total: grandTotal}}
 let _charts={};
@@ -636,6 +655,28 @@ let _mySort={key:'tot',dir:-1}; // multi-year grid sort state
 
 const $=id=>document.getElementById(id);
 const usd=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtLocal=(v,cur)=>(cur==='ARS'?'$ ':'MX$ ')+Math.round(v||0).toLocaleString('es-AR');
+
+function updateCurrToggle(){
+  const ent=$('f-entity-filter')?.value||'';
+  const toggle=$('curr-toggle');
+  if(!toggle) return;
+  const localCur=LOCAL_CURRENCY[ent]||'USD';
+  const show=!!ent&&ent!=='US';
+  toggle.style.display=show?'flex':'none';
+  const btn=$('curr-local');
+  if(btn) btn.textContent=localCur;
+  // reset to USD if entity doesn't support local view
+  if(!show) _displayCurrency='USD';
+}
+
+function setCurrency(cur){
+  _displayCurrency=cur;
+  document.querySelectorAll('.curr-btn').forEach(b=>{
+    b.classList.toggle('active',(cur==='USD'&&b.id==='curr-usd')||(cur!=='USD'&&b.id==='curr-local'));
+  });
+  applyVentasFilter();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 async function init(){
@@ -643,6 +684,8 @@ async function init(){
     const r=await fetch('/api/users/me');
     if(r.status===401){location.href='/login?next=/merlin-eerr/ventas-merlin';return;}
     const me=await r.json();
+    const _perms=me.permissions||{};
+    if(_perms.ventas?.view===false&&me.role!=='superadmin'){location.href='/merlin-eerr';return;}
     renderSidebar(me);
     _isAdmin=(me.role==='superadmin'||me.role==='admin');
     if(_isAdmin){
@@ -661,6 +704,7 @@ async function init(){
   // Init sort indicators
   updateSortTH('clients-thead','total',-1);
   updateSortTH('ventas-thead','month',1);
+  updateCurrToggle();
 
   await Promise.all([loadAnalytics(),loadSales(),loadIndustries(),loadMultiYearData()]);
 }
@@ -701,6 +745,9 @@ async function loadAnalytics(){
   renderAll(_data);
 }
 function onEntityFilterChange(){
+  _displayCurrency='USD';
+  document.querySelectorAll('.curr-btn').forEach(b=>b.classList.toggle('active',b.id==='curr-usd'));
+  updateCurrToggle();
   applyVentasFilter();
   loadAnalytics();
 }
@@ -995,18 +1042,38 @@ function clearVentasFilter(){
   ['f-mes','f-client-filter','f-product-filter'].forEach(id=>{const el=$(id);if(el)el.value='';});
   const ent=$('f-entity-filter'); if(ent) ent.value='AR';
   $('f-search').value='';
+  _displayCurrency='USD';
+  document.querySelectorAll('.curr-btn').forEach(b=>b.classList.toggle('active',b.id==='curr-usd'));
+  updateCurrToggle();
   applyVentasFilter();
   loadAnalytics();
 }
 
 function renderVentasTable(rows){
+  const ent=$('f-entity-filter')?.value||'';
+  const localCur=LOCAL_CURRENCY[ent]||'USD';
+  const useLocal=_displayCurrency!=='USD'&&localCur!=='USD';
+  const getAmt=s=>useLocal?(s.amount_local||0):(s.amount_usd||0);
+  const fmtAmt=v=>useLocal?fmtLocal(v,localCur):`$${usd(v)}`;
+
+  // Sync column header label
+  const lbl=$('th-monto-lbl');
+  if(lbl) lbl.textContent=useLocal?`Monto ${localCur}`:'Monto USD';
+
   $('ventas-count').textContent=`${rows.length} resultado${rows.length!==1?'s':''}`;
   const tbody=$('ventas-tbody');
   if(!rows.length){
-    tbody.innerHTML='<tr><td colspan="10" class="no-data">Sin registros</td></tr>';
+    tbody.innerHTML='<tr><td colspan="11" class="no-data">Sin registros</td></tr>';
     $('ventas-tfoot').innerHTML='';
     return;
   }
+  const fmtTC=s=>{
+    if((s.currency||'USD')==='ARS'&&s.amount_usd>0&&s.amount_local){
+      const tc=Math.round(Math.abs(s.amount_local)/Math.abs(s.amount_usd));
+      return `<span style="font-size:11px;color:#94a3b8;font-weight:600">$${tc.toLocaleString('es-AR')}</span>`;
+    }
+    return '<span style="color:#e2e8f0">—</span>';
+  };
   tbody.innerHTML=rows.map(s=>`<tr>
     <td><span class="month-badge">${MONTHS_S[(s.month||1)-1]}</span></td>
     <td style="font-size:11.5px;color:#64748b;font-weight:600">${s.invoice_number?'#'+s.invoice_number:'—'}</td>
@@ -1015,12 +1082,13 @@ function renderVentasTable(rows){
     <td style="color:#64748b;font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(s.description||'').replace(/"/g,'&quot;')}">${s.description||'—'}</td>
     <td style="font-size:11.5px">${ENT_LABEL[s.entity]||s.entity}</td>
     <td class="td-c">${s.is_recurring?'<span style="color:#10b981;font-weight:700">✓</span>':'<span style="color:#94a3b8">—</span>'}</td>
-    <td class="td-r" style="font-weight:700">$${usd(s.amount_usd)}</td>
+    <td class="td-r" style="font-weight:700">${fmtAmt(getAmt(s))}</td>
+    <td class="td-r">${fmtTC(s)}</td>
     <td class="td-c" style="font-size:11px;color:#94a3b8">${(s.invoice_date||'').slice(0,10)||'—'}</td>
     <td class="td-c">${_isAdmin?`<button class="action-btn btn-e" onclick='openSaleModal(${JSON.stringify(s).replace(/'/g,"&#39;")})' title="Editar">✏</button><button class="action-btn btn-d" onclick="deleteSale(${s.id})" title="Eliminar">✕</button>`:''}</td>
   </tr>`).join('');
-  const tot=rows.reduce((s,r)=>s+(r.amount_usd||0),0);
-  $('ventas-tfoot').innerHTML=`<td colspan="7"><strong>TOTAL (${rows.length} venta${rows.length!==1?'s':''})</strong></td><td class="td-r"><strong>$${usd(tot)}</strong></td><td colspan="2"></td>`;
+  const tot=rows.reduce((acc,r)=>acc+getAmt(r),0);
+  $('ventas-tfoot').innerHTML=`<td colspan="7"><strong>TOTAL (${rows.length} venta${rows.length!==1?'s':''})</strong></td><td class="td-r"><strong>${fmtAmt(tot)}</strong></td><td colspan="3"></td>`;
 }
 
 function populateClientSelects(){
@@ -1812,6 +1880,24 @@ function mxRenderAll(){
       <td class="td-r" style="font-weight:800;color:#4f46e5">$${fmtU(total)}</td>
     </tr>`;
   }).join('');
+}
+
+async function refreshData(){
+  const btn=$('btn-refresh');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin">↻</span> Actualizando…';
+  try{
+    const r=await fetch('/refresh',{method:'GET'});
+    if(!r.ok) throw new Error(r.status);
+    _mxEerrData=null; // forzar recarga del tab MX
+    await Promise.all([loadAnalytics(),loadSales()]);
+    showToast('Datos actualizados');
+  }catch(e){
+    showToast('Error al actualizar — reintentá');
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='↻ Actualizar';
+  }
 }
 
 init();

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "rule-espba001",
+    "name": "ESPBA S.A — I&D → Comercialización",
+    "country": "AR",
+    "provider_keyword": "ESPBA",
+    "from_account": "4.2.1/02/26",
+    "to_account": "4.2.1/04/06",
+    "from_name": "Honorarios - I&D",
+    "to_name": "Honorarios - Comercialización",
+    "years": "all",
+    "active": true,
+    "created_at": "2026-06-26"
+  }
+]

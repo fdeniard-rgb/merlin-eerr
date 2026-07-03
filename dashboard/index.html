@@ -78,8 +78,8 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 .kpi-c-ing::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
 .kpi-c-gas::before{background:linear-gradient(90deg,#dc2626,#f87171)}
 .kpi-c-res::before{background:linear-gradient(90deg,#16a34a,#4ade80)}
-.kpi-c-mar::before{background:linear-gradient(90deg,#0891b2,#38bdf8)}
-.kpi-c-exec::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.kpi-c-mar::before{background:linear-gradient(90deg,#ea580c,#fb923c)}
+.kpi-c-exec::before{background:linear-gradient(90deg,#4f46e5,#818cf8)}
 .kpi-c-yoy::before{background:linear-gradient(90deg,#7c3aed,#c084fc)}
 .kpi-label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
 .kpi-val{font-size:16px;font-weight:800;color:#0f172a;line-height:1.2;word-break:break-all}
@@ -151,14 +151,19 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 .row-acc.reorder-on{cursor:default;background:#faf5ff!important}
 .row-acc.reorder-on td{background:#faf5ff!important}
 .row-acc.reorder-on:hover td{background:#f3e8ff!important}
-.reo-ctrl{display:inline-flex;align-items:center;gap:2px;margin-right:6px;vertical-align:middle}
-.reo-ctrl button{padding:0 5px;border:1px solid #c4b5fd;border-radius:3px;background:#f5f3ff;color:#6d28d9;cursor:pointer;font-size:11px;font-weight:900;line-height:1.6;min-width:18px}
+.reo-ctrl{display:inline-flex;align-items:center;gap:3px;margin-right:8px;vertical-align:middle;background:#ede9fe;border-radius:6px;padding:2px 4px;border:1px solid #c4b5fd}
+.reo-ctrl button{padding:1px 6px;border:1px solid #c4b5fd;border-radius:4px;background:#f5f3ff;color:#6d28d9;cursor:pointer;font-size:12px;font-weight:900;line-height:1.5;min-width:20px;transition:all .1s}
 .reo-ctrl button:hover{background:#6d28d9;color:#fff}
-.reo-ctrl select{font-size:10px;padding:1px 3px;border-radius:3px;border:1px solid #c4b5fd;color:#6d28d9;background:#f5f3ff;cursor:pointer;max-width:140px}
-.reo-ctrl select optgroup{font-size:9px;color:#9ca3af;font-weight:700}
-.reo-ctrl select option{color:#374151;font-size:10px}
+.reo-ctrl .reo-sep{color:#c4b5fd;font-size:10px;padding:0 1px}
+.reo-ctrl select{font-size:11px;padding:2px 4px;border-radius:4px;border:1.5px solid #c4b5fd;color:#6d28d9;background:#f5f3ff;cursor:pointer;min-width:170px;font-weight:600}
+.reo-ctrl select optgroup{font-size:10px;color:#7c3aed;font-weight:800;font-style:normal}
+.reo-ctrl select option{color:#374151;font-size:11px}
 .btn-reorder{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #c4b5fd;background:#f5f3ff;color:#6d28d9;transition:all .15s}
 .btn-reorder.active{background:#6d28d9;color:#fff;border-color:#6d28d9}
+#global-reo-btn{padding:5px 13px;font-size:12.5px}
+#global-reo-btn.active{background:#4c1d95;border-color:#4c1d95;box-shadow:0 0 0 3px rgba(109,40,217,.25)}
+#reo-mode-banner{display:none;background:linear-gradient(90deg,#f5f3ff,#ede9fe);border-bottom:2px solid #a78bfa;padding:6px 20px;font-size:12px;font-weight:700;color:#5b21b6;text-align:center;letter-spacing:.2px}
+#reo-mode-banner.visible{display:block}
 
 .row-sub td{background:#f9fafb!important;font-weight:700;border-top:1px solid #e5e7eb!important;border-bottom:1px solid #e5e7eb!important}
 .row-sub td.tc{background:#f9fafb!important}
@@ -360,6 +365,12 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 .pgrid-grand-tot{background:#1e3a8a!important;color:#fff!important;font-weight:800!important}
 .pgrid-total-row-gas .pgrid-grand-tot{background:#991b1b!important}
 .pgrid-res-row td{background:#f0fdf4;color:#166534;font-weight:800;font-size:12px;padding:5px 8px;text-align:right;border-top:2px solid #16a34a;white-space:nowrap}
+.row-ebitda td{background:#0f172a!important;color:#f0f9ff!important;font-weight:900!important;font-size:12.5px!important;padding:6px 8px!important;border-top:2px solid #0ea5e9!important;border-bottom:2px solid #0ea5e9!important;white-space:nowrap}
+.row-ebitda td.npos{color:#34d399!important}
+.row-ebitda td.nneg{color:#f87171!important}
+.row-ebitda td.vpos{color:#34d399!important}
+.row-ebitda td.vneg{color:#f87171!important}
+.row-ebitda td.muted{color:#94a3b8!important}
 .pgrid-res-row td:first-child{text-align:left!important}
 .pgrid-res-row.pgrid-neg td{background:#fef2f2!important;color:#991b1b!important;border-top-color:#dc2626!important}
 .pgrid-res-cell{text-align:right!important}
@@ -424,9 +435,9 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <div class="nav-item" data-tab="ppto-gr-mx" onclick="goTab('ppto-gr-mx')" style="padding-left:28px;font-size:12px;color:#92400e"><img src="https://flagcdn.com/w20/mx.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">PPTO - MX 2026</div>
     <div class="nav-item" data-tab="ppto-gr-us" onclick="goTab('ppto-gr-us')" style="padding-left:28px;font-size:12px;color:#92400e"><img src="https://flagcdn.com/w20/us.png" height="11" style="vertical-align:middle;border-radius:2px;margin-right:5px">PPTO - EEUU 2026</div>
     <div style="margin:10px 12px 0;border-top:1px solid #e2e8f0"></div>
-    <div class="sb-section">Administración</div>
-    <a href="/merlin-eerr/admin#indicadores" class="nav-item" style="color:#64748b;text-decoration:none">📊 Indicadores Macro</a>
-    <a href="/merlin-eerr/admin" class="nav-item" style="color:#64748b;text-decoration:none">⚙ Configuración</a>
+    <div class="sb-section">Configuración General</div>
+    <a href="/merlin-eerr/admin" class="nav-item" style="color:#64748b;text-decoration:none">⚙ Configuración General</a>
+    <div class="nav-item" data-tab="etl-rules" onclick="goTab('etl-rules')" style="color:#0369a1">⚙ Reglas ETL</div>
     <div class="sb-audit-hdr">Auditoría <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
     <div class="audit-search-wrap">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -494,7 +505,13 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
         <button id="lb-es" class="btn-f active" onclick="setLang('es')">🇪🇸 ES</button>
         <button id="lb-en" class="btn-f"        onclick="setLang('en')">🇺🇸 EN</button>
       </div>
+      <div class="fdiv"></div>
+      <div class="fgroup" style="gap:4px">
+        <button id="global-reo-btn" class="btn-reorder" onclick="toggleGlobalReorderMode()" title="Configura el orden de cuentas — aplica a todos los períodos">⇅ Orden P&amp;L</button>
+        <button id="global-reo-rst" class="btn-reorder" onclick="resetAllPLOrder()" style="display:none;background:#fff5f5;border-color:#fca5a5;color:#dc2626">↺ Reset todo</button>
+      </div>
     </div>
+    <div id="reo-mode-banner">⇅ Modo configuración activo — arrastre o use las flechas para reordenar cuentas. El orden aplica a TODOS los períodos y años.</div>
 
     <div class="page-body">
       <!-- Historical year tabs (2022-2024) — panels generated by initDynYears() -->
@@ -508,34 +525,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="arg2025-kpi-ing">--</div>
       <div class="kpi-sub" id="arg2025-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="arg2025-kpi-gas">--</div>
       <div class="kpi-sub" id="arg2025-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="arg2025-kpi-res">--</div>
       <div class="kpi-sub" id="arg2025-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="arg2025-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
-    </div>
-    <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="arg2025-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" ></div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="arg2025-kpi-yoy">--</div>
-      <div class="kpi-sub">vs </div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="arg2025-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -587,34 +604,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="mx2025-kpi-ing">--</div>
       <div class="kpi-sub" id="mx2025-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="mx2025-kpi-gas">--</div>
       <div class="kpi-sub" id="mx2025-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="mx2025-kpi-res">--</div>
       <div class="kpi-sub" id="mx2025-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="mx2025-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
-    </div>
-    <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="mx2025-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" ></div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="mx2025-kpi-yoy">--</div>
-      <div class="kpi-sub">vs </div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="mx2025-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -666,34 +683,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="eeuu2025-kpi-ing">--</div>
       <div class="kpi-sub" id="eeuu2025-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="eeuu2025-kpi-gas">--</div>
       <div class="kpi-sub" id="eeuu2025-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="eeuu2025-kpi-res">--</div>
       <div class="kpi-sub" id="eeuu2025-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="eeuu2025-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
-    </div>
-    <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="eeuu2025-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" ></div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="eeuu2025-kpi-yoy">--</div>
-      <div class="kpi-sub">vs </div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="eeuu2025-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -747,34 +764,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="arg2026-kpi-ing">--</div>
       <div class="kpi-sub" id="arg2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="arg2026-kpi-gas">--</div>
       <div class="kpi-sub" id="arg2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="arg2026-kpi-res">--</div>
       <div class="kpi-sub" id="arg2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="arg2026-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
+      <div class="kpi-sub" ></div>
     </div>
-    <div class="kpi-card kpi-c-exec" >
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="arg2026-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
-    </div>
-    <div class="kpi-card kpi-c-yoy" >
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+    <div class="kpi-card kpi-c-yoy" style="display:none">
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="arg2026-kpi-yoy">--</div>
-      <div class="kpi-sub">vs 2025</div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="arg2026-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -826,34 +843,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="mx2026-kpi-ing">--</div>
       <div class="kpi-sub" id="mx2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="mx2026-kpi-gas">--</div>
       <div class="kpi-sub" id="mx2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="mx2026-kpi-res">--</div>
       <div class="kpi-sub" id="mx2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="mx2026-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
-    </div>
-    <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="mx2026-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" ></div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="mx2026-kpi-yoy">--</div>
-      <div class="kpi-sub">vs </div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="mx2026-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -905,34 +922,34 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
   <!-- KPI bar -->
   <div class="kpi-bar">
     <div class="kpi-card kpi-c-ing">
-      <div class="kpi-label" data-i18n="kpi_ing">Ingresos</div>
+      <div class="kpi-label" >Ing. por Venta</div>
       <div class="kpi-val blue" id="eeuu2026-kpi-ing">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-ing-sub"></div>
     </div>
     <div class="kpi-card kpi-c-gas">
-      <div class="kpi-label" data-i18n="kpi_gas">Gastos</div>
+      <div class="kpi-label" >Gastos Operac.</div>
       <div class="kpi-val red" id="eeuu2026-kpi-gas">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-gas-sub"></div>
     </div>
     <div class="kpi-card kpi-c-res">
-      <div class="kpi-label" data-i18n="kpi_res">Resultado Neto</div>
+      <div class="kpi-label" >EBITDA</div>
       <div class="kpi-val" id="eeuu2026-kpi-res">--</div>
       <div class="kpi-sub" id="eeuu2026-kpi-res-sub"></div>
     </div>
     <div class="kpi-card kpi-c-mar">
-      <div class="kpi-label" data-i18n="kpi_mar">Margen Operativo</div>
+      <div class="kpi-label" >Res. Financieros</div>
       <div class="kpi-val" id="eeuu2026-kpi-mar">--</div>
-      <div class="kpi-sub" data-i18n="kpi_mar_sub">Resultado / Ingresos</div>
-    </div>
-    <div class="kpi-card kpi-c-exec" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_exec">Ejecución Ppto</div>
-      <div class="kpi-val" id="eeuu2026-kpi-exec">--</div>
-      <div class="kpi-sub" data-i18n="kpi_exec_sub">Real vs Presupuesto</div>
+      <div class="kpi-sub" ></div>
     </div>
     <div class="kpi-card kpi-c-yoy" style="display:none">
-      <div class="kpi-label" data-i18n="kpi_yoy">YOY Ingresos</div>
+      <div class="kpi-label" >Impuestos</div>
       <div class="kpi-val" id="eeuu2026-kpi-yoy">--</div>
-      <div class="kpi-sub">vs </div>
+      <div class="kpi-sub"></div>
+    </div>
+    <div class="kpi-card kpi-c-exec" style="display:none">
+      <div class="kpi-label" >Resultado Final</div>
+      <div class="kpi-val" id="eeuu2026-kpi-exec">--</div>
+      <div class="kpi-sub"></div>
     </div>
   </div>
 
@@ -985,6 +1002,73 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <div id="tab-ppto-gr-ar" style="display:none"></div>
       <div id="tab-ppto-gr-mx" style="display:none"></div>
       <div id="tab-ppto-gr-us" style="display:none"></div>
+      <div id="tab-etl-rules" style="display:none;padding:24px 28px;max-width:900px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+          <div style="font-size:18px;font-weight:800;color:#1e3a5f">⚙ Reglas de Transformación ETL</div>
+          <div style="flex:1"></div>
+          <button onclick="showEtlForm()" style="background:#1d4ed8;color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">+ Nueva Regla</button>
+          <button onclick="applyEtlAndRefresh()" id="etl-apply-btn" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">↻ Aplicar y Actualizar</button>
+        </div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:10px 14px">
+          Las reglas ETL reclasifican gastos entre cuentas durante el proceso de carga de datos. Se aplican a todos los meses donde se detecte el proveedor en los Mayores. Para activar los cambios, hacé click en <strong>Aplicar y Actualizar</strong>.
+        </div>
+        <div id="etl-rules-list"></div>
+        <div id="etl-form-wrap" style="display:none;margin-top:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px">
+          <div style="font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:14px" id="etl-form-title">Nueva Regla ETL</div>
+          <input type="hidden" id="etl-f-id">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">NOMBRE DE LA REGLA</label>
+              <input id="etl-f-name" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="Ej: ESPBA — I&D → Comercialización">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">PAÍS</label>
+              <select id="etl-f-country" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px">
+                <option value="AR">Argentina (AR)</option>
+                <option value="MX">México (MX)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">PROVEEDOR (keyword en descripción)</label>
+              <input id="etl-f-keyword" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="Ej: ESPBA">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">AÑOS (all = todos)</label>
+              <input id="etl-f-years" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="all" value="all">
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">CUENTA ORIGEN (from)</label>
+              <div style="position:relative">
+                <input id="etl-from-search" type="text" autocomplete="off" placeholder="Buscar por código o descripción..."
+                  style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12.5px"
+                  oninput="filterEtlAcct(this,'from')" onfocus="filterEtlAcct(this,'from')" onblur="setTimeout(()=>hideEtlDropdown('from'),200)">
+                <input type="hidden" id="etl-f-from">
+                <div id="etl-from-name" style="font-size:10px;color:#0369a1;margin-top:3px;min-height:14px;font-weight:600"></div>
+                <div id="etl-from-dropdown" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none"></div>
+              </div>
+            </div>
+            <div>
+              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">CUENTA DESTINO (to)</label>
+              <div style="position:relative">
+                <input id="etl-to-search" type="text" autocomplete="off" placeholder="Buscar por código o descripción..."
+                  style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12.5px"
+                  oninput="filterEtlAcct(this,'to')" onfocus="filterEtlAcct(this,'to')" onblur="setTimeout(()=>hideEtlDropdown('to'),200)">
+                <input type="hidden" id="etl-f-to">
+                <div id="etl-to-name" style="font-size:10px;color:#0369a1;margin-top:3px;min-height:14px;font-weight:600"></div>
+                <div id="etl-to-dropdown" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none"></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px">
+            <label style="font-size:12px;font-weight:600;color:#374151;display:flex;align-items:center;gap:5px;cursor:pointer">
+              <input type="checkbox" id="etl-f-active" checked> Activa
+            </label>
+            <div style="flex:1"></div>
+            <button onclick="cancelEtlForm()" style="background:#f1f5f9;color:#475569;border:1px solid #d1d5db;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">Cancelar</button>
+            <button onclick="saveEtlRule()" style="background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">Guardar</button>
+          </div>
+        </div>
+      </div>
       <div id="tab-indicadores" style="display:none;padding:20px">
 
         <!-- TC BNA — full width, 2022–2026 -->
@@ -1219,13 +1303,33 @@ function setCur(c){
 // ── P&L Row Reorder ──────────────────────────────────────────────────────────
 let _plOrder={};
 try{_plOrder=JSON.parse(localStorage.getItem('pl_order_v1')||'{}');}catch{}
-function _savePLO(){localStorage.setItem('pl_order_v1',JSON.stringify(_plOrder));}
+function _savePLO(){
+  localStorage.setItem('pl_order_v1',JSON.stringify(_plOrder));
+  fetch('/api/pl-order/save',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pl_order:_plOrder})}).catch(()=>{});
+}
+// Load server-side order on init (overrides localStorage so order is device-independent)
+fetch('/api/pl-order').then(r=>r.json()).then(d=>{
+  if(d.pl_order && Object.keys(d.pl_order).length){
+    _plOrder=Object.assign({},_plOrder,d.pl_order);
+    localStorage.setItem('pl_order_v1',JSON.stringify(_plOrder));
+    Object.keys(_plArgs).forEach(did=>{
+      const a=_plArgs[did]||{};
+      buildPL(did,a.hasPpto||false,a.hasYoy||false);
+    });
+  }
+}).catch(()=>{});
 const _reoMode={};
 const _plArgs={};
 const _reoSecOrd={}; // { dataId: { sec: [code,...] } }
 
-function _plEffSec(did,code,nat){return _plOrder[did]?.[code]?.sec??nat;}
-function _plPos(did,code){return _plOrder[did]?.[code]?.pos??1e9;}
+function _ctry(did){return did.startsWith('mx')?'mx':did.startsWith('eeuu')?'eeuu':'ar';}
+function _plEffSec(did,code,nat){
+  return _plOrder[did]?.[code]?.sec ?? _plOrder['__global_'+_ctry(did)]?.[code]?.sec ?? nat;
+}
+function _plPos(did,code){
+  return _plOrder[did]?.[code]?.pos ?? _plOrder['__global_'+_ctry(did)]?.[code]?.pos ?? 1e9;
+}
 
 function _getDispEntries(did,targetSec,details,allSecs,excl=new Set()){
   const res=[];
@@ -1259,6 +1363,31 @@ function toggleReorderMode(did){
   buildPL(did,a.hasPpto||false,a.hasYoy||false);
 }
 
+let _globalReoMode=false;
+function toggleGlobalReorderMode(){
+  _globalReoMode=!_globalReoMode;
+  const btn=document.getElementById('global-reo-btn');
+  const rst=document.getElementById('global-reo-rst');
+  const banner=document.getElementById('reo-mode-banner');
+  if(btn){btn.className='btn-reorder'+(_globalReoMode?' active':'');btn.textContent=_globalReoMode?'✓ Guardar orden':'⇅ Orden P&L';}
+  if(rst) rst.style.display=_globalReoMode?'':'none';
+  if(banner) banner.className=_globalReoMode?'visible':'';
+  Object.keys(_plArgs).forEach(did=>{
+    if(_reoMode[did]!==_globalReoMode) toggleReorderMode(did);
+  });
+}
+function resetAllPLOrder(){
+  const ctries=[...new Set(Object.keys(_plArgs).map(_ctry))];
+  ctries.forEach(ctry=>{
+    const affected=[...Object.keys(_plArgs).filter(d=>_ctry(d)===ctry),'__global_'+ctry];
+    affected.forEach(d=>{ delete _plOrder[d]; });
+    _savePLO();
+    Object.keys(_plArgs).filter(d=>_ctry(d)===ctry).forEach(d=>{
+      const a=_plArgs[d]||{};buildPL(d,a.hasPpto||false,a.hasYoy||false);
+    });
+  });
+}
+
 function moveRow(did,code,dir){
   const nat=Object.keys(DATA[did]?.details||{}).find(s=>DATA[did].details[s][code]);
   const eff=_plEffSec(did,code,nat);
@@ -1268,25 +1397,41 @@ function moveRow(did,code,dir){
   const swp=idx+dir;
   if(swp<0||swp>=ord.length)return;
   const sc2=ord[swp];
-  if(!_plOrder[did])_plOrder[did]={};
-  ord.forEach((c,i)=>{if(!_plOrder[did][c])_plOrder[did][c]={};_plOrder[did][c].pos=i;});
+  const ctry=_ctry(did);
+  const affected=[...Object.keys(_plArgs).filter(d=>_ctry(d)===ctry),'__global_'+ctry];
+  affected.forEach(d=>{if(!_plOrder[d])_plOrder[d]={};});
+  ord.forEach((c,i)=>{
+    affected.forEach(d=>{if(!_plOrder[d][c])_plOrder[d][c]={};_plOrder[d][c].pos=i;});
+  });
   const tmp=_plOrder[did][code].pos;
-  _plOrder[did][code].pos=_plOrder[did][sc2].pos;
-  _plOrder[did][sc2].pos=tmp;
+  affected.forEach(d=>{
+    _plOrder[d][code].pos=_plOrder[did][sc2].pos;
+    _plOrder[d][sc2].pos=tmp;
+  });
   _savePLO();
-  const a=_plArgs[did]||{};
-  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+  Object.keys(_plArgs).filter(d=>_ctry(d)===ctry).forEach(d=>{
+    const a=_plArgs[d]||{};
+    buildPL(d,a.hasPpto||false,a.hasYoy||false);
+  });
 }
 
 function moveRowToSec(did,code,newSec){
-  if(!_plOrder[did])_plOrder[did]={};
-  if(!_plOrder[did][code])_plOrder[did][code]={};
-  if(newSec==='__orig__'){delete _plOrder[did][code].sec;}
-  else _plOrder[did][code].sec=newSec;
-  _plOrder[did][code].pos=1e9;
+  const ctry=_ctry(did);
+  // Apply to all loaded panels of same country + global key
+  const affected=[...Object.keys(_plArgs).filter(d=>_ctry(d)===ctry),'__global_'+ctry];
+  affected.forEach(d=>{
+    if(!_plOrder[d])_plOrder[d]={};
+    if(!_plOrder[d][code])_plOrder[d][code]={};
+    if(newSec==='__orig__'){delete _plOrder[d][code].sec;}
+    else _plOrder[d][code].sec=newSec;
+    _plOrder[d][code].pos=1e9;
+  });
   _savePLO();
-  const a=_plArgs[did]||{};
-  buildPL(did,a.hasPpto||false,a.hasYoy||false);
+  // Rebuild all affected year panels
+  Object.keys(_plArgs).filter(d=>_ctry(d)===ctry).forEach(d=>{
+    const a=_plArgs[d]||{};
+    buildPL(d,a.hasPpto||false,a.hasYoy||false);
+  });
 }
 
 function resetPLOrder(did){
@@ -1385,6 +1530,23 @@ function buildPL(dataId, hasPpto, hasYoy){
     }
     return {monthly, total, ppto, yoy};
   }
+  // Reorder-aware version: uses _plEffSec to respect user reclassifications across sections
+  function secDataReo(targetSecs, excl=new Set()){
+    const tSet=new Set(targetSecs);
+    const monthly=new Array(12).fill(0);
+    let total=0,ppto=0,yoy=0;
+    for(const natSec of [...INC_SECS,...gasSecs(dataId)]){
+      for(const [code,info] of Object.entries(details[natSec]||{})){
+        if(excl.has(code)) continue;
+        if(!tSet.has(_plEffSec(dataId,code,natSec))) continue;
+        for(let m=0;m<12;m++) monthly[m]+=monthVal(info,m);
+        total+=accTotal(info);
+        if(hasPpto) ppto+=pptoCodes(code,yearKey,msList);
+        if(hasYoy) yoy+=yoyVal(code,natSec,msList);
+      }
+    }
+    return {monthly,total,ppto,yoy};
+  }
   // Reclassify Resultados por FCI → Otros Ingresos (stored in expenses, displayed as income)
   const FCI_CODE='4.2.1/05/11';
   let fciInfo=null;
@@ -1393,13 +1555,28 @@ function buildPL(dataId, hasPpto, hasYoy){
   const ACCIONES_CODE='4.1.1/03/02';
   const accionesInfo=details['00_1']?.[ACCIONES_CODE]||null;
 
-  const ing=secData(INC_SECS);
-  const gas=secData(gasSecs(dataId), new Set([FCI_CODE]));
-  // Add FCI (negated) to income totals so TOTAL INGRESOS and RESULTADO are correct
-  if(fciInfo){
-    const fciTot=-accTotal(fciInfo);
-    for(let m=0;m<12;m++) ing.monthly[m]+=-monthVal(fciInfo,m);
-    ing.total+=fciTot;
+  // ACCIONES default = Financieros ('05'); FCI default = Financieros ('05')
+  const _fciCurSec0=_plEffSec(dataId,FCI_CODE,'05');
+  const _fciInGas0=!!(fciInfo&&gasSecs(dataId).includes(_fciCurSec0));
+  const _acCurSec0=accionesInfo?_plEffSec(dataId,ACCIONES_CODE,'05'):null;
+  const _acInGas0=!!(_acCurSec0&&gasSecs(dataId).includes(_acCurSec0));
+
+  // Reorder-aware: items moved via _plOrder count in their effective section for totals
+  const gas=secDataReo(gasSecs(dataId), new Set([ACCIONES_CODE]));
+  const ing=secDataReo(INC_SECS, new Set([ACCIONES_CODE,FCI_CODE]));
+  // ACCIONES → income (only when user explicitly moved it to an income section)
+  if(accionesInfo&&!_acInGas0){
+    for(let m=0;m<12;m++) ing.monthly[m]+=monthVal(accionesInfo,m);
+    ing.total+=accTotal(accionesInfo);
+    if(hasPpto) ing.ppto+=pptoCodes(ACCIONES_CODE,yearKey,msList)||0;
+    if(hasYoy) ing.yoy+=yoyVal(ACCIONES_CODE,'00_1',msList)||0;
+  }
+  // ACCIONES negated → gas (default Financieros; negate: negative income → positive expense)
+  if(accionesInfo&&_acInGas0){
+    for(let m=0;m<12;m++) gas.monthly[m]+=-monthVal(accionesInfo,m);
+    gas.total+=-accTotal(accionesInfo);
+    if(hasPpto) gas.ppto+=-(pptoCodes(ACCIONES_CODE,yearKey,msList)||0);
+    if(hasYoy) gas.yoy+=-(yoyVal(ACCIONES_CODE,'00_1',msList)||0);
   }
   const resMonthly=new Array(12).fill(0).map((_,i)=>ing.monthly[i]-gas.monthly[i]);
   const resTotal=ing.total-gas.total;
@@ -1421,7 +1598,8 @@ function buildPL(dataId, hasPpto, hasYoy){
     const hasFci=isOtros&&fciInfo;
     const hasAcciones=isOtros&&accionesInfo;
     const dispEntries=_getDispEntries(dataId,sec,details,_reoAllSecs,_specialExcl);
-    if(!dispEntries.length&&!hasFci&&!hasAcciones) continue;
+    // Skip section if no visible content: no entries AND any special items (FCI/ACCIONES) are in gas
+    if(!dispEntries.length&&(!hasFci||_fciInGas0)&&(!hasAcciones||_acInGas0)) continue;
 
     _reoSecOrd[dataId][sec]=[];
     const secM=new Array(12).fill(0);
@@ -1438,13 +1616,14 @@ function buildPL(dataId, hasPpto, hasYoy){
       const _ingOpts=INC_SECS.filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
       const _gasOpts=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
       const reoCtrl=_reoMode[dataId]?`<div class="reo-ctrl">
-        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)">↑</button>
-        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)">↓</button>
-        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()">
-          <option value="${sec}">${Ls(sec)} ✓</option>
-          ${_ingOpts?`<optgroup label="— Ingresos —">${_ingOpts}</optgroup>`:''}
-          <optgroup label="— Gastos —">${_gasOpts}</optgroup>
-          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar</option>`:''}
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)" title="Subir">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)" title="Bajar">↓</button>
+        <span class="reo-sep">│</span>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()" title="Mover a otra sección">
+          <option value="${sec}" selected>📍 ${Ls(sec)}</option>
+          ${_ingOpts?`<optgroup label="✦ INGRESOS">${_ingOpts}</optgroup>`:''}
+          <optgroup label="✦ GASTOS">${_gasOpts}</optgroup>
+          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar posición original</option>`:''}
         </select>
       </div>`:'';
       acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${code}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${code}','${acctName(info).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
@@ -1455,34 +1634,58 @@ function buildPL(dataId, hasPpto, hasYoy){
         ${yoyCells(tot,y)}
       </tr>`);
     }
-    // Inject Tenencia de Acciones into Otros Ingresos (fixed, not movable)
+    // Inject Tenencia de Acciones — movable via reorder controls (default display = Financieros gas)
     if(hasAcciones){
-      const aTot=accTotal(accionesInfo);
-      const aP=hasPpto?pptoCodes(ACCIONES_CODE,yearKey,msList):0;
-      const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1',msList):0;
-      for(let m=0;m<12;m++) secM[m]+=monthVal(accionesInfo,m);
-      secT+=aTot; secP+=aP; secY+=aY;
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="showTxns('${ACCIONES_CODE}','${acctName(accionesInfo).replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${acctName(accionesInfo)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
-        ${mCells(accionesInfo)}
-        ${totCell(aTot)}
-        ${pptoVarCells(aTot,aP,false)}
-        ${yoyCells(aTot,aY)}
-      </tr>`);
+      const accionesCurSec=_plEffSec(dataId,ACCIONES_CODE,'05');
+      const accionesInGas=gasSecs(dataId).includes(accionesCurSec);
+      if(!accionesInGas){
+        const aTot=accTotal(accionesInfo);
+        const aP=hasPpto?pptoCodes(ACCIONES_CODE,yearKey,msList):0;
+        const aY=hasYoy?yoyVal(ACCIONES_CODE,'00_1',msList):0;
+        for(let m=0;m<12;m++) secM[m]+=monthVal(accionesInfo,m);
+        secT+=aTot; secP+=aP; secY+=aY;
+        const _ao_ing=INC_SECS.filter(s=>s!==accionesCurSec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+        const _ao_gas=gasSecs(dataId).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+        const reoCtrl_a=_reoMode[dataId]?`<div class="reo-ctrl">
+          <button onclick="event.stopPropagation();moveRow('${dataId}','${ACCIONES_CODE}',-1)" title="Subir">↑</button>
+          <button onclick="event.stopPropagation();moveRow('${dataId}','${ACCIONES_CODE}',1)" title="Bajar">↓</button>
+          <span class="reo-sep">│</span>
+          <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${ACCIONES_CODE}',this.value)" onclick="event.stopPropagation()">
+            <option value="${accionesCurSec}" selected>📍 ${Ls(accionesCurSec)}</option>
+            ${_ao_ing?`<optgroup label="✦ INGRESOS">${_ao_ing}</optgroup>`:''}
+            <optgroup label="✦ GASTOS">${_ao_gas}</optgroup>
+            ${accionesCurSec!=='05'?`<option value="__orig__">↩ Restaurar posición original</option>`:''}
+          </select></div>`:'';
+        acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${accionesCurSec}" data-code="${ACCIONES_CODE}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${ACCIONES_CODE}','${acctName(accionesInfo).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+          <td class="tc ind2">${reoCtrl_a}${acctName(accionesInfo)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
+          ${mCells(accionesInfo)}${totCell(aTot)}${pptoVarCells(aTot,aP,false)}${yoyCells(aTot,aY)}</tr>`);
+      }
     }
-    // Inject FCI into Otros Ingresos (fixed, not movable)
+    // Inject FCI into Otros Ingresos — movable via reorder controls
     if(hasFci){
-      const fciTot=-accTotal(fciInfo);
-      for(let m=0;m<12;m++) secM[m]+=-monthVal(fciInfo,m);
-      secT+=fciTot;
-      const fciDInfo={vals:fciInfo.vals?.map(v=>-v),vals_ars:fciInfo.vals_ars?.map(v=>-v)};
-      acRows.push(`<tr class="row-acc" data-grp="${dataId}-${sec}" data-code="${FCI_CODE}" onclick="showTxns('${FCI_CODE}','${fciInfo.name.replace(/'/g,"\\'")}','${yearKey}')">
-        <td class="tc ind2">${fciInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${FCI_CODE})</span></td>
-        ${mCells(fciDInfo)}
-        ${totCell(fciTot)}
-        ${pptoVarCells(fciTot,0,false)}
-        ${yoyCells(fciTot,0)}
-      </tr>`);
+      const fciCurSec=_plEffSec(dataId,FCI_CODE,'05');
+      const fciInGas=gasSecs(dataId).includes(fciCurSec);
+      if(!fciInGas){
+        const fciTot=-accTotal(fciInfo);
+        for(let m=0;m<12;m++) secM[m]+=-monthVal(fciInfo,m);
+        secT+=fciTot;
+        const fciDInfo={vals:fciInfo.vals?.map(v=>-v),vals_ars:fciInfo.vals_ars?.map(v=>-v)};
+        const _fo_ing=INC_SECS.filter(s=>s!==fciCurSec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+        const _fo_gas=gasSecs(dataId).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+        const reoCtrl_f=_reoMode[dataId]?`<div class="reo-ctrl">
+          <button onclick="event.stopPropagation();moveRow('${dataId}','${FCI_CODE}',-1)" title="Subir">↑</button>
+          <button onclick="event.stopPropagation();moveRow('${dataId}','${FCI_CODE}',1)" title="Bajar">↓</button>
+          <span class="reo-sep">│</span>
+          <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${FCI_CODE}',this.value)" onclick="event.stopPropagation()">
+            <option value="${fciCurSec}" selected>📍 ${Ls(fciCurSec)}</option>
+            ${_fo_ing?`<optgroup label="✦ INGRESOS">${_fo_ing}</optgroup>`:''}
+            <optgroup label="✦ GASTOS">${_fo_gas}</optgroup>
+            ${fciCurSec!=='05'?`<option value="__orig__">↩ Restaurar posición original</option>`:''}
+          </select></div>`:'';
+        acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${fciCurSec}" data-code="${FCI_CODE}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${FCI_CODE}','${fciInfo.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+          <td class="tc ind2">${reoCtrl_f}${fciInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${FCI_CODE})</span></td>
+          ${mCells(fciDInfo)}${totCell(fciTot)}${pptoVarCells(fciTot,0,false)}${yoyCells(fciTot,0)}</tr>`);
+      }
     }
 
     const grpKey=dataId+'-'+sec;
@@ -1501,20 +1704,59 @@ function buildPL(dataId, hasPpto, hasYoy){
     rows+=secCol ? acRows.map(r=>r.replace(/class="row-acc(\s+reorder-on)?"/,'class="row-acc$1" style="display:none"')).join('') : acRows.join('');
   }
 
-  // Total Ingresos
-  rows+=`<tr class="row-tot">
-    <td class="tc ind0">${L('total_ing')}</td>
-    ${mCellsArr(ing.monthly)}
-    ${totCell(ing.total)}
-    ${pptoVarCells(ing.total,ing.ppto,false)}
-    ${yoyCells(ing.total,ing.yoy)}
-  </tr>`;
 
-  // ══ GASTOS ══
-  rows += divRowData(L('row_gas'), gas.monthly, gas.total, gas.ppto, gas.yoy, true);
+  // ── EBITDA pre-compute: Ingresos Operativos (00_1) − Implementación(01)+I&D(02)+Admin(03)+Comerc(04) ──
+  const _ebitdaOpSecs=['01','02','03','04'].filter(s=>gasSecs(dataId).includes(s));
+  // secDataReo: scans all sections and uses _plEffSec to respect user reordering
+  // ACCIONES excluded from income base (it lives in details['00_1'] but displays as Otros Ingresos, not operational)
+  // FCI excluded (handled separately with sign inversion)
+  const _eIngOp=secDataReo(['00_1'],new Set([ACCIONES_CODE]));
+  const _eGasOp=secDataReo(_ebitdaOpSecs,new Set([FCI_CODE]));
+
+  // ══ GASTOS ══ — header shows only the 4 operational sections (excl. Financieros e Impuestos)
+  rows += divRowData(L('row_gas'), _eGasOp.monthly, _eGasOp.total, _eGasOp.ppto, _eGasOp.yoy, true);
+  const _eM=new Array(12).fill(0).map((_,m)=>_eIngOp.monthly[m]-_eGasOp.monthly[m]);
+  const _eT=_eIngOp.total-_eGasOp.total;
+  const _eP=_eIngOp.ppto-_eGasOp.ppto;
+  const _eY=_eIngOp.yoy-_eGasOp.yoy;
+  const _renderEbitda=()=>{
+    const mCells=msList.map(m=>{const v=_eM[m]||0;return `<td class="${v===0?'':v>0?'npos':'nneg'} num-total">${v===0?'—':fmt(v,true)}</td>`;}).join('');
+    const varPptoCell=hasPpto?`<td class="num-ppto">${fmt(_eP,false)}</td><td class="${(_eT-_eP)>=0?'vpos':'vneg'}">${(_eT-_eP>=0?'+':'')+fmt(_eT-_eP,false)}</td>`:'';
+    const varYoyCell=hasYoy?`<td class="muted">${fmt(_eY,false)}</td><td class="${(vpct(_eT,_eY)||0)>=0?'vpos':'vneg'}">${fvp(vpct(_eT,_eY))}</td>`:'';
+    // EBITDA margin % = EBITDA / Ingresos Operativos × 100
+    const _ePctAnnual=_eIngOp.total>0?(_eT/_eIngOp.total*100):null;
+    const _pptoPctAnnual=(_eIngOp.ppto>0&&hasPpto)?(_eP/_eIngOp.ppto*100):null;
+    const _yoyPctAnnual=(_eY!==0&&hasYoy)?(_eY/_eIngOp.yoy*100):null;
+    const mPctCells=msList.map(m=>{
+      const ing_m=_eIngOp.monthly[m],e_m=_eM[m]||0;
+      if(!ing_m||Math.abs(ing_m)<1) return `<td class="muted">—</td>`;
+      const p=e_m/ing_m*100;
+      return `<td class="${p>=0?'npos':'nneg'}">${p.toFixed(1)}%</td>`;
+    }).join('');
+    const pptoPctCell=hasPpto?`<td class="${_pptoPctAnnual!==null?(_pptoPctAnnual>=0?'npos':'nneg'):'muted'}">${_pptoPctAnnual!==null?_pptoPctAnnual.toFixed(1)+'%':'—'}</td><td></td>`:'';
+    const yoyPctCell=hasYoy?`<td></td><td></td>`:'';
+    return `<tr class="row-ebitda">
+      <td class="tc ind0">EBITDA <span style="font-size:10px;opacity:.6;font-weight:600">(Ing. Operativos − Gastos Operac.)</span></td>
+      ${mCells}
+      <td class="${_eT>=0?'npos':'nneg'} num-total">${fmt(_eT,false)}</td>
+      ${varPptoCell}${varYoyCell}
+    </tr>
+    <tr class="row-mar">
+      <td class="tc ind0" style="color:#0ea5e9;font-weight:700">% EBITDA / Ing. Operativos</td>
+      ${mPctCells}
+      <td class="${_ePctAnnual!==null?(_ePctAnnual>=0?'npos':'nneg'):'muted'}" style="font-weight:700">${_ePctAnnual!==null?_ePctAnnual.toFixed(1)+'%':'—'}</td>
+      ${pptoPctCell}${yoyPctCell}
+    </tr>`;
+  };
+  let _ebitdaInserted=false;
 
   for(const sec of gasSecs(dataId)){
-    const dispEntries=_getDispEntries(dataId,sec,details,_reoAllSecs,new Set([FCI_CODE]));
+    // Insert EBITDA row before Financieros (05) or Impuestos (07)
+    if(!_ebitdaInserted && (sec==='05'||sec==='07')){
+      _ebitdaInserted=true;
+      rows+=_renderEbitda();
+    }
+    const dispEntries=_getDispEntries(dataId,sec,details,_reoAllSecs,new Set([FCI_CODE,ACCIONES_CODE]));
     if(!dispEntries.length) continue;
 
     _reoSecOrd[dataId][sec]=[];
@@ -1532,13 +1774,14 @@ function buildPL(dataId, hasPpto, hasYoy){
       const _ingOpts2=INC_SECS.filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
       const _gasOpts2=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
       const reoCtrl=_reoMode[dataId]?`<div class="reo-ctrl">
-        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)">↑</button>
-        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)">↓</button>
-        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()">
-          <option value="${sec}">${Ls(sec)} ✓</option>
-          ${_ingOpts2?`<optgroup label="— Ingresos —">${_ingOpts2}</optgroup>`:''}
-          ${_gasOpts2?`<optgroup label="— Gastos —">${_gasOpts2}</optgroup>`:''}
-          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar</option>`:''}
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',-1)" title="Subir">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${code}',1)" title="Bajar">↓</button>
+        <span class="reo-sep">│</span>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${code}',this.value)" onclick="event.stopPropagation()" title="Mover a otra sección">
+          <option value="${sec}" selected>📍 ${Ls(sec)}</option>
+          ${_ingOpts2?`<optgroup label="✦ INGRESOS">${_ingOpts2}</optgroup>`:''}
+          ${_gasOpts2?`<optgroup label="✦ GASTOS">${_gasOpts2}</optgroup>`:''}
+          ${naturalSec!==sec?`<option value="__orig__">↩ Restaurar posición original</option>`:''}
         </select>
       </div>`:'';
       acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${code}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${code}','${acctName(info).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
@@ -1548,6 +1791,51 @@ function buildPL(dataId, hasPpto, hasYoy){
         ${pptoVarCells(tot,p,true)}
         ${yoyCells(tot,y)}
       </tr>`);
+    }
+
+    // Inject special items (Acciones, FCI) if redirected to this gas section
+    // ACCIONES displayed negated in gas (negative income → positive expense in Financieros)
+    if(accionesInfo && _plEffSec(dataId,ACCIONES_CODE,'05')===sec){
+      const aTot=-accTotal(accionesInfo);
+      const aP=hasPpto?-(pptoCodes(ACCIONES_CODE,yearKey,msList)||0):0;
+      const aY=hasYoy?-(yoyVal(ACCIONES_CODE,'00_1',msList)||0):0;
+      for(let m=0;m<12;m++) secM[m]+=-monthVal(accionesInfo,m);
+      secT+=aTot; secP+=aP; secY+=aY;
+      const _ao_ing2=INC_SECS.map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const _ao_gas2=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const reoCtrl_ag=_reoMode[dataId]?`<div class="reo-ctrl">
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${ACCIONES_CODE}',-1)">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${ACCIONES_CODE}',1)">↓</button>
+        <span class="reo-sep">│</span>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${ACCIONES_CODE}',this.value)" onclick="event.stopPropagation()">
+          <option value="${sec}" selected>📍 ${Ls(sec)}</option>
+          <optgroup label="✦ INGRESOS">${_ao_ing2}</optgroup>
+          ${_ao_gas2?`<optgroup label="✦ GASTOS">${_ao_gas2}</optgroup>`:''}
+          ${sec!=='05'?`<option value="__orig__">↩ Restaurar posición original</option>`:''}
+        </select></div>`:'';
+      acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${ACCIONES_CODE}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${ACCIONES_CODE}','${acctName(accionesInfo).replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+        <td class="tc ind2">${reoCtrl_ag}${acctName(accionesInfo)} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${ACCIONES_CODE})</span></td>
+        ${mCells({vals:accionesInfo.vals?.map(v=>-v),vals_ars:accionesInfo.vals_ars?.map(v=>-v)})}${totCell(aTot)}${pptoVarCells(aTot,aP,true)}${yoyCells(aTot,aY)}</tr>`);
+    }
+    if(fciInfo && _plEffSec(dataId,FCI_CODE,'05')===sec){
+      const fciTot=accTotal(fciInfo);
+      for(let m=0;m<12;m++) secM[m]+=monthVal(fciInfo,m);
+      secT+=fciTot;
+      const _fo_ing2=INC_SECS.map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const _fo_gas2=gasSecs(dataId).filter(s=>s!==sec).map(s=>`<option value="${s}">${Ls(s)}</option>`).join('');
+      const reoCtrl_fg=_reoMode[dataId]?`<div class="reo-ctrl">
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${FCI_CODE}',-1)">↑</button>
+        <button onclick="event.stopPropagation();moveRow('${dataId}','${FCI_CODE}',1)">↓</button>
+        <span class="reo-sep">│</span>
+        <select onchange="event.stopPropagation();moveRowToSec('${dataId}','${FCI_CODE}',this.value)" onclick="event.stopPropagation()">
+          <option value="${sec}" selected>📍 ${Ls(sec)}</option>
+          <optgroup label="✦ INGRESOS">${_fo_ing2}</optgroup>
+          ${_fo_gas2?`<optgroup label="✦ GASTOS">${_fo_gas2}</optgroup>`:''}
+          <option value="__orig__">↩ Restaurar posición original</option>
+        </select></div>`:'';
+      acRows.push(`<tr class="row-acc${_reoMode[dataId]?' reorder-on':''}" data-grp="${dataId}-${sec}" data-code="${FCI_CODE}" onclick="${_reoMode[dataId]?'void(0)':`showTxns('${FCI_CODE}','${fciInfo.name.replace(/'/g,"\\'").replace(/"/g,'&quot;')}','${yearKey}')`}">
+        <td class="tc ind2">${reoCtrl_fg}${fciInfo.name} <span style="color:#9ca3af;font-size:10px;font-weight:400">(${FCI_CODE})</span></td>
+        ${mCells(fciInfo)}${totCell(fciTot)}${pptoVarCells(fciTot,0,true)}${yoyCells(fciTot,0)}</tr>`);
     }
 
     const grpKey=dataId+'-'+sec;
@@ -1565,6 +1853,8 @@ function buildPL(dataId, hasPpto, hasYoy){
     </tr>`;
     rows+=secCol ? acRows.map(r=>r.replace(/class="row-acc(\s+reorder-on)?"/,'class="row-acc$1" style="display:none"')).join('') : acRows.join('');
   }
+
+  if(!_ebitdaInserted) rows+=_renderEbitda();
 
   rows+=`<tr class="row-tot">
     <td class="tc ind0">${L('total_gas')}</td>
@@ -1609,64 +1899,55 @@ function buildPL(dataId, hasPpto, hasYoy){
     _wrap.onscroll=()=>{ _top.scrollLeft=_wrap.scrollLeft; _sizer.style.width=_wrap.scrollWidth+'px'; };
   }
 
-  // ── Reorder button (inject next to PDF button, idempotent) ──
+  // ── Per-panel reorder button: hidden (global "Orden P&L" button in fbar replaces this) ──
   (()=>{
     const bid='reo-btn-'+dataId;
-    let rbtn=document.getElementById(bid);
-    if(!rbtn){
-      const pdfQ=document.querySelector(`[onclick*="exportPDF('${dataId}')"]`);
-      if(pdfQ){
-        rbtn=document.createElement('button');
-        rbtn.id=bid;
-        rbtn.onclick=()=>toggleReorderMode(dataId);
-        pdfQ.after(rbtn);
-      }
-    }
-    if(rbtn){
-      rbtn.className='btn-reorder'+(_reoMode[dataId]?' active':'');
-      rbtn.textContent=_reoMode[dataId]?'✓ Listo':'⇅ Reordenar';
-    }
-    if(_reoMode[dataId]){
-      let rst=document.getElementById('reo-rst-'+dataId);
-      if(!rst&&rbtn){
-        rst=document.createElement('button');
-        rst.id='reo-rst-'+dataId;
-        rst.className='btn-reorder';
-        rst.style.cssText='margin-left:4px;background:#fff5f5;border-color:#fca5a5;color:#dc2626';
-        rst.textContent='↺ Reset';
-        rst.onclick=()=>resetPLOrder(dataId);
-        rbtn.after(rst);
-      }
-    } else {
-      const rst=document.getElementById('reo-rst-'+dataId);
-      if(rst) rst.remove();
-    }
+    const existing=document.getElementById(bid);
+    if(existing) existing.remove();
+    const rst=document.getElementById('reo-rst-'+dataId);
+    if(rst) rst.remove();
   })();
 
   // ── KPI cards ──
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-  set(dataId+'-kpi-ing', fmt(ing.total,false));
-  set(dataId+'-kpi-gas', fmt(gas.total,false));
-  set(dataId+'-kpi-res', fmt(resTotal,false));
-  set(dataId+'-kpi-mar', margin.toFixed(1)+'%');
-  const re=document.getElementById(dataId+'-kpi-res');
-  if(re) re.className='kpi-val '+(resTotal>=0?'npos':'nneg');
-  if(hasPpto&&ing.ppto>0){
-    const periodNote = NM < 12
-      ? ` (${LANGS[curLang].months[msList[0]]}–${LANGS[curLang].months[msList[NM-1]]})`
-      : '';
-    set(dataId+'-kpi-exec', pct(ing.total,ing.ppto));
-    set(dataId+'-kpi-ing-sub','Ppto'+periodNote+': '+fmt(ing.ppto,false));
-    set(dataId+'-kpi-gas-sub','Ppto'+periodNote+': '+fmt(gas.ppto,false));
-    const vr=resTotal-resPpto;
-    set(dataId+'-kpi-res-sub',(vr>=0?'+':'')+fmt(vr,false)+' vs ppto'+periodNote);
-  }
-  if(hasYoy&&ing.yoy>0){
-    const yp=vpct(ing.total,ing.yoy);
-    set(dataId+'-kpi-yoy', fvp(yp));
-    const ye=document.getElementById(dataId+'-kpi-yoy');
-    if(ye) ye.style.color=(yp>=0)?'#16a34a':'#dc2626';
-  }
+  const setKpiSub=(valId,txt)=>{const c=document.getElementById(valId)?.closest('.kpi-card');if(c){const s=c.querySelector('.kpi-sub');if(s)s.textContent=txt;}};
+  const setKpiCls=(valId,cls)=>{const e=document.getElementById(valId);if(e)e.className='kpi-val '+cls;};
+  const showKpi=(valId,show)=>{const c=document.getElementById(valId)?.closest('.kpi-card');if(c)c.style.display=show?'':'none';};
+
+  const _eFinT=secDataReo(['05'].filter(s=>gasSecs(dataId).includes(s)),new Set()).total;
+  const _eImpT=secDataReo(['07'].filter(s=>gasSecs(dataId).includes(s)),new Set()).total;
+
+  // 1. Ingresos por Venta
+  set(dataId+'-kpi-ing', fmt(_eIngOp.total,false));
+  setKpiSub(dataId+'-kpi-ing','');
+
+  // 2. Gastos Operativos
+  set(dataId+'-kpi-gas', fmt(_eGasOp.total,false));
+  setKpiSub(dataId+'-kpi-gas','');
+
+  // 3. EBITDA
+  set(dataId+'-kpi-res', fmt(_eT,false));
+  setKpiCls(dataId+'-kpi-res',_eT>=0?'npos':'nneg');
+  const _ePctKpi=_eIngOp.total>0?(_eT/_eIngOp.total*100).toFixed(1)+'%':null;
+  setKpiSub(dataId+'-kpi-res',_ePctKpi?'Margen: '+_ePctKpi:'');
+
+  // 4. Res. Financieros (sección 05)
+  set(dataId+'-kpi-mar', fmt(_eFinT,false));
+  setKpiCls(dataId+'-kpi-mar','red');
+  setKpiSub(dataId+'-kpi-mar','');
+
+  // 5. Impuestos (sección 07)
+  set(dataId+'-kpi-yoy', fmt(_eImpT,false));
+  setKpiCls(dataId+'-kpi-yoy','red');
+  setKpiSub(dataId+'-kpi-yoy','');
+  showKpi(dataId+'-kpi-yoy',true);
+
+  // 6. Resultado Final = ing - gas (incluye financieros e impuestos)
+  set(dataId+'-kpi-exec', fmt(resTotal,false));
+  setKpiCls(dataId+'-kpi-exec',resTotal>=0?'npos':'nneg');
+  const _rPctKpi=_eIngOp.total>0?(resTotal/_eIngOp.total*100).toFixed(1)+'%':null;
+  setKpiSub(dataId+'-kpi-exec',_rPctKpi?'Margen: '+_rPctKpi:'');
+  showKpi(dataId+'-kpi-exec',true);
 }
 
 // ── Charts ────────────────────────────────────────────────────────────────────
@@ -3062,12 +3343,12 @@ function _mkPanel(key){
   return `<div id="sub-${key}" class="yr-sub" style="display:none">
 <div class="pl-layout">
 <div class="kpi-bar">
-  <div class="kpi-card kpi-c-ing"><div class="kpi-label">Ingresos</div><div class="kpi-val blue" id="${key}-kpi-ing">--</div><div class="kpi-sub" id="${key}-kpi-ing-sub"></div></div>
-  <div class="kpi-card kpi-c-gas"><div class="kpi-label">Gastos</div><div class="kpi-val red" id="${key}-kpi-gas">--</div><div class="kpi-sub" id="${key}-kpi-gas-sub"></div></div>
-  <div class="kpi-card kpi-c-res"><div class="kpi-label">Resultado Neto</div><div class="kpi-val" id="${key}-kpi-res">--</div><div class="kpi-sub" id="${key}-kpi-res-sub"></div></div>
-  <div class="kpi-card kpi-c-mar"><div class="kpi-label">Margen Operativo</div><div class="kpi-val" id="${key}-kpi-mar">--</div><div class="kpi-sub">Resultado / Ingresos</div></div>
-  <div class="kpi-card kpi-c-exec" style="display:none"><div class="kpi-label">Ejecución Ppto</div><div class="kpi-val" id="${key}-kpi-exec">--</div></div>
-  <div class="kpi-card kpi-c-yoy" style="display:none"><div class="kpi-label">YOY Ingresos</div><div class="kpi-val" id="${key}-kpi-yoy">--</div></div>
+  <div class="kpi-card kpi-c-ing"><div class="kpi-label">Ing. por Venta</div><div class="kpi-val blue" id="${key}-kpi-ing">--</div><div class="kpi-sub" id="${key}-kpi-ing-sub"></div></div>
+  <div class="kpi-card kpi-c-gas"><div class="kpi-label">Gastos Operac.</div><div class="kpi-val red" id="${key}-kpi-gas">--</div><div class="kpi-sub" id="${key}-kpi-gas-sub"></div></div>
+  <div class="kpi-card kpi-c-res"><div class="kpi-label">EBITDA</div><div class="kpi-val" id="${key}-kpi-res">--</div><div class="kpi-sub" id="${key}-kpi-res-sub"></div></div>
+  <div class="kpi-card kpi-c-mar"><div class="kpi-label">Res. Financieros</div><div class="kpi-val" id="${key}-kpi-mar">--</div><div class="kpi-sub" id="${key}-kpi-mar-sub"></div></div>
+  <div class="kpi-card kpi-c-yoy" style="display:none"><div class="kpi-label">Impuestos</div><div class="kpi-val" id="${key}-kpi-yoy">--</div><div class="kpi-sub" id="${key}-kpi-yoy-sub"></div></div>
+  <div class="kpi-card kpi-c-exec"><div class="kpi-label">Resultado Final</div><div class="kpi-val" id="${key}-kpi-exec">--</div><div class="kpi-sub" id="${key}-kpi-exec-sub"></div></div>
 </div>
 <div class="pl-wrap">
   <div class="pl-title-row">
@@ -3148,6 +3429,11 @@ function goTab(id){
     document.querySelector('[data-tab="'+id+'"]')?.classList.add('active');
     buildPptoGrid(id.split('-').pop().toUpperCase());
   }
+  else if(id==='etl-rules'){
+    document.getElementById('cb-ars').style.display='none';
+    document.querySelector('[data-tab="etl-rules"]')?.classList.add('active');
+    loadEtlRules();
+  }
 }
 function goSub(subId){
   activeSub=subId;
@@ -3212,6 +3498,158 @@ function render(){
 }
 
 // ── Data loading ──────────────────────────────────────────────────────────────
+// ── ETL Account Picker (index.html) ──────────────────────────────────────────
+let _etlAllAccounts=null;
+let _etlAcctsPromise=null;
+async function _ensureEtlAccounts(){
+  if(_etlAllAccounts!==null) return;
+  if(!_etlAcctsPromise){
+    _etlAcctsPromise=fetch('/api/cons_map/accounts')
+      .then(r=>r.json())
+      .then(d=>{_etlAllAccounts=Array.isArray(d)?d:[];})
+      .catch(e=>{_etlAllAccounts=[];console.error('ETL accounts error:',e);});
+  }
+  await _etlAcctsPromise;
+}
+async function filterEtlAcct(input,field){
+  const dd=document.getElementById('etl-'+field+'-dropdown');
+  if(!_etlAllAccounts){
+    dd.innerHTML='<div style="padding:8px 12px;font-size:12px;color:#94a3b8">Cargando cuentas...</div>';
+    dd.style.display='block';
+    await _ensureEtlAccounts();
+  }
+  const country=(document.getElementById('etl-f-country')||{}).value||'AR';
+  const q=input.value.toLowerCase();
+  const all=_etlAllAccounts||[];
+  const byCountry=all.filter(a=>a.country===country);
+  const source=byCountry.length>0?byCountry:all;
+  const result=q.length<1?source.slice(0,60):source.filter(a=>a.code.toLowerCase().includes(q)||a.name_es.toLowerCase().includes(q)).slice(0,60);
+  if(!result.length){dd.innerHTML='<div style="padding:8px 12px;font-size:12px;color:#94a3b8">Sin resultados</div>';dd.style.display='block';return;}
+  dd.innerHTML=result.map(a=>`<div style="padding:7px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9" onmousedown="selectEtlAcct('${a.code}','${a.name_es.replace(/'/g,'\\x27')}','${field}')" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background=''"><span style="font-family:monospace;font-weight:700;color:#1e3a5f">${a.code}</span><span style="color:#6b7280;margin-left:5px">— ${a.name_es}</span></div>`).join('');
+  dd.style.display='block';
+}
+function selectEtlAcct(code,name,field){
+  document.getElementById('etl-f-'+field).value=code;
+  document.getElementById('etl-'+field+'-search').value=code;
+  document.getElementById('etl-'+field+'-name').textContent=name;
+  document.getElementById('etl-'+field+'-dropdown').style.display='none';
+}
+function hideEtlDropdown(field){const dd=document.getElementById('etl-'+field+'-dropdown');if(dd)dd.style.display='none';}
+function _populateEtlPicker(field,code){
+  document.getElementById('etl-f-'+field).value=code||'';
+  if(code&&_etlAllAccounts){
+    const a=_etlAllAccounts.find(x=>x.code===code);
+    document.getElementById('etl-'+field+'-search').value=code;
+    document.getElementById('etl-'+field+'-name').textContent=a?a.name_es:'';
+  }else{
+    document.getElementById('etl-'+field+'-search').value='';
+    document.getElementById('etl-'+field+'-name').textContent='';
+  }
+}
+
+// ── ETL Transform Rules ───────────────────────────────────────────────────────
+let _etlRules=[];
+async function loadEtlRules(){
+  try{
+    const r=await fetch('/api/transform-rules');
+    const d=await r.json();
+    _etlRules=d.rules||[];
+    renderEtlRules();
+  }catch(e){ console.error('ETL load error',e); }
+}
+function renderEtlRules(){
+  const wrap=document.getElementById('etl-rules-list');
+  if(!wrap) return;
+  if(!_etlRules.length){
+    wrap.innerHTML='<div style="color:#9ca3af;font-size:13px;padding:20px 0">No hay reglas configuradas.</div>';
+    return;
+  }
+  wrap.innerHTML=_etlRules.map(r=>`
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:4px">${r.name||r.id}</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:2px">
+          <span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px">${r.country||'AR'}</span>
+          Proveedor: <strong>${r.provider_keyword||'—'}</strong>
+        </div>
+        <div style="font-size:11px;color:#6b7280;margin-top:4px">
+          <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${r.from_account}</span>${r.from_name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${r.from_name}</span>`:''}
+          <span style="color:#94a3b8;margin:0 4px">→</span>
+          <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${r.to_account}</span>${r.to_name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${r.to_name}</span>`:''}
+          <span style="color:#94a3b8;margin-left:8px">Años: ${r.years||'all'}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+        <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;${r.active?'background:#dcfce7;color:#166534':'background:#f1f5f9;color:#94a3b8'}">${r.active?'ACTIVA':'INACTIVA'}</span>
+        <div style="display:flex;gap:5px;margin-top:4px">
+          <button onclick="editEtlRule('${r.id}')" style="background:#f1f5f9;color:#374151;border:1px solid #d1d5db;border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer">Editar</button>
+          <button onclick="deleteEtlRule('${r.id}')" style="background:#fff5f5;color:#dc2626;border:1px solid #fca5a5;border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer">Eliminar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+async function showEtlForm(rule){
+  await _ensureEtlAccounts();
+  document.getElementById('etl-form-wrap').style.display='';
+  document.getElementById('etl-form-title').textContent=rule?'Editar Regla ETL':'Nueva Regla ETL';
+  document.getElementById('etl-f-id').value=rule?.id||'';
+  document.getElementById('etl-f-name').value=rule?.name||'';
+  document.getElementById('etl-f-country').value=rule?.country||'AR';
+  document.getElementById('etl-f-keyword').value=rule?.provider_keyword||'';
+  document.getElementById('etl-f-years').value=rule?.years||'all';
+  document.getElementById('etl-f-active').checked=rule?.active!==false;
+  _populateEtlPicker('from',rule?.from_account||'');
+  _populateEtlPicker('to',rule?.to_account||'');
+}
+function cancelEtlForm(){ document.getElementById('etl-form-wrap').style.display='none'; }
+function editEtlRule(id){ showEtlForm(_etlRules.find(r=>r.id===id)); }
+async function saveEtlRule(){
+  const id=document.getElementById('etl-f-id').value;
+  const fromCode=document.getElementById('etl-f-from').value.trim();
+  const toCode=document.getElementById('etl-f-to').value.trim();
+  const fromAcct=_etlAllAccounts?.find(a=>a.code===fromCode);
+  const toAcct=_etlAllAccounts?.find(a=>a.code===toCode);
+  const rule={
+    id: id||undefined,
+    name: document.getElementById('etl-f-name').value.trim(),
+    country: document.getElementById('etl-f-country').value,
+    provider_keyword: document.getElementById('etl-f-keyword').value.trim().toUpperCase(),
+    years: document.getElementById('etl-f-years').value.trim()||'all',
+    from_account: fromCode,
+    to_account: toCode,
+    from_name: fromAcct?.name_es||'',
+    to_name: toAcct?.name_es||'',
+    active: document.getElementById('etl-f-active').checked,
+  };
+  if(!rule.name||!rule.from_account||!rule.to_account){ alert('Completá nombre, cuenta origen y cuenta destino.'); return; }
+  const r=await fetch('/api/transform-rules/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rule)});
+  const d=await r.json();
+  if(d.ok){ cancelEtlForm(); loadEtlRules(); }
+  else alert('Error al guardar: '+(d.error||'desconocido'));
+}
+async function deleteEtlRule(id){
+  if(!confirm('¿Eliminar esta regla?')) return;
+  const r=await fetch('/api/transform-rules/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(d.ok) loadEtlRules();
+  else alert('Error: '+(d.error||'desconocido'));
+}
+async function applyEtlAndRefresh(){
+  const btn=document.getElementById('etl-apply-btn');
+  const orig=btn.textContent;
+  btn.textContent='Actualizando...'; btn.disabled=true;
+  try{
+    const r=await fetch('/refresh');
+    if(!r.ok) throw new Error(await r.text());
+    btn.textContent='✔ Listo'; btn.style.background='#166534';
+    await loadData();
+    setTimeout(()=>{ btn.textContent=orig; btn.style.background=''; btn.disabled=false; },3000);
+  }catch(e){
+    alert('Error al actualizar: '+e.message);
+    btn.textContent=orig; btn.disabled=false;
+  }
+}
+
 async function loadData(){
   try{
     const res=await fetch('/dashboard/data.json?t='+Date.now());
@@ -3245,7 +3683,13 @@ async function refreshData(){
   setTimeout(()=>{ b.textContent=L('btn_refresh'); btn.classList.remove('ok'); },3000);
 }
 
-window.addEventListener('DOMContentLoaded',()=>{ initDynYears(); setLang(curLang); loadData(); });
+window.addEventListener('DOMContentLoaded',()=>{
+  initDynYears(); setLang(curLang); loadData();
+  // Auto-activate global reorder mode if coming from the sidebar config link
+  if(new URLSearchParams(location.search).get('reorder')==='1'){
+    setTimeout(()=>{ if(!_globalReoMode) toggleGlobalReorderMode(); }, 1800);
+  }
+});
 
 // ── Transaction detail modal ──────────────────────────────────────────────────
 let _currentMsList=[];

@@ -565,7 +565,8 @@ PDF_DIR  = BASE.parent / 'datos'          # datos/
 AR_DIR   = PDF_DIR / 'AR'                 # datos/AR/
 MX_DIR   = PDF_DIR / 'MX'                 # datos/MX/
 EEUU_DIR = PDF_DIR / 'EEUU'               # datos/EEUU/
-DATA_JSON = BASE / 'data.json'
+DATA_JSON            = BASE / 'data.json'
+TRANSFORM_RULES_PATH = PDF_DIR / 'transform_rules.json'
 
 MONTHS_LONG = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO',
                'JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE']
@@ -673,7 +674,10 @@ def extract_pdf(path):
                     left = line[:idx2].strip().split()
                     if left:
                         val2 = parse_num(left[-1])
-                        if prefix.startswith('4.1'): val2 = abs(val2)
+                        # 4.1.1/01 service income: PDF shows credits as negative → invert to positive.
+                        # 4.1.1/03 financial results (tenencia, intereses): real sign → keep as-is.
+                        # 4.1.2 extraordinary items: keep sign as-is (LEC, Sepyme etc. can be negative).
+                        if prefix == '4.1.1' and sec_part == '01': val2 = abs(val2)
                         name2 = ' '.join(left[:-1]).strip()
                         if 'Servicios Prestados' in name2: 
                             continue
@@ -1348,6 +1352,56 @@ def _merlin_analytics(year, entity=None):
     }
 
 
+def _load_transform_rules():
+    if TRANSFORM_RULES_PATH.exists():
+        try:
+            with open(TRANSFORM_RULES_PATH, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return []
+
+def _save_transform_rules(rules):
+    with open(TRANSFORM_RULES_PATH, 'w', encoding='utf-8') as f:
+        json.dump(rules, f, ensure_ascii=False, indent=2)
+
+def _apply_transform_rules(det, year, country_code):
+    """Reclassify amounts between accounts per configured ETL transform rules."""
+    rules = _load_transform_rules()
+    for rule in rules:
+        if not rule.get('active', True): continue
+        if rule.get('country') and rule['country'] != country_code: continue
+        rule_years = rule.get('years', 'all')
+        if rule_years != 'all':
+            allowed = [str(y) for y in (rule_years if isinstance(rule_years, list) else [rule_years])]
+            if str(year) not in allowed: continue
+        from_code = rule.get('from_account', '')
+        to_code   = rule.get('to_account', '')
+        keyword   = (rule.get('provider_keyword', '') or '').upper().strip()
+        if not from_code or not to_code: continue
+        parts_f = from_code.split('/')
+        parts_t = to_code.split('/')
+        if len(parts_f) < 2 or len(parts_t) < 2: continue
+        from_sec = parts_f[1]
+        to_sec   = parts_t[1]
+        if from_sec not in det or from_code not in det[from_sec]: continue
+        for i in range(12):
+            mm = str(i + 1).zfill(2)
+            if country_code == 'AR':
+                may_path = str(AR_DIR / f'{mm}-{year}-Mayores.pdf')
+            else:
+                continue
+            txns = parse_mayores_transactions(may_path, from_code)
+            adj = sum(t['amount'] for t in txns if keyword in t['desc'].upper()) if keyword else sum(t['amount'] for t in txns)
+            if adj <= 0: continue
+            det[from_sec][from_code]['vals_ars'][i] -= adj
+            if to_sec not in det:
+                det[to_sec] = {}
+            if to_code not in det[to_sec]:
+                det[to_sec][to_code] = {'name': rule.get('to_name', to_code), 'vals_ars': [0.0] * 12}
+            det[to_sec][to_code]['vals_ars'][i] += adj
+            print(f"  [ETL '{rule.get('name', rule.get('id','?'))}'] {year} M{i+1:02d}: {adj:,.0f} ARS  {from_code} → {to_code}")
+
 def build_data():
     print("[Merlin] Building data...")
     # PPTO 2026 — parse Excel for exchange rates, then override budget values from DB
@@ -1409,6 +1463,7 @@ def build_data():
     if len(gas22_ars) == 12:
         gas22_ars[11] = round(_gas22_dec_total, 2)
     print(f"  [2022 DIC] Gastos reales del mes (Mayores): {_gas22_dec_total:>20,.2f} ARS")
+    _apply_transform_rules(det22, 2022, 'AR')
 
     # ARG 2023 — archivos MM-2023-BP.pdf
     ing23_ars=[]; gas23_ars=[]; det23={}
@@ -1447,6 +1502,7 @@ def build_data():
     if len(gas23_ars) == 12:
         gas23_ars[11] = round(_gas23_dec_total, 2)
     print(f"  [2023 DIC] Gastos reales del mes (Mayores): {_gas23_dec_total:>20,.2f} ARS")
+    _apply_transform_rules(det23, 2023, 'AR')
 
     # ARG 2024 — archivos MM-2024-BP.pdf
     ing24_ars=[]; gas24_ars=[]; det24={}
@@ -1485,6 +1541,7 @@ def build_data():
     if len(gas24_ars) == 12:
         gas24_ars[11] = round(_gas24_dec_total, 2)
     print(f"  [2024 DIC] Gastos reales del mes (Mayores): {_gas24_dec_total:>20,.2f} ARS")
+    _apply_transform_rules(det24, 2024, 'AR')
 
     # ARG 2025 — archivos MM-2025-BP.pdf
     ing25_ars=[]; gas25_ars=[]; det25={}
@@ -1509,6 +1566,7 @@ def build_data():
                 det25['00_1']['4.1.1/01/01']['vals_ars'][i] = _adj
                 ing25_ars[i] = ing25_ars[i] - _old + _adj
                 print(f"  [2025 M{i+1:02d}] 4.1.1/01/01: {_old:>18,.0f} -> {_adj:>18,.0f} ARS (diff {_adj-_old:+,.0f})")
+    _apply_transform_rules(det25, 2025, 'AR')
 
     # ARG 2026 — archivos MM-2026-BP.pdf
     # Para la conversión ARS→USD usamos BNA billete vendedor real cuando está disponible
@@ -1524,6 +1582,7 @@ def build_data():
                     if code not in det26[sec]: det26[sec][code] = {'name':info['name'],'vals_ars':[0.0]*12}
                     det26[sec][code]['vals_ars'][i] = info['val']
         else: ing26_r_ars.append(0); gas26_r_ars.append(0)
+    _apply_transform_rules(det26, 2026, 'AR')
 
     # Build name_en lookup from DB for AR account names from PDFs
     try:
@@ -2068,7 +2127,8 @@ class Handler(SimpleHTTPRequestHandler):
             emp_rows = con.execute(
                 "SELECT sd.employee_name,"
                 " COALESCE(NULLIF(se.area,''), MAX(sd.area)) AS area,"
-                " COALESCE(se.is_active, 1) AS is_active"
+                " COALESCE(se.is_active, 1) AS is_active,"
+                " se.role_code AS role_code"
                 " FROM salary_details sd"
                 " LEFT JOIN salary_employees se"
                 "   ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code"
@@ -2078,6 +2138,8 @@ class Handler(SimpleHTTPRequestHandler):
                 " ORDER BY COALESCE(NULLIF(se.area,''), MAX(sd.area)), sd.employee_name",
                 (country, yr, mo)
             ).fetchall()
+
+            role_name_map = dict(con.execute("SELECT code, name FROM org_roles").fetchall())
 
             # Areas with their division_code (including is_ceo_direct flag)
             area_rows = con.execute(
@@ -2101,7 +2163,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if e['employee_name'] in excluded: continue
                 if e['area'] == 'DIR': continue
                 acode = e['area']
-                emp   = {'name': e['employee_name'], 'is_active': bool(e['is_active'])}
+                role  = role_name_map.get(e['role_code'], '') or (e['role_code'] or '')
+                emp   = {'name': e['employee_name'], 'is_active': bool(e['is_active']), 'role': role}
                 div_emp_by_area.setdefault(acode, []).append(emp)
 
             divisions = []
@@ -2554,13 +2617,34 @@ class Handler(SimpleHTTPRequestHandler):
                 to_m    = int(params.get('to',  ['11'])[0])
                 is_salary = bool(re.match(r'4\.2\.1/\d+/01$', account.strip()))
                 sueldos_path = str(AR_DIR / 'Detalle Sueldos.xlsx')
+                etl_rules = [r for r in _load_transform_rules() if r.get('active', True)]
                 result = {}
                 for mi in range(from_m, to_m + 1):
                     mm = str(mi + 1).zfill(2)
                     if is_salary:
                         entries = parse_sueldos_detail(sueldos_path, account, year, mi)
                     else:
-                        entries = parse_mayores_transactions(str(AR_DIR / f'{mm}-{year}-Mayores.pdf'), account)
+                        may_path = str(AR_DIR / f'{mm}-{year}-Mayores.pdf')
+                        entries = list(parse_mayores_transactions(may_path, account))
+                        # Apply ETL transform rules to keep detail in sync with P&L totals
+                        for rule in etl_rules:
+                            if rule.get('country', 'AR') != 'AR': continue
+                            ry = rule.get('years', 'all')
+                            if ry != 'all':
+                                allowed = [str(y) for y in (ry if isinstance(ry, list) else [ry])]
+                                if str(year) not in allowed: continue
+                            fc   = rule.get('from_account', '')
+                            tc   = rule.get('to_account', '')
+                            kw   = (rule.get('provider_keyword', '') or '').upper().strip()
+                            if account == fc:
+                                # FROM account: exclude reclassified transactions
+                                entries = [e for e in entries
+                                           if not (kw in e['desc'].upper() if kw else True)]
+                            elif account == tc:
+                                # TO account: inject transactions moved from the FROM account
+                                src = list(parse_mayores_transactions(may_path, fc))
+                                moved = [e for e in src if kw in e['desc'].upper()] if kw else src
+                                entries = entries + moved
                     if entries:
                         result[str(mi)] = entries
                 resp = json.dumps({'ok': True, 'is_salary': is_salary, 'data': result}, ensure_ascii=False)
@@ -2571,6 +2655,12 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(resp.encode('utf-8'))
             except Exception as e:
                 self.send_response(500); self.end_headers(); self.wfile.write(str(e).encode())
+        elif self.path == '/api/pl-order':
+            cfg = _load_config()
+            self._json({'pl_order': cfg.get('pl_order', {})})
+        elif self.path == '/api/transform-rules':
+            self._json({'rules': _load_transform_rules()})
+            return True
         elif self.path == '/api/config':
             self._json(check_ai_status())
         elif self.path == '/api/ai/warmup':
@@ -3233,12 +3323,19 @@ class Handler(SimpleHTTPRequestHandler):
             for yr in YEARS:
                 ing  = year_total('income',  yr)
                 gast = year_total('expense', yr)
-                ebit = ing - gast
+                # EBITDA excludes Financieros ('05') and Impuestos ('07')
+                fin_yr = sec_map.get('05', {}).get('by_year', {}).get(yr, 0)
+                tax_yr = sec_map.get('07', {}).get('by_year', {}).get(yr, 0)
+                opex   = gast - fin_yr - tax_yr
+                ebit   = ing - opex
+                net    = ing - gast
                 summary[str(yr)] = {
-                    'ingresos': round(ing),
-                    'gastos':   round(gast),
-                    'ebitda':   round(ebit),
-                    'margin':   round(ebit / ing * 100, 1) if ing else 0,
+                    'ingresos':       round(ing),
+                    'gastos':         round(gast),
+                    'ebitda':         round(ebit),
+                    'margin':         round(ebit / ing * 100, 1) if ing else 0,
+                    'resultado_neto': round(net),
+                    'margen_neto':    round(net / ing * 100, 1) if ing else 0,
                 }
 
             self._json({'years': YEARS, 'sections': sections, 'summary': summary})
@@ -3259,8 +3356,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # Consolidated 2025 actuals (from params — corrected by management)
             revenue_2025  = cfg.get('revenue_2025_usd', 3574217.0)
-            ebitda_2025   = cfg.get('ebitda_2025_usd',   797151.0)
-            ebitda_margin = cfg.get('ebitda_margin_2025',    22.3)
+            ebitda_2025   = cfg.get('ebitda_2025_usd',   952649.0)  # EBITDA excl. Financieros+Impuestos
+            ebitda_margin = cfg.get('ebitda_margin_2025',    26.7)
             sm_pct_2025   = cfg.get('sm_pct_2025',           11.0)
             sm_2025       = round(revenue_2025 * sm_pct_2025 / 100)
             rd_2025       = 0  # no longer computed separately
@@ -3579,6 +3676,36 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Auth gate ─────────────────────────────────────────────────
             if not self._require_auth('user'): return
+
+            # ── Transform Rules ETL ───────────────────────────────────────
+            if self.path == '/api/transform-rules/save':
+                if not self._require_auth('admin'): return
+                import uuid as _uuid, datetime as _dt
+                rule = {k: body.get(k) for k in ('id','name','country','provider_keyword',
+                                                   'from_account','to_account','from_name','to_name',
+                                                   'years','active')}
+                rules = _load_transform_rules()
+                if rule.get('id'):
+                    rules = [r for r in rules if r.get('id') != rule['id']]
+                else:
+                    rule['id'] = 'rule-' + _uuid.uuid4().hex[:8]
+                    rule['created_at'] = _dt.datetime.utcnow().strftime('%Y-%m-%d')
+                rule['active'] = bool(rule.get('active', True))
+                rule.setdefault('years', 'all')
+                rules.append(rule)
+                _save_transform_rules(rules)
+                self._json({'ok': True, 'id': rule['id']})
+                return
+
+            if self.path == '/api/transform-rules/delete':
+                if not self._require_auth('admin'): return
+                rule_id = (body.get('id') or '').strip()
+                if not rule_id:
+                    self._json({'error': 'id requerido'}, 400); return
+                rules = [r for r in _load_transform_rules() if r.get('id') != rule_id]
+                _save_transform_rules(rules)
+                self._json({'ok': True})
+                return
 
             # ── Users management (superadmin only) ────────────────────────
             if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
@@ -4654,6 +4781,13 @@ class Handler(SimpleHTTPRequestHandler):
                 finally:
                     con.close()
                 return True
+
+            # ── Guardar orden del P&L ─────────────────────────────────────
+            if self.path == '/api/pl-order/save':
+                cfg = _load_config()
+                cfg['pl_order'] = body.get('pl_order', {})
+                _save_config(cfg)
+                self._json({'ok': True}); return
 
             # ── Guardar config AI ─────────────────────────────────────────
             if self.path == '/api/config':

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Merlin DQ — Administración</title>
+<title>Merlin DQ — Configuración General</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -109,6 +109,16 @@ tbody tr:hover td{background:#fafbff}
 .form-row input:focus,.form-row select:focus{border-color:#3b82f6;background:#fff}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 .toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;transition:opacity .3s}
+.etl-acct-picker{position:relative}
+.etl-acct-search{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12.5px;font-family:'Montserrat',sans-serif;outline:none}
+.etl-acct-search:focus{border-color:#3b82f6}
+.etl-acct-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:220px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none}
+.etl-acct-option{padding:8px 10px;cursor:pointer;font-size:12px;border-bottom:1px solid #f1f5f9;line-height:1.4}
+.etl-acct-option:last-child{border-bottom:none}
+.etl-acct-option:hover{background:#eff6ff}
+.etl-acct-option .opt-code{font-family:monospace;font-weight:700;color:#1e3a5f}
+.etl-acct-option .opt-name{color:#6b7280;margin-left:5px}
+.etl-acct-selected{font-size:10px;color:#0369a1;margin-top:3px;min-height:14px;font-weight:600}
 
 /* ── Indicadores macro ─────────────────────────────────────────────────── */
 .ind-card-title{font-size:13px;font-weight:700;color:#111827;line-height:1.4}
@@ -146,6 +156,25 @@ tbody tr:hover td{background:#fafbff}
 .ind-btn-cancel{background:#f3f4f6;color:#374151;border:none;border-radius:7px;padding:8px 20px;font-size:12.5px;font-weight:700;cursor:pointer}
 .ind-btn-cancel:hover{background:#e5e7eb}
 .vpos{color:#16a34a}.vneg{color:#dc2626}.muted{color:#9ca3af}
+/* ── Barra actualización ────────────────────────────────────────────────── */
+.ind-refresh-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:11px 18px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0}
+.ind-update-info{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#64748b}
+.ind-update-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 0 2px #dcfce7}
+.ind-update-dot.stale{background:#f59e0b;box-shadow:0 0 0 2px #fef3c7}
+.btn-refresh-ind{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-refresh-ind:hover:not(:disabled){background:#dbeafe;border-color:#93c5fd;transform:translateY(-1px);box-shadow:0 2px 8px rgba(37,99,235,.15)}
+.btn-refresh-ind:disabled{opacity:.55;cursor:not-allowed;transform:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ind-spin{display:inline-block;animation:spin .8s linear infinite}
+/* ── Fuente de datos ────────────────────────────────────────────────────── */
+.ind-source{display:flex;align-items:center;gap:9px;margin:10px 0 14px;padding:9px 13px;background:#f0f9ff;border-radius:8px;border-left:3px solid #38bdf8}
+.ind-source-icon{font-size:16px;flex-shrink:0}
+.ind-source-body{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+.ind-source-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#0284c7;white-space:nowrap}
+.ind-source-name{font-size:12px;font-weight:700;color:#075985}
+.ind-source-sep{color:#94a3b8;font-size:10.5px}
+.ind-source-detail{font-size:10.5px;color:#64748b}
+.ind-source-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:700;background:#e0f2fe;color:#0369a1;margin-left:4px}
 </style>
 </head>
 <body>
@@ -155,7 +184,7 @@ tbody tr:hover td{background:#fafbff}
     <a href="/merlin-eerr" style="display:inline-block;margin-bottom:6px;text-decoration:none">
       <img src="/datos/Logo%20Merlin%20Data%20Quality.png" alt="Merlin Data Quality" style="height:68px;display:block;filter:brightness(0) invert(1);opacity:.93">
     </a>
-    <div class="sb-sub">Administración</div>
+    <div class="sb-sub">Configuración General</div>
   </div>
   <div class="sb-sec">Navegación</div>
   <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
@@ -165,7 +194,7 @@ tbody tr:hover td{background:#fafbff}
   <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
   <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
   <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
-  <a class="sb-item active" href="/merlin-eerr/admin">⚙ Administración</a>
+  <a class="sb-item active" href="/merlin-eerr/admin">⚙ Configuración General</a>
   <div class="sb-divider"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
   <div class="sb-user" id="sb-user"></div>
@@ -174,7 +203,7 @@ tbody tr:hover td{background:#fafbff}
 <div id="main">
   <div id="toolbar">
     <div>
-      <h2 id="toolbar-title" data-i18n="toolbar_users">⚙ Administración General</h2>
+      <h2 id="toolbar-title" data-i18n="toolbar_users">⚙ Configuración General</h2>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <button class="btn btn-primary" id="btn-add-user" onclick="openAddModal()" data-i18n="btn_add">+ Agregar usuario</button>
@@ -186,23 +215,45 @@ tbody tr:hover td{background:#fafbff}
   </div>
 
   <div class="tabs">
-    <div class="tab" id="tab-ind" onclick="switchTab('ind')">📊 Indicadores Macro</div>
-    <div class="tab active" id="tab-users" onclick="switchTab('users')" data-i18n="tab_users">👥 Usuarios</div>
+    <div class="tab active" id="tab-ind" onclick="switchTab('ind')">📊 Indicadores Macro</div>
+    <div class="tab" id="tab-users" onclick="switchTab('users')" data-i18n="tab_users">👥 Usuarios</div>
     <div class="tab" id="tab-perms" onclick="switchTab('perms')" data-i18n="tab_perms">🔐 Roles y Permisos</div>
     <div class="tab" id="tab-audit" onclick="switchTab('audit')" data-i18n="tab_audit">📋 Auditoría</div>
     <div class="tab" id="tab-sec" onclick="switchTab('sec')">🔒 Seguridad</div>
+    <div class="tab" id="tab-etl" onclick="switchTab('etl')">⚙ Reglas ETL</div>
   </div>
 
   <div id="content">
 
     <!-- Indicadores Macro tab -->
-    <div class="tab-panel" id="panel-ind" style="padding:20px">
+    <div class="tab-panel active" id="panel-ind" style="padding:20px">
+
+      <!-- Barra de actualización -->
+      <div class="ind-refresh-bar">
+        <div class="ind-update-info">
+          <span class="ind-update-dot" id="ind-update-dot"></span>
+          <span>Última actualización: <strong id="ind-last-update">—</strong></span>
+        </div>
+        <button id="btn-refresh-ind" class="btn-refresh-ind" onclick="refreshIndicadores()">
+          <span id="refresh-icon">🔄</span> Actualizar datos
+        </button>
+      </div>
 
       <!-- TC BNA full width -->
       <div style="background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);padding:16px 20px;margin-bottom:20px">
         <div class="ind-section-hdr">
           <div class="ind-card-title">Tipo de Cambio — Dólar BNA Billete Vendedor<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Último día hábil del mes · ARS/USD</span></div>
           <div id="tc-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px"></div>
+        </div>
+        <div class="ind-source">
+          <span class="ind-source-icon">🏦</span>
+          <div class="ind-source-body">
+            <span class="ind-source-lbl">Fuente:</span>
+            <span class="ind-source-name">Banco Nación Argentina (BNA)</span>
+            <span class="ind-source-sep">·</span>
+            <span class="ind-source-detail">Dólar billete tipo vendedor, último día hábil del mes</span>
+            <span class="ind-source-tag">Carga manual</span>
+          </div>
         </div>
         <div style="overflow-x:auto">
           <table class="ind-table" style="min-width:780px">
@@ -227,6 +278,16 @@ tbody tr:hover td{background:#fafbff}
             <div class="ind-card-title">IPC — Variación Mensual INDEC<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Índice de Precios al Consumidor</span></div>
             <div id="ipc-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px;flex-wrap:wrap"></div>
           </div>
+          <div class="ind-source">
+            <span class="ind-source-icon">📊</span>
+            <div class="ind-source-body">
+              <span class="ind-source-lbl">Fuente:</span>
+              <span class="ind-source-name">INDEC — Instituto Nacional de Estadística y Censos</span>
+              <span class="ind-source-sep">·</span>
+              <span class="ind-source-detail">IPC nacional, variación mensual</span>
+              <span class="ind-source-tag">Carga manual</span>
+            </div>
+          </div>
           <div style="overflow-x:auto">
             <table class="ind-table" style="min-width:480px">
               <thead><tr>
@@ -246,6 +307,16 @@ tbody tr:hover td{background:#fafbff}
             <div class="ind-card-title">TC — Peso Mexicano / Dólar<br><span style="font-size:10px;font-weight:400;color:#9ca3af">Tipo de cambio FIX — Banxico (MXN/USD)</span></div>
             <div id="mxn-abm-btns" style="display:flex;gap:6px;flex-shrink:0;padding-top:2px;flex-wrap:wrap"></div>
           </div>
+          <div class="ind-source">
+            <span class="ind-source-icon">🏛️</span>
+            <div class="ind-source-body">
+              <span class="ind-source-lbl">Fuente:</span>
+              <span class="ind-source-name">Banxico — Banco de México</span>
+              <span class="ind-source-sep">·</span>
+              <span class="ind-source-detail">Tipo de cambio FIX, último día hábil del mes</span>
+              <span class="ind-source-tag">Carga manual</span>
+            </div>
+          </div>
           <div style="overflow-x:auto">
             <table class="ind-table" style="min-width:280px">
               <thead><tr>
@@ -262,7 +333,7 @@ tbody tr:hover td{background:#fafbff}
     </div><!-- /panel-ind -->
 
     <!-- Users tab -->
-    <div class="tab-panel active" id="panel-users">
+    <div class="tab-panel" id="panel-users">
       <div class="card">
         <div class="card-header">
           <div>
@@ -361,6 +432,73 @@ tbody tr:hover td{background:#fafbff}
       </div>
     </div>
 
+    <!-- ETL Transform Rules tab -->
+    <div class="tab-panel" id="panel-etl" style="padding:24px;max-width:900px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <div style="font-size:16px;font-weight:800;color:#1e293b">⚙ Reglas de Transformación ETL</div>
+        <div style="flex:1"></div>
+        <button onclick="showAdminEtlForm()" class="btn btn-primary btn-sm">+ Nueva Regla</button>
+        <button onclick="adminApplyEtlAndRefresh()" id="admin-etl-apply-btn" class="btn btn-success btn-sm">↻ Aplicar y Actualizar datos</button>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:18px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:10px 14px">
+        Las reglas ETL reclasifican gastos entre cuentas durante el proceso de carga de datos. Se aplican a todos los meses donde el proveedor aparezca en los Mayores. Para activar los cambios, hacé click en <strong>Aplicar y Actualizar datos</strong> (equivale a presionar ↻ Actualizar en el Estado de Resultados).
+      </div>
+      <div id="admin-etl-rules-list"></div>
+      <div id="admin-etl-form-wrap" style="display:none;margin-top:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px">
+        <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:14px" id="admin-etl-form-title">Nueva Regla ETL</div>
+        <input type="hidden" id="admin-etl-f-id">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">NOMBRE DE LA REGLA</label>
+            <input id="admin-etl-f-name" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="Ej: ESPBA — I&D → Comercialización">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">PAÍS</label>
+            <select id="admin-etl-f-country" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px">
+              <option value="AR">Argentina (AR)</option>
+              <option value="MX">México (MX)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">PROVEEDOR (keyword en descripción del Mayores)</label>
+            <input id="admin-etl-f-keyword" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="Ej: ESPBA">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">AÑOS (all = todos los años)</label>
+            <input id="admin-etl-f-years" type="text" style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:13px" placeholder="all" value="all">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">CUENTA ORIGEN (from)</label>
+            <div class="etl-acct-picker">
+              <input class="etl-acct-search" id="admin-etl-from-search" type="text" placeholder="Buscar por código o descripción..." autocomplete="off"
+                oninput="filterAdminEtlAcct(this,'from')" onfocus="filterAdminEtlAcct(this,'from')" onblur="setTimeout(()=>hideAdminEtlDropdown('from'),200)">
+              <input type="hidden" id="admin-etl-f-from">
+              <div class="etl-acct-selected" id="admin-etl-from-name"></div>
+              <div class="etl-acct-dropdown" id="admin-etl-from-dropdown"></div>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">CUENTA DESTINO (to)</label>
+            <div class="etl-acct-picker">
+              <input class="etl-acct-search" id="admin-etl-to-search" type="text" placeholder="Buscar por código o descripción..." autocomplete="off"
+                oninput="filterAdminEtlAcct(this,'to')" onfocus="filterAdminEtlAcct(this,'to')" onblur="setTimeout(()=>hideAdminEtlDropdown('to'),200)">
+              <input type="hidden" id="admin-etl-f-to">
+              <div class="etl-acct-selected" id="admin-etl-to-name"></div>
+              <div class="etl-acct-dropdown" id="admin-etl-to-dropdown"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:8px">
+          <label style="font-size:12px;font-weight:600;color:#374151;display:flex;align-items:center;gap:5px;cursor:pointer">
+            <input type="checkbox" id="admin-etl-f-active" checked> Activa
+          </label>
+          <div style="flex:1"></div>
+          <button onclick="cancelAdminEtlForm()" class="btn btn-outline btn-sm">Cancelar</button>
+          <button onclick="saveAdminEtlRule()" class="btn btn-primary btn-sm">Guardar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Permissions tab -->
     <div class="tab-panel" id="panel-perms">
       <div class="card">
@@ -451,6 +589,7 @@ const LANGS = {
     role_superadmin:'Superadmin', role_admin:'Admin', role_user:'Usuario',
     col_view:'Ver', col_edit:'Edit',
     grp_pl:'Estado de Resultados', grp_budget:'Presupuesto', grp_ind:'Indicadores', grp_admin:'Administración',
+    grp_talent:'Gestión del Talento', grp_ventas:'Ventas Merlin', grp_latam:'Mercado LATAM', grp_valuation:'EBITDA & Valorización', grp_config:'Configuración General',
     modal_title:'Agregar usuario', field_email:'Email corporativo', field_name:'Nombre', field_role:'Rol',
     btn_cancel:'Cancelar', btn_save:'Guardar',
     logout:'Salir', sb_admin:'Administración', sb_users:'👥 Usuarios y Roles',
@@ -473,6 +612,7 @@ const LANGS = {
     role_superadmin:'Superadmin', role_admin:'Admin', role_user:'User',
     col_view:'View', col_edit:'Edit',
     grp_pl:'P&L Statement', grp_budget:'Budget', grp_ind:'Indicators', grp_admin:'Administration',
+    grp_talent:'Talent Management', grp_ventas:'Merlin Sales', grp_latam:'LATAM Market', grp_valuation:'EBITDA & Valuation', grp_config:'General Configuration',
     modal_title:'Add user', field_email:'Corporate email', field_name:'Name', field_role:'Role',
     btn_cancel:'Cancel', btn_save:'Save',
     logout:'Log out', sb_admin:'Administration', sb_users:'👥 Users & Roles',
@@ -521,16 +661,29 @@ const RESOURCES = [
     {code:'budget_mx',   label:'Presupuesto México'},
     {code:'budget_us',   label:'Presupuesto EEUU'},
   ]},
+  {group:'Gestión del Talento', items:[
+    {code:'talent',      label:'Salarios & Organigrama'},
+  ]},
+  {group:'Ventas Merlin', items:[
+    {code:'ventas',      label:'Dashboard de Ventas (AR · MX · EEUU)'},
+  ]},
+  {group:'Mercado LATAM', items:[
+    {code:'latam',       label:'Market Intelligence LATAM'},
+  ]},
+  {group:'EBITDA & Valorización', items:[
+    {code:'valuation',   label:'EBITDA & Valorización'},
+  ]},
   {group:'Indicadores', items:[
     {code:'tc_ipc',      label:'Tipos de Cambio & IPC'},
   ]},
-  {group:'Administración', items:[
+  {group:'Configuración General', items:[
     {code:'cons_map',    label:'Mapa Consolidación'},
     {code:'admin_db',    label:'Admin Base de Datos'},
   ]},
 ];
 
 let _IND_DATA = {};
+let _IND_LOAD_TIME = null;
 
 async function init() {
   const r = await fetch('/api/users/me');
@@ -544,10 +697,33 @@ async function init() {
   loadPermissions();
   // Load macro data in background
   fetch('/dashboard/data.json?t='+Date.now())
-    .then(r=>r.json()).then(d=>{ _IND_DATA=d; })
+    .then(r=>r.json()).then(d=>{ _IND_DATA=d; _IND_LOAD_TIME=new Date(); })
     .catch(()=>{});
-  // Pre-open indicadores tab if hash
-  if(location.hash==='#indicadores') switchTab('ind');
+  // Switch to the appropriate tab based on URL hash, defaulting to indicators
+  const _hashTab = {'#indicadores':'ind','#users':'users','#perms':'perms','#audit':'audit','#sec':'sec','#etl':'etl'};
+  switchTab(_hashTab[location.hash] || 'ind');
+}
+
+async function refreshIndicadores() {
+  const btn = document.getElementById('btn-refresh-ind');
+  const icon = document.getElementById('refresh-icon');
+  const dot = document.getElementById('ind-update-dot');
+  if (btn) { btn.disabled = true; }
+  if (icon) { icon.className = 'ind-spin'; icon.textContent = '🔄'; }
+  if (dot) { dot.className = 'ind-update-dot stale'; }
+  try {
+    const res = await fetch('/dashboard/data.json?t='+Date.now());
+    if (!res.ok) throw new Error('HTTP '+res.status);
+    _IND_DATA = await res.json();
+    _IND_LOAD_TIME = new Date();
+    buildAdminIndicadores();
+  } catch(e) {
+    alert('Error al actualizar datos: ' + e.message);
+    if (dot) dot.className = 'ind-update-dot stale';
+  } finally {
+    if (btn) { btn.disabled = false; }
+    if (icon) { icon.className = ''; icon.textContent = '🔄'; }
+  }
 }
 
 function renderSidebar() {
@@ -579,12 +755,13 @@ function switchTab(tab) {
   const addBtn = document.getElementById('btn-add-user');
   const title  = document.getElementById('toolbar-title');
   const titles = {ind:'📊 Indicadores Macroeconómicos', users:'👥 Gestión de Usuarios',
-    perms:'🔐 Roles y Permisos', audit:'📋 Auditoría', sec:'🔒 Seguridad'};
+    perms:'🔐 Roles y Permisos', audit:'📋 Auditoría', sec:'🔒 Seguridad', etl:'⚙ Reglas de Transformación ETL'};
   title.textContent = titles[tab] || L('toolbar_'+tab) || '';
   addBtn.style.display = tab === 'users' ? '' : 'none';
   if (tab === 'audit') loadAudit();
   if (tab === 'sec') loadSecurity();
   if (tab === 'ind') buildAdminIndicadores();
+  if (tab === 'etl') loadAdminEtlRules();
 }
 
 // ── Users tab ──────────────────────────────────────────────────────────────────
@@ -729,7 +906,12 @@ function renderPermMatrix() {
     </thead>
     <tbody>`;
 
-  const grpKeyMap = {'Estado de Resultados':'grp_pl','Presupuesto':'grp_budget','Indicadores':'grp_ind','Administración':'grp_admin'};
+  const grpKeyMap = {
+    'Estado de Resultados':'grp_pl', 'Presupuesto':'grp_budget',
+    'Gestión del Talento':'grp_talent', 'Ventas Merlin':'grp_ventas',
+    'Mercado LATAM':'grp_latam', 'EBITDA & Valorización':'grp_valuation',
+    'Indicadores':'grp_ind', 'Configuración General':'grp_config',
+  };
   for (const {group, items} of RESOURCES) {
     html += `<tr class="section-row"><td colspan="7">${L(grpKeyMap[group])||group}</td></tr>`;
     for (const {code, label} of items) {
@@ -989,7 +1171,7 @@ function buildAdminIndicadores(){
   });
   tcRows+=`</tr>`;
   document.getElementById('tc-body').innerHTML=tcRows;
-  document.getElementById('tc-footer').textContent='Fuente: Banco Nación Argentina — Dólar billete tipo vendedor, último día hábil del mes.';
+  document.getElementById('tc-footer').textContent='';
 
   // IPC table
   const IPC_YEARS=['2022','2023','2024','2025','2026'];
@@ -1015,7 +1197,7 @@ function buildAdminIndicadores(){
   });
   ipcRows+=`<td class="yr-sep muted" colspan="2">—</td></tr>`;
   document.getElementById('ipc-body').innerHTML=ipcRows;
-  document.getElementById('ipc-footer').textContent='Fuente: INDEC — Índice de Precios al Consumidor (IPC) nacional, variación mensual.';
+  document.getElementById('ipc-footer').textContent='';
 
   // MXN table
   const fmtMXN=v=>v>0?v.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' MXN':'—';
@@ -1033,7 +1215,18 @@ function buildAdminIndicadores(){
   const lm26=mx26.filter(v=>v>0).at(-1)||0, dv26=lm26&&mx25[11]?(lm26-mx25[11])/mx25[11]*100:null;
   mxnRows+=`<tr class="row-tot-ind"><td>Var. anual</td><td class="yr-sep">${mx25[11]?fmtMXN(mx25[11]):'—'}</td><td class="${(dv25||0)>0?'vneg':'vpos'}">${dv25!==null?(dv25>=0?'+':'')+dv25.toFixed(1)+'%':'—'}</td><td class="yr-sep">${lm26?fmtMXN(lm26):'—'}</td><td class="${(dv26||0)>0?'vneg':'vpos'}">${dv26!==null?'YTD '+(dv26>=0?'+':'')+dv26.toFixed(1)+'%':'—'}</td></tr>`;
   document.getElementById('mxn-body').innerHTML=mxnRows;
-  document.getElementById('mxn-footer').textContent='Fuente: Banxico — Tipo de cambio FIX, pesos mexicanos por dólar, último día hábil del mes.';
+  document.getElementById('mxn-footer').textContent='';
+
+  // Actualizar timestamp en barra de actualización
+  const lastUpEl = document.getElementById('ind-last-update');
+  const dot = document.getElementById('ind-update-dot');
+  if (lastUpEl && _IND_LOAD_TIME) {
+    lastUpEl.textContent = _IND_LOAD_TIME.toLocaleString('es-AR', {
+      day:'2-digit', month:'2-digit', year:'numeric',
+      hour:'2-digit', minute:'2-digit'
+    });
+    if (dot) dot.className = 'ind-update-dot';
+  }
 
   // ABM buttons
   const ALL_YEARS=['2022','2023','2024','2025','2026'];
@@ -1102,6 +1295,182 @@ async function deleteIndYear(){
     else if(type==='ipc'&&_IND_DATA.ipc)_IND_DATA.ipc[year]=new Array(12).fill(0);
     closeIndABM(); buildAdminIndicadores();
   }else alert('Error: '+(d.error||''));
+}
+
+// ── ETL Account Picker ───────────────────────────────────────────────────────
+let _etlAllAccounts = null;
+let _etlAcctsPromise = null;
+async function _ensureEtlAccounts() {
+  if (_etlAllAccounts !== null) return;
+  if (!_etlAcctsPromise) {
+    _etlAcctsPromise = fetch('/api/cons_map/accounts')
+      .then(r => r.json())
+      .then(d => { _etlAllAccounts = Array.isArray(d) ? d : []; })
+      .catch(e => { _etlAllAccounts = []; console.error('ETL accounts error:', e); });
+  }
+  await _etlAcctsPromise;
+}
+function _etlAcctsForCountry(country) {
+  const all = _etlAllAccounts || [];
+  const filtered = all.filter(a => a.country === country);
+  return filtered.length > 0 ? filtered : all; // fallback: show all if no match
+}
+async function filterAdminEtlAcct(input, field) {
+  const dd = document.getElementById('admin-etl-'+field+'-dropdown');
+  if (!_etlAllAccounts) {
+    dd.innerHTML = '<div style="padding:8px 12px;font-size:12px;color:#94a3b8">Cargando cuentas...</div>';
+    dd.style.display = 'block';
+    await _ensureEtlAccounts();
+  }
+  const country = (document.getElementById('admin-etl-f-country') || {}).value || 'AR';
+  const q = input.value.toLowerCase();
+  const accts = _etlAcctsForCountry(country);
+  const result = q.length < 1
+    ? accts.slice(0, 60)
+    : accts.filter(a => a.code.toLowerCase().includes(q) || a.name_es.toLowerCase().includes(q)).slice(0, 60);
+  if (!result.length) {
+    dd.innerHTML = '<div style="padding:8px 12px;font-size:12px;color:#94a3b8">Sin resultados</div>';
+    dd.style.display = 'block';
+    return;
+  }
+  dd.innerHTML = result.map(a =>
+    `<div class="etl-acct-option" onmousedown="selectAdminEtlAcct('${a.code}','${a.name_es.replace(/'/g,'\\x27')}','${field}')">
+       <span class="opt-code">${a.code}</span><span class="opt-name"> — ${a.name_es}</span>
+     </div>`).join('');
+  dd.style.display = 'block';
+}
+function selectAdminEtlAcct(code, name, field) {
+  document.getElementById('admin-etl-f-'+field).value = code;
+  document.getElementById('admin-etl-'+field+'-search').value = code;
+  document.getElementById('admin-etl-'+field+'-name').textContent = name;
+  document.getElementById('admin-etl-'+field+'-dropdown').style.display = 'none';
+}
+function hideAdminEtlDropdown(field) {
+  const dd = document.getElementById('admin-etl-'+field+'-dropdown');
+  if (dd) dd.style.display = 'none';
+}
+function _populateAdminEtlPicker(field, code) {
+  document.getElementById('admin-etl-f-'+field).value = code || '';
+  if (code && _etlAllAccounts) {
+    const acct = _etlAllAccounts.find(a => a.code === code);
+    document.getElementById('admin-etl-'+field+'-search').value = code;
+    document.getElementById('admin-etl-'+field+'-name').textContent = acct ? acct.name_es : '';
+  } else {
+    document.getElementById('admin-etl-'+field+'-search').value = '';
+    document.getElementById('admin-etl-'+field+'-name').textContent = '';
+  }
+}
+
+// ── ETL Transform Rules ──────────────────────────────────────────────────────
+let _adminEtlRules = [];
+async function loadAdminEtlRules() {
+  _ensureEtlAccounts(); // pre-load accounts in background so picker is ready
+  try {
+    const r = await fetch('/api/transform-rules');
+    const d = await r.json();
+    _adminEtlRules = d.rules || [];
+    renderAdminEtlRules();
+  } catch(e) { console.error('ETL load error', e); }
+}
+function renderAdminEtlRules() {
+  const wrap = document.getElementById('admin-etl-rules-list');
+  if (!wrap) return;
+  if (!_adminEtlRules.length) {
+    wrap.innerHTML = '<div style="color:#9ca3af;font-size:13px;padding:20px 0">No hay reglas configuradas.</div>';
+    return;
+  }
+  wrap.innerHTML = _adminEtlRules.map(r => `
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;box-shadow:0 1px 3px rgba(0,0,0,.05)">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:#1e293b;margin-bottom:4px">${r.name||r.id}</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:2px">
+          <span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px">${r.country||'AR'}</span>
+          Proveedor: <strong>${r.provider_keyword||'—'}</strong>
+          &nbsp;·&nbsp; Años: <strong>${r.years||'all'}</strong>
+        </div>
+        <div style="font-size:11px;color:#475569;margin-top:5px">
+          <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:2px 7px">${r.from_account}</span>
+          ${r.from_name?`<span style="font-size:10px;color:#64748b"> ${r.from_name}</span>`:''}
+          <span style="color:#94a3b8;margin:0 6px">→</span>
+          <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:2px 7px">${r.to_account}</span>
+          ${r.to_name?`<span style="font-size:10px;color:#64748b"> ${r.to_name}</span>`:''}
+        </div>
+        ${r.created_at ? `<div style="font-size:10px;color:#9ca3af;margin-top:4px">Creada: ${r.created_at}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;${r.active?'background:#dcfce7;color:#166534':'background:#f1f5f9;color:#94a3b8'}">${r.active?'ACTIVA':'INACTIVA'}</span>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button onclick="editAdminEtlRule('${r.id}')" class="btn btn-outline btn-sm">Editar</button>
+          <button onclick="deleteAdminEtlRule('${r.id}')" class="btn btn-danger btn-sm">Eliminar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+async function showAdminEtlForm(rule) {
+  await _ensureEtlAccounts();
+  document.getElementById('admin-etl-form-wrap').style.display = '';
+  document.getElementById('admin-etl-form-title').textContent = rule ? 'Editar Regla ETL' : 'Nueva Regla ETL';
+  document.getElementById('admin-etl-f-id').value = rule?.id || '';
+  document.getElementById('admin-etl-f-name').value = rule?.name || '';
+  document.getElementById('admin-etl-f-country').value = rule?.country || 'AR';
+  document.getElementById('admin-etl-f-keyword').value = rule?.provider_keyword || '';
+  document.getElementById('admin-etl-f-years').value = rule?.years || 'all';
+  document.getElementById('admin-etl-f-active').checked = rule?.active !== false;
+  _populateAdminEtlPicker('from', rule?.from_account || '');
+  _populateAdminEtlPicker('to', rule?.to_account || '');
+}
+function cancelAdminEtlForm() { document.getElementById('admin-etl-form-wrap').style.display = 'none'; }
+function editAdminEtlRule(id) { showAdminEtlForm(_adminEtlRules.find(r => r.id === id)); }
+async function saveAdminEtlRule() {
+  const id = document.getElementById('admin-etl-f-id').value;
+  // Use hidden input (set by picker) or fall back to what user typed directly
+  const fromCode = (document.getElementById('admin-etl-f-from').value.trim()
+                 || document.getElementById('admin-etl-from-search').value.trim());
+  const toCode   = (document.getElementById('admin-etl-f-to').value.trim()
+                 || document.getElementById('admin-etl-to-search').value.trim());
+  const fromAcct = (_etlAllAccounts||[]).find(a => a.code === fromCode);
+  const toAcct   = (_etlAllAccounts||[]).find(a => a.code === toCode);
+  const rule = {
+    id: id || undefined,
+    name: document.getElementById('admin-etl-f-name').value.trim(),
+    country: document.getElementById('admin-etl-f-country').value,
+    provider_keyword: document.getElementById('admin-etl-f-keyword').value.trim().toUpperCase(),
+    years: document.getElementById('admin-etl-f-years').value.trim() || 'all',
+    from_account: fromCode,
+    to_account: toCode,
+    from_name: fromAcct?.name_es || '',
+    to_name:   toAcct?.name_es || '',
+    active: document.getElementById('admin-etl-f-active').checked,
+  };
+  if (!rule.name || !rule.from_account || !rule.to_account) {
+    alert('Completá nombre, cuenta origen y cuenta destino.'); return;
+  }
+  const r = await fetch('/api/transform-rules/save', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rule)});
+  const d = await r.json();
+  if (d.ok) { cancelAdminEtlForm(); loadAdminEtlRules(); }
+  else alert('Error al guardar: ' + (d.error || 'desconocido'));
+}
+async function deleteAdminEtlRule(id) {
+  if (!confirm('¿Eliminar esta regla? Esta acción no se puede deshacer.')) return;
+  const r = await fetch('/api/transform-rules/delete', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d = await r.json();
+  if (d.ok) loadAdminEtlRules();
+  else alert('Error: ' + (d.error || 'desconocido'));
+}
+async function adminApplyEtlAndRefresh() {
+  const btn = document.getElementById('admin-etl-apply-btn');
+  const orig = btn.textContent;
+  btn.textContent = 'Actualizando...'; btn.disabled = true;
+  try {
+    const r = await fetch('/refresh');
+    if (!r.ok) throw new Error(await r.text());
+    btn.textContent = '✔ Datos actualizados';
+    btn.style.background = '#166534';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 3000);
+  } catch(e) {
+    alert('Error al actualizar: ' + e.message);
+    btn.textContent = orig; btn.disabled = false;
+  }
 }
 </script>
 
