@@ -72,8 +72,25 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .area-filter-pill.active{border-color:transparent;color:#fff}
 .area-filter-pill:not(.active){background:#f1f5f9;color:#475569;border-color:#e2e8f0}
 .area-filter-pill:not(.active):hover{border-color:#94a3b8}
+/* ── Area lookup dropdown ── */
+.area-lookup-wrap{position:relative;flex-shrink:0}
+.area-lookup-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#fff;border:1.5px solid #e2e8f0;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:#1e293b;white-space:nowrap;min-width:130px;justify-content:space-between}
+.area-lookup-btn:hover{border-color:#94a3b8;background:#f8fafc}
+.area-lookup-btn.open{border-color:#1d4ed8;background:#eff6ff;color:#1d4ed8}
+.area-lookup-panel{position:absolute;top:calc(100% + 4px);left:0;z-index:800;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);min-width:220px;max-height:320px;overflow-y:auto;padding:0}
+.area-lookup-panel.hidden{display:none}
+.area-lookup-hdr{display:flex;gap:6px;padding:8px 10px 6px;border-bottom:1px solid #f1f5f9;position:sticky;top:0;background:#fff;z-index:1}
+.area-lookup-hdr button{flex:1;padding:3px 0;font-size:10.5px;font-weight:700;font-family:inherit;border-radius:5px;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#475569}
+.area-lookup-hdr button:hover{background:#e2e8f0;color:#1e293b}
+.area-lookup-item{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;transition:background .08s}
+.area-lookup-item:hover{background:#f8fafc}
+.area-lookup-item input[type=checkbox]{width:14px;height:14px;accent-color:#1d4ed8;cursor:pointer;flex-shrink:0}
+.area-lookup-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.area-lookup-lbl{font-size:12px;font-weight:600;color:#1e293b;flex:1}
 .tbl-count{font-size:11px;color:#94a3b8;white-space:nowrap}
 .table-overflow{overflow-x:auto}
+#emp-tbl-wrap{scrollbar-width:none;-ms-overflow-style:none}
+#emp-tbl-wrap::-webkit-scrollbar{display:none}
 
 /* ── Sortable/resizable table ── */
 table.sal-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
@@ -158,6 +175,15 @@ table.sal-tbl tfoot td.td-left{text-align:left;color:#1e3a8a}
 .emp-tbl-wrap tr:hover td{background:#f8fafc}
 .emp-tbl-wrap tfoot td{background:#f0f4ff;font-weight:800;font-size:12px;border-top:2px solid #1d4ed8;border-bottom:none;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .emp-tbl-wrap tfoot td.td-left{color:#1e3a8a}
+/* Sticky freeze — Legajo + Colaborador */
+.sticky-c1,.sticky-c2{position:sticky;z-index:2}
+.sticky-c1{left:0}
+.sticky-c2{left:75px;box-shadow:2px 0 6px -2px rgba(0,0,0,.13)}
+.emp-tbl-wrap tbody td.sticky-c1,.emp-tbl-wrap tbody td.sticky-c2{background:#fff}
+.emp-tbl-wrap thead th.sticky-c1,.emp-tbl-wrap thead th.sticky-c2{z-index:4;background:#f1f5f9}
+.emp-tbl-wrap thead th.sticky-c2{box-shadow:2px 0 6px -2px rgba(0,0,0,.13)}
+.emp-tbl-wrap tr:hover td.sticky-c1,.emp-tbl-wrap tr:hover td.sticky-c2{background:#f8fafc}
+.emp-tbl-wrap tfoot td.sticky-c1,.emp-tbl-wrap tfoot td.sticky-c2{background:#f0f4ff}
 .btn-sm{padding:4px 11px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
 .btn-edit-sm{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.btn-edit-sm:hover{background:#dbeafe}
 .btn-del-sm{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.btn-del-sm:hover{background:#fee2e2}
@@ -179,8 +205,12 @@ table.sal-tbl tfoot td.td-left{text-align:left;color:#1e3a8a}
 /* ── Edit employee modal ── */
 .emp-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none;align-items:center;justify-content:center;padding:20px}
 .emp-modal-bg.show{display:flex}
+#emp-edit-modal.show{display:block}
 .emp-modal{background:#fff;border-radius:16px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden}
+.emp-modal.draggable{overflow:hidden;resize:both;min-width:460px;min-height:340px;position:fixed;display:flex;flex-direction:column}
+.emp-modal.draggable .em-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 .em-header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:20px 24px 18px;color:#fff}
+.em-header.drag-handle{cursor:move;user-select:none}
 .em-header-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.65;margin-bottom:4px}
 .em-header-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .em-header-area{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11px;opacity:.8}
@@ -212,6 +242,55 @@ table.sal-tbl tfoot td.td-left{text-align:left;color:#1e3a8a}
 .btn-save:hover{background:#1e40af}.btn-save:disabled{background:#93c5fd;cursor:not-allowed}
 .emp-modal-err{background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:8px 12px;border-radius:7px;font-size:11.5px;font-weight:600;margin-bottom:12px;display:none}
 
+/* ── Liquidación Final Modal ── */
+.liq-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.liq-bg.show{display:flex}
+.liq-modal{background:#fff;border-radius:16px;width:100%;max-width:860px;box-shadow:0 32px 80px rgba(0,0,0,.35);overflow:hidden;margin:auto}
+.liq-header{background:linear-gradient(135deg,#78350f,#b45309);padding:20px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.liq-header-title{font-size:17px;font-weight:800}
+.liq-header-sub{font-size:11px;opacity:.75;margin-top:3px}
+.liq-body{padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.liq-params{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.liq-field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#64748b;display:block;margin-bottom:5px}
+.liq-field input,.liq-field select{width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b;box-sizing:border-box}
+.liq-field input:focus,.liq-field select:focus{border-color:#b45309;background:#fff}
+.liq-field.span2{grid-column:span 2}
+.liq-field.span3{grid-column:span 3}
+.liq-sueldo-row{display:flex;align-items:center;gap:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:12.5px}
+.liq-sueldo-lbl{font-weight:700;color:#92400e}
+.liq-sueldo-val{font-size:16px;font-weight:800;color:#b45309;flex:1}
+.liq-btn-calc{padding:11px 28px;background:#b45309;color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;transition:background .15s}
+.liq-btn-calc:hover{background:#92400e}
+.liq-btn-calc:disabled{background:#d1d5db;cursor:not-allowed}
+.liq-result{display:none}
+.liq-result.show{display:block}
+.liq-ficha{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.liq-ficha h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#64748b;margin-bottom:10px}
+.liq-ficha-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.liq-ficha-item{font-size:11.5px}
+.liq-ficha-item span{font-weight:700;color:#1e293b;display:block}
+.liq-ficha-item small{color:#94a3b8;font-size:10px}
+.liq-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px}
+.liq-table th{background:#f1f5f9;padding:7px 12px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#64748b}
+.liq-table th:last-child,.liq-table td:last-child{text-align:right}
+.liq-table td{padding:8px 12px;border-bottom:1px solid #f1f5f9}
+.liq-table tr:last-child td{border-bottom:none}
+.liq-table .liq-section-hdr td{background:#f8fafc;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#64748b;padding:6px 12px}
+.liq-table .liq-subtotal td{background:#f0fdf4;font-weight:700;color:#166534;border-top:1.5px solid #bbf7d0}
+.liq-table .liq-retencion td{color:#dc2626}
+.liq-table .liq-indem td{color:#1d4ed8}
+.liq-total-box{background:linear-gradient(135deg,#78350f,#b45309);color:#fff;border-radius:12px;padding:20px 24px;text-align:center;margin-top:12px}
+.liq-total-label{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.liq-total-amount{font-size:28px;font-weight:900;letter-spacing:-1px}
+.liq-total-note{font-size:10px;opacity:.7;margin-top:4px}
+.liq-nota{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:11.5px;color:#92400e;margin-top:12px}
+.liq-print-btn{padding:7px 18px;background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+.liq-print-btn:hover{background:#e2e8f0}
+@media print{.liq-bg{position:static;background:none;display:block!important;padding:0}
+.liq-modal{box-shadow:none;border-radius:0}
+.liq-header{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.liq-params,.liq-btn-calc,.liq-print-btn,.liq-close-btn{display:none!important}
+.liq-result{display:block!important}}
 /* ── Areas ABM ── */
 .color-swatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .color-swatch{width:26px;height:26px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:transform .1s,border-color .1s;flex-shrink:0}
@@ -376,14 +455,28 @@ tr.collapsed+tr.row-child{display:none}
 .ov-dirs{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
 /* ── Division cards ── */
 .ov-div{border-radius:16px;min-width:320px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12);border:2px solid transparent}
-.ov-div.op  {background:#f0fdfa;border-color:#2dd4bf}
-.ov-div.tech{background:#eff6ff;border-color:#93c5fd}
-.ov-div.biz {background:#fffbeb;border-color:#fcd34d}
+.ov-div.op    {background:#f0fdfa;border-color:#2dd4bf}
+.ov-div.tech  {background:#eff6ff;border-color:#93c5fd}
+.ov-div.biz   {background:#fffbeb;border-color:#fcd34d}
+.ov-div.red   {background:#fff1f2;border-color:#fca5a5}
+.ov-div.purple{background:#f5f3ff;border-color:#c4b5fd}
+.ov-div.pink  {background:#fdf2f8;border-color:#f9a8d4}
+.ov-div.navy  {background:#f0f4ff;border-color:#a5b4fc}
+.ov-div.slate {background:#f8fafc;border-color:#cbd5e1}
+.ov-div.orange{background:#fff7ed;border-color:#fdba74}
+.ov-div.cyan  {background:#ecfeff;border-color:#67e8f9}
 /* ── Division header band (colored) ── */
 .ov-div-hdr{padding:16px 18px 14px;display:flex;flex-direction:column;gap:0}
-.ov-div.op   .ov-div-hdr{background:linear-gradient(135deg,#0d9488 0%,#059669 100%)}
-.ov-div.tech .ov-div-hdr{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)}
-.ov-div.biz  .ov-div-hdr{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%)}
+.ov-div.op     .ov-div-hdr{background:linear-gradient(135deg,#0d9488 0%,#059669 100%)}
+.ov-div.tech   .ov-div-hdr{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%)}
+.ov-div.biz    .ov-div-hdr{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%)}
+.ov-div.red    .ov-div-hdr{background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%)}
+.ov-div.purple .ov-div-hdr{background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 100%)}
+.ov-div.pink   .ov-div-hdr{background:linear-gradient(135deg,#ec4899 0%,#db2777 100%)}
+.ov-div.navy   .ov-div-hdr{background:linear-gradient(135deg,#3b82f6 0%,#1e3a8a 100%)}
+.ov-div.slate  .ov-div-hdr{background:linear-gradient(135deg,#64748b 0%,#475569 100%)}
+.ov-div.orange .ov-div-hdr{background:linear-gradient(135deg,#f97316 0%,#ea580c 100%)}
+.ov-div.cyan   .ov-div-hdr{background:linear-gradient(135deg,#22d3ee 0%,#0891b2 100%)}
 .ov-div-lbl{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1.4px;color:#fff;line-height:1.2}
 .ov-div-sub{font-size:9.5px;font-style:italic;color:rgba(255,255,255,.75);margin-top:3px}
 /* ── Responsible person inside header ── */
@@ -397,9 +490,20 @@ tr.collapsed+tr.row-child{display:none}
 .ov-centers{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
 .ov-area-col{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:130px;max-width:155px}
 .ov-area-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;text-align:center;padding:4px 8px;border-radius:5px;color:#fff;width:100%;box-sizing:border-box}
-.ov-div.op   .ov-area-title{background:#0d9488}
-.ov-div.tech .ov-area-title{background:#2563eb}
-.ov-div.biz  .ov-area-title{background:#d97706}
+.ov-div.op     .ov-area-title{background:#0d9488}
+.ov-div.tech   .ov-area-title{background:#2563eb}
+.ov-div.biz    .ov-area-title{background:#d97706}
+.ov-div.red    .ov-area-title{background:#dc2626}
+.ov-div.purple .ov-area-title{background:#7c3aed}
+.ov-div.pink   .ov-area-title{background:#db2777}
+.ov-div.navy   .ov-area-title{background:#1e3a8a}
+.ov-div.slate  .ov-area-title{background:#475569}
+.ov-div.orange .ov-area-title{background:#ea580c}
+.ov-div.cyan   .ov-area-title{background:#0891b2}
+/* ── Division color picker buttons ── */
+.div-clr-btn{display:inline-flex;align-items:center;gap:6px;border:2px solid #e2e8f0;border-radius:20px;padding:5px 11px 5px 7px;cursor:pointer;font-size:12px;font-weight:600;background:#f8fafc;color:#475569;transition:all .15s;outline:none}
+.div-clr-btn:hover{box-shadow:0 2px 8px rgba(0,0,0,.12);background:#fff}
+.div-clr-btn .clr-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;display:inline-block}
 .ov-area-box{background:rgba(255,255,255,.65);border-radius:8px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 /* ── Hierarchy groups within division ── */
 .ov-group{display:flex;flex-direction:column;gap:8px;align-items:center;border-radius:10px;padding:12px 12px 14px;border:1.5px solid rgba(0,0,0,.1);background:rgba(255,255,255,.45);box-shadow:0 1px 6px rgba(0,0,0,.05)}
@@ -480,7 +584,8 @@ tr.collapsed+tr.row-child{display:none}
       <button onclick="setRange(10,12)"class="btn-f" id="qb-q4">Q4</button>
     </div>
     <div class="fdiv"></div>
-    <button class="btn-reload" id="btn-reload" onclick="reloadData()" style="display:none">↺ Actualizar datos</button>
+    <button class="btn-reload" id="btn-upload-pdf" onclick="openSalaryPDFModal()"
+            style="background:#7c3aed">📤 Cargar PDF Sueldos</button>
     <button class="btn-reload" id="btn-sync-comp" onclick="syncComplementos()"
             style="display:none;background:#059669;margin-left:6px">⟳ Sincronizar complementos</button>
     <div style="flex:1"></div>
@@ -512,7 +617,7 @@ tr.collapsed+tr.row-child{display:none}
         <div class="kpi-sub" id="kpi-hc-sub">—</div>
       </div>
       <div class="kpi-card" style="--kc:#7c3aed">
-        <div class="kpi-label">Costo Promedio / Colaborador</div>
+        <div class="kpi-label">Bruto Promedio / Colaborador</div>
         <div class="kpi-val" id="kpi-avg">—<small>ARS</small></div>
         <div class="kpi-sub" id="kpi-avg-sub">—</div>
       </div>
@@ -582,7 +687,19 @@ tr.collapsed+tr.row-child{display:none}
       <div class="table-hdr">
         <div class="table-hdr-title">Detalle por Colaborador</div>
         <div class="table-hdr-right">
-          <div id="area-pills" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+          <!-- Área lookup dropdown -->
+          <div class="area-lookup-wrap" id="sal-area-lookup-wrap" style="position:relative">
+            <button class="area-lookup-btn" id="sal-area-lookup-btn" onclick="_toggleSalAreaLookup(event)">
+              Todas las áreas ▾
+            </button>
+            <div class="area-lookup-panel" id="sal-area-lookup-panel" style="display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:200;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.12);min-width:240px;padding:8px 0">
+              <div class="area-lookup-hdr" style="display:flex;gap:6px;padding:6px 12px 8px">
+                <button onclick="_salAreaSelectAll()" style="flex:1;font-size:10px;font-weight:700;padding:3px 6px;border-radius:5px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;color:#475569">Todas</button>
+                <button onclick="_salAreaDeselectAll()" style="flex:1;font-size:10px;font-weight:700;padding:3px 6px;border-radius:5px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;color:#475569">Ninguna</button>
+              </div>
+              <div id="sal-area-lookup-items" style="max-height:260px;overflow-y:auto;padding:0 4px 4px"></div>
+            </div>
+          </div>
           <input class="table-search" id="emp-search" type="text" placeholder="Buscar colaborador..." oninput="applyEmpFilters()">
           <span class="tbl-count" id="emp-count"></span>
           <div style="display:flex;align-items:center;gap:5px;margin-left:6px;border-left:1px solid #e2e8f0;padding-left:10px">
@@ -596,40 +713,84 @@ tr.collapsed+tr.row-child{display:none}
           </div>
         </div>
       </div>
-      <div class="table-overflow">
+      <div id="emp-scroll-nav-top" style="display:flex;align-items:center;gap:6px;padding:2px 0 4px">
+        <button onmousedown="_empScrollStart(-1)" onmouseup="_empScrollStop()" onmouseleave="_empScrollStop()"
+          style="width:26px;height:20px;border:1.5px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;color:#475569;padding:0;flex-shrink:0">◀</button>
+        <div style="flex:1;height:5px;background:#f1f5f9;border-radius:4px;overflow:hidden;cursor:pointer" onclick="_empScrollClick(event,this)">
+          <div id="emp-stmb1" style="height:100%;background:#94a3b8;border-radius:4px;min-width:10%;width:50%;transition:none"></div>
+        </div>
+        <button onmousedown="_empScrollStart(1)" onmouseup="_empScrollStop()" onmouseleave="_empScrollStop()"
+          style="width:26px;height:20px;border:1.5px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;color:#475569;padding:0;flex-shrink:0">▶</button>
+      </div>
+      <div class="table-overflow" id="emp-tbl-wrap" onscroll="_empSyncThumbs()" style="scrollbar-width:none;-ms-overflow-style:none">
         <table class="sal-tbl" id="emp-tbl">
           <colgroup>
             <col id="ec0" style="width:230px">
+            <col id="ec-mes" style="width:62px">
             <col id="ec1" style="width:72px">
             <col id="ec2" style="width:110px">
             <col id="ec3" style="width:100px">
-            <col id="ec4" style="width:110px">
-            <col id="ec5" style="width:105px">
-            <col id="ec6" style="width:110px">
-            <col id="ec7" style="width:105px">
+            <col id="ec4" style="width:120px">
+            <col id="ec5" style="width:80px">
+            <col id="ec6" style="width:120px">
+            <col style="width:120px">
+            <col style="width:100px">
+            <col style="width:110px">
+            <col style="width:120px">
+            <col id="ec7" style="width:130px">
+            <col style="width:115px">
+            <col style="width:90px">
           </colgroup>
           <thead><tr>
             <th class="th-left sortable sort-none" data-col="employee_name" onclick="sortEmp(this)">
               Colaborador<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="td-center sortable sort-none" data-col="month" onclick="sortEmp(this)" style="text-align:center">
+              Mes<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="td-center sortable sort-none" data-col="area" onclick="sortEmp(this)">
               Área<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="amount_bruto" onclick="sortEmp(this)">
               Bruto<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="amount_no_rem" onclick="sortEmp(this)">
               No Rem.<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
-            <th class="sortable sort-none" data-col="amount_complemento" onclick="sortEmp(this)">
-              Complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="amount_sac" onclick="sortEmp(this)">
               SAC / Bono<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_vac" onclick="sortEmp(this)">
+              Vac.<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_total" onclick="sortEmp(this)"
+                style="background:#f0f9ff;color:#0369a1" title="Neto del recibo de sueldo">
+              Neto recibo<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="c0401" onclick="sortEmp(this)"
+                style="background:#fff5f5;color:#b91c1c" title="Ret. Jubilación – Cód. 0401">
+              Jubilación 11%<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="c0402" onclick="sortEmp(this)"
+                style="background:#fff5f5;color:#b91c1c" title="Ret. INSSJP / Ley 19.032 – Cód. 0402">
+              INSSJP 3%<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="c0403" onclick="sortEmp(this)"
+                style="background:#fff5f5;color:#b91c1c" title="Ret. Obra Social – Cód. 0403">
+              Obra Social 3%<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="c0460" onclick="sortEmp(this)"
+                style="background:#fff5f5;color:#b91c1c" title="Ret. Impuesto a las Ganancias – Cód. 0460">
+              Ganancias<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th class="sortable sort-none" data-col="amount_complemento" onclick="sortEmp(this)">
+              Complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="_total_real" onclick="sortEmp(this)">
-              Total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+              Costo total<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="sortable sort-none" data-col="_valor_h" onclick="sortEmp(this)"
-                style="background:#f0fdf4;color:#15803d" title="Total ÷ Hs/mes">
+                style="background:#f0fdf4;color:#15803d" title="Costo total ÷ Hs/mes">
               Valor/H<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
           </tr></thead>
           <tbody id="emp-tbody"></tbody>
           <tfoot id="emp-tfoot"></tfoot>
         </table>
+      </div>
+      <div id="emp-scroll-nav-bot" style="display:flex;align-items:center;gap:6px;padding:4px 0 2px">
+        <button onmousedown="_empScrollStart(-1)" onmouseup="_empScrollStop()" onmouseleave="_empScrollStop()"
+          style="width:26px;height:20px;border:1.5px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;color:#475569;padding:0;flex-shrink:0">◀</button>
+        <div style="flex:1;height:5px;background:#f1f5f9;border-radius:4px;overflow:hidden;cursor:pointer" onclick="_empScrollClick(event,this)">
+          <div id="emp-stmb2" style="height:100%;background:#94a3b8;border-radius:4px;min-width:10%;width:50%;transition:none"></div>
+        </div>
+        <button onmousedown="_empScrollStart(1)" onmouseup="_empScrollStop()" onmouseleave="_empScrollStop()"
+          style="width:26px;height:20px;border:1.5px solid #cbd5e1;border-radius:5px;background:#f8fafc;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;color:#475569;padding:0;flex-shrink:0">▶</button>
       </div>
     </div>
 
@@ -670,13 +831,23 @@ tr.collapsed+tr.row-child{display:none}
         <button class="btn-f"        id="sf-inactive" onclick="setAbmStatusFilter('inactive')"
                 style="padding:3px 11px;font-size:11.5px;border-radius:5px">○ Inactivos</button>
       </div>
-      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1;min-width:0">
-        <button onclick="selectAllAbmPills()" style="font-size:10px;padding:2px 8px;background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;white-space:nowrap" title="Marcar todas las áreas">✓ todas</button>
-        <button onclick="deselectAllAbmPills()" style="font-size:10px;padding:2px 8px;background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;white-space:nowrap" title="Desmarcar todas las áreas">✗ ninguna</button>
-        <div id="emp-abm-pills" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+      <!-- Area lookup dropdown -->
+      <div class="area-lookup-wrap" id="area-lookup-wrap">
+        <button class="area-lookup-btn" id="area-lookup-btn" onclick="_toggleAreaLookup(event)">
+          <span id="area-lookup-label">Todas las áreas</span>
+          <span style="font-size:9px;opacity:.6">▾</span>
+        </button>
+        <div class="area-lookup-panel hidden" id="area-lookup-panel">
+          <div class="area-lookup-hdr">
+            <button onclick="selectAllAbmPills();event.stopPropagation()">✓ Todas</button>
+            <button onclick="deselectAllAbmPills();event.stopPropagation()">✗ Ninguna</button>
+          </div>
+          <div id="emp-abm-pills"></div>
+        </div>
       </div>
       <span class="drawer-count" id="emp-abm-count" style="margin-left:0"></span>
-      <button class="btn-reload" onclick="openNewCollabModal()" style="margin-left:auto;font-size:12px;padding:5px 14px;flex-shrink:0">＋ Nuevo colaborador</button>
+      <button class="btn-reload" onclick="loadEmployees()" title="Recargar datos" style="font-size:12px;padding:5px 12px;background:#475569;flex-shrink:0">↺ Actualizar</button>
+      <button class="btn-reload" onclick="openNewCollabModal()" style="font-size:12px;padding:5px 14px;flex-shrink:0">＋ Nuevo colaborador</button>
     </div>
     <div class="drawer-body">
       <div class="emp-tbl-wrap">
@@ -689,14 +860,18 @@ tr.collapsed+tr.row-child{display:none}
             <col id="abm3" style="width:90px">
             <col id="abm4" style="width:210px">
             <col id="abm5" style="width:70px">
+            <col id="abm-ingreso" style="width:96px">
             <col id="abm6" style="width:80px">
             <col id="abm7" style="width:80px">
+            <col id="abm-fbaja" style="width:90px">
+            <col id="abm-ant" style="width:90px">
+            <col id="abm-acct" style="width:140px">
             <col id="abm8" style="width:170px">
           </colgroup>
           <thead><tr>
-            <th data-col="legajo" onclick="sortAbm(this)" style="text-align:center">
+            <th data-col="legajo" onclick="sortAbm(this)" class="sticky-c1" style="text-align:center">
               Legajo<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
-            <th data-col="employee_name" onclick="sortAbm(this)">
+            <th data-col="employee_name" onclick="sortAbm(this)" class="sticky-c2">
               Colaborador<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="area" onclick="sortAbm(this)">
               Área actual<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
@@ -708,10 +883,19 @@ tr.collapsed+tr.row-child{display:none}
               Proveedor complemento<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="months_count" onclick="sortAbm(this)" style="text-align:right">
               Períodos<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="fecha_ingreso" onclick="sortAbm(this)" style="text-align:center;background:#f0f9ff;color:#0369a1"
+                title="Fecha de ingreso real (del recibo de sueldo). Define la antigüedad.">
+              Ingreso<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="first_ym" onclick="sortAbm(this)" style="text-align:right">
               Desde<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th data-col="last_ym" onclick="sortAbm(this)" style="text-align:right">
               Hasta<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="fecha_baja" onclick="sortAbm(this)" style="text-align:center">
+              Fecha Baja<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="_antiguedad_months" onclick="sortAbm(this)" style="text-align:right">
+              Antigüedad<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
+            <th data-col="account_code" onclick="sortAbm(this)" style="background:#fefce8;color:#854d0e">
+              Cuenta Ctble<span class="sort-icon">⇅</span><div class="col-resize-handle"></div></th>
             <th class="th-nosort" style="text-align:center">Acciones</th>
           </tr></thead>
           <tbody id="emp-abm-tbody"></tbody>
@@ -788,13 +972,13 @@ tr.collapsed+tr.row-child{display:none}
 
 <!-- ── Edit Employee Modal ──────────────────────────────────────── -->
 <div class="emp-modal-bg" id="emp-edit-modal">
-  <div class="emp-modal" style="max-width:560px;width:96vw">
+  <div class="emp-modal draggable" id="emp-edit-modal-box" style="max-width:800px;width:92vw">
     <input type="hidden" id="em-old-name">
     <input type="hidden" id="em-old-area">
 
     <!-- Header -->
-    <div class="em-header">
-      <div class="em-header-label">Editar colaborador</div>
+    <div class="em-header drag-handle" id="emp-edit-drag-handle">
+      <div class="em-header-label">Editar colaborador <span style="font-size:9px;opacity:.5;font-weight:400">↔ arrastrar · ↘ redimensionar</span></div>
       <div class="em-header-name" id="em-header-name">—</div>
       <div class="em-header-area">
         <span id="em-header-area-badge" class="emp-area-tag" style="font-size:10px;padding:1px 7px"></span>
@@ -803,13 +987,33 @@ tr.collapsed+tr.row-child{display:none}
       <button onclick="closeEmpModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7);line-height:1">✕</button>
     </div>
 
-    <div class="em-body" style="padding:0">
+    <div class="em-body" style="padding:0;overflow:auto">
+
+      <!-- ── Resumen de actividad (solo lectura) ──────────────────── -->
+      <div id="em-activity-row" style="background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:10px 20px;display:flex;gap:20px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8">Períodos</span>
+          <span id="em-info-periodos" style="font-size:12.5px;font-weight:700;color:#1e293b">—</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8">Desde (payroll)</span>
+          <span id="em-info-desde" style="font-size:12.5px;font-weight:700;color:#1e293b">—</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8">Hasta (payroll)</span>
+          <span id="em-info-hasta" style="font-size:12.5px;font-weight:700;color:#1e293b">—</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8">Último bruto</span>
+          <span id="em-info-bruto" style="font-size:12.5px;font-weight:700;color:#1e293b">—</span>
+        </div>
+      </div>
 
       <!-- ── Datos básicos ───────────────────────────────────────── -->
       <div class="em-section" style="border-bottom:1px solid #e2e8f0;padding:16px 20px">
         <div class="em-section-label" style="margin-bottom:12px">Datos del colaborador</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-          <!-- Nombre -->
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:12px">
+          <!-- Nombre (span 1 of 3) -->
           <div>
             <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Nombre completo</label>
             <input type="text" id="em-new-name"
@@ -830,32 +1034,52 @@ tr.collapsed+tr.row-child{display:none}
             <div style="display:flex;gap:6px">
               <button type="button" id="em-btn-active"
                 onclick="setEmpStatus(true)"
-                style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #16a34a;background:#f0fdf4;color:#16a34a;transition:all .12s">
+                style="flex:1;padding:7px 4px;border-radius:7px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #16a34a;background:#f0fdf4;color:#16a34a;transition:all .12s">
                 ● Activo
               </button>
               <button type="button" id="em-btn-inactive"
                 onclick="setEmpStatus(false)"
-                style="flex:1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8;transition:all .12s">
-                ○ Inactivo
+                style="flex:1;padding:7px 4px;border-radius:7px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;border:1.5px solid #e2e8f0;background:#f8fafc;color:#94a3b8;transition:all .12s">
+                ○ Inact.
               </button>
             </div>
           </div>
-          <!-- Proveedor -->
-          <div>
-            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Proveedor complemento</label>
+          <!-- Proveedor (span 2) -->
+          <div style="grid-column:1/3">
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Proveedor complemento <span style="font-weight:400;color:#94a3b8">(opcional)</span></label>
             <input type="text" id="em-proveedor"
               placeholder="Nombre proveedor (opcional)"
               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;text-transform:uppercase;color:#1e293b;box-sizing:border-box"
               onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
           </div>
-          <!-- Rol -->
-          <div style="grid-column:1/-1">
+          <!-- Rol (span last col) -->
+          <div>
             <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Rol / Posición</label>
             <select id="em-role-code"
               style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-family:inherit;outline:none;background:#f8fafc;color:#1e293b;box-sizing:border-box"
               onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#e2e8f0'">
-              <option value="">— Sin rol asignado —</option>
+              <option value="">— Sin rol —</option>
             </select>
+          </div>
+          <!-- Fecha de ingreso -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">📅 Fecha de ingreso</label>
+            <input type="date" id="em-fecha-ingreso"
+              style="width:100%;border:1.5px solid #bae6fd;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;color:#0369a1;background:#f0f9ff;box-sizing:border-box"
+              onfocus="this.style.borderColor='#0369a1'" onblur="this.style.borderColor='#bae6fd'">
+            <div style="font-size:10px;color:#94a3b8;margin-top:3px">Sobreescribe el DESDE calculado</div>
+          </div>
+          <!-- Fecha de baja -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">🔴 Fecha de baja</label>
+            <input type="date" id="em-fecha-baja"
+              style="width:100%;border:1.5px solid #fca5a5;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;color:#dc2626;background:#fef2f2;box-sizing:border-box"
+              onfocus="this.style.borderColor='#dc2626'" onblur="this.style.borderColor='#fca5a5'">
+          </div>
+          <!-- Antigüedad calculada -->
+          <div>
+            <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Antigüedad</label>
+            <span id="em-antiguedad-display" style="font-size:13px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:7px 12px;display:inline-block">—</span>
           </div>
         </div>
       </div>
@@ -1052,20 +1276,26 @@ tr.collapsed+tr.row-child{display:none}
           <option value="">— Sin rol asignado —</option>
         </select>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
-        <div class="em-section">
-          <div class="em-section-label">Color / clase visual</div>
-          <select id="div-color-class" style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none;background:#f8fafc">
-            <option value="op">Verde (Operación)</option>
-            <option value="tech">Azul (Tecnología)</option>
-            <option value="biz">Amarillo (Negocio)</option>
-          </select>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Color / clase visual</div>
+        <input type="hidden" id="div-color-class" value="op">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">
+          <button type="button" class="div-clr-btn" data-clr="op"     onclick="pickDivColor(this)"><span class="clr-dot" style="background:#059669"></span>Verde</button>
+          <button type="button" class="div-clr-btn" data-clr="tech"   onclick="pickDivColor(this)"><span class="clr-dot" style="background:#2563eb"></span>Azul</button>
+          <button type="button" class="div-clr-btn" data-clr="biz"    onclick="pickDivColor(this)"><span class="clr-dot" style="background:#d97706"></span>Amarillo</button>
+          <button type="button" class="div-clr-btn" data-clr="red"    onclick="pickDivColor(this)"><span class="clr-dot" style="background:#dc2626"></span>Rojo</button>
+          <button type="button" class="div-clr-btn" data-clr="purple" onclick="pickDivColor(this)"><span class="clr-dot" style="background:#7c3aed"></span>Violeta</button>
+          <button type="button" class="div-clr-btn" data-clr="pink"   onclick="pickDivColor(this)"><span class="clr-dot" style="background:#db2777"></span>Rosa</button>
+          <button type="button" class="div-clr-btn" data-clr="navy"   onclick="pickDivColor(this)"><span class="clr-dot" style="background:#1e3a8a"></span>Marino</button>
+          <button type="button" class="div-clr-btn" data-clr="slate"  onclick="pickDivColor(this)"><span class="clr-dot" style="background:#475569"></span>Gris</button>
+          <button type="button" class="div-clr-btn" data-clr="orange" onclick="pickDivColor(this)"><span class="clr-dot" style="background:#ea580c"></span>Naranja</button>
+          <button type="button" class="div-clr-btn" data-clr="cyan"   onclick="pickDivColor(this)"><span class="clr-dot" style="background:#0891b2"></span>Celeste</button>
         </div>
-        <div class="em-section">
-          <div class="em-section-label">Orden</div>
-          <input type="number" id="div-sort-order" value="0" min="0"
-                 style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
-        </div>
+      </div>
+      <div class="em-section" style="margin-bottom:16px">
+        <div class="em-section-label">Orden</div>
+        <input type="number" id="div-sort-order" value="0" min="0"
+               style="width:100px;border:1.5px solid #e2e8f0;border-radius:7px;padding:8px 10px;font-size:13px;font-family:inherit;outline:none">
       </div>
       <div class="emp-modal-err" id="div-err"></div>
     </div>
@@ -1269,6 +1499,60 @@ tr.collapsed+tr.row-child{display:none}
   </div>
 </div>
 
+<!-- ── Upload Salary PDF Modal ────────────────────────────────────────── -->
+<div class="emp-modal-bg" id="salary-pdf-modal">
+  <div class="emp-modal" style="max-width:560px;width:96vw">
+    <div class="em-header" style="background:linear-gradient(135deg,#4c1d95,#7c3aed)">
+      <div class="em-header-label">ETL · Gestión del Talento</div>
+      <div class="em-header-name">📤 Cargar PDF de Sueldos</div>
+      <button onclick="closeSalaryPDFModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer;color:rgba(255,255,255,.7)">✕</button>
+    </div>
+    <div class="em-body">
+      <!-- Drop zone -->
+      <div id="pdf-dropzone"
+        style="border:2.5px dashed #c4b5fd;border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;background:#faf5ff;transition:all .15s;margin-bottom:16px"
+        onclick="document.getElementById('pdf-file-input').click()"
+        ondragover="event.preventDefault();this.style.background='#ede9fe'"
+        ondragleave="this.style.background='#faf5ff'"
+        ondrop="_pdfDrop(event)">
+        <div style="font-size:36px;margin-bottom:8px">📄</div>
+        <div style="font-size:13px;font-weight:700;color:#5b21b6">Hacé clic o arrastrá el PDF aquí</div>
+        <div style="font-size:11px;color:#8b5cf6;margin-top:4px">Nombre esperado: <code>Sueldos MM-AA Ases.pdf</code></div>
+        <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="_pdfFileSelected(this)">
+      </div>
+
+      <!-- Selected file info -->
+      <div id="pdf-file-info" style="display:none;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px">
+        <div style="font-weight:700;color:#5b21b6" id="pdf-file-name"></div>
+        <div style="color:#7c3aed;margin-top:3px" id="pdf-file-period"></div>
+      </div>
+
+      <!-- Manual year/month override -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div>
+          <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Año (si el nombre no lo tiene)</label>
+          <input type="number" id="pdf-year" min="2020" max="2035" placeholder="2026"
+            style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Mes (1-12)</label>
+          <input type="number" id="pdf-month" min="1" max="12" placeholder="6"
+            style="width:100%;border:1.5px solid #e2e8f0;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box">
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="pdf-result" style="display:none;border-radius:8px;padding:12px 14px;font-size:12.5px;margin-bottom:4px"></div>
+      <div class="emp-modal-err" id="pdf-err"></div>
+    </div>
+    <div class="em-footer">
+      <button class="btn-cancel" onclick="closeSalaryPDFModal()">Cancelar</button>
+      <button class="btn-save" id="pdf-upload-btn" onclick="uploadSalaryPDF()"
+        style="background:#7c3aed;min-width:140px">📤 Cargar sueldos</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -1277,9 +1561,84 @@ const MONTHS = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
 const MONTHS_SHORT = ['','Ene','Feb','Mar','Abr','May','Jun',
                        'Jul','Ago','Sep','Oct','Nov','Dic'];
 const AREA_COLORS = { ADM:'#1d4ed8', COM:'#059669', DES:'#7c3aed', SOP:'#d97706' };
+const CONCEPT_LABELS = {
+  '0201':['Sueldo básico',              'rem'],
+  '0208':['Sueldo (otros)',             'rem'],
+  '0245':['Sueldo proporcional',        'rem'],
+  '0246':['Vacaciones proporcional',    'rem'],
+  '0247':['Vacaciones',                 'rem'],
+  '0248':['SAC',                        'rem'],
+  '0222':['Reint. Gastos Teletrabajo',  'no_rem'],
+  '0401':['Jubilación (11%)',           'ret'],
+  '0402':['INSSJP – Ley 19.032 (3%)', 'ret'],
+  '0403':['Obra Social (3%)',           'ret'],
+  '0460':['Impuesto a las Ganancias',   'ret'],
+  '6991':['Ret./Dev. Gcias Anual',      'ret'],
+  '0999':['Redondeo',                   'ret'],
+};
 let _allAreas      = [];
 let _allDivisions  = [];
 let _allRoles      = [];
+
+// ── Concept tooltip ────────────────────────────────────────────────────────────
+function _showConceptTip(tr, ev) {
+  const tip = document.getElementById('sal-concept-tip');
+  const raw = tr.dataset.concepts;
+  if (!raw) { tip.style.display='none'; return; }
+  let concepts;
+  try { concepts = JSON.parse(raw); } catch(e) { return; }
+  const empName = tr.dataset.empName || '';
+  const month   = parseInt(tr.dataset.month)  || 0;
+  const year    = parseInt(tr.dataset.year)   || 0;
+  const neto    = parseFloat(tr.dataset.neto) || 0;
+
+  const rem=[], no_rem=[], ret=[];
+  for (const [code, amount] of Object.entries(concepts)) {
+    if (!amount) continue;
+    const lbl = CONCEPT_LABELS[code];
+    const entry = {code, label: lbl ? lbl[0] : `Código ${code}`, amount};
+    if (lbl) {
+      if (lbl[1]==='rem')    rem.push(entry);
+      else if (lbl[1]==='no_rem') no_rem.push(entry);
+      else ret.push(entry);
+    } else {
+      if (code.startsWith('04')||code.startsWith('69')||code==='0999') ret.push(entry);
+      else rem.push(entry);
+    }
+  }
+
+  const fmt = v => new Intl.NumberFormat('es-AR',{minimumFractionDigits:0,maximumFractionDigits:0}).format(Math.round(Math.abs(v)));
+  const rows = items => items.map(r =>
+    `<tr>
+       <td style="color:#94a3b8;font-size:10px;padding:1px 6px 1px 0;white-space:nowrap">${r.code}</td>
+       <td style="padding:1px 12px 1px 0">${r.label}</td>
+       <td style="text-align:right;white-space:nowrap">${r.amount<0?'−':''}${fmt(r.amount)}</td>
+     </tr>`).join('');
+  const sec = (label, color, items) => items.length
+    ? `<div style="font-size:10px;font-weight:700;color:${color};margin:6px 0 3px">${label}</div>
+       <table style="width:100%;border-collapse:collapse;font-size:11.5px">${rows(items)}</table>`
+    : '';
+
+  tip.innerHTML =
+    `<div style="font-weight:700;font-size:12px;color:#1e293b;margin-bottom:2px">${empName}</div>
+     <div style="font-size:10px;color:#64748b;margin-bottom:6px">${MONTHS[month]||''} ${year}</div>
+     ${sec('HABERES REMUNERATIVOS','#0369a1',rem)}
+     ${sec('NO REMUNERATIVOS','#059669',no_rem)}
+     ${sec('RETENCIONES','#dc2626',ret)}
+     <div style="border-top:1.5px solid #e2e8f0;margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:12px">
+       <span style="color:#0369a1">NETO RECIBO</span>
+       <span style="color:#0369a1">${fmt(neto)}</span>
+     </div>`;
+
+  tip.style.display = 'block';
+  const x = Math.min(ev.clientX + 18, window.innerWidth - 330);
+  const y = Math.max(ev.clientY - 12, 8);
+  tip.style.left = x + 'px';
+  tip.style.top  = y + 'px';
+}
+function _hideConceptTip() {
+  document.getElementById('sal-concept-tip').style.display = 'none';
+}
 
 let S = { year:null, monthFrom:null, monthTo:null, data:null, history:null, chartArea:null, chartHist:null,
           lang:'es', currency:'ARS', exchangeRate:1 };
@@ -1337,7 +1696,6 @@ function renderSidebar(me) {
     <button class="sb-logout" onclick="logout()">Salir</button>`;
   if (me.role==='superadmin'||me.role==='admin') {
     document.getElementById('sb-admin-link').style.display='';
-    document.getElementById('btn-reload').style.display='';
     document.getElementById('btn-sync-comp').style.display='';
     document.getElementById('tab-colabs').style.display='';
     document.getElementById('tab-areas').style.display='';
@@ -1347,29 +1705,79 @@ function renderSidebar(me) {
 }
 async function logout(){ await fetch('/logout',{method:'POST'}); location.href='/login'; }
 
-// ── Area filter pills ─────────────────────────────────────────────────────────
+// ── Area filter lookup (salary tab) ──────────────────────────────────────────
 function buildAreaPills() {
-  _empAreaFilter = new Set(_allAreas.map(a => a.code));
-  document.getElementById('area-pills').innerHTML = _allAreas.map(a => `
-    <span class="area-filter-pill active" data-area="${a.code}"
-          style="background:${a.color}"
-          onclick="toggleAreaPill('${a.code}')">${a.name}</span>`).join('');
+  // Build set of all known area codes + any extra areas found in loaded data
+  const known = new Set(_allAreas.map(a => a.code));
+  const extra = _allEmployees.map(e => e.area).filter(a => a && !known.has(a));
+  const allCodes = [..._allAreas.map(a => a.code), ...new Set(extra)];
+  _empAreaFilter = new Set(allCodes);
+
+  const items = document.getElementById('sal-area-lookup-items');
+  if (!items) return;
+  items.innerHTML = allCodes.map(code => {
+    const area = _allAreas.find(a => a.code === code);
+    const name = area ? area.name : (code === 'SIN_AREA' ? 'Sin área asignada' : code === 'DIR' ? 'Dirección' : code);
+    const color = area ? area.color : (code === 'DIR' ? '#7c3aed' : '#94a3b8');
+    return `<label class="area-lookup-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;border-radius:6px;font-size:12px;font-weight:600;color:#1e293b">
+      <input type="checkbox" data-area="${code}" checked
+        style="accent-color:${color};width:14px;height:14px;cursor:pointer"
+        onchange="_salAreaLookupChange()">
+      <span class="area-lookup-dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0"></span>
+      <span class="area-lookup-lbl">${name}</span>
+    </label>`;
+  }).join('');
+  _syncSalAreaLabel();
 }
 
-function toggleAreaPill(a) {
-  if (_empAreaFilter.has(a)) {
-    if (_empAreaFilter.size === 1) return; // keep at least one
-    _empAreaFilter.delete(a);
-  } else {
-    _empAreaFilter.add(a);
+function _syncSalAreaLabel() {
+  const total = document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]').length;
+  const checked = document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]:checked').length;
+  const btn = document.getElementById('sal-area-lookup-btn');
+  if (!btn) return;
+  btn.textContent = checked === total ? 'Todas las áreas ▾' : `${checked} de ${total} áreas ▾`;
+}
+
+function _toggleSalAreaLookup(e) {
+  e.stopPropagation();
+  const panel = document.getElementById('sal-area-lookup-panel');
+  if (!panel) return;
+  const open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : '';
+  if (!open) {
+    const close = ev => { panel.style.display='none'; document.removeEventListener('click', close); };
+    setTimeout(() => document.addEventListener('click', close), 0);
   }
-  document.querySelectorAll('.area-filter-pill').forEach(p => {
-    const active = _empAreaFilter.has(p.dataset.area);
-    p.classList.toggle('active', active);
-    p.style.background = active ? AREA_COLORS[p.dataset.area] : '';
-  });
+}
+
+function _salAreaLookupChange() {
+  const checked = [...document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]:checked')]
+    .map(cb => cb.dataset.area);
+  if (checked.length === 0) {
+    // Re-check all to prevent empty filter
+    document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]')
+      .forEach(cb => cb.checked = true);
+    _empAreaFilter = new Set([...document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]')].map(c=>c.dataset.area));
+  } else {
+    _empAreaFilter = new Set(checked);
+  }
+  _syncSalAreaLabel();
   applyEmpFilters();
 }
+
+function _salAreaSelectAll() {
+  document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]').forEach(cb => cb.checked = true);
+  _salAreaLookupChange();
+}
+
+function _salAreaDeselectAll() {
+  // Deselect all — _salAreaLookupChange will re-check all if result is empty
+  document.querySelectorAll('#sal-area-lookup-items input[type=checkbox]').forEach(cb => cb.checked = false);
+  _salAreaLookupChange();
+}
+
+// Legacy alias kept for callers that may still reference toggleAreaPill
+function toggleAreaPill() { applyEmpFilters(); }
 
 // ── Column resize ─────────────────────────────────────────────────────────────
 function initColResize(tbl, colPrefix) {
@@ -1444,22 +1852,39 @@ function onRangeChange() {
 }
 
 // ── Periods ───────────────────────────────────────────────────────────────────
+function _buildYearBtns(years, activeYear) {
+  document.getElementById('year-btns').innerHTML = years.map(y =>
+    `<button class="btn-f${y===activeYear?' active':''}" data-year="${y}" onclick="setYear(${y})">${y}</button>`
+  ).join('');
+}
+
+function _defaultYears() {
+  const cur = new Date().getFullYear();
+  return [cur, cur-1, cur-2];
+}
+
 async function loadPeriods() {
   const r = await fetch('/api/salaries/periods');
   const d = await r.json();
   const periods = d.periods || [];
   if (!periods.length) {
+    // Show default year range so user can still select a year before uploading
+    const defYears = _defaultYears();
+    if (!S.year) S.year = defYears[0];
+    _buildYearBtns(defYears, S.year);
+    S.monthFrom = S.monthFrom || 1;
+    S.monthTo   = S.monthTo   || 12;
+    _syncSelects();
+    _updateQuickBtns();
     document.getElementById('area-tbody').innerHTML = '<tr><td colspan="7" class="no-data">Sin datos cargados</td></tr>';
     return;
   }
-  // Build year buttons
+  // Build year buttons from actual data
   const years = [...new Set(periods.map(p => p.year))].sort((a,b) => b-a);
   const latest = periods[0]; // most recent period
   S.year = latest.year;
   S.monthFrom = S.monthTo = latest.month;
-  document.getElementById('year-btns').innerHTML = years.map(y =>
-    `<button class="btn-f${y===S.year?' active':''}" data-year="${y}" onclick="setYear(${y})">${y}</button>`
-  ).join('');
+  _buildYearBtns(years, S.year);
   _syncSelects();
   _updateQuickBtns();
   await Promise.all([loadHistory(), loadMonthly()]);
@@ -1478,11 +1903,21 @@ async function loadMonthly() {
   try { renderAreaChart(d); } catch(e) { console.error('renderAreaChart:', e); }
   try { renderAreaTable(d); } catch(e) { console.error('renderAreaTable:', e); }
   try {
-    _allEmployees = (d.employees || []).map(e => ({
-      ...e,
-      _total_real: (e.amount_total||0) + (e.amount_complemento||0),
-      get _valor_h(){ return this._total_real / Math.max(1, _horasMes); }
-    }));
+    _allEmployees = (d.employees || []).map(e => {
+      let cj = {};
+      try { cj = JSON.parse(e.concepts_json || '{}'); } catch(_) {}
+      return {
+        ...e,
+        c0401: cj['0401'] || 0,
+        c0402: cj['0402'] || 0,
+        c0403: cj['0403'] || 0,
+        c0460: cj['0460'] || 0,
+        _total_real: (e.amount_total||0) + (e.amount_complemento||0),
+        get _valor_h(){ return this._total_real / Math.max(1, _horasMes); }
+      };
+    });
+    // Rebuild area lookup to include any area codes found in data (e.g. DIR)
+    buildAreaPills();
     applyEmpFilters();
   } catch(e) { console.error('applyEmpFilters:', e); }
   document.getElementById('period-lbl-tbl').textContent = lbl;
@@ -1507,8 +1942,9 @@ const TR = {
     distArea:'Distribución por Área', evol:'Evolución Masa Salarial', last12:'últimos 12 meses',
     resumeArea:'Resumen por Área', detalleColab:'Detalle por Colaborador',
     colArea:'ÁREA', colHC:'HC', colBruto:'BRUTO', colNoRem:'NO REM.',
-    colComp:'COMPLEMENTO', colSAC:'SAC / BONO', colTotal:'TOTAL', colValH:'VALOR/H', colPct:'% DEL TOTAL',
-    colColab:'COLABORADOR', totalEmp:'TOTAL EMPRESA',
+    colSAC:'SAC / BONO', colVac:'VAC.', colNeto:'NETO RECIBO',
+    colComp:'COMPLEMENTO', colTotal:'COSTO TOTAL', colValH:'VALOR/H', colPct:'% DEL TOTAL',
+    colColab:'COLABORADOR', colMes:'MES', totalEmp:'TOTAL EMPRESA',
     subtotal:'SUBTOTAL', colabs:'colaboradores', colab:'colaborador',
     searchPlaceholder:'Buscar colaborador...',
     currLabel:'ARS', currLabelUSD:'USD',
@@ -1523,8 +1959,9 @@ const TR = {
     distArea:'Distribution by Area', evol:'Payroll Evolution', last12:'last 12 months',
     resumeArea:'Summary by Area', detalleColab:'Employee Detail',
     colArea:'AREA', colHC:'HC', colBruto:'GROSS', colNoRem:'NON-REM.',
-    colComp:'SUPPLEMENT', colSAC:'BONUS / VAC', colTotal:'TOTAL', colValH:'RATE/H', colPct:'% OF TOTAL',
-    colColab:'EMPLOYEE', totalEmp:'COMPANY TOTAL',
+    colSAC:'BONUS', colVac:'VAC.', colNeto:'NET PAY',
+    colComp:'SUPPLEMENT', colTotal:'TOTAL COST', colValH:'RATE/H', colPct:'% OF TOTAL',
+    colColab:'EMPLOYEE', colMes:'MONTH', totalEmp:'COMPANY TOTAL',
     subtotal:'SUBTOTAL', colabs:'employees', colab:'employee',
     searchPlaceholder:'Search employee...',
     currLabel:'ARS', currLabelUSD:'USD',
@@ -1597,7 +2034,7 @@ function applyTranslations() {
   });
   // Emp table headers
   const eth = document.querySelectorAll('#emp-tbl thead th');
-  const ekeys = ['colColab','colArea','colBruto','colNoRem','colComp','colSAC','colTotal','colValH'];
+  const ekeys = ['colColab','colMes','colArea','colBruto','colNoRem','colSAC','colVac','colNeto',null,null,null,null,'colComp','colTotal','colValH'];
   eth.forEach((th,i) => {
     if (ekeys[i]) {
       const si = th.querySelector('.sort-icon'); const rh = th.querySelector('.col-resize-handle');
@@ -1618,12 +2055,13 @@ function renderKPIs(d) {
   const tot = d.totals||{};
   const total = tot.total||0, hc = tot.headcount||0, avg = hc ? total/hc : 0;
   const cur = currSymbol();
-  document.getElementById('kpi-masa').innerHTML = `${ars(total)}<small>${cur}</small>`;
+  const bruto = tot.bruto||0;
+  document.getElementById('kpi-masa').innerHTML = `${ars(bruto)}<small>${cur}</small>`;
   document.getElementById('kpi-hc').innerHTML   = `${hc}<small>${t('people')}</small>`;
-  document.getElementById('kpi-avg').innerHTML  = `${ars(avg)}<small>${cur}</small>`;
-  document.getElementById('kpi-masa-sub').innerHTML = `<span style="color:#64748b">${t('brutoSub')}: ${ars(tot.bruto||0)}</span>`;
+  document.getElementById('kpi-avg').innerHTML  = `${ars(hc?bruto/hc:0)}<small>${cur}</small>`;
+  document.getElementById('kpi-masa-sub').innerHTML = `<span style="color:#64748b">Neto: ${ars(total)}</span>`;
   document.getElementById('kpi-hc-sub').innerHTML   = `<span style="color:#64748b">${(d.by_area||[]).length} ${t('areas')}</span>`;
-  document.getElementById('kpi-avg-sub').innerHTML  = `<span style="color:#64748b">${t('brutoProm')}: ${ars(hc?(tot.bruto||0)/hc:0)}</span>`;
+  document.getElementById('kpi-avg-sub').innerHTML  = `<span style="color:#64748b">${t('brutoProm')}: ${ars(hc?bruto/hc:0)}</span>`;
   calcVariation(d.year, d.month_from, d.month_to, total, hc);
 }
 
@@ -1789,6 +2227,45 @@ function renderAreaTable(d) {
   </tr>`;
 }
 
+// ── Employee table scroll navigation ─────────────────────────────────────────
+let _empScrollTimer = null;
+function _empScrollStart(dir) {
+  const wrap = document.getElementById('emp-tbl-wrap');
+  if (!wrap) return;
+  clearInterval(_empScrollTimer);
+  function step() { wrap.scrollLeft += dir * 80; _empSyncThumbs(); }
+  step();
+  _empScrollTimer = setInterval(step, 40);
+}
+function _empScrollStop() { clearInterval(_empScrollTimer); _empScrollTimer = null; }
+function _empSyncThumbs() {
+  const wrap = document.getElementById('emp-tbl-wrap');
+  if (!wrap) return;
+  const max = wrap.scrollWidth - wrap.clientWidth;
+  const pct = max > 0 ? (wrap.scrollLeft / max) * 100 : 0;
+  const thumbW = max > 0 ? Math.max(10, (wrap.clientWidth / wrap.scrollWidth) * 100) : 100;
+  ['emp-stmb1','emp-stmb2'].forEach(id => {
+    const t = document.getElementById(id);
+    if (!t) return;
+    t.style.width = thumbW + '%';
+    t.parentElement.style.display = max > 0 ? '' : 'none';
+    const usable = 100 - thumbW;
+    t.style.marginLeft = (pct * usable / 100) + '%';
+  });
+  ['emp-scroll-nav-top','emp-scroll-nav-bot'].forEach(id => {
+    const nav = document.getElementById(id);
+    if (nav) nav.style.display = max > 0 ? 'flex' : 'none';
+  });
+}
+function _empScrollClick(e, track) {
+  const wrap = document.getElementById('emp-tbl-wrap');
+  if (!wrap) return;
+  const rect = track.getBoundingClientRect();
+  const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  wrap.scrollLeft = pct * (wrap.scrollWidth - wrap.clientWidth);
+  _empSyncThumbs();
+}
+
 // ── Employee Table (sortable + filterable + resizable + tfoot) ────────────────
 function sortEmp(th) {
   const col = th.dataset.col;
@@ -1796,7 +2273,7 @@ function sortEmp(th) {
     _empSort.dir = _empSort.dir==='asc' ? 'desc' : 'asc';
   } else {
     _empSort.col = col;
-    _empSort.dir = (col==='employee_name'||col==='area') ? 'asc' : 'desc';
+    _empSort.dir = (col==='employee_name'||col==='area'||col==='month'||col==='account_code') ? 'asc' : 'desc';
   }
   document.querySelectorAll('#emp-tbl thead th').forEach(t => {
     t.classList.remove('sort-asc','sort-desc','sort-none');
@@ -1837,33 +2314,46 @@ function applyEmpFilters() {
 
   renderEmpRows(rows);
   renderEmpSummary(rows);
-  document.getElementById('emp-count').textContent = `${rows.length} ${rows.length!==1?t('colabs'):t('colab')}`;
+  const uniqueEmpCount = new Set(rows.map(r=>r.employee_name)).size;
+  document.getElementById('emp-count').textContent = `${uniqueEmpCount} ${uniqueEmpCount!==1?t('colabs'):t('colab')}`;
+  requestAnimationFrame(_empSyncThumbs);
 }
 
 function renderEmpRows(rows) {
   const tbody = document.getElementById('emp-tbody');
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="no-data">Sin resultados</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="15" class="no-data">Sin resultados</td></tr>`;
     return;
   }
   const hs = Math.max(1, _horasMes);
   tbody.innerHTML = rows.map(e => {
     const col   = AREA_COLORS[e.area]||'#64748b';
-    const esc   = v => String(v).replace(/'/g, "\\'");
+    const esc   = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
     const comp  = e.amount_complemento || 0;
-    const total = (e.amount_total||0) + comp;
+    const neto  = e.amount_total || 0;
+    const total = neto + comp;
     const vh    = total / hs;
-    return `<tr>
+    const dash  = '<span style="color:#cbd5e1">—</span>';
+    const escConcepts = esc(e.concepts_json || '');
+    return `<tr data-concepts="${escConcepts}" data-emp-name="${esc(e.employee_name)}" data-month="${e.month||0}" data-year="${e.year||0}" data-neto="${neto}"
+        onmouseenter="_showConceptTip(this,event)" onmouseleave="_hideConceptTip()" style="cursor:default">
       <td class="td-left">${e.employee_name}</td>
+      <td class="td-center" style="color:#475569;font-size:11px;font-weight:600">${MONTHS_SHORT[e.month]||''}</td>
       <td class="td-center"><span class="emp-area-tag" style="background:${col}">${e.area}</span></td>
       <td>${ars(e.amount_bruto)}</td>
-      <td>${ars(e.amount_no_rem)}</td>
+      <td>${e.amount_no_rem>0 ? ars(e.amount_no_rem) : dash}</td>
+      <td>${e.amount_sac>0    ? ars(e.amount_sac)    : dash}</td>
+      <td>${e.amount_vac>0    ? ars(e.amount_vac)    : dash}</td>
+      <td style="color:#0369a1;font-weight:600">${neto>0 ? ars(neto) : dash}</td>
+      <td style="color:#b91c1c;background:#fff8f8">${e.c0401>0 ? ars(e.c0401) : dash}</td>
+      <td style="color:#b91c1c;background:#fff8f8">${e.c0402>0 ? ars(e.c0402) : dash}</td>
+      <td style="color:#b91c1c;background:#fff8f8">${e.c0403>0 ? ars(e.c0403) : dash}</td>
+      <td style="color:#b91c1c;background:#fff8f8">${e.c0460>0 ? ars(e.c0460) : dash}</td>
       <td class="comp-cell" title="Clic para editar complemento"
           data-emp="${esc(e.employee_name)}" data-area="${e.area}" data-val="${comp}"
           onclick="editComplementoCell(this)">
         ${comp>0 ? ars(comp) : '<span class="comp-dash">— editar</span>'}
       </td>
-      <td>${e.amount_sac>0 ? ars(e.amount_sac) : '<span style="color:#cbd5e1">—</span>'}</td>
       <td><strong>${ars(total)}</strong></td>
       <td style="color:#15803d;font-weight:700">${ars(vh)}</td>
     </tr>`;
@@ -1872,20 +2362,35 @@ function renderEmpRows(rows) {
 
 function renderEmpSummary(rows) {
   if (!rows.length) { document.getElementById('emp-tfoot').innerHTML=''; return; }
-  const hs    = Math.max(1, _horasMes);
-  const sumB  = rows.reduce((s,e)=>s+(e.amount_bruto||0),0);
-  const sumNR = rows.reduce((s,e)=>s+(e.amount_no_rem||0),0);
-  const sumC  = rows.reduce((s,e)=>s+(e.amount_complemento||0),0);
-  const sumS  = rows.reduce((s,e)=>s+(e.amount_sac||0),0);
-  const sumT  = rows.reduce((s,e)=>s+(e.amount_total||0)+(e.amount_complemento||0),0);
-  const avgVH = rows.length > 0 ? sumT / rows.length / hs : 0;
+  const hs      = Math.max(1, _horasMes);
+  const dash    = '<span style="color:#94a3b8">—</span>';
+  const uniqEmp = new Set(rows.map(r=>r.employee_name)).size;
+  const sumB    = rows.reduce((s,e)=>s+(e.amount_bruto||0),0);
+  const sumNR   = rows.reduce((s,e)=>s+(e.amount_no_rem||0),0);
+  const sumS    = rows.reduce((s,e)=>s+(e.amount_sac||0),0);
+  const sumV    = rows.reduce((s,e)=>s+(e.amount_vac||0),0);
+  const sumN    = rows.reduce((s,e)=>s+(e.amount_total||0),0);
+  const sumC    = rows.reduce((s,e)=>s+(e.amount_complemento||0),0);
+  const sum0401 = rows.reduce((s,e)=>s+(e.c0401||0),0);
+  const sum0402 = rows.reduce((s,e)=>s+(e.c0402||0),0);
+  const sum0403 = rows.reduce((s,e)=>s+(e.c0403||0),0);
+  const sum0460 = rows.reduce((s,e)=>s+(e.c0460||0),0);
+  const sumT    = sumN + sumC;
+  const avgVH   = uniqEmp > 0 ? sumT / uniqEmp / hs : 0;
   document.getElementById('emp-tfoot').innerHTML = `<tr>
-    <td class="td-left">${t('subtotal')} (${rows.length} emp.)</td>
+    <td class="td-left">${t('subtotal')} (${uniqEmp} emp.)</td>
+    <td></td>
     <td></td>
     <td>${ars(sumB)}</td>
-    <td>${ars(sumNR)}</td>
-    <td>${sumC>0 ? ars(sumC) : '<span style="color:#94a3b8">—</span>'}</td>
-    <td>${sumS>0 ? ars(sumS) : '<span style="color:#94a3b8">—</span>'}</td>
+    <td>${sumNR>0  ? ars(sumNR)  : dash}</td>
+    <td>${sumS>0   ? ars(sumS)   : dash}</td>
+    <td>${sumV>0   ? ars(sumV)   : dash}</td>
+    <td style="color:#0369a1;font-weight:600">${ars(sumN)}</td>
+    <td style="color:#b91c1c;background:#fff0f0;font-weight:600">${sum0401>0 ? ars(sum0401) : dash}</td>
+    <td style="color:#b91c1c;background:#fff0f0;font-weight:600">${sum0402>0 ? ars(sum0402) : dash}</td>
+    <td style="color:#b91c1c;background:#fff0f0;font-weight:600">${sum0403>0 ? ars(sum0403) : dash}</td>
+    <td style="color:#b91c1c;background:#fff0f0;font-weight:600">${sum0460>0 ? ars(sum0460) : dash}</td>
+    <td>${sumC>0   ? ars(sumC)   : dash}</td>
     <td>${ars(sumT)}</td>
     <td style="color:#15803d">${ars(avgVH)} <span style="font-size:10px;font-weight:500;color:#94a3b8">prom</span></td>
   </tr>`;
@@ -1945,7 +2450,7 @@ function sortAbm(th) {
     _abmSort.dir = _abmSort.dir === 'asc' ? 'desc' : 'asc';
   } else {
     _abmSort.col = col;
-    _abmSort.dir = (col === 'employee_name' || col === 'area' || col === 'is_active') ? 'asc' : 'desc';
+    _abmSort.dir = (col === 'employee_name' || col === 'area' || col === 'is_active' || col === 'account_code') ? 'asc' : 'desc';
   }
   document.querySelectorAll('#emp-abm-tbl thead th').forEach(t => {
     t.classList.remove('sort-asc', 'sort-desc', 'sort-none');
@@ -1964,59 +2469,68 @@ function closeEmpDrawer() { setView('salary'); }
 function bgCloseDrawer(e) {}
 
 function _buildAbmPills() {
-  // Init filter with all known areas
   _abmAreaFilter = new Set(_allAreas.map(a => a.code));
-  const pillsEl = document.getElementById('emp-abm-pills');
-  pillsEl.innerHTML =
-    `<span class="area-filter-pill active" id="abm-pill-todos" data-area="__todos__"
-           style="background:#1d4ed8" onclick="toggleAbmPill('__todos__')">Todos</span>` +
-    _allAreas.map(a =>
-      `<span class="area-filter-pill active" data-area="${a.code}"
-             style="background:${a.color}" onclick="toggleAbmPill('${a.code}')">${a.name}</span>`
-    ).join('');
+  const container = document.getElementById('emp-abm-pills');
+  container.innerHTML = _allAreas.map(a =>
+    `<label class="area-lookup-item">
+       <input type="checkbox" data-area="${a.code}" checked onchange="_areaLookupChange()">
+       <span class="area-lookup-dot" style="background:${a.color}"></span>
+       <span class="area-lookup-lbl">${a.name}</span>
+     </label>`
+  ).join('');
+  _syncAreaLookupLabel();
 }
 
-function _syncTodosPill() {
-  const allCodes = _allAreas.map(a => a.code);
-  const allOn    = allCodes.every(c => _abmAreaFilter.has(c));
-  const todos    = document.getElementById('abm-pill-todos');
-  if (todos) {
-    todos.classList.toggle('active', allOn);
-    todos.style.background = allOn ? '#1d4ed8' : '';
+function _syncAreaLookupLabel() {
+  const total = _allAreas.length;
+  const sel   = _abmAreaFilter.size;
+  const btn   = document.getElementById('area-lookup-label');
+  if (!btn) return;
+  if (sel === total) btn.textContent = 'Todas las áreas';
+  else if (sel === 0) btn.textContent = 'Sin áreas';
+  else btn.textContent = `${sel} de ${total} áreas`;
+}
+
+function _toggleAreaLookup(e) {
+  e.stopPropagation();
+  const panel = document.getElementById('area-lookup-panel');
+  const btn   = document.getElementById('area-lookup-btn');
+  const open  = panel.classList.toggle('hidden');
+  btn.classList.toggle('open', !open);
+  if (!open) {
+    const close = ev => { panel.classList.add('hidden'); btn.classList.remove('open'); document.removeEventListener('click', close); };
+    setTimeout(() => document.addEventListener('click', close), 0);
   }
+}
+
+function _areaLookupChange() {
+  _abmAreaFilter = new Set(
+    Array.from(document.querySelectorAll('#emp-abm-pills input[type=checkbox]'))
+      .filter(cb => cb.checked).map(cb => cb.dataset.area)
+  );
+  if (_abmAreaFilter.size === 0) {
+    // keep at least one
+    const first = document.querySelector('#emp-abm-pills input[type=checkbox]');
+    if (first) { first.checked = true; _abmAreaFilter.add(first.dataset.area); }
+  }
+  _syncAreaLookupLabel();
+  applyEmpAbmFilter();
 }
 
 function toggleAbmPill(a) {
-  if (a === '__todos__') {
-    // Select all
-    _allAreas.forEach(x => _abmAreaFilter.add(x.code));
-    document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
-      p.classList.add('active');
-      if (p.dataset.area !== '__todos__') p.style.background = AREA_COLORS[p.dataset.area] || '';
-      else p.style.background = '#1d4ed8';
-    });
-  } else {
-    if (_abmAreaFilter.has(a)) {
-      if (_abmAreaFilter.size === 1) return;  // keep at least one
-      _abmAreaFilter.delete(a);
-    } else {
-      _abmAreaFilter.add(a);
-    }
-    document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
-      if (p.dataset.area === '__todos__') return;
-      const on = _abmAreaFilter.has(p.dataset.area);
-      p.classList.toggle('active', on);
-      p.style.background = on ? AREA_COLORS[p.dataset.area] || '' : '';
-    });
-    _syncTodosPill();
-  }
-  applyEmpAbmFilter();
+  const cb = document.querySelector(`#emp-abm-pills input[data-area="${a}"]`);
+  if (cb) { cb.checked = !cb.checked; _areaLookupChange(); }
 }
+
+function _syncTodosPill() { _syncAreaLookupLabel(); }
 
 async function loadEmployees() {
   const r = await fetch('/api/employees/list');
   const d = await r.json();
-  _abmRows = d.employees || [];
+  _abmRows = (d.employees || []).map(e => ({
+    ...e,
+    _antiguedad_months: _antiguedadMonths(e.first_ym, e.fecha_ingreso || null, e.fecha_baja || null, e.is_active !== 0),
+  }));
   _buildAbmPills();
   // Apply initial sort indicator
   document.querySelectorAll('#emp-abm-tbl thead th').forEach(t => {
@@ -2037,6 +2551,74 @@ function _fmtYM(ym) {
   if (!ym) return '—';
   const yr = Math.floor(ym / 100), mo = ym % 100;
   return `${MONTHS_SHORT[mo]} ${yr}`;
+}
+
+function _parseAnyDate(s) {
+  if (!s) return null;
+  // ISO: YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00');
+  // Argentine: DD/MM/YYYY
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) return new Date(`${m[3]}-${m[2]}-${m[1]}T00:00:00`);
+  return null;
+}
+// Convert any date string to ISO YYYY-MM-DD (for <input type="date"> value)
+function _toIsoDate(s) {
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+}
+// Format any date for display as DD/MM/YYYY
+function _fmtDateDisp(s) {
+  if (!s) return '';
+  const iso = _toIsoDate(s);
+  if (!iso) return s;
+  const [y, mo, d] = iso.split('-');
+  return `${d}/${mo}/${y}`;
+}
+function _antiguedadMonths(first_ym, fecha_ingreso, fecha_baja, is_active) {
+  let startDate;
+  if (fecha_ingreso) {
+    startDate = _parseAnyDate(fecha_ingreso);
+  }
+  if (!startDate && first_ym) {
+    const yr = Math.floor(first_ym / 100), mo = first_ym % 100;
+    startDate = new Date(yr, mo - 1, 1);
+  }
+  if (!startDate) return 0;
+  const endDate = (!is_active && fecha_baja) ? (_parseAnyDate(fecha_baja) || new Date()) : new Date();
+  const totalMonths = (endDate.getFullYear() - startDate.getFullYear()) * 12
+                    + (endDate.getMonth() - startDate.getMonth());
+  return Math.max(0, totalMonths);
+}
+
+function _updateAntiguedadDisplay(first_ym, fecha_ingreso, fecha_baja, is_active) {
+  const el = document.getElementById('em-antiguedad-display');
+  if (!el) return;
+  const total = _antiguedadMonths(first_ym, fecha_ingreso, fecha_baja, is_active);
+  if (total <= 0) { el.textContent = '—'; return; }
+  const yrs = Math.floor(total / 12), mos = total % 12;
+  let label = '';
+  if (yrs > 0) label += `${yrs} año${yrs !== 1 ? 's' : ''}`;
+  if (mos > 0) label += `${yrs > 0 ? ' ' : ''}${mos} mes${mos !== 1 ? 'es' : ''}`;
+  el.textContent = label;
+  el.style.color      = is_active ? '#166534' : '#475569';
+  el.style.background = is_active ? '#dcfce7' : '#f1f5f9';
+  el.style.border     = `1px solid ${is_active ? '#bbf7d0' : '#e2e8f0'}`;
+}
+
+function _fmtAntiguedad(first_ym, fecha_ingreso, fecha_baja, is_active) {
+  const total = _antiguedadMonths(first_ym, fecha_ingreso, fecha_baja, is_active);
+  if (total <= 0) return '<span style="color:#cbd5e1;font-size:11px">—</span>';
+  const yrs = Math.floor(total / 12), mos = total % 12;
+  let label = '';
+  if (yrs > 0) label += `${yrs} a`;
+  if (mos > 0) label += `${yrs > 0 ? ' ' : ''}${mos} m`;
+  const color = is_active ? '#166534' : '#64748b';
+  const bg    = is_active ? '#dcfce7' : '#f1f5f9';
+  const border= is_active ? '#bbf7d0' : '#e2e8f0';
+  return `<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:${bg};color:${color};border:1px solid ${border};white-space:nowrap">${label}</span>`;
 }
 
 let _abmStatusFilter = 'all';
@@ -2076,7 +2658,7 @@ function applyEmpAbmFilter() {
   document.getElementById('emp-abm-count').textContent = `${rows.length} registro${rows.length !== 1 ? 's' : ''}${suffix}`;
   const tbody = document.getElementById('emp-abm-tbody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="10" class="no-data">Sin resultados</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="14" class="no-data">Sin resultados</td></tr>';
     return;
   }
   tbody.innerHTML = rows.map(e => {
@@ -2084,13 +2666,16 @@ function applyEmpAbmFilter() {
     const esc    = v => String(v).replace(/'/g, "\\'");
     const active = e.is_active !== 0;
     const prov   = e.proveedor_complemento || '';
+    const fbaja   = _fmtDateDisp(e.fecha_baja    || '');
+    const fingreso= _fmtDateDisp(e.fecha_ingreso || '');
+    const antHtml = _fmtAntiguedad(e.first_ym, e.fecha_ingreso || null, e.fecha_baja || null, active);
     return `<tr class="${active ? '' : 'emp-inactive-row'}">
-      <td style="text-align:center">${e.legajo ? `<span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:2px 7px;font-family:monospace">${e.legajo}</span>` : '<span style="color:#cbd5e1;font-size:11px">—</span>'}</td>
-      <td title="${e.employee_name}">${e.employee_name}</td>
+      <td class="sticky-c1" style="text-align:center">${e.legajo ? `<span style="font-size:11px;font-weight:700;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:2px 7px;font-family:monospace">${e.legajo}</span>` : '<span style="color:#cbd5e1;font-size:11px">—</span>'}</td>
+      <td class="sticky-c2" title="${e.employee_name}">${e.employee_name}</td>
       <td>${e.division_code && (!e.area || e.area === 'DIR')
         ? (() => {
             const div = _allDivisions.find(d => d.code === e.division_code);
-            const divColors = { op:'#059669', tech:'#2563eb', biz:'#d97706' };
+            const divColors = {op:'#059669',tech:'#2563eb',biz:'#d97706',red:'#dc2626',purple:'#7c3aed',pink:'#db2777',navy:'#1e3a8a',slate:'#475569',orange:'#ea580c',cyan:'#0891b2'};
             const dc = div ? (divColors[div.color_class] || '#64748b') : '#64748b';
             return `<span class="emp-area-tag" style="background:${dc}">${e.division_code}</span>
                     <span style="font-size:11px;color:#64748b;margin-left:5px">${div ? div.name : ''}</span>`;
@@ -2115,10 +2700,26 @@ function applyEmpAbmFilter() {
           : `<span class="prov-empty">＋ agregar</span>`}
       </td>
       <td style="text-align:right">${e.months_count}</td>
+      <td style="text-align:center;background:#f8fbff">
+        ${fingreso
+          ? `<span class="period-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-weight:700" title="Fecha de ingreso — define la antigüedad">${fingreso}</span>`
+          : `<span style="color:#cbd5e1;font-size:11px">—</span>`}
+      </td>
       <td style="text-align:right"><span class="period-tag">${_fmtYM(e.first_ym)}</span></td>
       <td style="text-align:right"><span class="period-tag">${_fmtYM(e.last_ym)}</span></td>
+      <td style="text-align:center">${fbaja
+          ? `<span class="period-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca">${fbaja}</span>`
+          : `<span style="color:#cbd5e1;font-size:11px">—</span>`}</td>
+      <td style="text-align:right">${antHtml}</td>
+      <td class="acct-abm-cell" title="Clic para asignar cuenta contable"
+          data-emp="${esc(e.employee_name)}" data-acct="${esc(e.account_code||'')}"
+          onclick="editAccountCellAbm(this)"
+          style="font-family:monospace;font-size:11px;color:#854d0e;background:#fefce8;cursor:pointer;white-space:nowrap">
+        ${e.account_code||'<span style="color:#9ca3af;font-family:inherit;font-size:11px">＋ asignar</span>'}
+      </td>
       <td class="td-actions">
         <button class="btn-sm btn-edit-sm" onclick="openEmpModal('${esc(e.employee_name)}','${e.area}')">✏️ Editar</button>
+        <button class="btn-sm" onclick="openLiqModal('${esc(e.employee_name)}')" style="margin-left:4px;background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🏁 Terminar</button>
         <button class="btn-sm btn-del-sm" onclick="deleteEmp('${esc(e.employee_name)}','${e.area}')" style="margin-left:4px">🗑 Eliminar</button>
       </td>
     </tr>`;
@@ -2134,13 +2735,14 @@ function renderAbmSummary(rows) {
   const minFrom = rows.reduce((m, e) => Math.min(m, e.first_ym || 999999), 999999);
   const maxTo   = rows.reduce((m, e) => Math.max(m, e.last_ym  || 0),      0);
   tfoot.innerHTML = `<tr>
-    <td></td>
-    <td class="td-left">TOTAL (${n} colaborador${n !== 1 ? 'es' : ''})</td>
+    <td class="sticky-c1"></td>
+    <td class="sticky-c2 td-left">TOTAL (${n} colaborador${n !== 1 ? 'es' : ''})</td>
     <td></td><td></td><td></td>
     <td style="text-align:right">${totPer}</td>
+    <td></td>
     <td style="text-align:right"><span class="period-tag">${_fmtYM(minFrom === 999999 ? 0 : minFrom)}</span></td>
     <td style="text-align:right"><span class="period-tag">${_fmtYM(maxTo)}</span></td>
-    <td></td>
+    <td></td><td></td><td></td><td></td>
   </tr>`;
 }
 
@@ -2170,6 +2772,8 @@ function openEmpModal(name, area) {
   const currentRole     = emp.role_code || '';
   const currentLegajo   = emp.legajo || '';
   const currentDivCode  = emp.division_code || '';
+  const currentFechaBaja    = _toIsoDate(emp.fecha_baja    || '');
+  const currentFechaIngreso = _toIsoDate(emp.fecha_ingreso || '');
 
   document.getElementById('em-old-name').value = name;
   document.getElementById('em-old-area').value = currentArea;
@@ -2182,10 +2786,22 @@ function openEmpModal(name, area) {
   document.getElementById('em-header-area-name').textContent = AREA_NAMES_LOCAL[currentArea] || currentArea;
 
   // Basic data fields
-  document.getElementById('em-new-name').value  = name;
-  document.getElementById('em-legajo').value    = currentLegajo;
-  document.getElementById('em-proveedor').value = currentProv;
+  document.getElementById('em-new-name').value       = name;
+  document.getElementById('em-legajo').value         = currentLegajo;
+  document.getElementById('em-proveedor').value      = currentProv;
+  document.getElementById('em-fecha-baja').value     = currentFechaBaja;
+  document.getElementById('em-fecha-ingreso').value  = currentFechaIngreso;
   setEmpStatus(currentActive);
+
+  const _recalcAnt = () => {
+    const fi   = document.getElementById('em-fecha-ingreso').value;
+    const fb   = document.getElementById('em-fecha-baja').value;
+    const active = document.getElementById('em-btn-active').dataset.selected === '1';
+    _updateAntiguedadDisplay(emp.first_ym, fi || null, fb || null, active);
+  };
+  _recalcAnt();
+  document.getElementById('em-fecha-ingreso').oninput = _recalcAnt;
+  document.getElementById('em-fecha-baja').oninput    = _recalcAnt;
 
   // Role selector
   const roleSel = document.getElementById('em-role-code');
@@ -2220,8 +2836,27 @@ function openEmpModal(name, area) {
   yr.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
   yr.value = years[years.length - 1] || new Date().getFullYear();
 
+  // Activity summary (read-only)
+  document.getElementById('em-info-periodos').textContent = emp.months_count != null ? emp.months_count + ' meses' : '—';
+  document.getElementById('em-info-desde').textContent    = _fmtYM(emp.first_ym) || '—';
+  document.getElementById('em-info-hasta').textContent    = _fmtYM(emp.last_ym)  || '—';
+  const _salEmp = (_allEmployees || []).find(e => e.employee_name === name);
+  document.getElementById('em-info-bruto').textContent    = _salEmp ? _fmtARS(_salEmp.amount_bruto) : '—';
+
   document.getElementById('em-err').style.display = 'none';
   document.getElementById('em-save-btn').disabled = false;
+  // Position modal centered in viewport
+  const modalBox = document.getElementById('emp-edit-modal-box');
+  if (modalBox) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.max(Math.min(Math.round(vw * 0.92), 820), 460);
+    const h = Math.min(Math.round(vh * 0.88), 750);
+    modalBox.style.maxWidth = 'none';
+    modalBox.style.width    = w + 'px';
+    modalBox.style.height   = h + 'px';
+    modalBox.style.left     = Math.round((vw - w) / 2) + 'px';
+    modalBox.style.top      = Math.round((vh - h) / 2) + 'px';
+  }
   document.getElementById('emp-edit-modal').classList.add('show');
 }
 
@@ -2342,13 +2977,15 @@ async function saveEmpEdit() {
   }
   err.style.display = 'none';
 
-  const role_code = (document.getElementById('em-role-code').value || '').trim();
-  const legajo    = (document.getElementById('em-legajo').value || '').trim();
+  const role_code    = (document.getElementById('em-role-code').value    || '').trim();
+  const legajo       = (document.getElementById('em-legajo').value        || '').trim();
+  const fecha_baja   = (document.getElementById('em-fecha-baja').value    || '').trim() || null;
+  const fecha_ingreso= (document.getElementById('em-fecha-ingreso').value || '').trim() || null;
 
   try {
     const r = await fetch('/api/employees/full-update', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ old_name, new_name, old_area, new_area, is_active, proveedor_complemento: proveedor, role_code, legajo, division_code, from_ym }),
+      body: JSON.stringify({ old_name, new_name, old_area, new_area, is_active, proveedor_complemento: proveedor, role_code, legajo, division_code, from_ym, fecha_baja, fecha_ingreso }),
     });
     const d = await r.json();
     if (d.ok) {
@@ -2361,6 +2998,97 @@ async function saveEmpEdit() {
     }
   } catch(e) { showToast('⚠ Error de red'); }
   finally { btn.disabled = false; btn.textContent = 'Guardar cambios'; }
+}
+
+let _salaryAccounts = null;
+async function _loadSalaryAccounts() {
+  if (_salaryAccounts) return _salaryAccounts;
+  try {
+    const r = await fetch('/api/salaries/salary-accounts');
+    const d = await r.json();
+    _salaryAccounts = d.accounts || [];
+  } catch(_) { _salaryAccounts = []; }
+  return _salaryAccounts;
+}
+
+async function editAccountCellAbm(td) {
+  if (td.querySelector('.acct-abm-input')) return;
+  const empName = td.dataset.emp;
+  const current = td.dataset.acct || '';
+  const accounts = await _loadSalaryAccounts();
+
+  const listId = 'acct-abm-datalist';
+  let dl = document.getElementById(listId);
+  if (!dl) {
+    dl = document.createElement('datalist');
+    dl.id = listId;
+    document.body.appendChild(dl);
+  }
+  dl.innerHTML = accounts.map(a => `<option value="${a.code}">${a.code} — ${a.name_es}</option>`).join('');
+
+  td.innerHTML = `
+    <input class="acct-abm-input" list="${listId}" value="${current}"
+      style="width:120px;font-family:monospace;font-size:11px;border:1.5px solid #854d0e;border-radius:4px;padding:3px 6px;outline:none;background:#fffbeb"
+      placeholder="4.2.1/XX/XX">
+    <button class="acct-abm-ok"
+      style="margin-left:3px;padding:3px 7px;background:#854d0e;color:#fff;border:none;border-radius:4px;font-size:10px;cursor:pointer;font-weight:700">✓</button>
+    <button class="acct-abm-cancel"
+      style="margin-left:2px;padding:3px 7px;background:#e2e8f0;color:#475569;border:none;border-radius:4px;font-size:10px;cursor:pointer">✗</button>`;
+  const inp = td.querySelector('.acct-abm-input');
+  inp.focus(); if (current) inp.select();
+
+  let _saving = false;
+
+  const cancel = () => {
+    if (_saving) return;
+    td.dataset.acct = current;
+    td.innerHTML = current
+      ? current
+      : '<span style="color:#9ca3af;font-family:inherit;font-size:11px">＋ asignar</span>';
+  };
+
+  const save = async () => {
+    if (_saving) return;
+    const newAcct = inp.value.trim();
+    if (!newAcct || newAcct === current) { cancel(); return; }
+    _saving = true;
+    try {
+      const r = await fetch('/api/salaries/set-account', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ employee_name: empName, account_code: newAcct, country_code: 'AR' }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        td.dataset.acct = newAcct;
+        td.innerHTML = `<span style="font-family:monospace;font-size:11px;color:#854d0e">${newAcct}</span>`;
+        const row = _abmRows.find(e => e.employee_name === empName);
+        if (row) row.account_code = newAcct;
+        showToast(`✓ Cuenta contable asignada a ${empName}`);
+        loadMonthly();
+      } else {
+        showToast('⚠ ' + (d.error || 'Error al guardar'));
+        _saving = false;
+        cancel();
+      }
+    } catch(e) { showToast('⚠ Error: ' + e.message); _saving = false; cancel(); }
+  };
+
+  const okBtn    = td.querySelector('.acct-abm-ok');
+  const cancelBtn= td.querySelector('.acct-abm-cancel');
+
+  okBtn.addEventListener('mousedown', ev => ev.preventDefault()); // keep focus on input
+  okBtn.addEventListener('click', ev => { ev.stopPropagation(); save(); });
+  cancelBtn.addEventListener('mousedown', ev => ev.preventDefault());
+  cancelBtn.addEventListener('click', ev => { ev.stopPropagation(); cancel(); });
+
+  inp.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter')  { ev.preventDefault(); save(); }
+    if (ev.key === 'Escape') { ev.stopPropagation(); cancel(); }
+  });
+  // Selecting a datalist option fires 'change' — auto-save
+  inp.addEventListener('change', () => { if (!_saving) save(); });
+  // Blur with small delay so button click can fire first
+  inp.addEventListener('blur', () => { setTimeout(() => { if (!_saving) cancel(); }, 200); });
 }
 
 function editComplementoCell(td) {
@@ -2532,6 +3260,154 @@ async function deleteEmp(name, area) {
     await loadMonthly();
   } else {
     showToast('⚠ ' + (d.error || 'Error al eliminar'));
+  }
+}
+
+// ── Salary PDF Upload ─────────────────────────────────────────────────────────
+let _pdfFile = null;
+
+function openSalaryPDFModal() {
+  _pdfFile = null;
+  document.getElementById('pdf-file-input').value = '';
+  document.getElementById('pdf-file-info').style.display = 'none';
+  document.getElementById('pdf-file-name').textContent = '';
+  document.getElementById('pdf-file-period').textContent = '';
+  document.getElementById('pdf-year').value  = '';
+  document.getElementById('pdf-month').value = '';
+  document.getElementById('pdf-result').style.display = 'none';
+  document.getElementById('pdf-err').style.display = 'none';
+  document.getElementById('pdf-dropzone').style.display = '';
+  document.getElementById('pdf-dropzone').style.background = '#faf5ff';
+  document.querySelector('#salary-pdf-modal .em-body > div:nth-child(3)').style.display = '';
+  // Restore original footer
+  const footer = document.querySelector('#salary-pdf-modal .em-footer');
+  footer.innerHTML = `
+    <button class="btn-cancel" onclick="closeSalaryPDFModal()">Cancelar</button>
+    <button class="btn-save" id="pdf-upload-btn" onclick="uploadSalaryPDF()"
+      style="background:#7c3aed;min-width:140px">📤 Cargar sueldos</button>`;
+  document.getElementById('salary-pdf-modal').classList.add('show');
+}
+
+function closeSalaryPDFModal() {
+  document.getElementById('salary-pdf-modal').classList.remove('show');
+}
+
+function _pdfDrop(event) {
+  event.preventDefault();
+  document.getElementById('pdf-dropzone').style.background = '#faf5ff';
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.pdf')) {
+    document.getElementById('pdf-err').textContent = 'Solo se aceptan archivos PDF';
+    document.getElementById('pdf-err').style.display = '';
+    return;
+  }
+  _pdfFile = file;
+  _showPdfFileInfo(file);
+}
+
+function _pdfFileSelected(input) {
+  document.getElementById('pdf-err').style.display = 'none';
+  const file = input.files[0];
+  if (!file) return;
+  _pdfFile = file;
+  _showPdfFileInfo(file);
+}
+
+function _showPdfFileInfo(file) {
+  document.getElementById('pdf-file-info').style.display = '';
+  document.getElementById('pdf-file-name').textContent = file.name;
+  // Try to extract period from filename: "Sueldos MM-AA Ases.pdf"
+  const m = file.name.match(/Sueldos\s+(\d{2})-(\d{2})/i);
+  if (m) {
+    const mm = parseInt(m[1], 10);
+    const yy = parseInt(m[2], 10);
+    const year = yy < 50 ? 2000 + yy : 1900 + yy;
+    document.getElementById('pdf-year').value  = year;
+    document.getElementById('pdf-month').value = mm;
+    document.getElementById('pdf-file-period').textContent =
+      `Período detectado: ${MONTHS[mm] || mm} ${year}`;
+  } else {
+    document.getElementById('pdf-file-period').textContent = 'No se pudo detectar el período — ingresalo manualmente.';
+  }
+  document.getElementById('pdf-result').style.display = 'none';
+}
+
+async function uploadSalaryPDF() {
+  document.getElementById('pdf-err').style.display = 'none';
+  if (!_pdfFile) {
+    document.getElementById('pdf-err').textContent = 'Seleccioná un PDF primero';
+    document.getElementById('pdf-err').style.display = '';
+    return;
+  }
+  const year  = parseInt(document.getElementById('pdf-year').value)  || null;
+  const month = parseInt(document.getElementById('pdf-month').value) || null;
+  if (!year || !month) {
+    document.getElementById('pdf-err').textContent = 'Ingresá año y mes del período';
+    document.getElementById('pdf-err').style.display = '';
+    return;
+  }
+
+  const btn = document.getElementById('pdf-upload-btn');
+  btn.disabled = true; btn.textContent = '⏳ Procesando…';
+
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        // e.target.result is "data:application/pdf;base64,XXXXX"
+        const b64 = e.target.result.split(',')[1];
+        resolve(b64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(_pdfFile);
+    });
+
+    const r = await fetch('/api/upload/salary-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pdf_base64: base64, filename: _pdfFile.name, year, month }),
+    });
+    const d = await r.json();
+
+    const resultDiv = document.getElementById('pdf-result');
+    resultDiv.style.display = '';
+
+    if (d.ok) {
+      // Show success screen — hide upload controls, show result + close button
+      document.getElementById('pdf-dropzone').style.display = 'none';
+      document.getElementById('pdf-file-info').style.display = 'none';
+      document.querySelector('#salary-pdf-modal .em-body > div:nth-child(3)').style.display = 'none'; // year/month row
+      resultDiv.style.background = '#f0fdf4';
+      resultDiv.style.border = '1.5px solid #86efac';
+      resultDiv.style.color = '#166534';
+      resultDiv.style.padding = '20px 18px';
+      resultDiv.style.textAlign = 'center';
+      resultDiv.innerHTML = `
+        <div style="font-size:42px;margin-bottom:10px">✅</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:12px;color:#166534">Carga finalizada</div>
+        <div style="font-size:13px;margin-bottom:4px">📅 Período: <b>${MONTHS[month]} ${year}</b></div>
+        <div style="font-size:13px;margin-bottom:4px">👥 Empleados cargados: <b>${d.loaded}</b> de <b>${d.total_parsed}</b> parseados</div>
+        <div style="font-size:13px;margin-bottom:${d.errors && d.errors.length ? '8px' : '0'}">📝 Colaboradores actualizados: <b>${d.updated_emps}</b></div>
+        ${d.errors && d.errors.length ? `<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-top:6px">⚠ Advertencias: ${d.errors.join(', ')}</div>` : ''}
+      `;
+      // Replace footer buttons with single "Cerrar" button
+      const footer = document.querySelector('#salary-pdf-modal .em-footer');
+      footer.innerHTML = `<button class="btn-save" onclick="closeSalaryPDFModal()" style="background:#166534;min-width:160px;font-size:14px">✓ Cerrar</button>`;
+      // Reload data in background
+      Promise.all([loadEmployees(), loadMonthly()]);
+      showToast(`✓ Sueldos ${MONTHS[month]} ${year} cargados — ${d.loaded} registros`);
+    } else {
+      resultDiv.style.background = '#fef2f2';
+      resultDiv.style.border = '1.5px solid #fca5a5';
+      resultDiv.style.color = '#991b1b';
+      resultDiv.textContent = '❌ ' + (d.error || 'Error al procesar el PDF');
+      btn.disabled = false; btn.textContent = '📤 Cargar sueldos';
+    }
+  } catch(e) {
+    document.getElementById('pdf-err').textContent = 'Error de red: ' + e.message;
+    document.getElementById('pdf-err').style.display = '';
+    btn.disabled = false; btn.textContent = '📤 Cargar sueldos';
   }
 }
 
@@ -2760,7 +3636,7 @@ function renderStructure() {
   document.getElementById('areas-count').textContent =
     `${totalDivs} direcci${totalDivs!==1?'ones':'ón'} · ${totalAreas} área${totalAreas!==1?'s':''}`;
 
-  const divColorMap = {op:'#059669', tech:'#2563eb', biz:'#d97706'};
+  const divColorMap = {op:'#059669',tech:'#2563eb',biz:'#d97706',red:'#dc2626',purple:'#7c3aed',pink:'#db2777',navy:'#1e3a8a',slate:'#475569',orange:'#ea580c',cyan:'#0891b2'};
 
   // Build a map of areas grouped by division_code
   const areasByDiv = {};
@@ -2953,7 +3829,7 @@ async function openDivisionModal(code) {
       `<option value="${r.code}"${r.code.toUpperCase()===currentDirTitle?' selected':''}>${r.code} — ${r.name}</option>`
     ).join('');
   dirTitleSel.value = currentDirTitle;
-  document.getElementById('div-color-class').value     = existing?.color_class || 'op';
+  pickDivColor(document.querySelector(`.div-clr-btn[data-clr="${existing?.color_class || 'op'}"]`) || document.querySelector('.div-clr-btn'));
   document.getElementById('div-sort-order').value      = existing?.sort_order ?? 0;
   document.getElementById('div-err').style.display     = 'none';
 
@@ -3000,6 +3876,18 @@ async function saveDivision() {
     else { const err=document.getElementById('div-err'); err.textContent=d.error||'Error'; err.style.display=''; }
   } catch(e) { showToast('⚠ Error de red'); }
   finally { btn.disabled=false; btn.textContent='Guardar dirección'; }
+}
+
+function pickDivColor(btn) {
+  if (!btn) return;
+  const _DC = {op:'#059669',tech:'#2563eb',biz:'#d97706',red:'#dc2626',purple:'#7c3aed',
+                pink:'#db2777',navy:'#1e3a8a',slate:'#475569',orange:'#ea580c',cyan:'#0891b2'};
+  document.querySelectorAll('.div-clr-btn').forEach(b => {
+    b.style.borderColor = '#e2e8f0'; b.style.background = '#f8fafc'; b.style.color = '#475569';
+  });
+  const clr = _DC[btn.dataset.clr] || '#64748b';
+  btn.style.borderColor = clr; btn.style.background = '#fff'; btn.style.color = clr;
+  document.getElementById('div-color-class').value = btn.dataset.clr;
 }
 
 async function deleteDivision(code) {
@@ -3379,8 +4267,11 @@ async function saveArea() {
     if (d.ok) {
       closeAreaModal();
       showToast('✓ Área guardada');
+      await loadAreas();        // actualiza AREA_COLORS y AREA_NAMES_LOCAL
       await loadAreasTable();
       buildAreaPills();
+      applyEmpAbmFilter();      // re-renderiza grilla de colaboradores con nuevos colores
+      if (typeof applyEmpFilters === 'function') applyEmpFilters(); // re-renderiza grilla de salarios
     } else {
       const err = document.getElementById('ar-err');
       err.textContent = d.error || 'Error al guardar';
@@ -3429,28 +4320,14 @@ async function deleteAllAreas() {
 }
 
 function selectAllAbmPills() {
-  _allAreas.forEach(x => _abmAreaFilter.add(x.code));
-  document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
-    p.classList.add('active');
-    if (p.dataset.area === '__todos__') p.style.background = '#1d4ed8';
-    else p.style.background = AREA_COLORS[p.dataset.area] || '';
-  });
-  _syncTodosPill();
-  applyEmpAbmFilter();
+  document.querySelectorAll('#emp-abm-pills input[type=checkbox]').forEach(cb => cb.checked = true);
+  _areaLookupChange();
 }
 
 function deselectAllAbmPills() {
-  const codes = _allAreas.map(a => a.code);
-  // Keep first area selected (prevent empty filter)
-  _abmAreaFilter.clear();
-  if (codes.length) _abmAreaFilter.add(codes[0]);
-  document.querySelectorAll('#emp-abm-pills .area-filter-pill').forEach(p => {
-    if (p.dataset.area === '__todos__') { p.classList.remove('active'); p.style.background = ''; return; }
-    const on = _abmAreaFilter.has(p.dataset.area);
-    p.classList.toggle('active', on);
-    p.style.background = on ? AREA_COLORS[p.dataset.area] || '' : '';
-  });
-  applyEmpAbmFilter();
+  const cbs = Array.from(document.querySelectorAll('#emp-abm-pills input[type=checkbox]'));
+  cbs.forEach((cb, i) => cb.checked = i === 0); // keep first checked
+  _areaLookupChange();
 }
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
@@ -3460,6 +4337,29 @@ function showToast(msg) {
   el.textContent=msg; el.classList.add('show');
   clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),3500);
 }
+
+// ── Modal drag ────────────────────────────────────────────────────────────────
+(function() {
+  const handle = document.getElementById('emp-edit-drag-handle');
+  const modal  = document.getElementById('emp-edit-modal-box');
+  if (!handle || !modal) return;
+  handle.addEventListener('mousedown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    e.preventDefault();
+    const ox = e.clientX - modal.offsetLeft;
+    const oy = e.clientY - modal.offsetTop;
+    const onMove = e => {
+      modal.style.left = Math.max(0, Math.min(window.innerWidth  - 80, e.clientX - ox)) + 'px';
+      modal.style.top  = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - oy)) + 'px';
+    };
+    const onUp = () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+})();
 
 init();
 
@@ -3707,6 +4607,509 @@ async function loadOrgChart(){
       `<div style="padding:60px;text-align:center;color:#dc2626">Error cargando organigrama: ${e.message}</div>`;
   }
 }
+
+// ══════════════════════════════════════════════════════════════
+// LIQUIDACIÓN FINAL — Módulo completo (LCT 2026 + Ley Bases)
+// ══════════════════════════════════════════════════════════════
+
+let _liqEmp = null;
+
+async function openLiqModal(name) {
+  _liqEmp = null;
+  document.getElementById('liq-result').classList.remove('show');
+  document.getElementById('liq-err').style.display = 'none';
+  document.getElementById('liq-emp-name').textContent = name;
+  document.getElementById('liq-loading').style.display = '';
+  document.getElementById('liq-form').style.display = 'none';
+  document.getElementById('liq-bg').classList.add('show');
+
+  try {
+    const r = await fetch('/api/employees/liq-data?name=' + encodeURIComponent(name));
+    const d = await r.json();
+    _liqEmp = d;
+
+    // Pre-fill form
+    const fi = _toIsoDate(d.fecha_ingreso || '') || _ym2iso(d.first_ym);
+    document.getElementById('liq-fecha-ingreso').value = fi || '';
+
+    // Default fecha desvinculacion = today
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('liq-fecha-desv').value = today;
+
+    // Sueldo base = best bruto
+    document.getElementById('liq-sueldo-base').value = d.best_bruto || 0;
+    document.getElementById('liq-sueldo-display').textContent = _fmtARS(d.best_bruto || 0);
+    const ym = d.best_ym;
+    if (ym) {
+      const yr = Math.floor(ym / 100), mo = ym % 100;
+      document.getElementById('liq-sueldo-ref').textContent = `Mejor sueldo: ${MONTHS_SHORT[mo]} ${yr}`;
+    }
+    document.getElementById('liq-history-sel').innerHTML =
+      (d.history || []).map(h => {
+        const label = `${MONTHS_SHORT[h.month]} ${h.year} — ${_fmtARS(h.amount_bruto)}`;
+        return `<option value="${h.amount_bruto}" ${h.amount_bruto === d.best_bruto ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    // Legajo
+    document.getElementById('liq-legajo').textContent = d.legajo || '—';
+
+    document.getElementById('liq-loading').style.display = 'none';
+    document.getElementById('liq-form').style.display = '';
+  } catch(e) {
+    document.getElementById('liq-loading').textContent = 'Error cargando datos: ' + e.message;
+  }
+}
+
+function closeLiqModal() {
+  document.getElementById('liq-bg').classList.remove('show');
+}
+
+function _ym2iso(ym) {
+  if (!ym) return '';
+  const yr = Math.floor(ym / 100), mo = ym % 100;
+  return `${yr}-${String(mo).padStart(2,'0')}-01`;
+}
+
+function _fmtARS(n) {
+  if (!n && n !== 0) return '—';
+  return '$ ' + Math.round(n).toLocaleString('es-AR');
+}
+
+function liqHistoryChange(sel) {
+  const v = parseFloat(sel.value) || 0;
+  document.getElementById('liq-sueldo-base').value = v;
+  document.getElementById('liq-sueldo-display').textContent = _fmtARS(v);
+}
+
+function _showCCTResult(d, fromScrape) {
+  const status = document.getElementById('liq-cct-status');
+  if (d.tope) {
+    document.getElementById('liq-tope-cct').value = d.tope;
+    if (d.cached) {
+      const who = d.saved_by && d.saved_by !== 'auto' ? ` · por ${d.saved_by}` : '';
+      status.innerHTML = `<span style="color:#92400e">📋 Último guardado: <strong>${_fmtARS(d.tope)}</strong> · ${d.fecha||''}${who} · <a href="${d.url||'#'}" target="_blank" style="color:#0369a1">${d.fuente||'fuente'}</a>${fromScrape ? ' <em>(scraping falló)</em>' : ''} — editá y guardá si cambió.</span>`;
+    } else {
+      status.innerHTML = `<span style="color:#166534">✓ Tope obtenido: <strong>${_fmtARS(d.tope)}</strong> · <a href="${d.url||'#'}" target="_blank" style="color:#0369a1">${d.fuente||'oficial'}</a> · ${d.fecha||''}</span>`;
+    }
+  } else if (d.message) {
+    status.innerHTML = `<span style="color:#92400e">⚠ ${d.message} ${d.url ? `<a href="${d.url}" target="_blank" style="color:#0369a1">Ver fuente →</a>` : ''}</span>`;
+  }
+}
+
+async function onCCTChange(sel) {
+  const status = document.getElementById('liq-cct-status');
+  if (!sel.value) { status.textContent = ''; document.getElementById('liq-tope-cct').value = 0; return; }
+  status.innerHTML = '<span style="color:#64748b">Cargando último tope guardado…</span>';
+  try {
+    const r = await fetch('/api/cct/tope?cct=' + encodeURIComponent(sel.value) + '&cached_only=1');
+    const d = await r.json();
+    if (d.cached && d.tope) {
+      _showCCTResult(d, false);
+    } else {
+      status.innerHTML = '<span style="color:#0369a1">Sin historial guardado — hacé clic en ⟳ Actualizar para obtener el tope vigente.</span>';
+    }
+  } catch(e) {
+    status.innerHTML = '<span style="color:#0369a1">Seleccioná ⟳ Actualizar para obtener el tope vigente.</span>';
+  }
+}
+
+async function fetchTopeCCT() {
+  const code = document.getElementById('liq-cct-code').value;
+  if (!code) {
+    document.getElementById('liq-cct-status').innerHTML =
+      '<span style="color:#dc2626">Seleccioná un convenio primero.</span>';
+    return;
+  }
+  const btn = document.getElementById('liq-cct-fetch-btn');
+  const status = document.getElementById('liq-cct-status');
+  btn.disabled = true; btn.textContent = '⌛ Consultando…';
+  status.innerHTML = '<span style="color:#64748b">Consultando fuente oficial…</span>';
+  try {
+    const r = await fetch('/api/cct/tope?cct=' + encodeURIComponent(code));
+    const d = await r.json();
+    _showCCTResult(d, true);
+  } catch(e) {
+    status.innerHTML = '<span style="color:#dc2626">Error de conexión al consultar el tope.</span>';
+  } finally {
+    btn.disabled = false; btn.textContent = '⟳ Actualizar';
+  }
+}
+
+async function saveTopeCCT() {
+  const code = document.getElementById('liq-cct-code').value;
+  const tope = parseFloat(document.getElementById('liq-tope-cct').value) || 0;
+  if (!code) {
+    document.getElementById('liq-cct-status').innerHTML = '<span style="color:#dc2626">Seleccioná un convenio primero.</span>'; return;
+  }
+  if (!tope) {
+    document.getElementById('liq-cct-status').innerHTML = '<span style="color:#dc2626">Ingresá un tope mayor a cero.</span>'; return;
+  }
+  const btn = document.getElementById('liq-cct-save-btn');
+  btn.disabled = true; btn.textContent = '⌛';
+  try {
+    const r = await fetch('/api/cct/save-tope', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({cct: code, tope, nota: 'Manual'})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('liq-cct-status').innerHTML =
+        `<span style="color:#166534">💾 Tope guardado: <strong>${_fmtARS(tope)}</strong> — se usará como referencia para futuras liquidaciones.</span>`;
+    } else {
+      document.getElementById('liq-cct-status').innerHTML = `<span style="color:#dc2626">Error: ${d.error||'desconocido'}</span>`;
+    }
+  } catch(e) {
+    document.getElementById('liq-cct-status').innerHTML = '<span style="color:#dc2626">Error de conexión.</span>';
+  } finally {
+    btn.disabled = false; btn.textContent = '💾';
+  }
+}
+
+function calcLiquidacion() {
+  const errEl = document.getElementById('liq-err');
+  errEl.style.display = 'none';
+
+  const sueldoBruto    = parseFloat(document.getElementById('liq-sueldo-base').value) || 0;
+  const fechaIngreso   = document.getElementById('liq-fecha-ingreso').value;
+  const fechaDesv      = document.getElementById('liq-fecha-desv').value;
+  const diasVac        = parseFloat(document.getElementById('liq-dias-vac').value) || 0;
+  const topeCCT        = parseFloat(document.getElementById('liq-tope-cct').value) || 0;
+  const mesPendiente   = document.getElementById('liq-mes-pend').value === 'no';
+  const causaDespido   = document.getElementById('liq-causa').value;  // 'sc'=sin causa,'vc'=voluntaria,'jc'=justa causa
+
+  if (!fechaIngreso || !fechaDesv) {
+    errEl.textContent = 'Completá fechas de ingreso y desvinculación'; errEl.style.display = ''; return;
+  }
+  if (!sueldoBruto) {
+    errEl.textContent = 'El sueldo bruto no puede ser cero'; errEl.style.display = ''; return;
+  }
+
+  const dtIngreso = new Date(fechaIngreso + 'T00:00:00');
+  const dtDesv    = new Date(fechaDesv    + 'T00:00:00');
+
+  if (dtDesv <= dtIngreso) {
+    errEl.textContent = 'La fecha de desvinculación debe ser posterior a la de ingreso'; errEl.style.display = ''; return;
+  }
+
+  // ── 1. Antigüedad real ────────────────────────────────────────────────────
+  const msYear = 365.25 * 24 * 3600 * 1000;
+  const antiguedadRealMs = dtDesv - dtIngreso;
+  const antiguedadAnios  = antiguedadRealMs / msYear;
+
+  // ── 2. Preaviso (Art. 231/232 LCT) ──────────────────────────────────────
+  // Sin causa: 1 mes si < 5 años, 2 meses si >= 5 años
+  // Voluntaria / Justa causa: 1 mes (trabajador)
+  let mesesPrv = (causaDespido === 'sc' && antiguedadAnios >= 5) ? 2 : 1;
+  if (causaDespido === 'vc') mesesPrv = 1;  // solo preaviso del trabajador
+  const diasPrv = mesesPrv * 30;
+
+  // ── 3. Antigüedad técnica (Art. 245 LCT) ────────────────────────────────
+  // Suma el período de preaviso omitido para evaluar si la fracción supera 3 meses
+  let dtTecnica = new Date(dtDesv.getTime() + diasPrv * 24 * 3600 * 1000);
+  let anosTec   = (dtTecnica - dtIngreso) / msYear;
+  let aniosBase  = Math.floor(anosTec);
+  let fraccion   = anosTec - aniosBase; // fracción del año
+  // Si la fracción supera 3/12 = 0.25 → redondea al año siguiente
+  if (fraccion >= (3/12)) aniosBase += 1;
+  aniosBase = Math.max(1, aniosBase); // mínimo 1 año (Art. 245)
+
+  // ── 4. Base indemnizatoria (Art. 245 + Vizzoti) ─────────────────────────
+  let baseIndem = sueldoBruto;
+  if (causaDespido === 'sc') {
+    if (topeCCT > 0) {
+      const piso67 = sueldoBruto * 0.67;
+      // Si el tope confisca más del 33% → aplica Vizzoti
+      if (topeCCT < piso67) {
+        baseIndem = piso67;  // Vizzoti
+      } else {
+        baseIndem = Math.min(sueldoBruto, topeCCT);
+      }
+    }
+  }
+
+  // ── 5. Conceptos indemnizatorios (sin causa) ─────────────────────────────
+  const indemAntig = (causaDespido === 'sc') ? baseIndem * aniosBase : 0;
+  const indemPrv   = (causaDespido === 'sc') ? sueldoBruto * mesesPrv : 0;
+  // Integración mes de despido (días restantes del mes desde fecha desv)
+  const diasEnMes  = new Date(dtDesv.getFullYear(), dtDesv.getMonth() + 1, 0).getDate();
+  const diaActual  = dtDesv.getDate();
+  const diasRestantes = diasEnMes - diaActual;
+  const integMes   = (causaDespido === 'sc') ? (sueldoBruto / diasEnMes) * diasRestantes : 0;
+
+  // ── 6. Conceptos remunerativos ───────────────────────────────────────────
+  // Haberes proporcionales del mes de egreso
+  const diasTrabMes = diaActual;
+  const haberesProp = (sueldoBruto / diasEnMes) * diasTrabMes;
+
+  // Mes anterior pendiente (parámetro 6)
+  const mesAnterior = mesPendiente ? sueldoBruto : 0;
+
+  // ── 7. SAC proporcional ──────────────────────────────────────────────────
+  // Semestre en curso: 1=Ene-Jun, 2=Jul-Dic
+  const mes = dtDesv.getMonth() + 1; // 1-12
+  const esPrimerSem = mes <= 6;
+  const inicioSem   = new Date(dtDesv.getFullYear(), esPrimerSem ? 0 : 6, 1);
+  // Si hay mes pendiente, sumar sus días al semestre también
+  let dtFinSAC = dtDesv;
+  if (mesPendiente) {
+    // Agregar 1 mes de días al cómputo
+    dtFinSAC = new Date(dtDesv.getTime() + 30 * 24 * 3600 * 1000);
+  }
+  const diasSem   = Math.round((dtFinSAC - inicioSem) / (24 * 3600 * 1000));
+  const totalDiasSem = esPrimerSem ? 181 : 184; // aprox días del semestre
+  const sacProp   = (sueldoBruto / 2) * (Math.min(diasSem, totalDiasSem) / totalDiasSem);
+
+  // ── 8. Vacaciones no gozadas ─────────────────────────────────────────────
+  const vacNoGozadas = diasVac > 0 ? (sueldoBruto / 25) * diasVac : 0;
+
+  // ── 9. Descuentos 17% (solo sobre remunerativos) ────────────────────────
+  const baseRem      = haberesProp + mesAnterior + sacProp;
+  const descuentos   = baseRem * 0.17;
+
+  // ── 10. Totales ──────────────────────────────────────────────────────────
+  const totalRem    = baseRem - descuentos;
+  const totalIndem  = indemAntig + indemPrv + integMes + vacNoGozadas;
+  const totalNeto   = totalRem + totalIndem;
+
+  // ── Render resultado ─────────────────────────────────────────────────────
+  const vizzoti = topeCCT > 0 && (topeCCT < sueldoBruto * 0.67) && causaDespido === 'sc';
+
+  // Ficha
+  document.getElementById('liq-r-nombre').textContent     = _liqEmp?.name || '—';
+  document.getElementById('liq-r-legajo').textContent     = _liqEmp?.legajo || '—';
+  document.getElementById('liq-r-fingreso').textContent   = fechaIngreso;
+  document.getElementById('liq-r-fdesv').textContent      = fechaDesv;
+  const antLabel = (() => {
+    const t = aniosBase; const r = Math.round((anosTec - Math.floor(anosTec)) * 12);
+    return `${t} año${t!==1?'s':''} (técnica)`;
+  })();
+  document.getElementById('liq-r-ant').textContent        = antLabel;
+  document.getElementById('liq-r-sueldo').textContent     = _fmtARS(sueldoBruto);
+  document.getElementById('liq-r-base-indem').textContent = causaDespido === 'sc'
+    ? _fmtARS(baseIndem) + (vizzoti ? ' ⚡ Vizzoti' : (topeCCT > 0 ? ' (tope CCT)' : ''))
+    : 'N/A';
+
+  // Tabla
+  const rows = [];
+  const sec = (label) => `<tr class="liq-section-hdr"><td colspan="3">${label}</td></tr>`;
+  const row = (cls, concepto, detalle, monto) =>
+    `<tr class="${cls}"><td>${concepto}</td><td style="color:#64748b;font-size:11px">${detalle}</td><td>${_fmtARS(monto)}</td></tr>`;
+
+  rows.push(sec('📋 Conceptos Remunerativos'));
+  if (mesPendiente) rows.push(row('', 'Sueldo mes anterior', 'Mes completo pendiente de pago', mesAnterior));
+  rows.push(row('', 'Haberes proporcionales', `${diasTrabMes} días / ${diasEnMes} días del mes`, haberesProp));
+  rows.push(row('', 'SAC proporcional', `${diasSem} días en semestre / ${totalDiasSem}`, sacProp));
+  rows.push(row('liq-subtotal', 'SUBTOTAL REMUNERATIVO', '', baseRem));
+  rows.push(sec('📉 Retenciones (17% estimado — Jub + OS + Ley 19032)'));
+  rows.push(row('liq-retencion', 'Retenciones sociales', '17% sobre remunerativos', -descuentos));
+  rows.push(row('liq-subtotal', 'NETO REMUNERATIVO', '', totalRem));
+
+  if (causaDespido === 'sc') {
+    rows.push(sec('⚖️ Conceptos Indemnizatorios (No Remunerativos — Exentos)'));
+    rows.push(row('liq-indem', 'Indemnización Art. 245', `${_fmtARS(baseIndem)} × ${aniosBase} año${aniosBase!==1?'s':''}`, indemAntig));
+    rows.push(row('liq-indem', `Preaviso Art. 23${mesesPrv===2?'2':'1'}`, `${mesesPrv} mes${mesesPrv>1?'es':''} × sueldo bruto`, indemPrv));
+    if (diasRestantes > 0) rows.push(row('liq-indem', 'Integración mes despido Art. 233', `${diasRestantes} días restantes del mes`, integMes));
+  } else if (causaDespido === 'vc') {
+    rows.push(sec('⚖️ Conceptos No Remunerativos'));
+  }
+  if (diasVac > 0) rows.push(row('liq-indem', 'Vacaciones no gozadas', `${diasVac} días × (sueldo / 25)`, vacNoGozadas));
+
+  rows.push(row('liq-subtotal', 'TOTAL INDEMNIZATORIO', '', totalIndem));
+
+  document.getElementById('liq-table-body').innerHTML = rows.join('');
+  document.getElementById('liq-total-amount').textContent = _fmtARS(totalNeto);
+
+  // Nota
+  let nota = '📝 Verificar con recibos originales. ';
+  if (vizzoti) nota += `⚡ Se aplicó <strong>Doctrina Vizzoti</strong>: el tope CCT (${_fmtARS(topeCCT)}) confiscaba más del 33% del sueldo real — base fijada en 67% = ${_fmtARS(sueldoBruto * 0.67)}. `;
+  if (topeCCT > 0 && !vizzoti && causaDespido === 'sc') nota += `Tope CCT aplicado: ${_fmtARS(topeCCT)}. `;
+  nota += 'Ajustar tope CCT, días de vacaciones o causa de egreso antes del cierre definitivo.';
+  document.getElementById('liq-nota').innerHTML = nota;
+
+  document.getElementById('liq-result').classList.add('show');
+  document.getElementById('liq-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function printLiq() {
+  window.print();
+}
 </script>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- MODAL LIQUIDACIÓN FINAL                                       -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="liq-bg" id="liq-bg" onclick="if(event.target===this)closeLiqModal()">
+  <div class="liq-modal">
+    <!-- Header -->
+    <div class="liq-header">
+      <div>
+        <div class="liq-header-title">⚖️ Liquidación Final — <span id="liq-emp-name">—</span></div>
+        <div class="liq-header-sub">Marco Legal 2026 · LCT · Ley Bases · Modernización Laboral</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="liq-print-btn" onclick="printLiq()">🖨 Imprimir</button>
+        <button onclick="closeLiqModal()" class="liq-close-btn" style="background:none;border:none;font-size:20px;cursor:pointer;color:rgba(255,255,255,.8);line-height:1">✕</button>
+      </div>
+    </div>
+
+    <div class="liq-body">
+
+      <!-- Loading -->
+      <div id="liq-loading" style="text-align:center;padding:30px;color:#64748b;font-size:13px">Cargando datos del empleado…</div>
+
+      <!-- Form -->
+      <div id="liq-form" style="display:none">
+
+        <!-- Ficha detectada -->
+        <div class="liq-sueldo-row">
+          <div style="flex:1">
+            <div style="font-size:10px;color:#92400e;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Legajo <span id="liq-legajo" style="font-size:12px;color:#b45309">—</span></div>
+            <div id="liq-sueldo-ref" style="font-size:10px;color:#92400e;margin-top:4px">—</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;color:#92400e;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Sueldo base seleccionado</div>
+            <div id="liq-sueldo-display" class="liq-sueldo-val">—</div>
+          </div>
+        </div>
+
+        <!-- Parámetros -->
+        <div class="liq-params">
+          <!-- Param 1: Sueldo (editable + selector historial) -->
+          <div class="liq-field span3">
+            <label>Sueldo bruto base — cambiar si el mejor mes no es el detectado</label>
+            <div style="display:flex;gap:8px">
+              <select id="liq-history-sel" onchange="liqHistoryChange(this)" style="flex:1.2;border:1.5px solid #e2e8f0;border-radius:7px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;background:#f8fafc"></select>
+              <input type="number" id="liq-sueldo-base" placeholder="O ingresá manual" style="flex:1;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-weight:700;font-family:inherit;color:#b45309;outline:none" oninput="document.getElementById('liq-sueldo-display').textContent=_fmtARS(parseFloat(this.value)||0)">
+            </div>
+          </div>
+
+          <!-- Param 2: Fecha ingreso -->
+          <div class="liq-field">
+            <label>📅 Fecha de ingreso</label>
+            <input type="date" id="liq-fecha-ingreso">
+          </div>
+
+          <!-- Param 3: Fecha desvinculación -->
+          <div class="liq-field">
+            <label>📅 Fecha de desvinculación</label>
+            <input type="date" id="liq-fecha-desv">
+          </div>
+
+          <!-- Param 4: Causa -->
+          <div class="liq-field">
+            <label>Causa de egreso</label>
+            <select id="liq-causa">
+              <option value="sc">Despido sin causa (Art. 245)</option>
+              <option value="vc">Renuncia voluntaria</option>
+              <option value="jc">Despido con justa causa</option>
+            </select>
+          </div>
+
+          <!-- Param 5: Días vacaciones -->
+          <div class="liq-field">
+            <label>🏖 Días vacaciones no gozadas</label>
+            <input type="number" id="liq-dias-vac" value="0" min="0" step="1" placeholder="0">
+          </div>
+
+          <!-- Param 6: Tope CCT -->
+          <div class="liq-field span3" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 14px">
+            <label style="color:#0369a1;margin-bottom:8px;display:block">🏛 Tope CCT — Convenio Colectivo de Trabajo</label>
+            <div style="display:grid;grid-template-columns:1.5fr 1fr auto auto;gap:8px;align-items:end">
+              <div>
+                <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Convenio</div>
+                <select id="liq-cct-code" onchange="onCCTChange(this)"
+                  style="width:100%;border:1.5px solid #bae6fd;border-radius:7px;padding:8px 10px;font-size:12px;font-family:inherit;outline:none;background:#fff;color:#1e293b">
+                  <option value="">— Sin convenio / ingresar manual —</option>
+                  <option value="130_75">Empleados de Comercio (CCT 130/75) — FAECYS</option>
+                  <option value="usdra">Sistemas y Datos (USDRA — CCT 1115/10)</option>
+                  <option value="smata">SMATA (CCT 260/75)</option>
+                  <option value="bancario">Bancario (CCT 18/75)</option>
+                  <option value="uom">Metalúrgico UOM (CCT 260/75)</option>
+                  <option value="SOESGYPE">SOESGYPE — Seguros (CCT 189/75)</option>
+                </select>
+              </div>
+              <div>
+                <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Tope vigente (ARS)</div>
+                <input type="number" id="liq-tope-cct" value="0" min="0" step="1000" placeholder="0 = sin tope"
+                  style="width:100%;border:1.5px solid #bae6fd;border-radius:7px;padding:8px 10px;font-size:13px;font-weight:700;font-family:inherit;color:#0369a1;outline:none">
+              </div>
+              <button id="liq-cct-fetch-btn" onclick="fetchTopeCCT()" title="Consultar tope en la fuente oficial"
+                style="padding:8px 14px;background:#0369a1;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;height:38px">
+                ⟳ Actualizar
+              </button>
+              <button id="liq-cct-save-btn" onclick="saveTopeCCT()" title="Guardar tope ingresado como referencia"
+                style="padding:8px 12px;background:#d97706;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;height:38px">
+                💾
+              </button>
+            </div>
+            <div id="liq-cct-status" style="font-size:10.5px;color:#64748b;margin-top:6px;min-height:16px"></div>
+          </div>
+
+          <!-- Param 7: Mes pendiente -->
+          <div class="liq-field">
+            <label>💳 Sueldo mes anterior/actual abonado</label>
+            <select id="liq-mes-pend">
+              <option value="si">Sí — ya fue acreditado</option>
+              <option value="no">No — incluirlo en esta liquidación</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="liq-err" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:9px 14px;border-radius:8px;font-size:12px;font-weight:700"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button class="btn-cancel" onclick="closeLiqModal()">Cancelar</button>
+          <button class="liq-btn-calc" onclick="calcLiquidacion()">⚖️ Calcular Liquidación</button>
+        </div>
+      </div><!-- /liq-form -->
+
+      <!-- Resultado -->
+      <div class="liq-result" id="liq-result">
+        <hr style="border:none;border-top:1.5px solid #e2e8f0;margin-bottom:20px">
+
+        <!-- 📋 Ficha -->
+        <div class="liq-ficha">
+          <h3>📋 Ficha del Empleado</h3>
+          <div class="liq-ficha-grid">
+            <div class="liq-ficha-item"><small>Legajo</small><span id="liq-r-legajo">—</span></div>
+            <div class="liq-ficha-item"><small>Nombre</small><span id="liq-r-nombre">—</span></div>
+            <div class="liq-ficha-item"><small>Antigüedad técnica</small><span id="liq-r-ant">—</span></div>
+            <div class="liq-ficha-item"><small>Fecha ingreso</small><span id="liq-r-fingreso">—</span></div>
+            <div class="liq-ficha-item"><small>Fecha desvinculación</small><span id="liq-r-fdesv">—</span></div>
+            <div class="liq-ficha-item"><small>Sueldo bruto / Base indem.</small><span id="liq-r-sueldo">—</span> / <span id="liq-r-base-indem" style="color:#b45309">—</span></div>
+          </div>
+        </div>
+
+        <!-- 📊 Tabla -->
+        <table class="liq-table">
+          <thead><tr>
+            <th style="width:35%">Concepto</th>
+            <th style="width:40%">Detalle / Cálculo</th>
+            <th style="width:25%">Monto</th>
+          </tr></thead>
+          <tbody id="liq-table-body"></tbody>
+        </table>
+
+        <!-- 💰 Recuadro total -->
+        <div class="liq-total-box">
+          <div class="liq-total-label">💰 Total Neto a Cobrar</div>
+          <div class="liq-total-amount" id="liq-total-amount">—</div>
+          <div class="liq-total-note">Incluye remunerativos netos + conceptos indemnizatorios exentos</div>
+        </div>
+
+        <!-- 📝 Nota -->
+        <div class="liq-nota" id="liq-nota"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button class="liq-print-btn" onclick="printLiq()">🖨 Imprimir / Exportar PDF</button>
+          <button class="liq-btn-calc" onclick="calcLiquidacion()" style="padding:7px 18px;font-size:12px">↺ Recalcular</button>
+        </div>
+      </div><!-- /liq-result -->
+
+    </div><!-- /liq-body -->
+  </div><!-- /liq-modal -->
+</div><!-- /liq-bg -->
+
+<div id="sal-concept-tip" style="display:none;position:fixed;z-index:9999;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:14px 16px;min-width:280px;max-width:320px;font-size:12px;font-family:inherit;pointer-events:none;line-height:1.5"></div>
 </body>
 </html>

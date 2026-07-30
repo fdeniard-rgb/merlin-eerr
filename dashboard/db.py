@@ -412,6 +412,18 @@ CREATE TABLE IF NOT EXISTS role_permissions (
     UNIQUE(role, resource)
 );
 
+-- ── CCT Topes cache ──────────────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS cct_topes (
+    cct_code TEXT PRIMARY KEY,
+    tope     REAL NOT NULL,
+    fuente   TEXT NOT NULL DEFAULT '',
+    url      TEXT NOT NULL DEFAULT '',
+    nota     TEXT NOT NULL DEFAULT '',
+    saved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    saved_by TEXT NOT NULL DEFAULT 'auto'
+);
+
 -- ── Views ──────────────────────────────────────────────────────────────────────
 
 CREATE VIEW IF NOT EXISTS v_pl_monthly AS
@@ -578,6 +590,14 @@ def init_db():
         ('salary_areas',      'manager_emp',          'TEXT'),
         ('salary_employees',  'division_code',        'TEXT'),
         ('salary_areas',      'is_ceo_direct',        'INTEGER NOT NULL DEFAULT 0'),
+        ('salary_employees',  'fecha_baja',            'TEXT'),
+        ('salary_employees',  'fecha_ingreso',         'TEXT'),
+        ('salary_employees',  'domicilio',             'TEXT'),
+        ('salary_employees',  'cuil',                  'TEXT'),
+        ('salary_employees',  'fecha_nacimiento',      'TEXT'),
+        ('salary_employees',  'estado_civil',          'TEXT'),
+        ('salary_details',    'concepts_json',         'TEXT'),
+        ('salary_employees',  'account_code',          'TEXT'),
     ]
     for tbl, col, defn in migrations:
         try:
@@ -772,11 +792,17 @@ def init_db():
             SELECT sd.area FROM salary_details sd
             WHERE sd.employee_name = salary_employees.employee_name
               AND sd.country_code  = salary_employees.country_code
-              AND sd.area != ''
+              AND sd.area IS NOT NULL AND sd.area != ''
             ORDER BY sd.year DESC, sd.month DESC
             LIMIT 1
         )
         WHERE COALESCE(area, '') = ''
+          AND EXISTS (
+            SELECT 1 FROM salary_details sd
+            WHERE sd.employee_name = salary_employees.employee_name
+              AND sd.country_code  = salary_employees.country_code
+              AND sd.area IS NOT NULL AND sd.area != ''
+          )
     """)
     con.commit()
 

@@ -87,6 +87,10 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
   <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
+  <div class="sb-sec">Inversores</div>
+  <a class="sb-item" href="/merlin-eerr/investment-teaser" style="background:linear-gradient(90deg,rgba(37,99,235,.18),transparent);border-left-color:#60a5fa">📊 Investment Teaser</a>
+  <a class="sb-item" href="/merlin-eerr/data-room-verto" style="background:linear-gradient(90deg,rgba(124,58,237,.18),transparent);border-left-color:#a78bfa">🔒 Data Room — Verto</a>
+  <div class="sb-divider"></div>
   <div class="sb-sec" data-i18n="sb_admin">Configuración General</div>
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">⚙ <span data-i18n="sb_users">Configuración General</span></a>
   <div class="sb-spacer"></div>
@@ -140,6 +144,8 @@ const LANGS = {
     mod_merlin_sales_title:'Ventas Merlin', mod_merlin_sales_desc:'Dashboard consolidado de ventas: AR, EE.UU. y México. KPIs de recurrencia, participación por cliente, MRR y análisis de concentración.',
     mod_latam_title:'Mercado LATAM', mod_latam_desc:'Market Intelligence para 9 países LATAM. TAM/SAM, proyección 5 años, competidores y socios estratégicos.',
     mod_val_title:'EBITDA & Valorización', mod_val_desc:'Valorización del negocio por múltiplos y DCF. EBITDA consolidado, escenarios y fair value por país.',
+    mod_teaser_title:'Investment Teaser', mod_teaser_desc:'Presentación para cualquier inversor o socio estratégico. Overview del negocio, producto, financials clave, mercado LATAM y propuesta de valor.',
+    mod_dataroom_title:'Data Room — Verto', mod_dataroom_desc:'Paquete de due diligence para el fondo Verto. P&L detallado, ARR, presupuesto 2026, cap table y documentación completa.',
     tag_edit:'✏️ Edición', tag_admin:'Config. General', tag_tc:'TC Dólar',
     role_superadmin:'Superadmin', role_admin:'Admin', role_user:'Usuario',
     months:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
@@ -162,6 +168,8 @@ const LANGS = {
     mod_merlin_sales_title:'Merlin Sales', mod_merlin_sales_desc:'Revenue dashboard for Merlin licenses and services. Recurrence KPIs, client participation, MRR and concentration analysis.',
     mod_latam_title:'LATAM Market', mod_latam_desc:'Market Intelligence for 9 LATAM countries. TAM/SAM, 5-year projection, competitors and strategic partners.',
     mod_val_title:'EBITDA & Valuation', mod_val_desc:'Business valuation by multiples and DCF. Consolidated EBITDA, scenarios and fair value by country.',
+    mod_teaser_title:'Investment Teaser', mod_teaser_desc:'General pitch for any investor or strategic partner. Business overview, product, key financials, LATAM market and value proposition.',
+    mod_dataroom_title:'Data Room — Verto', mod_dataroom_desc:'Full due diligence package for Verto fund. Detailed P&L, ARR, 2026 budget, cap table and complete documentation.',
     tag_edit:'✏️ Edit', tag_admin:'Config', tag_tc:'USD Rate',
     role_superadmin:'Superadmin', role_admin:'Admin', role_user:'User',
     months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
@@ -287,6 +295,24 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#b45309">→</div></a>`);
   }
+  cards.push(`<a class="module-card" href="/merlin-eerr/investment-teaser" style="--card-color:#2563eb">
+      <span class="module-card-icon">📊</span>
+      <div class="module-card-title">${L('mod_teaser_title')}</div>
+      <div class="module-card-desc">${L('mod_teaser_desc')}</div>
+      <div class="module-card-tags">
+        <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Overview · Producto · Mercado</span>
+        <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Inversores</span>
+      </div>
+      <div class="module-card-arrow" style="background:#2563eb">→</div></a>`);
+  cards.push(`<a class="module-card" href="/merlin-eerr/data-room-verto" style="--card-color:#7c3aed">
+      <span class="module-card-icon">🔒</span>
+      <div class="module-card-title">${L('mod_dataroom_title')}</div>
+      <div class="module-card-desc">${L('mod_dataroom_desc')}</div>
+      <div class="module-card-tags">
+        <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">P&L · ARR · Cap Table</span>
+        <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">🔒 Due Diligence</span>
+      </div>
+      <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
   if (perms.cons_map?.view !== false || perms.admin_db?.view !== false || me.role === 'superadmin') {
     cards.push(`<a class="module-card" href="/merlin-eerr/admin" style="--card-color:#dc2626">
         <span class="module-card-icon">⚙️</span>

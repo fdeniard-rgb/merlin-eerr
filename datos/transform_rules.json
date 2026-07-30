@@ -5,11 +5,50 @@
     "country": "AR",
     "provider_keyword": "ESPBA",
     "from_account": "4.2.1/02/26",
-    "to_account": "4.2.1/04/06",
-    "from_name": "Honorarios - I&D",
-    "to_name": "Honorarios - Comercialización",
+    "to_account": "",
+    "from_name": "Honorarios - I & D",
+    "to_name": "",
     "years": "all",
     "active": true,
-    "created_at": "2026-06-26"
+    "destinations": [
+      {
+        "account": "4.2.1/04/06",
+        "name": "Honorarios - Comercialización",
+        "pct": 50
+      },
+      {
+        "account": "4.2.1/03/04",
+        "name": "Honorarios - Administración",
+        "pct": 50
+      }
+    ]
+  },
+  {
+    "id": "rule-afe76647",
+    "name": "Latin Medios - Oficina",
+    "country": "AR",
+    "provider_keyword": "LATINMEDIOS.COM S.A.",
+    "from_account": "4.2.1/04/06",
+    "to_account": "4.2.1/03/12",
+    "from_name": "Honorarios - Comercialización",
+    "to_name": "Alquiler - Administración",
+    "years": "all",
+    "active": true,
+    "destinations": null
+  },
+  {
+    "id": "rule-278c6818",
+    "name": "Cambio de Signo - LEC",
+    "country": "AR",
+    "provider_keyword": "",
+    "from_account": "4.1.2/04/00",
+    "to_account": "",
+    "from_name": "Ganancia por LEC",
+    "to_name": "",
+    "years": "all",
+    "active": true,
+    "destinations": null,
+    "rule_type": "negate_sign",
+    "created_at": "2026-07-30"
   }
 ]

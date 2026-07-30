@@ -2,12 +2,17 @@
 """
 Servidor local para el Dashboard EERR de Merlin Data Quality.
 Fuentes de datos:
-  - 2025 Real: PDFs mensuales (1_ENERO.pdf … 12_DICIEMBRE.pdf)
-  - 2026 Real: PDFs mensuales (01-2026.pdf … 12-2026.pdf)
-  - 2026 Presupuesto: PPTO.xlsx
-  - Detalle Sueldos: Detalle Sueldos.xlsx
+  - Real: PDFs mensuales BP + Mayores por año/país
+  - Presupuesto: PPTO.xlsx (AR, MX, EEUU)
+  - Salarios: PDF ASES cargado manualmente por el usuario
 """
 import json, os, sys, webbrowser, threading, re, math, secrets, ssl
+
+# Ensure stdout/stderr handle Unicode on Windows (cp1252 doesn't support → etc.)
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
 
 # ── Load .env file from project root (never committed to git) ─────────────────
 def _load_dotenv():
@@ -23,6 +28,10 @@ def _load_dotenv():
                     os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 _load_dotenv()
 from http.server import HTTPServer, SimpleHTTPRequestHandler
+from socketserver import ThreadingMixIn
+
+class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 import db
@@ -31,6 +40,7 @@ import auth
 import crypto
 import auth_config
 import salary_parser
+import backup
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
 DEV_MODE = True
@@ -596,6 +606,20 @@ IPC_2024 = [20.6, 13.2, 11.0, 8.8, 4.2, 4.6, 4.0, 4.2, 3.5, 2.4, 2.4, 2.7]
 IPC_2025 = [2.3,  2.4,  3.7,  3.3, 3.3, 3.7, 2.7, 2.5, 3.5, 2.9, 2.4, 2.7]
 IPC_2026 = [2.2,  2.4,  3.7,  2.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # actualizar mensualmente
 
+# Riesgo País — EMBI+ (puntos básicos, fin de mes) — actualizar mensualmente
+# Fuente: JP Morgan EMBI+ via ambito.com / BCRA / investing.com
+RP_AR_2022 = [1700, 1900, 1870, 1810, 1820, 2060, 2350, 2290, 2500, 2600, 2450, 2360]
+RP_AR_2023 = [1850, 1780, 2200, 2050, 1890, 1960, 2310, 2120, 1940, 2080, 1820, 1720]
+RP_AR_2024 = [1710, 1580, 1490, 1380, 1360, 1440, 1540, 1500, 1390, 1340, 1260, 1185]
+RP_AR_2025 = [1140, 1090, 1040,  990,  940,  890,  850,  810,  770,  740,  710,  680]
+RP_AR_2026 = [ 660,  640,  700,  720,    0,    0,    0,    0,    0,    0,    0,    0]
+
+RP_MX_2022 = [170, 175, 185, 200, 215, 230, 220, 215, 210, 205, 200, 195]
+RP_MX_2023 = [195, 195, 190, 195, 200, 205, 210, 215, 220, 225, 230, 225]
+RP_MX_2024 = [220, 215, 215, 220, 230, 240, 250, 260, 265, 275, 280, 290]
+RP_MX_2025 = [295, 300, 310, 320, 330, 340, 330, 315, 300, 290, 285, 280]
+RP_MX_2026 = [285, 295, 315, 380,   0,   0,   0,   0,   0,   0,   0,   0]
+
 # ──────────── PDF Parsing ────────────
 def parse_num(s):
     if not s or str(s) == 'nan': return 0.0
@@ -676,8 +700,9 @@ def extract_pdf(path):
                         val2 = parse_num(left[-1])
                         # 4.1.1/01 service income: PDF shows credits as negative → invert to positive.
                         # 4.1.1/03 financial results (tenencia, intereses): real sign → keep as-is.
-                        # 4.1.2 extraordinary items: keep sign as-is (LEC, Sepyme etc. can be negative).
-                        if prefix == '4.1.1' and sec_part == '01': val2 = abs(val2)
+                        # 4.1.2 extraordinary income (licencias, LEC, Sepyme, etc.): same PDF convention as
+                        #   4.1.1/01 — credits stored as negative → abs() to always show as positive income.
+                        if (prefix == '4.1.1' and sec_part == '01') or prefix == '4.1.2': val2 = abs(val2)
                         name2 = ' '.join(left[:-1]).strip()
                         if 'Servicios Prestados' in name2: 
                             continue
@@ -955,37 +980,293 @@ def build_us_year_data(year):
 
     return {'ing_usd': ing_usd, 'gas_usd': gas_usd, 'details': details}
 
-def parse_sueldos_detail(xlsx_path, account_code, year, month_idx):
-    """Return list of {name, bruto, no_rem, sac, vac, total} for salary account from Excel."""
-    import openpyxl
-    if not os.path.exists(xlsx_path):
-        return []
+def _ars(s):
+    """Convert '1.234.567,89' → 1234567.89"""
     try:
-        wb = openpyxl.load_workbook(xlsx_path, data_only=True)
-        sheet_name = f"{MONTHS_ES[month_idx]} {year}"
-        if sheet_name not in wb.sheetnames:
-            return []
-        ws = wb[sheet_name]
-        code_clean = account_code.strip()
-        entries = []
-        for row in ws.iter_rows(values_only=True):
-            if str(row[0] or '').strip() != code_clean:
-                continue
-            name = row[1]
-            if not name or not isinstance(name, str):
-                continue
-            bruto  = float(row[3] or 0)
-            no_rem = float(row[4] or 0)
-            sac    = float(row[5] or 0)
-            vac    = float(row[6] or 0)
-            if bruto == 0:
-                continue
-            entries.append({'name': name, 'bruto': bruto, 'no_rem': no_rem,
-                            'sac': sac, 'vac': vac, 'total': bruto + no_rem + sac + vac})
-        return entries
-    except Exception as e:
-        print(f"  [WARN] parse_sueldos_detail: {e}")
+        return float(str(s).replace('.', '').replace(',', '.').strip())
+    except Exception:
+        return 0.0
+
+# Area → P&L account code mapping
+_AREA_ACCOUNT = {
+    # Implementación
+    'INF': '4.2.1/01/01', 'SOP': '4.2.1/01/01', 'TES': '4.2.1/01/01',
+    'ISD': '4.2.1/01/01',
+    # I&D
+    'BA':  '4.2.1/02/01', 'BIG': '4.2.1/02/01', 'DES': '4.2.1/02/01',
+    'PRO': '4.2.1/02/01', 'QMO': '4.2.1/02/01',
+    # Administración
+    'ADM': '4.2.1/03/01', 'RRHH': '4.2.1/03/01',
+    # Comercialización
+    'COM': '4.2.1/04/01', 'MKT': '4.2.1/04/01', 'SAL': '4.2.1/04/01',
+}
+
+def parse_sueldos_pdf(pdf_path):
+    """Parse ASES salary PDF. Returns list of employee dicts with full concept detail."""
+    try:
+        import pdfplumber
+    except ImportError:
+        print('[WARN] pdfplumber not installed — pip install pdfplumber')
         return []
+
+    if not os.path.exists(pdf_path):
+        return []
+
+    _SKIP = {
+        'ASES CONSULTING S.A. (ASE)', 'Informe de Liquidación',
+        'Liquidación Período Tipo de la Liquidación',
+        'Nro.Legajo Apellido y Nombre Sector Calificación Personal Ingreso Egreso Categoria Básico/Jornal Lugar de Trabajo Mod. de Contratación',
+        'Reg. Jubilatorio Clase de legajo Fecha de Nacimiento Estado Civil Domicilio Provincia CUIL Documento',
+        'Codigo Concepto Unidades Importe Codigo Concepto Unidades Importe',
+    }
+    _PAGE_FOOTER = re.compile(r'^Página:\s*\d+\s*de\s*\d+$')
+    _PERIOD_LINE = re.compile(r'^(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\s+\d{4}')
+    _EMP_START   = re.compile(r'^(\d{1,3})\s+([A-ZÁÉÍÓÚÑÜ].{3,})')
+    _HABERES     = re.compile(
+        r'Haberes remunerativos:\s*([\d\.]+,\d{2})'
+        r'.*?Haberes No remunerativos:\s*([\d\.]+,\d{2})'
+        r'.*?Retenciones y descuentos:\s*([\d\.]+,\d{2})'
+        r'.*?Neto:\s*([\d\.]+,\d{2})'
+    )
+    _GRAND_TOTAL = re.compile(
+        r'Haberes remunerativos:\s*[\d\.]+,\d{2}'
+        r'.*?Haberes No remunerativos:\s*[\d\.]+,\d{2}'
+        r'.*?Retenciones y descuentos:\s*[\d\.]+,\d{2}'
+        r'.*?Neto:\s*[\d\.]+,\d{2}\s*$'
+    )
+    _CUIL      = re.compile(r'(\d{2}-\d{6,9}-\d)')
+    _AMOUNT_RE = re.compile(r'[\d\.]+,\d{2}')
+    # Splits line by 4-digit concept codes followed by a capital letter
+    _CODE_SPLIT = re.compile(r'(?<!\S)(\d{4})(?=\s+[A-ZÁÉÍÓÚÑÜ/])')
+    # Sector keyword → area code (more specific keywords first)
+    _SECTOR_MAP = [
+        ('PROG / SERV',      'BA'),
+        ('IMPLEMENTACION',   'BA'),
+        ('GERENTE DE ADMIN', 'ADM'),
+        ('DIRECTOR',         'DIR'),
+        ('GERENTE',          'ADM'),
+        ('ADMINISTRACION',   'ADM'),
+        ('RRHH',             'ADM'),
+        ('VENTAS',           'COM'),
+        ('MARKETING',        'COM'),
+        ('SISTEMAS',         'INF'),
+        ('INFORMATICA',      'INF'),
+        ('SOPORTE',          'SOP'),
+    ]
+    _PROVS = (
+        'Capital Federal', 'Buenos Aires', 'San Luis', 'Córdoba', 'Mendoza',
+        'Santa Fe', 'Tucumán', 'Corrientes', 'Entre Ríos', 'Chaco', 'Neuquén',
+        'Jujuy', 'Salta', 'Misiones', 'Santiago del Estero', 'La Rioja',
+        'San Juan', 'La Pampa', 'Catamarca', 'Formosa', 'Río Negro',
+        'Santa Cruz', 'Chubut', 'Tierra del Fuego',
+    )
+    _CIVIL = re.compile(
+        r'(Soltero|Soltera|Casado|Casada|Divorciado|Divorciada|Viudo|Viuda|SIN ESTADO CIVIL ASOCIADO)',
+        re.I
+    )
+    _DATE = re.compile(r'\d{2}/\d{2}/\d{4}')
+
+    def _ard(s):
+        if not s or s == '00/00/0000': return ''
+        p = s.split('/')
+        return f'{p[2]}-{p[1]}-{p[0]}' if len(p) == 3 else ''
+
+    def _parse_concept_line(ln, concepts):
+        """Extract all concept code→amount pairs (handles 2-column PDF layout).
+        Last number in each block = importe."""
+        parts = _CODE_SPLIT.split(ln)
+        i = 1
+        while i < len(parts) - 1:
+            code = parts[i]
+            rest = parts[i + 1]
+            amounts = _AMOUNT_RE.findall(rest)
+            if amounts:
+                concepts[code] = concepts.get(code, 0) + _ars(amounts[-1])
+            i += 2
+
+    try:
+        lines = []
+        with pdfplumber.open(pdf_path) as pdf:
+            for page in pdf.pages:
+                txt = page.extract_text() or ''
+                for ln in txt.split('\n'):
+                    s = ln.strip()
+                    if not s or s in _SKIP:
+                        continue
+                    if _PAGE_FOOTER.match(s) or _PERIOD_LINE.match(s):
+                        continue
+                    lines.append(s)
+    except Exception as e:
+        print(f'[WARN] parse_sueldos_pdf open: {e}')
+        return []
+
+    employees = []
+    i = 0
+
+    while i < len(lines):
+        line = lines[i]
+
+        # Grand total line at end — skip
+        if _GRAND_TOTAL.match(line):
+            i += 1
+            continue
+
+        m = _EMP_START.match(line)
+        if not m:
+            i += 1
+            continue
+
+        legajo = m.group(1)
+
+        # ── Name + sector from header line ───────────────────────────────
+        rest   = m.group(2)
+        date_m = _DATE.search(rest)
+        name_chunk    = rest[:date_m.start()].strip() if date_m else rest.strip()
+        fecha_ingreso = _ard(date_m.group()) if date_m else ''
+
+        cut = len(name_chunk)
+        sector_area = ''
+        for kw, area_code in _SECTOR_MAP:
+            idx = name_chunk.upper().find(kw.upper())
+            if 0 < idx < cut:
+                cut = idx
+                sector_area = area_code
+        name = name_chunk[:cut].strip().rstrip(',').strip()
+
+        # ── REPARTO line ─────────────────────────────────────────────────
+        domicilio = cuil = fecha_nac = estado_civil = ''
+        if i + 1 < len(lines) and lines[i + 1].startswith('REPARTO'):
+            info = lines[i + 1]
+            cm = _CUIL.search(info)
+            if cm: cuil = cm.group(1)
+            dates_info = _DATE.findall(info)
+            if dates_info: fecha_nac = dates_info[0]
+            civ_m = _CIVIL.search(info)
+            if civ_m:
+                estado_civil = civ_m.group(1)
+                after_civil  = info[civ_m.end():].strip()
+                for prov in _PROVS:
+                    pi = after_civil.find(prov)
+                    if pi > 0:
+                        domicilio = after_civil[:pi].strip().rstrip(',').strip()
+                        break
+                if not domicilio and cuil:
+                    ci = after_civil.find(cuil)
+                    if ci > 0: domicilio = after_civil[:ci].strip()
+
+        # ── Concept lines → summary ───────────────────────────────────────
+        concepts = {}
+        summary  = None
+        j = i + 2
+
+        while j < len(lines):
+            ln = lines[j]
+
+            hm = _HABERES.match(ln)
+            if hm:
+                summary = {
+                    'bruto':       _ars(hm.group(1)),
+                    'no_rem':      _ars(hm.group(2)),
+                    'retenciones': _ars(hm.group(3)),
+                    'neto':        _ars(hm.group(4)),
+                }
+                j += 1
+                break
+
+            if _GRAND_TOTAL.match(ln):
+                break
+            if _EMP_START.match(ln) and not ln.startswith('0'):
+                break
+
+            _parse_concept_line(ln, concepts)
+            j += 1
+
+        i = j
+
+        if not summary:
+            bruto  = sum(concepts.get(c, 0) for c in ('0201','0208','0245','0246'))
+            no_rem = concepts.get('0222', 0)
+            ret    = sum(v for k, v in concepts.items() if k.startswith('04') or k == '0460')
+            summary = {'bruto': bruto, 'no_rem': no_rem, 'retenciones': ret,
+                       'neto': bruto + no_rem - ret}
+
+        if summary.get('bruto', 0) > 0 or summary.get('no_rem', 0) > 0:
+            employees.append({
+                'legajo':           legajo,
+                'name':             name,
+                'area':             sector_area,
+                'domicilio':        domicilio,
+                'cuil':             cuil,
+                'fecha_nacimiento': fecha_nac,
+                'fecha_ingreso':    fecha_ingreso,
+                'estado_civil':     estado_civil,
+                'bruto':            summary['bruto'],
+                'no_rem':           summary.get('no_rem', 0),
+                'retenciones':      summary.get('retenciones', 0),
+                'sac':              concepts.get('0248', 0),
+                'vac':              concepts.get('0247', 0),
+                'neto':             summary.get('neto', 0),
+                'concepts':         concepts,
+            })
+
+    return employees
+
+
+def parse_sueldos_detail(account_code, year, month_idx):
+    """Return salary entries for given account/month from salary_details DB."""
+    month = month_idx + 1
+    try:
+        con = db.connect()
+        rows = con.execute(
+            """SELECT employee_name, amount_bruto, amount_no_rem, amount_sac, amount_vac,
+                      amount_total, concepts_json
+               FROM salary_details
+               WHERE account_code=? AND year=? AND month=? AND country_code='AR'
+               ORDER BY amount_total DESC""",
+            (account_code, str(year), month)
+        ).fetchall()
+        con.close()
+        result = []
+        for r in rows:
+            concepts = None
+            try: concepts = json.loads(r['concepts_json'] or '{}')
+            except Exception: pass
+            result.append({
+                'name':    r['employee_name'],
+                'bruto':   r['amount_bruto']  or 0,
+                'no_rem':  r['amount_no_rem'] or 0,
+                'sac':     r['amount_sac']    or 0,
+                'vac':     r['amount_vac']    or 0,
+                'total':   r['amount_total']  or 0,
+                'concepts': concepts,
+            })
+        return result
+    except Exception as e:
+        print(f'[WARN] parse_sueldos_detail DB: {e}')
+        return []
+
+    if not emps:
+        return []
+
+    con = db.connect()
+    result = []
+    for emp in emps:
+        row = con.execute(
+            "SELECT sd.account_code FROM salary_details sd"
+            " JOIN salary_employees se ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code"
+            " WHERE (se.legajo=? OR sd.employee_name LIKE ?)"
+            " ORDER BY sd.year DESC, sd.month DESC LIMIT 1",
+            (emp.get('legajo', ''), f"%{emp.get('legajo', '')}%")
+        ).fetchone()
+        ac = row['account_code'] if row else _AREA_ACCOUNT.get('', '4.2.1/02/01')
+        if ac == account_code:
+            result.append({
+                'name': emp.get('name', ''), 'bruto': emp['bruto'],
+                'no_rem': emp['no_rem'], 'sac': emp['sac'],
+                'vac': emp['vac'], 'total': emp['neto'], 'concepts': None,
+            })
+    con.close()
+    return result
 
 def safe_float(v, default=0.0):
     if v is None: return default
@@ -1352,6 +1633,189 @@ def _merlin_analytics(year, entity=None):
     }
 
 
+def _fetch_cct_tope(cct_code):
+    """Scrape tope indemnizatorio vigente para el CCT indicado.
+    Intenta múltiples fuentes públicas con urllib (sin dependencias externas).
+    Retorna dict con {tope, fuente, url, fecha} o {message, url} si falla.
+    """
+    import urllib.request as _ur
+    import re as _re
+    from html.parser import HTMLParser as _HP
+    from datetime import datetime as _dt
+
+    # Mapa: código → (nombre, lista de estrategias de scraping)
+    CCT_CONFIG = {
+        '130_75': {
+            'nombre': 'Empleados de Comercio (CCT 130/75)',
+            'fuente_manual': 'https://www.faecys.org.ar/escala-salarial/',
+            'estrategias': [_cct_scrape_faecys, _cct_scrape_boletinoficial_130],
+        },
+        'usdra': {
+            'nombre': 'Sistemas y Datos — USDRA (CCT 1115/10)',
+            'fuente_manual': 'https://usdra.com.ar/tabla-salarial/',
+            'estrategias': [_cct_scrape_usdra],
+        },
+        'smata': {
+            'nombre': 'SMATA (CCT 260/75)',
+            'fuente_manual': 'https://www.smata.org.ar/convenios',
+            'estrategias': [_cct_scrape_smata],
+        },
+        'bancario': {
+            'nombre': 'Bancario (CCT 18/75)',
+            'fuente_manual': 'https://www.abappra.com.ar/convenio-colectivo',
+            'estrategias': [_cct_scrape_bancario],
+        },
+        'uom': {
+            'nombre': 'Metalúrgico UOM',
+            'fuente_manual': 'https://www.uom.org.ar/noticias/escalas-salariales',
+            'estrategias': [_cct_scrape_uom],
+        },
+        'SOESGYPE': {
+            'nombre': 'Seguros SOESGYPE (CCT 189/75)',
+            'fuente_manual': 'https://www.aacs.org.ar/convenio-colectivo',
+            'estrategias': [_cct_scrape_soesgype],
+        },
+    }
+
+    cfg = CCT_CONFIG.get(cct_code)
+    if not cfg:
+        return {'message': f'CCT "{cct_code}" no configurado.', 'url': ''}
+
+    last_error = None
+    for estrategia in cfg['estrategias']:
+        try:
+            result = estrategia()
+            if result and result.get('tope'):
+                result['fuente'] = cfg['nombre']
+                result['fecha']  = _dt.now().strftime('%d/%m/%Y %H:%M')
+                return result
+        except Exception as e:
+            last_error = str(e)
+
+    return {
+        'message': (f'No se pudo obtener el tope automáticamente para {cfg["nombre"]}. '
+                    f'Consultá la fuente oficial o ingresalo manualmente.'),
+        'url': cfg['fuente_manual'],
+    }
+
+
+def _cct_http(url, timeout=12):
+    """GET simple con user-agent genérico. Retorna HTML como str."""
+    import urllib.request as _ur
+    req = _ur.Request(url, headers={
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': 'text/html,application/xhtml+xml,*/*',
+        'Accept-Language': 'es-AR,es;q=0.9',
+    })
+    with _ur.urlopen(req, timeout=timeout) as r:
+        charset = 'utf-8'
+        ct = r.headers.get_content_charset()
+        if ct: charset = ct
+        return r.read().decode(charset, errors='replace'), r.geturl()
+
+
+def _extract_ars_amounts(html, min_val=500_000, max_val=50_000_000):
+    """Extrae números ARS del HTML que estén en rango de tope indemnizatorio plausible."""
+    import re
+    # Busca patrones como: $ 1.234.567 o 1.234.567 o 1234567
+    patterns = [
+        r'\$\s*([\d]{1,3}(?:[.,\s][\d]{3})+)',  # $ 1.234.567
+        r'([\d]{1,3}(?:\.[\d]{3}){2,})',          # 1.234.567
+    ]
+    candidates = []
+    for p in patterns:
+        for m in re.finditer(p, html):
+            raw = m.group(1).replace('.', '').replace(',', '').replace(' ', '')
+            try:
+                v = float(raw)
+                if min_val <= v <= max_val:
+                    candidates.append(v)
+            except ValueError:
+                pass
+    return candidates
+
+
+def _cct_scrape_faecys():
+    """Empleados de Comercio — FAECYS escala salarial."""
+    html, final_url = _cct_http('https://www.faecys.org.ar/escala-salarial/')
+    # Busca "tope" o "indemnizatori" cerca de un número
+    import re
+    ctx = re.findall(r'(?:tope|indemnizatori).{0,200}', html, re.I)
+    for block in ctx:
+        amounts = _extract_ars_amounts(block)
+        if amounts:
+            return {'tope': max(amounts), 'url': final_url}
+    # Fallback: mayor número en rango plausible de tope
+    amounts = _extract_ars_amounts(html)
+    if amounts:
+        return {'tope': max(amounts), 'url': final_url}
+    return None
+
+
+def _cct_scrape_boletinoficial_130():
+    """Boletín Oficial — busca última resolución de tope CCT 130/75."""
+    import json, urllib.request as _ur, urllib.parse
+    payload = json.dumps({
+        'terminoBusqueda': 'tope indemnizatorio empleados comercio',
+        'jurisdiccion': 0, 'rubro': 0,
+        'numeroBoletin': '', 'anio': 0,
+        'pagina': 1, 'cantidadPorPagina': 5,
+    }).encode()
+    req = _ur.Request(
+        'https://www.boletinoficial.gob.ar/busquedaAvanzada/buscar',
+        data=payload,
+        headers={'Content-Type': 'application/json', 'Accept': 'application/json',
+                 'User-Agent': 'Mozilla/5.0'},
+        method='POST'
+    )
+    with _ur.urlopen(req, timeout=15) as r:
+        data = json.loads(r.read())
+    # Intenta extraer número de la primera resolución encontrada
+    results = data.get('avisos', []) or data.get('resultados', [])
+    for item in results:
+        text = str(item.get('titulo', '')) + ' ' + str(item.get('texto', ''))
+        amounts = _extract_ars_amounts(text, min_val=500_000)
+        if amounts:
+            return {'tope': max(amounts), 'url': 'https://www.boletinoficial.gob.ar'}
+    return None
+
+
+def _cct_scrape_usdra():
+    html, url = _cct_http('https://usdra.com.ar/tabla-salarial/')
+    import re
+    ctx = re.findall(r'(?:tope|indemnizatori|máximo).{0,300}', html, re.I)
+    for block in ctx:
+        amounts = _extract_ars_amounts(block)
+        if amounts:
+            return {'tope': max(amounts), 'url': url}
+    amounts = _extract_ars_amounts(html)
+    return {'tope': max(amounts), 'url': url} if amounts else None
+
+
+def _cct_scrape_smata():
+    html, url = _cct_http('https://www.smata.org.ar/convenios')
+    amounts = _extract_ars_amounts(html)
+    return {'tope': max(amounts), 'url': url} if amounts else None
+
+
+def _cct_scrape_bancario():
+    html, url = _cct_http('https://www.abappra.com.ar/convenio-colectivo')
+    amounts = _extract_ars_amounts(html)
+    return {'tope': max(amounts), 'url': url} if amounts else None
+
+
+def _cct_scrape_uom():
+    html, url = _cct_http('https://www.uom.org.ar/noticias/escalas-salariales')
+    amounts = _extract_ars_amounts(html)
+    return {'tope': max(amounts), 'url': url} if amounts else None
+
+
+def _cct_scrape_soesgype():
+    html, url = _cct_http('https://www.aacs.org.ar/convenio-colectivo')
+    amounts = _extract_ars_amounts(html)
+    return {'tope': max(amounts), 'url': url} if amounts else None
+
+
 def _load_transform_rules():
     if TRANSFORM_RULES_PATH.exists():
         try:
@@ -1365,8 +1829,18 @@ def _save_transform_rules(rules):
     with open(TRANSFORM_RULES_PATH, 'w', encoding='utf-8') as f:
         json.dump(rules, f, ensure_ascii=False, indent=2)
 
+def _etl_destinations(rule):
+    """Return normalized destinations list [{account, name, pct}] supporting legacy and multi-dest formats."""
+    dests = rule.get('destinations')
+    if dests and isinstance(dests, list) and len(dests) > 0:
+        return dests
+    to_code = rule.get('to_account', '')
+    if to_code:
+        return [{'account': to_code, 'name': rule.get('to_name', to_code), 'pct': 100}]
+    return []
+
 def _apply_transform_rules(det, year, country_code):
-    """Reclassify amounts between accounts per configured ETL transform rules."""
+    """Apply ETL transform rules: reclassify amounts between accounts or negate signs."""
     rules = _load_transform_rules()
     for rule in rules:
         if not rule.get('active', True): continue
@@ -1376,14 +1850,30 @@ def _apply_transform_rules(det, year, country_code):
             allowed = [str(y) for y in (rule_years if isinstance(rule_years, list) else [rule_years])]
             if str(year) not in allowed: continue
         from_code = rule.get('from_account', '')
-        to_code   = rule.get('to_account', '')
-        keyword   = (rule.get('provider_keyword', '') or '').upper().strip()
-        if not from_code or not to_code: continue
+        if not from_code: continue
+        rule_type = rule.get('rule_type', 'reclassify')
+
+        # ── Cambio de signo ─────────────────────────────────────────────────
+        if rule_type == 'negate_sign':
+            # Buscar la cuenta en todas las secciones (la clave de sección no
+            # coincide necesariamente con el segundo segmento del código)
+            for _sec, _codes in det.items():
+                if from_code not in _codes: continue
+                vals = _codes[from_code].setdefault('vals_ars', [0.0] * 12)
+                for i in range(12):
+                    if vals[i] == 0: continue
+                    vals[i] = -vals[i]
+                    print(f"  [ETL '{rule.get('name', rule.get('id','?'))}'] {year} M{i+1:02d}: signo invertido  {from_code} sec={_sec}  nuevo={vals[i]:,.0f} ARS")
+                break
+            continue
+
+        # ── Reclasificación ─────────────────────────────────────────────────
+        keyword = (rule.get('provider_keyword', '') or '').upper().strip()
+        dests   = _etl_destinations(rule)
+        if not dests: continue
         parts_f = from_code.split('/')
-        parts_t = to_code.split('/')
-        if len(parts_f) < 2 or len(parts_t) < 2: continue
+        if len(parts_f) < 2: continue
         from_sec = parts_f[1]
-        to_sec   = parts_t[1]
         if from_sec not in det or from_code not in det[from_sec]: continue
         for i in range(12):
             mm = str(i + 1).zfill(2)
@@ -1395,12 +1885,20 @@ def _apply_transform_rules(det, year, country_code):
             adj = sum(t['amount'] for t in txns if keyword in t['desc'].upper()) if keyword else sum(t['amount'] for t in txns)
             if adj <= 0: continue
             det[from_sec][from_code]['vals_ars'][i] -= adj
-            if to_sec not in det:
-                det[to_sec] = {}
-            if to_code not in det[to_sec]:
-                det[to_sec][to_code] = {'name': rule.get('to_name', to_code), 'vals_ars': [0.0] * 12}
-            det[to_sec][to_code]['vals_ars'][i] += adj
-            print(f"  [ETL '{rule.get('name', rule.get('id','?'))}'] {year} M{i+1:02d}: {adj:,.0f} ARS  {from_code} → {to_code}")
+            for dest in dests:
+                to_code = dest.get('account', '')
+                pct     = float(dest.get('pct', 100)) / 100.0
+                if not to_code: continue
+                parts_t = to_code.split('/')
+                if len(parts_t) < 2: continue
+                to_sec   = parts_t[1]
+                dest_adj = round(adj * pct, 2)
+                if to_sec not in det: det[to_sec] = {}
+                if to_code not in det[to_sec]:
+                    det[to_sec][to_code] = {'name': dest.get('name', to_code), 'vals_ars': [0.0] * 12}
+                det[to_sec][to_code]['vals_ars'][i] += dest_adj
+                pct_label = f' ({pct*100:.0f}%)' if len(dests) > 1 else ''
+                print(f"  [ETL '{rule.get('name', rule.get('id','?'))}'] {year} M{i+1:02d}: {dest_adj:,.0f} ARS{pct_label}  {from_code} -> {to_code}")
 
 def build_data():
     print("[Merlin] Building data...")
@@ -1636,6 +2134,50 @@ def build_data():
             'totals': {'ing_real': sum(ing_r_usd), 'gas_real': sum(gas_r_usd), 'res_real': sum(ing_r_usd)-sum(gas_r_usd), 'ing_ppto': sum(ing_p), 'gas_ppto': sum(gas_p), 'res_ppto': sum(ing_p)-sum(gas_p)}
         }
 
+    _IPC_DEFAULTS = {
+        '2022': IPC_2022, '2023': IPC_2023, '2024': IPC_2024, '2025': IPC_2025, '2026': IPC_2026,
+    }
+    def _build_ipc():
+        result = {}
+        _icon = db.connect()
+        for _yr in ['2022', '2023', '2024', '2025', '2026']:
+            rows = _icon.execute(
+                'SELECT month, rate_pct FROM ipc_monthly WHERE year=? ORDER BY month',
+                (int(_yr),)
+            ).fetchall()
+            if rows:
+                arr = list(_IPC_DEFAULTS.get(_yr, [0.0] * 12))
+                for _m, _r in rows:
+                    if 1 <= int(_m) <= 12:
+                        arr[int(_m) - 1] = float(_r)
+                result[_yr] = arr
+            else:
+                result[_yr] = list(_IPC_DEFAULTS.get(_yr, [0.0] * 12))
+        _icon.close()
+        return result
+
+    _RP_DEFAULTS = {
+        'AR': {'2022': RP_AR_2022, '2023': RP_AR_2023, '2024': RP_AR_2024, '2025': RP_AR_2025, '2026': RP_AR_2026},
+        'MX': {'2022': RP_MX_2022, '2023': RP_MX_2023, '2024': RP_MX_2024, '2025': RP_MX_2025, '2026': RP_MX_2026},
+    }
+    def _build_rp(country):
+        result = {}
+        _rcon = db.connect()
+        for _yr in ['2022', '2023', '2024', '2025', '2026']:
+            rows = _rcon.execute(
+                "SELECT month, rate FROM exchange_rates WHERE currency_from='EMBI' AND currency_to=? AND year=? ORDER BY month",
+                (country, int(_yr))
+            ).fetchall()
+            if rows:
+                arr = [0.0] * 12
+                for _m, _r in rows:
+                    arr[int(_m) - 1] = float(_r)
+                result[_yr] = arr
+            else:
+                result[_yr] = list(_RP_DEFAULTS[country].get(_yr, [0.0] * 12))
+        _rcon.close()
+        return result
+
     data = {
         'ppto_2026': ppto.get('det', {}),
         'arg2022': build_country_entry('Argentina 2022', '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block; margin-bottom:4px; margin-right:8px; vertical-align:middle; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);" alt="">', '#10b981', ing22_ars, gas22_ars, [round(x/r) for x,r in zip(ing22_ars, RATES_2022)], [round(x/r) for x,r in zip(gas22_ars, RATES_2022)], det22, RATES_2022),
@@ -1650,7 +2192,9 @@ def build_data():
         'eeuu2026': build_country_entry('EEUU 2026', us_flag, us_color, _build_us26_ing(), [0]*12, ppto_eeuu['ingresos'], ppto_eeuu['gastos'], _build_us26_det(), [1.0]*12),
         'rates':     {'2022': RATES_2022, '2023': RATES_2023, '2024': RATES_2024, '2025': RATES_2025, '2026': r26},
         'rates_mxn': {'2025': RATES_MXN_USD_2025, '2026': RATES_MXN_USD_2026},
-        'ipc':       {'2022': IPC_2022,   '2023': IPC_2023,   '2024': IPC_2024,   '2025': IPC_2025,   '2026': IPC_2026},
+        'ipc':       _build_ipc(),
+        'rp_ar':     _build_rp('AR'),
+        'rp_mx':     _build_rp('MX'),
         'insights': []
     }
 
@@ -1756,6 +2300,143 @@ def build_data():
 
     return clean_json(data)
 
+# ── DB-only rebuild (no PDF parsing) ─────────────────────────────────────────
+def build_data_from_db():
+    """Rebuild dashboard JSON from DB only — no PDF parsing. Used at startup."""
+    _FLAG = {
+        'AR': '<img src="https://flagcdn.com/w28/ar.png" width="24" style="display:inline-block;margin-bottom:4px;margin-right:8px;vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.1)" alt="">',
+        'MX': '<img src="https://flagcdn.com/w28/mx.png" width="24" style="display:inline-block;margin-bottom:4px;margin-right:8px;vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.1)" alt="">',
+        'US': '<img src="https://flagcdn.com/w28/us.png" width="24" style="display:inline-block;margin-bottom:4px;margin-right:8px;vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.1)" alt="">',
+    }
+    _ENTRIES = [
+        ('arg2022','AR',2022,'Argentina 2022','#10b981'),
+        ('arg2023','AR',2023,'Argentina 2023','#10b981'),
+        ('arg2024','AR',2024,'Argentina 2024','#10b981'),
+        ('arg2025','AR',2025,'Argentina 2025','#10b981'),
+        ('arg2026','AR',2026,'Argentina 2026','#6366f1'),
+        ('mx2025', 'MX',2025,'México 2025',  '#f59e0b'),
+        ('mx2026', 'MX',2026,'México 2026',  '#f59e0b'),
+        ('eeuu2025','US',2025,'EEUU 2025',   '#ef4444'),
+        ('eeuu2026','US',2026,'EEUU 2026',   '#ef4444'),
+    ]
+    _RATE_CONSTS = {
+        ('ARS',2022):RATES_2022,('ARS',2023):RATES_2023,
+        ('ARS',2024):RATES_2024,('ARS',2025):RATES_2025,
+        ('MXN',2025):RATES_MXN_USD_2025,('MXN',2026):RATES_MXN_USD_2026,
+    }
+    _IPC_C = {'2022':IPC_2022,'2023':IPC_2023,'2024':IPC_2024,'2025':IPC_2025,'2026':IPC_2026}
+    _RP_C  = {
+        'AR':{'2022':RP_AR_2022,'2023':RP_AR_2023,'2024':RP_AR_2024,'2025':RP_AR_2025,'2026':RP_AR_2026},
+        'MX':{'2022':RP_MX_2022,'2023':RP_MX_2023,'2024':RP_MX_2024,'2025':RP_MX_2025,'2026':RP_MX_2026},
+    }
+
+    con = db.connect()
+
+    def _rates(currency, year):
+        rows = con.execute(
+            "SELECT month,rate FROM exchange_rates WHERE currency_from=? AND currency_to='USD' AND year=? ORDER BY month",
+            (currency, year)
+        ).fetchall()
+        arr = list(_RATE_CONSTS.get((currency, year), [RATE_2026_FALLBACK]*12))
+        for r in rows:
+            mi = int(r['month'])-1
+            if 0<=mi<12: arr[mi]=float(r['rate'])
+        return arr
+
+    def _ar26_rates():
+        db_r = _rates('ARS', 2026)
+        return [RATES_2026_ACTUAL[i] if RATES_2026_ACTUAL[i]>0 else db_r[i] for i in range(12)]
+
+    data = {}
+    for key, ccode, year, label, color in _ENTRIES:
+        if ccode=='US': rates=[1.0]*12
+        elif ccode=='AR' and year==2026: rates=_ar26_rates()
+        else: rates=_rates('ARS' if ccode=='AR' else 'MXN', year)
+
+        rows = con.execute('''
+            SELECT s.section_code, s.acct_type, a.code, a.name_es,
+                   COALESCE(a.name_en,a.name_es) AS name_en,
+                   p.month,
+                   COALESCE(p.amount_local,0) AS al,
+                   COALESCE(p.amount_usd,0)   AS au
+            FROM pl_monthly p
+            JOIN accounts a ON a.id=p.account_id
+            JOIN account_sections s ON s.id=a.section_id
+            JOIN countries c ON c.id=a.country_id
+            WHERE c.code=? AND p.year=?
+            ORDER BY s.sort_order, a.code, p.month
+        ''', (ccode, year)).fetchall()
+
+        if key=='eeuu2026' and not rows:
+            ing_l=_build_us26_ing(); gas_l=[0.0]*12
+            ing_u=ing_l[:]; gas_u=[0.0]*12
+            details=_build_us26_det()
+        else:
+            details={}; ing_l=[0.0]*12; gas_l=[0.0]*12; ing_u=[0.0]*12; gas_u=[0.0]*12
+            for r in rows:
+                sec=r['section_code']; code=r['code']; mi=int(r['month'])-1
+                loc=float(r['al']); usd=float(r['au'])
+                if sec not in details: details[sec]={}
+                if code not in details[sec]:
+                    details[sec][code]={'name':r['name_es'],'name_en':r['name_en'],'vals_ars':[0.0]*12,'vals':[0.0]*12}
+                details[sec][code]['vals_ars'][mi]=loc
+                details[sec][code]['vals'][mi]=usd
+                if r['acct_type']=='income': ing_l[mi]+=loc; ing_u[mi]+=usd
+                else:                        gas_l[mi]+=loc; gas_u[mi]+=usd
+
+        pdb=read_ppto_from_db(ccode,year) or {}
+        ing_p=pdb.get('ingresos',[0.0]*12); gas_p=pdb.get('gastos',[0.0]*12); areas_p=pdb.get('areas',[0.0]*6)
+        if not any(ing_p) and any(ing_u): ing_p=ing_u[:]
+        if not any(gas_p) and any(gas_u): gas_p=gas_u[:]
+
+        data[key]={
+            'label':label,'flag':_FLAG[ccode],'color':color,
+            'ingresos':{'real_ars':ing_l,'real':ing_u,'ppto':ing_p},
+            'gastos':  {'real_ars':gas_l,'real':gas_u,'ppto':gas_p},
+            'resultado':{'real':[round(i-g) for i,g in zip(ing_u,gas_u)],'ppto':[round(i-g) for i,g in zip(ing_p,gas_p)]},
+            'details':details,
+            'areas':{'labels':['Implementación','I&D','Administración','Comercialización','Financieros','Impuestos'],'ppto':areas_p,'real':[0.0]*6},
+            'totals':{'ing_real':sum(ing_u),'gas_real':sum(gas_u),'res_real':sum(ing_u)-sum(gas_u),'ing_ppto':sum(ing_p),'gas_ppto':sum(gas_p),'res_ppto':sum(ing_p)-sum(gas_p)},
+        }
+
+    # ppto_2026 account-level
+    ppto2026={}
+    for r in con.execute("SELECT b.account_code,b.month,COALESCE(b.amount_usd,0) AS amt FROM pl_budget b JOIN countries c ON c.id=b.country_id WHERE c.code='AR' AND b.year=2026").fetchall():
+        code=r['account_code']
+        if code.startswith('_'): continue
+        if code not in ppto2026: ppto2026[code]=[0.0]*12
+        mi=int(r['month'])-1
+        if 0<=mi<12: ppto2026[code][mi]=float(r['amt'])
+
+    # IPC
+    ipc={}
+    for yr in ['2022','2023','2024','2025','2026']:
+        arr=list(_IPC_C.get(yr,[0.0]*12))
+        for r in con.execute('SELECT month,rate_pct FROM ipc_monthly WHERE year=? ORDER BY month',(int(yr),)).fetchall():
+            arr[int(r['month'])-1]=float(r['rate_pct'])
+        ipc[yr]=arr
+
+    # Risk premiums
+    def _rp(country):
+        res={}
+        for yr in ['2022','2023','2024','2025','2026']:
+            arr=list(_RP_C.get(country,{}).get(yr,[0.0]*12))
+            for r in con.execute("SELECT month,rate FROM exchange_rates WHERE currency_from='EMBI' AND currency_to=? AND year=? ORDER BY month",(country,int(yr))).fetchall():
+                arr[int(r['month'])-1]=float(r['rate'])
+            res[yr]=arr
+        return res
+
+    r26=_ar26_rates()
+    rp_ar=_rp('AR')
+    rp_mx=_rp('MX')
+    con.close()
+    return clean_json({
+        'ppto_2026':ppto2026,
+        'rates':    {'2022':RATES_2022,'2023':RATES_2023,'2024':RATES_2024,'2025':RATES_2025,'2026':r26},
+        'rates_mxn':{'2025':RATES_MXN_USD_2025,'2026':RATES_MXN_USD_2026},
+        'ipc':ipc,'rp_ar':rp_ar,'rp_mx':rp_mx,'insights':[], **data,
+    })
+
 PUBLIC_PATHS = {'/login', '/auth/start', '/auth/callback', '/auth/status', '/logout',
                 '/mfa/setup', '/mfa/verify', '/mfa/setup/qr'}
 
@@ -1774,6 +2455,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_response(status)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+            self.send_header('Pragma', 'no-cache')
+            self.send_header('Expires', '0')
             self.end_headers()
             self.wfile.write(body)
         except FileNotFoundError:
@@ -1993,6 +2677,21 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'periods': [dict(r) for r in rows]})
             return True
 
+        if p == '/api/salaries/salary-accounts':
+            if not self._require_auth('user'): return True
+            con = db.connect()
+            rows = con.execute(
+                '''SELECT a.code, a.name_es
+                   FROM accounts a
+                   JOIN countries c ON c.id = a.country_id
+                   WHERE c.code = 'AR'
+                     AND a.code LIKE '4.2.1/%/01'
+                   ORDER BY a.code'''
+            ).fetchall()
+            con.close()
+            self._json({'accounts': [dict(r) for r in rows]})
+            return True
+
         if p.startswith('/api/salaries/monthly'):
             sess = self._require_auth('user')
             if not sess: return True
@@ -2001,27 +2700,66 @@ class Handler(SimpleHTTPRequestHandler):
             month_from = int(qs.get('month_from', qs.get('month', [1]))[0])
             month_to   = int(qs.get('month_to',   qs.get('month', [12]))[0])
             con = db.connect()
-            # Aggregate across range: sum amounts, headcount = distinct employees
+            # Aggregated rows for area summary (headcount = distinct employees)
             rows = con.execute(
-                '''SELECT employee_name, area, country_code,
-                          SUM(amount_bruto)        AS amount_bruto,
-                          SUM(amount_no_rem)       AS amount_no_rem,
-                          SUM(amount_sac)          AS amount_sac,
-                          SUM(amount_vac)          AS amount_vac,
-                          SUM(amount_total)        AS amount_total,
-                          SUM(COALESCE(amount_complemento,0)) AS amount_complemento
-                   FROM salary_details
-                   WHERE year=? AND month>=? AND month<=? AND country_code='AR'
-                   GROUP BY employee_name, area, country_code
+                '''SELECT sd.employee_name,
+                          COALESCE(NULLIF(sd.area,''), NULLIF(se.area,''), 'SIN_AREA') AS area,
+                          sd.country_code,
+                          SUM(sd.amount_bruto)                          AS amount_bruto,
+                          SUM(sd.amount_no_rem)                         AS amount_no_rem,
+                          SUM(sd.amount_sac)                            AS amount_sac,
+                          SUM(sd.amount_vac)                            AS amount_vac,
+                          SUM(sd.amount_total)                          AS amount_total,
+                          SUM(COALESCE(sd.amount_complemento,0))        AS amount_complemento
+                   FROM salary_details sd
+                   LEFT JOIN salary_employees se
+                          ON se.employee_name = sd.employee_name
+                         AND se.country_code  = sd.country_code
+                   WHERE sd.year=? AND sd.month>=? AND sd.month<=? AND sd.country_code='AR'
+                     AND COALESCE(se.is_active, 1) = 1
+                   GROUP BY sd.employee_name,
+                            COALESCE(NULLIF(sd.area,''), se.area, 'SIN_AREA'),
+                            sd.country_code
                    ORDER BY area, amount_total DESC''',
                 (year, month_from, month_to),
             ).fetchall()
-            employees = [dict(r) for r in rows]
+            # Per-month rows for employee grid (includes month + concepts_json for tooltip)
+            emp_rows = con.execute(
+                '''SELECT sd.employee_name,
+                          COALESCE(NULLIF(sd.area,''), NULLIF(se.area,''), 'SIN_AREA') AS area,
+                          sd.month,
+                          sd.year,
+                          COALESCE(se.account_code, sd.account_code) AS account_code,
+                          sd.amount_bruto,
+                          sd.amount_no_rem,
+                          sd.amount_sac,
+                          sd.amount_vac,
+                          sd.amount_total,
+                          COALESCE(sd.amount_complemento,0)             AS amount_complemento,
+                          sd.concepts_json
+                   FROM salary_details sd
+                   LEFT JOIN salary_employees se
+                          ON se.employee_name = sd.employee_name
+                         AND se.country_code  = sd.country_code
+                   WHERE sd.year=? AND sd.month>=? AND sd.month<=? AND sd.country_code='AR'
+                     AND COALESCE(se.is_active, 1) = 1
+                   ORDER BY sd.month,
+                            COALESCE(NULLIF(sd.area,''), NULLIF(se.area,''), 'SIN_AREA'),
+                            sd.amount_total DESC''',
+                (year, month_from, month_to),
+            ).fetchall()
+            employees = [dict(r) for r in emp_rows]
+            # Load area names from DB (authoritative, overrides hardcoded AREA_NAMES)
+            _area_names_db = dict(con.execute(
+                "SELECT code, name FROM salary_areas WHERE country_code='AR'"
+            ).fetchall())
+            # Build area summary from aggregated rows (correct headcount across multi-month views)
             area_map = {}
-            for e in employees:
+            for r in rows:
+                e = dict(r)
                 a = e['area']
                 if a not in area_map:
-                    area_map[a] = {'area': a, 'area_name': salary_parser.AREA_NAMES.get(a, a),
+                    area_map[a] = {'area': a, 'area_name': a,
                                    'headcount': 0, 'total_bruto': 0, 'total_no_rem': 0,
                                    'total_sac': 0, 'total_complemento': 0, 'total': 0}
                 area_map[a]['headcount']        += 1
@@ -2226,7 +2964,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not self._require_auth('user'): return True
             con = db.connect()
             rows = con.execute(
-                '''SELECT sd.employee_name,
+                '''SELECT se.employee_name,
                           COALESCE(NULLIF(se.area,''), MAX(sd.area)) AS area,
                           COUNT(DISTINCT sd.year*100+sd.month) AS months_count,
                           MIN(sd.year*100+sd.month) AS first_ym,
@@ -2235,16 +2973,118 @@ class Handler(SimpleHTTPRequestHandler):
                           se.proveedor_complemento,
                           se.role_code,
                           se.legajo,
-                          se.division_code
-                   FROM salary_details sd
-                   LEFT JOIN salary_employees se
-                     ON se.employee_name=sd.employee_name AND se.country_code=sd.country_code
-                   WHERE sd.country_code='AR'
-                   GROUP BY sd.employee_name
-                   ORDER BY COALESCE(NULLIF(se.area,''), sd.area), sd.employee_name'''
+                          se.division_code,
+                          se.fecha_baja,
+                          se.fecha_ingreso,
+                          se.account_code
+                   FROM salary_employees se
+                   LEFT JOIN salary_details sd
+                     ON sd.employee_name=se.employee_name AND sd.country_code=se.country_code
+                   WHERE se.country_code='AR'
+                   GROUP BY se.employee_name
+                   ORDER BY COALESCE(NULLIF(se.area,''), MAX(sd.area)), se.employee_name'''
             ).fetchall()
             con.close()
             self._json({'employees': [dict(r) for r in rows]})
+            return True
+
+        if p.startswith('/api/employees/liq-data'):
+            if not self._require_auth('user'): return True
+            qs   = parse_qs(urlparse(self.path).query)
+            name = qs.get('name', [''])[0]
+            if not name:
+                self._json({'error': 'Falta nombre'}, 400); return True
+            con  = db.connect()
+            # Best normal+habitual salary in the last 12 months (highest amount_bruto month)
+            best = con.execute(
+                '''SELECT year, month, amount_bruto, amount_no_rem, amount_sac, amount_total
+                   FROM salary_details
+                   WHERE employee_name=? AND country_code='AR'
+                   ORDER BY year DESC, month DESC LIMIT 12''',
+                (name,)
+            ).fetchall()
+            # Monthly history for selector (last 24)
+            hist = con.execute(
+                '''SELECT year, month, amount_bruto, amount_no_rem, amount_sac, amount_total
+                   FROM salary_details
+                   WHERE employee_name=? AND country_code='AR'
+                   ORDER BY year DESC, month DESC LIMIT 24''',
+                (name,)
+            ).fetchall()
+            emp = con.execute(
+                "SELECT fecha_ingreso, legajo, first_ym FROM ("
+                "  SELECT se.fecha_ingreso, se.legajo, MIN(sd.year*100+sd.month) AS first_ym"
+                "  FROM salary_employees se"
+                "  LEFT JOIN salary_details sd ON sd.employee_name=se.employee_name AND sd.country_code=se.country_code"
+                "  WHERE se.employee_name=? AND se.country_code='AR'"
+                "  GROUP BY se.employee_name"
+                ")", (name,)
+            ).fetchone()
+            con.close()
+            best_month = max(best, key=lambda r: r['amount_bruto'], default=None) if best else None
+            self._json({
+                'name': name,
+                'legajo': emp['legajo'] if emp else None,
+                'fecha_ingreso': emp['fecha_ingreso'] if emp else None,
+                'first_ym': emp['first_ym'] if emp else None,
+                'best_bruto': best_month['amount_bruto'] if best_month else 0,
+                'best_ym': (best_month['year'] * 100 + best_month['month']) if best_month else 0,
+                'history': [dict(r) for r in hist],
+            })
+            return True
+
+        if p.startswith('/api/cct/tope'):
+            if not self._require_auth('user'): return True
+            qs          = parse_qs(urlparse(self.path).query)
+            cct         = qs.get('cct', [''])[0]
+            cached_only = qs.get('cached_only', ['0'])[0] == '1'
+
+            # Check DB cache
+            _con = db.connect()
+            _row = _con.execute(
+                'SELECT tope, fuente, url, saved_at, saved_by FROM cct_topes WHERE cct_code=?',
+                (cct,)
+            ).fetchone()
+            _con.close()
+            _cached = dict(_row) if _row else None
+
+            if cached_only:
+                if _cached:
+                    self._json({
+                        'tope':   _cached['tope'],
+                        'fuente': _cached['fuente'] or 'Guardado localmente',
+                        'url':    _cached['url'] or '',
+                        'fecha':  (_cached['saved_at'] or '')[:16].replace('T', ' '),
+                        'cached': True,
+                        'saved_by': _cached['saved_by'] or 'auto',
+                    })
+                else:
+                    self._json({'cached': False})
+                return True
+
+            result = _fetch_cct_tope(cct)
+            if result.get('tope'):
+                # Auto-save to cache
+                _sc = db.connect()
+                _sc.execute(
+                    'INSERT INTO cct_topes(cct_code,tope,fuente,url,saved_at,saved_by) VALUES(?,?,?,?,datetime("now"),"auto")'
+                    ' ON CONFLICT(cct_code) DO UPDATE SET tope=excluded.tope,fuente=excluded.fuente,'
+                    'url=excluded.url,saved_at=excluded.saved_at,saved_by=excluded.saved_by',
+                    (cct, result['tope'], result.get('fuente',''), result.get('url',''))
+                )
+                _sc.commit(); _sc.close()
+                result['cached'] = False
+            elif _cached:
+                result = {
+                    'tope':     _cached['tope'],
+                    'fuente':   _cached['fuente'] or 'Guardado localmente',
+                    'url':      _cached['url'] or '',
+                    'fecha':    (_cached['saved_at'] or '')[:16].replace('T', ' '),
+                    'cached':   True,
+                    'saved_by': _cached['saved_by'] or 'auto',
+                    'message':  'Scraping no disponible — usando último tope guardado.',
+                }
+            self._json(result)
             return True
 
         if p == '/api/divisions':
@@ -2401,15 +3241,22 @@ class Handler(SimpleHTTPRequestHandler):
             if not sess: return True
             con = db.connect()
             rows = con.execute(
-                '''SELECT year, month, area,
-                          SUM(amount_bruto) AS bruto,
-                          SUM(amount_no_rem) AS no_rem,
-                          SUM(amount_sac) AS sac,
-                          SUM(amount_total) AS total,
-                          COUNT(*) AS headcount
-                   FROM salary_details WHERE country_code='AR'
-                   GROUP BY year, month, area
-                   ORDER BY year, month, area''',
+                '''SELECT sd.year, sd.month,
+                          COALESCE(NULLIF(sd.area,''), NULLIF(se.area,''), 'SIN_AREA') AS area,
+                          SUM(sd.amount_bruto)  AS bruto,
+                          SUM(sd.amount_no_rem) AS no_rem,
+                          SUM(sd.amount_sac)    AS sac,
+                          SUM(sd.amount_total)  AS total,
+                          COUNT(*)              AS headcount
+                   FROM salary_details sd
+                   LEFT JOIN salary_employees se
+                          ON se.employee_name = sd.employee_name
+                         AND se.country_code  = sd.country_code
+                   WHERE sd.country_code='AR'
+                     AND COALESCE(se.is_active, 1) = 1
+                   GROUP BY sd.year, sd.month,
+                            COALESCE(NULLIF(sd.area,''), NULLIF(se.area,''), 'SIN_AREA')
+                   ORDER BY sd.year, sd.month, area''',
             ).fetchall()
             con.close()
             # Build month-keyed structure
@@ -2582,20 +3429,8 @@ class Handler(SimpleHTTPRequestHandler):
 
         if self.path in ['/refresh', '/api/refresh']:
             try:
-                d = build_data()
+                d = build_data_from_db()
                 with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
-                # Persist to DB (non-blocking; errors logged but don't break the response)
-                try:
-                    import load_db
-                    con = db.connect()
-                    load_db.load_exchange_rates(con)
-                    load_db.load_ipc(con)
-                    load_db.load_pl_actuals(con, d)
-                    load_db.load_budget(con, d)
-                    con.commit()
-                    con.close()
-                except Exception as dbe:
-                    print(f'[WARN] DB sync error: {dbe}')
                 self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers()
                 self.wfile.write(json.dumps({'ok':True}).encode())
             except Exception as e:
@@ -2616,15 +3451,17 @@ class Handler(SimpleHTTPRequestHandler):
                 from_m  = int(params.get('from', ['0'])[0])
                 to_m    = int(params.get('to',  ['11'])[0])
                 is_salary = bool(re.match(r'4\.2\.1/\d+/01$', account.strip()))
-                sueldos_path = str(AR_DIR / 'Detalle Sueldos.xlsx')
                 etl_rules = [r for r in _load_transform_rules() if r.get('active', True)]
                 result = {}
                 for mi in range(from_m, to_m + 1):
                     mm = str(mi + 1).zfill(2)
+                    may_path = str(AR_DIR / f'{mm}-{year}-Mayores.pdf')
                     if is_salary:
-                        entries = parse_sueldos_detail(sueldos_path, account, year, mi)
+                        entries = parse_sueldos_detail(account, year, mi)
+                        if not entries:
+                            # No uploaded salary PDF for this month — fall back to Mayores
+                            entries = list(parse_mayores_transactions(may_path, account))
                     else:
-                        may_path = str(AR_DIR / f'{mm}-{year}-Mayores.pdf')
                         entries = list(parse_mayores_transactions(may_path, account))
                         # Apply ETL transform rules to keep detail in sync with P&L totals
                         for rule in etl_rules:
@@ -2633,18 +3470,24 @@ class Handler(SimpleHTTPRequestHandler):
                             if ry != 'all':
                                 allowed = [str(y) for y in (ry if isinstance(ry, list) else [ry])]
                                 if str(year) not in allowed: continue
-                            fc   = rule.get('from_account', '')
-                            tc   = rule.get('to_account', '')
-                            kw   = (rule.get('provider_keyword', '') or '').upper().strip()
+                            fc    = rule.get('from_account', '')
+                            kw    = (rule.get('provider_keyword', '') or '').upper().strip()
+                            dests = _etl_destinations(rule)
                             if account == fc:
                                 # FROM account: exclude reclassified transactions
                                 entries = [e for e in entries
                                            if not (kw in e['desc'].upper() if kw else True)]
-                            elif account == tc:
-                                # TO account: inject transactions moved from the FROM account
-                                src = list(parse_mayores_transactions(may_path, fc))
-                                moved = [e for e in src if kw in e['desc'].upper()] if kw else src
-                                entries = entries + moved
+                            else:
+                                for dest in dests:
+                                    if account != dest.get('account', ''): continue
+                                    pct   = float(dest.get('pct', 100)) / 100.0
+                                    src   = list(parse_mayores_transactions(may_path, fc))
+                                    moved = [e for e in src if kw in e['desc'].upper()] if kw else src
+                                    # Scale by split % so detail matches P&L; tag split entries
+                                    label = f' [{int(pct*100)}%]' if pct < 1.0 else ''
+                                    scaled = [{**e, 'amount': round(e['amount'] * pct, 2),
+                                               'desc': e['desc'] + label} for e in moved]
+                                    entries = entries + scaled
                     if entries:
                         result[str(mi)] = entries
                 resp = json.dumps({'ok': True, 'is_salary': is_salary, 'data': result}, ensure_ascii=False)
@@ -2685,6 +3528,19 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == '/api/ai/models':
             url = _load_config().get('ollama_url','http://localhost:11434')
             self._json(_check_ollama(url))
+        elif self.path == '/api/admin/backup':
+            if not self._require_auth('superadmin'): return True
+            try:
+                path = backup.run('manual')
+                self._json({'ok': True, 'file': path.name,
+                            'backups': backup.list_backups()})
+            except Exception as e:
+                self._json({'ok': False, 'error': str(e)})
+            return True
+        elif self.path == '/api/admin/backups':
+            if not self._require_auth('superadmin'): return True
+            self._json({'backups': backup.list_backups()})
+            return True
         elif self.path == '/api/admin/tables':
             con = db.connect()
             rows = con.execute(
@@ -2746,6 +3602,22 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('valuation.html')
         elif self.path == '/merlin-eerr/teaser':
             self._html('teaser.html')
+        elif self.path == '/merlin-eerr/investment-teaser':
+            self._html('teaser_general.html')
+        elif self.path == '/merlin-eerr/data-room-verto':
+            self._html('teaser_verto.html')
+        elif self.path == '/docs/Merlin_Verto_Information_Package_2026.pdf':
+            pdf_path = BASE.parent / 'docs' / 'Merlin_Verto_Information_Package_2026.pdf'
+            try:
+                body = pdf_path.read_bytes()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/pdf')
+                self.send_header('Content-Disposition', 'attachment; filename="Merlin_Verto_Information_Package_2026.pdf"')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except FileNotFoundError:
+                self.send_response(404); self.end_headers()
         elif self.path == '/merlin-eerr/organigrama':
             self._redirect('/merlin-eerr/salarios', 302)
         # ── Redirects from old URLs ───────────────────────────────────────────
@@ -3677,13 +4549,171 @@ class Handler(SimpleHTTPRequestHandler):
             # ── Auth gate ─────────────────────────────────────────────────
             if not self._require_auth('user'): return
 
+            # ── Upload salary PDF ─────────────────────────────────────────
+            if self.path == '/api/upload/salary-pdf':
+                sess = self._require_auth('user')
+                if not sess: return
+                import base64, datetime as _dt2
+
+                pdf_b64  = (body.get('pdf_base64', '') or '').strip()
+                filename = (body.get('filename', '')    or '').strip()
+                if not pdf_b64:
+                    self._json({'error': 'pdf_base64 requerido'}, 400); return
+
+                # Decode PDF bytes
+                try:
+                    pdf_bytes = base64.b64decode(pdf_b64)
+                except Exception:
+                    self._json({'error': 'Base64 inválido'}, 400); return
+
+                # Determine year/month from filename: Sueldos MM-YY Ases.pdf
+                ym_m = re.search(r'Sueldos\s+(\d{2})-(\d{2})', filename, re.I)
+                if not ym_m:
+                    # Try to get from body params
+                    body_yr = body.get('year')
+                    body_mo = body.get('month')
+                    if body_yr and body_mo:
+                        pdf_year  = int(body_yr)
+                        pdf_month = int(body_mo)
+                    else:
+                        self._json({'error': 'No se pudo determinar año/mes del nombre de archivo. '
+                                             'Use formato: Sueldos MM-AA Ases.pdf'}, 400)
+                        return
+                else:
+                    pdf_month = int(ym_m.group(1))
+                    pdf_year  = 2000 + int(ym_m.group(2))
+
+                # Save PDF to Gestión del Talento folder
+                gt_dir  = AR_DIR / 'Gestion del Talento'
+                gt_dir.mkdir(parents=True, exist_ok=True)
+                save_name = filename if filename.lower().endswith('.pdf') else f'Sueldos {str(pdf_month).zfill(2)}-{str(pdf_year)[-2:]} Ases.pdf'
+                save_path = gt_dir / save_name
+                with open(save_path, 'wb') as _f:
+                    _f.write(pdf_bytes)
+
+                # Parse PDF
+                emps = parse_sueldos_pdf(str(save_path))
+                if not emps:
+                    self._json({'error': 'No se encontraron empleados en el PDF. Verificá el formato.'}); return
+
+                # Load into salary_details (salary_employees is read-only from here)
+                con    = db.connect()
+                loaded = 0
+                errors = []
+
+                for emp in emps:
+                    legajo = emp['legajo']
+                    name   = emp['name']
+
+                    # Find or resolve employee name via legajo
+                    se_row = con.execute(
+                        "SELECT employee_name, area FROM salary_employees WHERE legajo=? AND country_code='AR'",
+                        (legajo,)
+                    ).fetchone()
+                    pdf_area = emp.get('area', '')   # area derived from PDF sector field
+                    if se_row:
+                        emp_name = se_row['employee_name']
+                        area     = se_row['area'] or pdf_area
+                    else:
+                        emp_name = name
+                        se_row2 = con.execute(
+                            "SELECT employee_name, area FROM salary_employees WHERE employee_name LIKE ? AND country_code='AR'",
+                            (f'%{name[:10]}%',)
+                        ).fetchone()
+                        if se_row2:
+                            emp_name = se_row2['employee_name']
+                            area     = se_row2['area'] or pdf_area
+                        else:
+                            area = pdf_area
+
+                    # account_code: salary_employees > previous salary_details > PDF sector mapping
+                    se_ac = con.execute(
+                        "SELECT account_code FROM salary_employees"
+                        " WHERE employee_name=? AND country_code='AR'",
+                        (emp_name,)
+                    ).fetchone()
+                    if se_ac and se_ac['account_code']:
+                        account_code = se_ac['account_code']
+                    else:
+                        ac_row = con.execute(
+                            "SELECT account_code FROM salary_details WHERE employee_name=? AND country_code='AR'"
+                            " ORDER BY year DESC, month DESC LIMIT 1",
+                            (emp_name,)
+                        ).fetchone()
+                        account_code = (ac_row['account_code'] if ac_row and ac_row['account_code']
+                                        else _AREA_ACCOUNT.get(area, '4.2.1/02/01'))
+
+                    try:
+                        con.execute(
+                            "INSERT INTO salary_details"
+                            "(account_code,year,month,employee_name,area,amount_bruto,amount_no_rem,"
+                            "amount_sac,amount_vac,amount_total,concepts_json,country_code)"
+                            " VALUES(?,?,?,?,?,?,?,?,?,?,?,'AR')"
+                            " ON CONFLICT(account_code,year,month,employee_name)"
+                            " DO UPDATE SET area=excluded.area,amount_bruto=excluded.amount_bruto,"
+                            "amount_no_rem=excluded.amount_no_rem,amount_sac=excluded.amount_sac,"
+                            "amount_vac=excluded.amount_vac,amount_total=excluded.amount_total,"
+                            "concepts_json=excluded.concepts_json",
+                            (account_code, pdf_year, pdf_month, emp_name, area,
+                             emp['bruto'], emp['no_rem'], emp['sac'], emp['vac'], emp['neto'],
+                             json.dumps(emp.get('concepts', {})))
+                        )
+                        loaded += 1
+                    except Exception as _e:
+                        errors.append(f'{emp_name}: {_e}')
+
+                    # Register employee if brand new — never overwrite manually maintained data
+                    con.execute(
+                        "INSERT OR IGNORE INTO salary_employees(employee_name,country_code) VALUES(?,?)",
+                        (emp_name, 'AR')
+                    )
+
+                con.commit(); con.close()
+
+                # Rebuild dashboard data
+                try:
+                    build_data()
+                except Exception:
+                    pass
+
+                self._json({
+                    'ok': True,
+                    'loaded': loaded,
+                    'year': pdf_year,
+                    'month': pdf_month,
+                    'filename': save_name,
+                    'total_parsed': len(emps),
+                    'errors': errors[:5],
+                }); return
+
+            # ── CCT save-tope ─────────────────────────────────────────────
+            if self.path == '/api/cct/save-tope':
+                sess = self._require_auth('user')
+                if not sess: return
+                cct  = (body.get('cct',  '') or '').strip()
+                tope = float(body.get('tope', 0) or 0)
+                nota = (body.get('nota', '') or '').strip()
+                if not cct or not tope:
+                    self._json({'error': 'cct y tope requeridos'}, 400); return
+                email = sess.get('email', 'manual') if isinstance(sess, dict) else 'manual'
+                _cs   = db.connect()
+                _cs.execute(
+                    'INSERT INTO cct_topes(cct_code,tope,fuente,url,nota,saved_at,saved_by)'
+                    ' VALUES(?,?,"Manual","",?,datetime("now"),?)'
+                    ' ON CONFLICT(cct_code) DO UPDATE SET tope=excluded.tope,fuente=excluded.fuente,'
+                    'nota=excluded.nota,saved_at=excluded.saved_at,saved_by=excluded.saved_by',
+                    (cct, tope, nota, email)
+                )
+                _cs.commit(); _cs.close()
+                self._json({'ok': True}); return
+
             # ── Transform Rules ETL ───────────────────────────────────────
             if self.path == '/api/transform-rules/save':
                 if not self._require_auth('admin'): return
                 import uuid as _uuid, datetime as _dt
                 rule = {k: body.get(k) for k in ('id','name','country','provider_keyword',
                                                    'from_account','to_account','from_name','to_name',
-                                                   'years','active')}
+                                                   'years','active','destinations','rule_type')}
                 rules = _load_transform_rules()
                 if rule.get('id'):
                     rules = [r for r in rules if r.get('id') != rule['id']]
@@ -3854,19 +4884,6 @@ class Handler(SimpleHTTPRequestHandler):
                 con.execute('DELETE FROM merlin_sales WHERE id=?', (rid,))
                 con.commit(); con.close()
                 self._json({'ok': True}); return
-
-            # ── Salaries: reload from Excel ───────────────────────────────
-            if self.path == '/api/salaries/load':
-                if not self._require_auth('superadmin'): return
-                con = db.connect()
-                try:
-                    n = salary_parser.load_all(con)
-                    con.close()
-                    self._json({'ok': True, 'records': n})
-                except Exception as e:
-                    con.close()
-                    self._json({'error': str(e)}, 500)
-                return
 
             # ── Areas: save (create / update) ────────────────────────────
             if self.path == '/api/areas/save':
@@ -4231,6 +5248,8 @@ class Handler(SimpleHTTPRequestHandler):
                 role_code     = (body.get('role_code', '') or '').strip().upper() or None
                 legajo        = (body.get('legajo', '') or '').strip() or None
                 division_code = (body.get('division_code', '') or '').strip().upper() or None
+                fecha_baja    = (body.get('fecha_baja', '') or '').strip() or None
+                fecha_ingreso = (body.get('fecha_ingreso', '') or '').strip() or None
                 from_ym       = int(body.get('from_ym', 0) or 0)
                 if not old_name:
                     self._json({'ok': False, 'error': 'Falta nombre original'}); return
@@ -4254,7 +5273,22 @@ class Handler(SimpleHTTPRequestHandler):
                                 "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento)"
                                 " VALUES (?,?,?,?)", (new_name, 'AR', existing[0], existing[1]))
                     # 2. Update area in salary_details
-                    if new_area and new_area != old_area:
+                    # is_clearing: switching to direction mode (division_code set, new_area empty)
+                    is_clearing_area = bool(division_code) and not new_area
+                    if is_clearing_area:
+                        # Director mode: set area='DIR' placeholder so it shows correctly
+                        if from_ym:
+                            yr, mo = divmod(from_ym, 100)
+                            cur = con.execute(
+                                "UPDATE salary_details SET area='DIR' WHERE employee_name=? AND country_code='AR'"
+                                " AND (year>? OR (year=? AND month>=?))",
+                                (effective_name, yr, yr, mo))
+                        else:
+                            cur = con.execute(
+                                "UPDATE salary_details SET area='DIR' WHERE employee_name=? AND country_code='AR'",
+                                (effective_name,))
+                        affected += cur.rowcount
+                    elif new_area and new_area != old_area:
                         if from_ym and old_area:
                             yr, mo = divmod(from_ym, 100)
                             cur = con.execute(
@@ -4271,18 +5305,20 @@ class Handler(SimpleHTTPRequestHandler):
                                 (new_area, effective_name))
                         affected += cur.rowcount
                     # 3. Update status, provider, role, legajo, division, and area in salary_employees
-                    canonical_area = new_area if new_area else old_area
+                    canonical_area = 'DIR' if is_clearing_area else (new_area if new_area else old_area)
                     con.execute(
-                        "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento, area, role_code, legajo, division_code)"
-                        " VALUES (?,?,?,?,?,?,?,?)"
+                        "INSERT INTO salary_employees (employee_name, country_code, is_active, proveedor_complemento, area, role_code, legajo, division_code, fecha_baja, fecha_ingreso)"
+                        " VALUES (?,?,?,?,?,?,?,?,?,?)"
                         " ON CONFLICT(employee_name, country_code) DO UPDATE SET"
                         "   is_active=excluded.is_active,"
                         "   proveedor_complemento=excluded.proveedor_complemento,"
                         "   area=excluded.area,"
                         "   role_code=excluded.role_code,"
                         "   legajo=excluded.legajo,"
-                        "   division_code=excluded.division_code",
-                        (effective_name, 'AR', is_active, proveedor, canonical_area, role_code, legajo, division_code))
+                        "   division_code=excluded.division_code,"
+                        "   fecha_baja=excluded.fecha_baja,"
+                        "   fecha_ingreso=excluded.fecha_ingreso",
+                        (effective_name, 'AR', is_active, proveedor, canonical_area, role_code, legajo, division_code, fecha_baja, fecha_ingreso))
                     con.commit()
                     self._json({'ok': True, 'affected': affected, 'new_name': effective_name})
                 finally:
@@ -4370,6 +5406,28 @@ class Handler(SimpleHTTPRequestHandler):
                         (per_month, emp, area, m['year'], m['month'], country))
                 con.commit(); con.close()
                 self._json({'ok': True, 'months_updated': len(months), 'per_month': per_month})
+                return
+
+            # ── Salaries: reassign accounting account for an employee ─────
+            if self.path == '/api/salaries/set-account':
+                if not self._require_auth('admin'): return
+                emp         = (body.get('employee_name', '') or '').strip()
+                new_account = (body.get('account_code', '') or '').strip()
+                country     = (body.get('country_code', 'AR') or 'AR').strip()
+                if not emp or not new_account:
+                    self._json({'ok': False, 'error': 'Faltan campos'}); return
+                con = db.connect()
+                # Ensure the employee row exists before updating
+                con.execute(
+                    "INSERT OR IGNORE INTO salary_employees(employee_name, country_code) VALUES(?,?)",
+                    (emp, country))
+                con.execute(
+                    "UPDATE salary_employees SET account_code=?"
+                    " WHERE employee_name=? AND country_code=?",
+                    (new_account, emp, country))
+                rows_updated = con.execute("SELECT changes()").fetchone()[0]
+                con.commit(); con.close()
+                self._json({'ok': True, 'rows_updated': rows_updated})
                 return
 
             # ── Security: verify file integrity ───────────────────────────
@@ -4656,6 +5714,24 @@ class Handler(SimpleHTTPRequestHandler):
                                      record_key=f'{year}/{month:02d}',
                                      field='rate_pct',
                                      old_val=old['rate_pct'] if old else None, new_val=value)
+                    elif rtype == 'rp':
+                        old = con.execute(
+                            "SELECT rate FROM exchange_rates WHERE currency_from='EMBI' AND currency_to=? AND year=? AND month=?",
+                            (country, year, month)).fetchone()
+                        con.execute('''
+                            INSERT INTO exchange_rates(currency_from,currency_to,year,month,rate,source,updated_by,updated_at)
+                            VALUES('EMBI',?,?,?,?,?,?,strftime('%Y-%m-%dT%H:%M:%S','now'))
+                            ON CONFLICT(currency_from,currency_to,year,month)
+                            DO UPDATE SET rate=excluded.rate, source=excluded.source,
+                                          updated_by=excluded.updated_by, updated_at=excluded.updated_at
+                        ''', (country, year, month, value, 'manual',
+                              sess['email'] if sess else None))
+                        db.log_audit(con, sess['email'] if sess else 'sistema',
+                                     sess['role'] if sess else '', 'Editar Riesgo País',
+                                     table_name='exchange_rates',
+                                     record_key=f'EMBI/{country}/{year}/{month:02d}',
+                                     field='rate',
+                                     old_val=old['rate'] if old else None, new_val=value)
                     saved += 1
                 con.commit(); con.close()
                 self._json({'ok': True, 'saved': saved}); return
@@ -5041,6 +6117,219 @@ class Handler(SimpleHTTPRequestHandler):
                              '/api/latam/icp-roles/delete',
                              '/api/latam/projection-params/save'):
                 self._handle_latam_abm_post(body); return
+
+            # ── Migración una sola vez desde PDFs locales ─────────────────
+            if self.path == '/api/eerr/migrate':
+                if not self._require_auth('superadmin'): return
+                try:
+                    print('[Migrate] Iniciando parseo de PDFs históricos...')
+                    d = build_data()
+                    sys.path.insert(0, str(BASE.parent))
+                    import load_db as _ldb
+                    import importlib; importlib.reload(_ldb)
+                    _mcon = db.connect()
+                    _ldb.load_exchange_rates(_mcon)
+                    _ldb.load_ipc(_mcon)
+                    _ldb.load_pl_actuals(_mcon, d)
+                    _ldb.load_budget(_mcon, d)
+                    _mcon.commit()
+                    pl_rows = _mcon.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
+                    _mcon.close()
+                    # Rebuild data.json from DB
+                    d2 = build_data_from_db()
+                    with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
+                    print(f'[Migrate] OK — {pl_rows} filas en pl_monthly')
+                    self._json({'ok':True,'pl_rows':pl_rows})
+                except Exception as e:
+                    import traceback; print(f'[Migrate] ERROR: {traceback.format_exc()}')
+                    self._json({'ok':False,'error':str(e)},500)
+                return
+
+            # ── Subida de BP PDF por mes (EERR) ───────────────────────────
+            if self.path == '/api/eerr/upload-bp':
+                if not self._require_auth('admin'): return
+                try:
+                    country = body.get('country','AR').upper()
+                    year    = int(body.get('year', 2026))
+                    month   = int(body.get('month', 1))
+                    pdf_b64 = body.get('pdf_base64','')
+                    if not pdf_b64:
+                        self._json({'ok':False,'error':'Sin PDF'}); return
+                    import base64, tempfile, os as _os
+                    pdf_bytes = base64.b64decode(pdf_b64)
+                    with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tf:
+                        tf.write(pdf_bytes); tmp_path = tf.name
+                    try:
+                        result = extract_pdf(tmp_path)
+                        if not result:
+                            self._json({'ok':False,'error':'No se pudo parsear el PDF'}); return
+                        _ucon = db.connect()
+                        _rates_arr = (RATES_2026_ACTUAL if year==2026 else
+                                     globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12))
+                        _rate_m = _rates_arr[month-1] if _rates_arr[month-1]>0 else RATE_2026_FALLBACK
+                        n = 0
+                        for sec, codes in result.get('det',{}).items():
+                            for code, info in codes.items():
+                                val_local = info.get('val', 0.0)
+                                val_usd = round(val_local / _rate_m) if _rate_m else 0
+                                db.upsert_pl_monthly(_ucon, country, sec, code, info.get('name', code),
+                                                     year, month, val_local, val_usd,
+                                                     source_file=f'upload_{year}_{month:02d}')
+                                n += 1
+                        # Aplicar reglas ETL negate_sign al mes recién cargado
+                        # Nota: la clave de sección en det puede no coincidir con
+                        # split('/')[1] — buscar la cuenta en todas las secciones.
+                        _det = result.get('det', {})
+                        for _rule in _load_transform_rules():
+                            if not _rule.get('active', True): continue
+                            if _rule.get('rule_type') != 'negate_sign': continue
+                            if _rule.get('country', country) != country: continue
+                            _ry = _rule.get('years', 'all')
+                            if _ry != 'all':
+                                _ok = [str(y) for y in (_ry if isinstance(_ry, list) else [_ry])]
+                                if str(year) not in _ok: continue
+                            _neg_code = _rule.get('from_account', '')
+                            if not _neg_code: continue
+                            for _sec, _codes in _det.items():
+                                if _neg_code not in _codes: continue
+                                _raw = _codes[_neg_code].get('val', 0.0)
+                                if _raw == 0: break
+                                _neg_val = -_raw
+                                _neg_usd = round(_neg_val / _rate_m) if _rate_m else 0
+                                db.upsert_pl_monthly(_ucon, country, _sec, _neg_code,
+                                                     _codes[_neg_code].get('name', _neg_code),
+                                                     year, month, _neg_val, _neg_usd,
+                                                     source_file=f'upload_{year}_{month:02d}_etl')
+                                print(f"  [ETL negate_sign '{_rule.get('name','')}'] {year} M{month:02d}: {_raw:,.0f} → {_neg_val:,.0f} ARS  sec={_sec}  {_neg_code}")
+                                break
+                        _ucon.commit()
+                        _ucon.close()
+                        # Rebuild data.json
+                        d2 = build_data_from_db()
+                        with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
+                        print(f'[Upload BP] {country} {year}/{month:02d} — {n} cuentas cargadas')
+                        self._json({'ok':True,'accounts':n})
+                    finally:
+                        _os.unlink(tmp_path)
+                except Exception as e:
+                    import traceback; print(f'[Upload BP] ERROR: {traceback.format_exc()}')
+                    self._json({'ok':False,'error':str(e)},500)
+                return
+
+            # ── Subida de Mayores PDF por mes ─────────────────────────────
+            if self.path == '/api/eerr/upload-mayores':
+                if not self._require_auth('admin'): return
+                try:
+                    country = body.get('country','AR').upper()
+                    year    = int(body.get('year', 2026))
+                    month   = int(body.get('month', 1))
+                    pdf_b64 = body.get('pdf_base64','')
+                    if not pdf_b64:
+                        self._json({'ok':False,'error':'Sin PDF'}); return
+                    import base64 as _b64
+                    pdf_bytes = _b64.b64decode(pdf_b64)
+                    mm = str(month).zfill(2)
+                    if country == 'AR':
+                        dest = AR_DIR / f'{mm}-{year}-Mayores.pdf'
+                    elif country == 'MX':
+                        dest = MX_DIR / f'{mm}-{year}-Mayores.pdf'
+                    else:
+                        self._json({'ok':False,'error':f'Mayores no soportado para {country}'}); return
+                    dest.write_bytes(pdf_bytes)
+                    print(f'[Upload Mayores] guardado: {dest}')
+                    # Adjust 4.1.1/01/01 income excluding "devengar" entries
+                    adj = parse_mayores_account(str(dest), '4.1.1/01/01', ['devengar'])
+                    n_txns = 0
+                    if adj is not None:
+                        rates_arr = (RATES_2026_ACTUAL if year==2026 else
+                                    globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12))
+                        rate = rates_arr[month-1] if rates_arr[month-1]>0 else RATE_2026_FALLBACK
+                        adj_usd = round(adj / rate) if rate else 0
+                        _ucon = db.connect()
+                        db.upsert_pl_monthly(_ucon, country, '00_1', '4.1.1/01/01',
+                                             'Ingresos Operativos',
+                                             year, month, adj, adj_usd,
+                                             source_file=f'mayores_{year}_{mm}')
+                        # Count transactions for report
+                        txns = list(parse_mayores_transactions(str(dest), '4.1.1/01/01'))
+                        n_txns = len(txns)
+                        # Store all account transactions in DB
+                        cid = _ucon.execute("SELECT id FROM countries WHERE code=?", (country,)).fetchone()
+                        if cid:
+                            cid = cid[0]
+                            acodes = [r[0] for r in _ucon.execute(
+                                '''SELECT DISTINCT a.code FROM pl_monthly p
+                                   JOIN accounts a ON a.id=p.account_id
+                                   JOIN countries c ON c.id=a.country_id
+                                   WHERE c.code=? AND p.year=? AND p.month=?''',
+                                (country, year, month)
+                            ).fetchall()]
+                            for acode in acodes:
+                                for t in parse_mayores_transactions(str(dest), acode):
+                                    _ucon.execute(
+                                        '''INSERT OR IGNORE INTO transactions
+                                           (country_id,account_code,year,month,txn_date,ref,description,amount_local,source_file)
+                                           VALUES(?,?,?,?,?,?,?,?,?)''',
+                                        (cid, acode, year, month,
+                                         t.get('date'), t.get('ref'), t.get('desc'),
+                                         t.get('amount',0), dest.name)
+                                    )
+                                    n_txns += 1
+                        _ucon.commit()
+                        _ucon.close()
+                    # Rebuild data.json
+                    d2 = build_data_from_db()
+                    with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
+                    print(f'[Upload Mayores] {country} {year}/{mm} — adj={adj} transactions={n_txns}')
+                    self._json({'ok':True,'income_adj':adj,'transactions':n_txns})
+                except Exception as e:
+                    import traceback; print(f'[Upload Mayores] ERROR: {traceback.format_exc()}')
+                    self._json({'ok':False,'error':str(e)},500)
+                return
+
+            # ── Backup manual ─────────────────────────────────────────────
+            if self.path == '/api/admin/backup':
+                if not self._require_auth('superadmin'): return
+                try:
+                    path = backup.run('manual')
+                    self._json({'ok': True, 'file': path.name,
+                                'backups': backup.list_backups()})
+                except Exception as e:
+                    self._json({'ok': False, 'error': str(e)})
+                return
+
+            # ── Restaurar backup ──────────────────────────────────────────
+            if self.path == '/api/admin/restore':
+                if not self._require_auth('superadmin'): return
+                try:
+                    import sqlite3 as _sqlite3
+                    filename = (body.get('filename') or '').strip()
+                    if not filename or '/' in filename or '\\' in filename or '..' in filename:
+                        self._json({'ok': False, 'error': 'Nombre de archivo inválido'}, 400); return
+                    src_path = backup.BACKUP_DIR / filename
+                    if not src_path.exists():
+                        self._json({'ok': False, 'error': 'Archivo no encontrado'}, 404); return
+                    # Backup actual antes de restaurar (seguridad)
+                    backup.run('pre_restore')
+                    # Restaurar: copiar backup → merlin.db usando SQLite backup API
+                    _src = _sqlite3.connect(str(src_path))
+                    _dst = _sqlite3.connect(str(backup.DB_PATH))
+                    _src.backup(_dst)
+                    _dst.close(); _src.close()
+                    # Reconstruir data.json desde la DB restaurada
+                    _d2 = build_data_from_db()
+                    with open(DATA_JSON, 'w', encoding='utf-8') as _f:
+                        json.dump(_d2, _f, ensure_ascii=False, indent=2)
+                    _rcon = db.connect()
+                    _pl_rows = _rcon.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
+                    _rcon.close()
+                    print(f'[Restore] DB restaurada desde {filename} — {_pl_rows} filas EERR')
+                    self._json({'ok': True, 'file': filename, 'pl_rows': _pl_rows,
+                                'backups': backup.list_backups()})
+                except Exception as e:
+                    import traceback; print(f'[Restore] ERROR: {traceback.format_exc()}')
+                    self._json({'ok': False, 'error': str(e)})
+                return
 
             # ── ABM de tablas ─────────────────────────────────────────────
             tbl  = body.get('table','')
@@ -5655,17 +6944,23 @@ if __name__ == '__main__':
     # ── DB init ───────────────────────────────────────────────────────────────
     db.init_db()
 
-    d = build_data()
-    with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False, indent=2)
+    # Fast startup: rebuild data from DB if we have P&L rows; skip PDF parsing
+    _con = db.connect()
+    _pl_count = _con.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
+    _con.close()
+
+    if _pl_count > 0:
+        print(f'[Merlin] Cargando datos desde DB ({_pl_count} filas)...')
+        _d = build_data_from_db()
+        with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(_d, f, ensure_ascii=False, indent=2)
+        print('[Merlin] data.json OK')
+    else:
+        print('[Merlin] DB sin datos EERR — iniciando con datos vacíos.')
+        print('[Merlin] Ir a Configuración General → Migrar PDFs para cargar datos históricos.')
+        with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump({}, f)
 
     _con = db.connect()
     auth.warmup(_con)
-    # Auto-load salary data if table is empty or missing area data
-    sal_check = _con.execute(
-        "SELECT COUNT(*) FROM salary_details WHERE area IS NOT NULL AND area != ''"
-    ).fetchone()[0]
-    if sal_check == 0:
-        salary_parser.load_all(_con)
     _con.close()
 
     # ── TLS setup ─────────────────────────────────────────────────────────────
@@ -5685,8 +6980,8 @@ if __name__ == '__main__':
 
     # ── HTTP server + SSL wrap ────────────────────────────────────────────────
     server_dir = str(BASE.parent)
-    server = HTTPServer(('127.0.0.1', 8765),
-                        lambda *a, **kw: Handler(*a, directory=server_dir, **kw))
+    server = ThreadedHTTPServer(('127.0.0.1', 8765),
+                                lambda *a, **kw: Handler(*a, directory=server_dir, **kw))
     server.socket = ctx.wrap_socket(server.socket, server_side=True)
 
     fp = crypto.cert_fingerprint()

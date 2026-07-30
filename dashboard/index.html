@@ -400,7 +400,66 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <span class="logo-sub" data-i18n="title_pl">Estado de Resultados</span>
   </div>
   <button class="btn-refresh" onclick="refreshData()"><span id="btn-ref" data-i18n="btn_refresh">↻ Actualizar</span></button>
+  <button class="btn-refresh" onclick="openUploadModal()" style="margin-left:6px" title="Cargar PDF de Balance Patrimonial">📤 Cargar BP</button>
 </header>
+
+<!-- Modal carga de BP PDF -->
+<div id="upload-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:14px;padding:28px 32px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h3 style="margin:0;font-size:16px;color:#1e293b">📤 Cargar Balance Patrimonial</h3>
+      <button onclick="closeUploadModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;line-height:1">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+      <div>
+        <label style="font-size:11px;color:#64748b;display:block;margin-bottom:4px">País</label>
+        <select id="up-country" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px">
+          <option value="AR">Argentina</option>
+          <option value="MX">México</option>
+          <option value="US">EEUU</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#64748b;display:block;margin-bottom:4px">Año</label>
+        <select id="up-year" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px">
+          <option value="2026" selected>2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#64748b;display:block;margin-bottom:4px">Mes</label>
+        <select id="up-month" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px">
+          <option value="1">Enero</option><option value="2">Febrero</option>
+          <option value="3">Marzo</option><option value="4">Abril</option>
+          <option value="5">Mayo</option><option value="6" selected>Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option>
+          <option value="9">Septiembre</option><option value="10">Octubre</option>
+          <option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div>
+        <label style="font-size:11px;color:#64748b;display:block;margin-bottom:4px">Balance Patrimonial (BP)</label>
+        <input id="up-file" type="file" accept=".pdf" style="width:100%;font-size:12px;padding:4px 0">
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px">Cuentas mensuales P&L</div>
+      </div>
+      <div>
+        <label style="font-size:11px;color:#64748b;display:block;margin-bottom:4px">Mayores (opcional)</label>
+        <input id="up-file-may" type="file" accept=".pdf" style="width:100%;font-size:12px;padding:4px 0">
+        <div style="font-size:10px;color:#94a3b8;margin-top:2px">Detalle de transacciones</div>
+      </div>
+    </div>
+    <div id="up-status" style="font-size:12px;min-height:18px;margin-bottom:14px;color:#64748b"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button onclick="closeUploadModal()" style="padding:7px 18px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;cursor:pointer;font-size:13px">Cancelar</button>
+      <button id="up-submit" onclick="submitUploadBP()" style="padding:7px 20px;border:none;border-radius:7px;background:#6366f1;color:#fff;cursor:pointer;font-size:13px;font-weight:600">Cargar</button>
+    </div>
+  </div>
+</div>
 
 <div class="body">
   <nav class="sidebar">
@@ -428,6 +487,7 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <div style="margin:6px 12px 0;border-top:1px solid #e2e8f0"></div>
     <div class="sb-section" style="color:#166534">Holding</div>
     <div class="sb-year" style="background:linear-gradient(90deg,#dcfce7,#f0fdf4);border-color:#86efac;color:#166534">🏢 Consolidado</div>
+    <div class="nav-item" data-tab="resumen-hist" onclick="goTab('resumen-hist')" style="font-weight:700;color:#1d4ed8"><span style="margin-right:4px">📊</span>Resumen 2022–2025</div>
     <div class="nav-item" data-tab="consolidado25" onclick="goTab('consolidado25')"><span style="margin-right:4px">🌐</span>2025 — Todos los países</div>
     <div class="nav-item" data-tab="consolidado26" onclick="goTab('consolidado26')"><span style="margin-right:4px">🌐</span>2026 — Todos los países</div>
     <div class="nav-item" data-tab="ppto2026" onclick="goTab('ppto2026')" style="font-weight:700;color:#b45309"><span style="margin-right:4px">📋</span>Presupuesto 2026</div>
@@ -996,6 +1056,7 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
 </div>
 </div>
       </div>
+      <div id="tab-resumen-hist" style="display:none"></div>
       <div id="tab-consolidado25" style="display:none"></div>
       <div id="tab-consolidado26" style="display:none"></div>
       <div id="tab-ppto2026" style="display:none"></div>
@@ -1016,6 +1077,19 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
         <div id="etl-form-wrap" style="display:none;margin-top:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px">
           <div style="font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:14px" id="etl-form-title">Nueva Regla ETL</div>
           <input type="hidden" id="etl-f-id">
+          <div style="display:flex;align-items:center;gap:20px;margin-bottom:14px;padding:10px 14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px">
+            <span style="font-size:10px;font-weight:700;color:#0369a1;white-space:nowrap;text-transform:uppercase;letter-spacing:.4px">Tipo de regla</span>
+            <label style="font-size:12.5px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:5px">
+              <input type="radio" name="etl-rule-type" id="etl-rt-reclassify" value="reclassify" checked onchange="onEtlRuleTypeChange()">
+              Reclasificación
+              <span style="font-size:10px;color:#6b7280;font-weight:400">— mover a otra cuenta</span>
+            </label>
+            <label style="font-size:12.5px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:5px">
+              <input type="radio" name="etl-rule-type" id="etl-rt-negate" value="negate_sign" onchange="onEtlRuleTypeChange()">
+              Cambio de signo
+              <span style="font-size:10px;color:#6b7280;font-weight:400">— invertir importe</span>
+            </label>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div>
               <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">NOMBRE DE LA REGLA</label>
@@ -1047,17 +1121,35 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
                 <div id="etl-from-dropdown" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none"></div>
               </div>
             </div>
-            <div>
-              <label style="font-size:10px;font-weight:700;color:#6b7280;display:block;margin-bottom:4px">CUENTA DESTINO (to)</label>
-              <div style="position:relative">
-                <input id="etl-to-search" type="text" autocomplete="off" placeholder="Buscar por código o descripción..."
-                  style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12.5px"
-                  oninput="filterEtlAcct(this,'to')" onfocus="filterEtlAcct(this,'to')" onblur="setTimeout(()=>hideEtlDropdown('to'),200)">
-                <input type="hidden" id="etl-f-to">
-                <div id="etl-to-name" style="font-size:10px;color:#0369a1;margin-top:3px;min-height:14px;font-weight:600"></div>
-                <div id="etl-to-dropdown" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none"></div>
+            <div id="etl-dest-col">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <label style="font-size:10px;font-weight:700;color:#6b7280">CUENTA DESTINO (to)</label>
+                <button type="button" id="etl-toggle-multi-btn" onclick="toggleEtlMulti()"
+                  style="font-size:10px;color:#0369a1;background:none;border:none;cursor:pointer;padding:0;font-weight:600;text-decoration:underline">+ Distribuir en %</button>
+              </div>
+              <div id="etl-dest-single">
+                <div style="position:relative">
+                  <input id="etl-to-search" type="text" autocomplete="off" placeholder="Buscar por código o descripción..."
+                    style="width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12.5px"
+                    oninput="filterEtlAcct(this,'to')" onfocus="filterEtlAcct(this,'to')" onblur="setTimeout(()=>hideEtlDropdown('to'),200)">
+                  <input type="hidden" id="etl-f-to">
+                  <div id="etl-to-name" style="font-size:10px;color:#0369a1;margin-top:3px;min-height:14px;font-weight:600"></div>
+                  <div id="etl-to-dropdown" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #d1d5db;border-radius:7px;max-height:200px;overflow-y:auto;z-index:200;box-shadow:0 6px 20px rgba(0,0,0,.13);display:none"></div>
+                </div>
               </div>
             </div>
+          </div>
+          <!-- Multi-destination with % split -->
+          <div id="etl-dest-multi" style="display:none;margin-top:12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px 14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span style="font-size:11px;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:.5px">Distribución por porcentaje</span>
+              <span id="etl-pct-total" style="font-size:12px;font-weight:700;color:#059669">Total: 0%</span>
+            </div>
+            <div id="etl-dest-rows" style="display:flex;flex-direction:column;gap:8px"></div>
+            <button type="button" onclick="addEtlDestRow()"
+              style="margin-top:10px;background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:5px;padding:5px 14px;font-size:11px;font-weight:600;cursor:pointer">
+              + Agregar destino
+            </button>
           </div>
           <div style="margin-top:14px;display:flex;align-items:center;gap:8px">
             <label style="font-size:12px;font-weight:600;color:#374151;display:flex;align-items:center;gap:5px;cursor:pointer">
@@ -1242,8 +1334,10 @@ function areaCols(id){
 }
 
 let DATA={}, charts={};
-let fState={from:0, to:11};
-let activeTab='yr2025', activeSub='arg2026', activeSub25='arg2025', curCur='usd';
+const _initNow=new Date(), _initM=_initNow.getMonth()===0?11:_initNow.getMonth()-1;
+let fState={from:_initM, to:_initM};
+const _initYear=_initNow.getFullYear();
+let activeTab='yr'+_initYear, activeSub='arg'+_initYear, activeSub25='arg'+(_initYear-1), curCur='usd';
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 function fmtUSD(v,c=true){
@@ -2140,6 +2234,114 @@ function _consCountryData(key){
   if(fciInfo) for(let m=0;m<12;m++) ing[m]-=(fciInfo.vals?.[m]||0);
   const gas=arrUSD(gsecs, fciInfo?new Set([FCI]):new Set());
   return {ing,gas};
+}
+
+async function buildResumenHist(){
+  const el=document.getElementById('tab-resumen-hist');
+  if(!el) return;
+  if(el._built) return; // cache
+  el.innerHTML='<div style="padding:40px;text-align:center;color:#94a3b8;font-size:13px">Cargando…</div>';
+  let d;
+  try{
+    const r=await fetch('/api/eerr/historical-pl');
+    if(!r.ok) throw new Error(r.status);
+    d=await r.json();
+  }catch(e){
+    el.innerHTML='<div style="padding:40px;color:#dc2626">Error cargando datos</div>';
+    return;
+  }
+  const YRS=d.years; // [2022,2023,2024,2025]
+  const S=d.summary;
+  const N=YRS.length-1;
+  const secMap={};
+  d.sections.forEach(s=>{secMap[s.code]=s;});
+  const sv=(code,yr)=>secMap[code]?.totals[String(yr)]||0;
+
+  const fM=v=>{
+    if(!v&&v!==0) return '<span style="color:#cbd5e1">—</span>';
+    const a=Math.abs(Math.round(v)), s=v<0?'-':'';
+    const c=v<0?'#dc2626':'#1e293b';
+    return `<span style="color:${c}">USD ${s}${a.toLocaleString('es-AR')}</span>`;
+  };
+  const fP=v=>{
+    if(v===null||v===undefined) return '—';
+    const c=v<0?'#dc2626':v<20?'#d97706':'#16a34a';
+    return `<span style="font-weight:700;color:${c}">${v.toFixed(1)}%</span>`;
+  };
+  const cgr=(v0,vN,n)=>{
+    if(!v0||v0<=0||vN<=0) return '<span style="color:#94a3b8">—</span>';
+    const r=(Math.pow(Math.abs(vN)/Math.abs(v0),1/n)-1)*100;
+    const c=r>=0?'#16a34a':'#dc2626';
+    return `<span style="color:${c};font-weight:700">${r>=0?'+':''}${r.toFixed(1)}%</span>`;
+  };
+
+  const TH=`<th style="text-align:left;padding:8px 14px;background:#f9fafb;color:#374151;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid #1e3a5f;min-width:220px;position:sticky;left:0;z-index:5">Cuenta</th>`
+    +YRS.map(y=>`<th style="min-width:140px;background:#334155;color:#e2e8f0;padding:8px 12px;text-align:right;font-size:11px;font-weight:800;border-bottom:2px solid #1e3a5f">${y}</th>`).join('')
+    +`<th style="min-width:80px;background:#0f766e;color:#ccfbf1;padding:8px 12px;text-align:center;font-size:11px;font-weight:800;border-bottom:2px solid #1e3a5f">CAGR</th>`;
+
+  const rDiv=(lbl)=>`<tr><td colspan="${YRS.length+2}" style="background:#1e3a5f;color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 14px">▶ ${lbl}</td></tr>`;
+  const rSec=(lbl,vals,cg)=>`<tr style="background:#f0f4ff"><td style="padding:6px 14px 6px 20px;font-weight:700;color:#1e3a5f;font-size:11.5px;border-top:1px solid #dbeafe;position:sticky;left:0;background:#f0f4ff">${lbl}</td>${vals.map(v=>`<td style="padding:6px 12px;text-align:right;font-weight:700;border-top:1px solid #dbeafe">${fM(v)}</td>`).join('')}<td style="padding:6px 12px;text-align:center;border-top:1px solid #dbeafe">${cg}</td></tr>`;
+  const rSub=(lbl,vals,cg)=>`<tr><td style="padding:5px 14px 5px 30px;color:#374151;font-size:11.5px;border-bottom:1px solid #f3f4f6;position:sticky;left:0;background:#fff">${lbl}</td>${vals.map(v=>`<td style="padding:5px 12px;text-align:right;font-size:11.5px;border-bottom:1px solid #f3f4f6">${fM(v)}</td>`).join('')}<td style="padding:5px 12px;text-align:center;font-size:11px;border-bottom:1px solid #f3f4f6">${cg}</td></tr>`;
+  const rTot=(lbl,vals,cg)=>`<tr style="background:#eff6ff"><td style="padding:8px 14px;font-weight:800;color:#1e3a5f;font-size:12.5px;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb;position:sticky;left:0;background:#eff6ff">${lbl}</td>${vals.map(v=>`<td style="padding:8px 12px;text-align:right;font-weight:800;color:#1e3a5f;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb">${fM(v)}</td>`).join('')}<td style="padding:8px 12px;text-align:center;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb">${cg}</td></tr>`;
+  const rRes=(lbl,vals,cg,extra='')=>`<tr style="background:#f0fdf4${extra}"><td style="padding:8px 14px;font-weight:800;color:#15803d;font-size:13px;border-top:3px solid #16a34a;border-bottom:1px solid #bbf7d0;position:sticky;left:0;background:#f0fdf4">${lbl}</td>${vals.map(v=>`<td style="padding:8px 12px;text-align:right;font-weight:800;border-top:3px solid #16a34a;border-bottom:1px solid #bbf7d0">${fM(v)}</td>`).join('')}<td style="padding:8px 12px;text-align:center;border-top:3px solid #16a34a;border-bottom:1px solid #bbf7d0">${cg}</td></tr>`;
+  const rMar=(lbl,vals)=>`<tr style="background:#f1f5f9"><td style="padding:5px 14px 5px 24px;font-style:italic;color:#475569;font-size:11.5px;position:sticky;left:0;background:#f1f5f9">${lbl}</td>${vals.map(v=>`<td style="padding:5px 12px;text-align:right">${fP(v)}</td>`).join('')}<td></td></tr>`;
+
+  // Values
+  const ingV=YRS.map(y=>S[String(y)].ingresos);
+  const opV =YRS.map(y=>sv('00_1',y));
+  const otV =YRS.map(y=>sv('00_2',y));
+  const opexV=YRS.map(y=>S[String(y)].gastos-sv('05',y)-sv('07',y));
+  const implV=YRS.map(y=>sv('01',y));
+  const rdV  =YRS.map(y=>sv('02',y));
+  const admV =YRS.map(y=>sv('03',y));
+  const comV =YRS.map(y=>sv('04',y));
+  const ebitV=YRS.map(y=>S[String(y)].ebitda);
+  const marV =YRS.map(y=>S[String(y)].margin);
+  const finV =YRS.map(y=>sv('05',y));
+  const taxV =YRS.map(y=>sv('07',y));
+  const netV =YRS.map(y=>S[String(y)].resultado_neto??S[String(y)].ebitda);
+  const nmV  =YRS.map(y=>S[String(y)].margen_neto??S[String(y)].margin);
+
+  const yr25=S['2025'];
+  const kpis=[
+    {lbl:'Revenue 2025',val:`USD ${Math.round(yr25.ingresos).toLocaleString('es-AR')}`,sub:`CAGR 22–25: ${cgr(ingV[0],ingV[N],N)}`,color:'#2563eb'},
+    {lbl:'EBITDA 2025',val:`USD ${Math.round(yr25.ebitda).toLocaleString('es-AR')}`,sub:`Margen: ${yr25.margin?.toFixed(1)}%`,color:'#059669'},
+    {lbl:'Resultado Neto 2025',val:`USD ${Math.round(yr25.resultado_neto??yr25.ebitda).toLocaleString('es-AR')}`,sub:`Margen neto: ${(yr25.margen_neto??yr25.margin)?.toFixed(1)}%`,color:'#0891b2'},
+    {lbl:'CAGR Revenue 22–25',val:cgr(ingV[0],ingV[N],N),sub:'Argentina · en USD',color:'#7c3aed'},
+  ].map(k=>`<div style="background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-top:3px solid ${k.color}"><div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${k.lbl}</div><div style="font-size:19px;font-weight:900;color:#1e293b">${k.val}</div><div style="font-size:10.5px;color:#94a3b8;margin-top:4px">${k.sub}</div></div>`).join('');
+
+  const tbl=`
+  <div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07)">
+    <div style="background:#1e3a5f;padding:13px 18px;display:flex;align-items:center;gap:10px">
+      <div><div style="color:#f1f5f9;font-weight:800;font-size:13.5px">P&L Resumido — Argentina · 2022 a 2025 · USD</div>
+      <div style="color:#94a3b8;font-size:10.5px;margin-top:2px">Solo entidad AR · Fuente: contabilidad · EBITDA excluye Financieros e Impuestos</div></div>
+    </div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
+      <thead><tr>${TH}</tr></thead>
+      <tbody>
+      ${rDiv('Ingresos')}
+      ${rSub('Ingresos Operativos',opV,cgr(opV[0],opV[N],N))}
+      ${rSub('Otros Ingresos / Resultados',otV,'—')}
+      ${rTot('TOTAL INGRESOS',ingV,cgr(ingV[0],ingV[N],N))}
+      ${rDiv('Gastos Operativos')}
+      ${rSub('Implementación',implV,cgr(implV[0],implV[N],N))}
+      ${rSub('I&amp;D / Desarrollo',rdV,cgr(rdV[0],rdV[N],N))}
+      ${rSub('Administración',admV,cgr(admV[0],admV[N],N))}
+      ${rSub('Comercialización',comV,cgr(comV[0],comV[N],N))}
+      ${rTot('TOTAL GASTOS OPERATIVOS',opexV,cgr(opexV[0],opexV[N],N))}
+      ${rRes('EBITDA',ebitV,cgr(ebitV[0],ebitV[N],N))}
+      ${rMar('Margen EBITDA %',marV)}
+      ${rDiv('Debajo del EBITDA')}
+      ${rSub('Financieros (neto)',finV,'—')}
+      ${rSub('Impuestos',taxV,'—')}
+      ${rRes('RESULTADO NETO',netV,cgr(Math.abs(netV[0]),Math.abs(netV[N]),N),';border-top:none')}
+      ${rMar('Margen Neto %',nmV)}
+      </tbody>
+    </table></div>
+  </div>`;
+
+  el.innerHTML=`<div style="padding:20px 24px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">${kpis}</div>${tbl}</div>`;
+  el._built=true;
 }
 
 function buildConsolidado(yr){
@@ -3414,6 +3616,11 @@ function goTab(id){
   if(s25)                  goSub25(activeSub25||'arg2025');
   else if(s26)             goSub(activeSub);
   else if(id==='indicadores') buildIndicadores();
+  else if(id==='resumen-hist'){
+    document.getElementById('cb-ars').style.display='none';
+    document.querySelector('[data-tab="resumen-hist"]')?.classList.add('active');
+    buildResumenHist();
+  }
   else if(id==='consolidado25'||id==='consolidado26'){
     document.getElementById('cb-ars').style.display='none';
     document.querySelector('[data-tab="'+id+'"]')?.classList.add('active');
@@ -3547,6 +3754,95 @@ function _populateEtlPicker(field,code){
   }
 }
 
+// ── ETL Multi-destination helpers ─────────────────────────────────────────────
+let _etlDestRowIdx=0;
+function _setEtlMultiMode(on){
+  document.getElementById('etl-dest-multi').style.display=on?'':'none';
+  document.getElementById('etl-dest-single').style.display=on?'none':'';
+  document.getElementById('etl-toggle-multi-btn').textContent=on?'← Cuenta única':'+ Distribuir en %';
+  if(on) _updateEtlPctTotal();
+}
+function toggleEtlMulti(){
+  const isOn=document.getElementById('etl-dest-multi').style.display!=='none';
+  if(!isOn){
+    _setEtlMultiMode(true);
+    if(!document.getElementById('etl-dest-rows').children.length) addEtlDestRow();
+  } else {
+    _setEtlMultiMode(false);
+  }
+}
+function addEtlDestRow(account,pct,name){
+  const i=_etlDestRowIdx++;
+  const row=document.createElement('div');
+  row.id='etl-drow-'+i;
+  row.style.cssText='display:grid;grid-template-columns:1fr 68px 20px;gap:8px;align-items:start';
+  const sval=(account&&name)?account+' — '+name:(account||'');
+  row.innerHTML=`<div style="position:relative">
+    <input id="etl-dr-search-${i}" type="text" autocomplete="off" placeholder="Buscar cuenta destino..." value="${sval.replace(/"/g,'&quot;')}"
+      style="width:100%;box-sizing:border-box;border:1px solid #bae6fd;border-radius:5px;padding:6px 9px;font-size:12px"
+      oninput="_filterEtlDest(${i},this.value)" onfocus="_filterEtlDest(${i},this.value)" onblur="setTimeout(()=>_hideEtlDestDD(${i}),200)">
+    <input type="hidden" id="etl-dr-code-${i}" value="${(account||'').replace(/"/g,'&quot;')}">
+    <input type="hidden" id="etl-dr-name-${i}" value="${(name||'').replace(/"/g,'&quot;')}">
+    <div id="etl-dr-dd-${i}" style="position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #bae6fd;border-radius:5px;max-height:160px;overflow-y:auto;z-index:300;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none"></div>
+  </div>
+  <input id="etl-dr-pct-${i}" type="number" min="1" max="100" step="1" placeholder="%" value="${pct!=null?pct:''}"
+    style="border:1px solid #bae6fd;border-radius:5px;padding:6px 8px;font-size:13px;font-weight:700;color:#0369a1;text-align:center;width:100%;box-sizing:border-box"
+    oninput="_updateEtlPctTotal()">
+  <button type="button" onclick="_removeEtlDestRow(${i})"
+    style="background:none;border:none;cursor:pointer;color:#dc2626;font-size:17px;line-height:1;padding:4px 0;margin-top:1px">×</button>`;
+  document.getElementById('etl-dest-rows').appendChild(row);
+  _updateEtlPctTotal();
+}
+function _removeEtlDestRow(i){
+  document.getElementById('etl-drow-'+i)?.remove();
+  _updateEtlPctTotal();
+}
+function _filterEtlDest(i,q){
+  const dd=document.getElementById('etl-dr-dd-'+i);
+  if(!dd||!_etlAllAccounts) return;
+  const ql=q.toLowerCase();
+  const hits=_etlAllAccounts.filter(a=>a.code.toLowerCase().includes(ql)||(a.name_es||'').toLowerCase().includes(ql)).slice(0,20);
+  dd.innerHTML=hits.map(a=>`<div onclick="_selectEtlDest(${i},'${a.code.replace(/'/g,"\\'")}')"
+    style="padding:6px 10px;font-size:11.5px;cursor:pointer;border-bottom:1px solid #f0f9ff"
+    onmouseenter="this.style.background='#f0f9ff'" onmouseleave="this.style.background=''">
+    <span style="font-family:monospace;color:#0369a1;font-weight:700">${a.code}</span>
+    <span style="color:#374151;margin-left:6px">${a.name_es||''}</span>
+  </div>`).join('');
+  dd.style.display=hits.length?'':'none';
+}
+function _selectEtlDest(i,code){
+  const acct=_etlAllAccounts?.find(a=>a.code===code);
+  document.getElementById('etl-dr-code-'+i).value=code;
+  document.getElementById('etl-dr-name-'+i).value=acct?.name_es||'';
+  document.getElementById('etl-dr-search-'+i).value=code+(acct?.name_es?' — '+acct.name_es:'');
+  _hideEtlDestDD(i);
+}
+function _hideEtlDestDD(i){
+  const dd=document.getElementById('etl-dr-dd-'+i);
+  if(dd) dd.style.display='none';
+}
+function _updateEtlPctTotal(){
+  let total=0;
+  document.getElementById('etl-dest-rows')?.querySelectorAll('input[id^="etl-dr-pct-"]').forEach(inp=>{total+=parseFloat(inp.value)||0;});
+  const el=document.getElementById('etl-pct-total');
+  if(el){
+    el.textContent='Total: '+total.toFixed(1)+'%';
+    el.style.color=Math.abs(total-100)<0.5?'#059669':total>100?'#dc2626':'#d97706';
+  }
+}
+function _collectEtlDests(){
+  const result=[];
+  document.getElementById('etl-dest-rows')?.querySelectorAll('[id^="etl-drow-"]').forEach(row=>{
+    const m=row.id.match(/\d+$/);if(!m)return;
+    const i=m[0];
+    const code=(document.getElementById('etl-dr-code-'+i)?.value||'').trim();
+    const name=(document.getElementById('etl-dr-name-'+i)?.value||'').trim();
+    const pct=parseFloat(document.getElementById('etl-dr-pct-'+i)?.value)||0;
+    if(code) result.push({account:code,name,pct});
+  });
+  return result;
+}
+
 // ── ETL Transform Rules ───────────────────────────────────────────────────────
 let _etlRules=[];
 async function loadEtlRules(){
@@ -3556,6 +3852,21 @@ async function loadEtlRules(){
     _etlRules=d.rules||[];
     renderEtlRules();
   }catch(e){ console.error('ETL load error',e); }
+}
+function _etlDestDisplay(r){
+  if(r.rule_type==='negate_sign'){
+    return `<span style="font-family:monospace;background:#fef3c7;color:#b45309;border-radius:3px;padding:1px 8px;font-weight:700">× (−1)</span>`+
+           `<span style="font-size:10px;color:#92400e;margin-left:4px">importe invertido</span>`;
+  }
+  if(r.destinations?.length){
+    return r.destinations.map(d=>
+      `<span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${d.account}</span>`+
+      `<span style="background:#dcfce7;color:#166534;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:700;margin-left:3px">${d.pct}%</span>`+
+      (d.name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${d.name}</span>`:'')
+    ).join(`<span style="color:#94a3b8;margin:0 5px">·</span>`);
+  }
+  return `<span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${r.to_account||'—'}</span>`+
+    (r.to_name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${r.to_name}</span>`:'');
 }
 function renderEtlRules(){
   const wrap=document.getElementById('etl-rules-list');
@@ -3570,12 +3881,15 @@ function renderEtlRules(){
         <div style="font-size:13px;font-weight:700;color:#1e3a5f;margin-bottom:4px">${r.name||r.id}</div>
         <div style="font-size:11px;color:#6b7280;margin-bottom:2px">
           <span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px">${r.country||'AR'}</span>
-          Proveedor: <strong>${r.provider_keyword||'—'}</strong>
+          ${r.rule_type==='negate_sign'
+            ? `<span style="background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px">±SIGNO</span>`
+            : `<span style="background:#f0fdf4;color:#166534;border-radius:4px;padding:1px 7px;font-weight:700;margin-right:6px">RECLASIF.</span>`}
+          ${r.provider_keyword ? `Proveedor: <strong>${r.provider_keyword}</strong>` : ''}
         </div>
         <div style="font-size:11px;color:#6b7280;margin-top:4px">
           <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${r.from_account}</span>${r.from_name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${r.from_name}</span>`:''}
-          <span style="color:#94a3b8;margin:0 4px">→</span>
-          <span style="font-family:monospace;background:#f1f5f9;border-radius:3px;padding:1px 6px">${r.to_account}</span>${r.to_name?`<span style="font-size:10px;color:#64748b;margin-left:3px">${r.to_name}</span>`:''}
+          <span style="color:#94a3b8;margin:0 4px">${r.rule_type==='negate_sign'?'':'→'}</span>
+          ${_etlDestDisplay(r)}
           <span style="color:#94a3b8;margin-left:8px">Años: ${r.years||'all'}</span>
         </div>
       </div>
@@ -3598,30 +3912,67 @@ async function showEtlForm(rule){
   document.getElementById('etl-f-keyword').value=rule?.provider_keyword||'';
   document.getElementById('etl-f-years').value=rule?.years||'all';
   document.getElementById('etl-f-active').checked=rule?.active!==false;
+  const _rt=rule?.rule_type||'reclassify';
+  document.getElementById('etl-rt-reclassify').checked=_rt==='reclassify';
+  document.getElementById('etl-rt-negate').checked=_rt==='negate_sign';
+  onEtlRuleTypeChange();
   _populateEtlPicker('from',rule?.from_account||'');
   _populateEtlPicker('to',rule?.to_account||'');
+  // Destinations
+  document.getElementById('etl-dest-rows').innerHTML='';
+  _etlDestRowIdx=0;
+  if(rule?.destinations?.length){
+    _setEtlMultiMode(true);
+    rule.destinations.forEach(d=>addEtlDestRow(d.account,d.pct,d.name||''));
+  } else {
+    _setEtlMultiMode(false);
+  }
 }
 function cancelEtlForm(){ document.getElementById('etl-form-wrap').style.display='none'; }
+function onEtlRuleTypeChange(){
+  const isNegate=document.getElementById('etl-rt-negate')?.checked;
+  const destCol=document.getElementById('etl-dest-col');
+  const destMulti=document.getElementById('etl-dest-multi');
+  if(destCol) destCol.style.display=isNegate?'none':'';
+  if(isNegate&&destMulti) destMulti.style.display='none';
+}
 function editEtlRule(id){ showEtlForm(_etlRules.find(r=>r.id===id)); }
 async function saveEtlRule(){
   const id=document.getElementById('etl-f-id').value;
   const fromCode=document.getElementById('etl-f-from').value.trim();
-  const toCode=document.getElementById('etl-f-to').value.trim();
   const fromAcct=_etlAllAccounts?.find(a=>a.code===fromCode);
-  const toAcct=_etlAllAccounts?.find(a=>a.code===toCode);
+  const ruleType=document.getElementById('etl-rt-negate').checked?'negate_sign':'reclassify';
+  const isNegate=ruleType==='negate_sign';
+  const isMulti=!isNegate&&document.getElementById('etl-dest-multi').style.display!=='none';
+  let destinations=null, toCode='', toName='';
+  if(!isNegate){
+    if(isMulti){
+      destinations=_collectEtlDests();
+      if(!destinations.length){ alert('Agregá al menos un destino.'); return; }
+      const total=destinations.reduce((s,d)=>s+d.pct,0);
+      if(Math.abs(total-100)>0.5){ alert('La distribución debe sumar 100%. Actualmente: '+total.toFixed(1)+'%'); return; }
+    } else {
+      toCode=document.getElementById('etl-f-to').value.trim();
+      toName=_etlAllAccounts?.find(a=>a.code===toCode)?.name_es||'';
+    }
+  }
   const rule={
     id: id||undefined,
     name: document.getElementById('etl-f-name').value.trim(),
     country: document.getElementById('etl-f-country').value,
+    rule_type: ruleType,
     provider_keyword: document.getElementById('etl-f-keyword').value.trim().toUpperCase(),
     years: document.getElementById('etl-f-years').value.trim()||'all',
     from_account: fromCode,
-    to_account: toCode,
     from_name: fromAcct?.name_es||'',
-    to_name: toAcct?.name_es||'',
+    to_account: toCode,
+    to_name: toName,
+    destinations: destinations,
     active: document.getElementById('etl-f-active').checked,
   };
-  if(!rule.name||!rule.from_account||!rule.to_account){ alert('Completá nombre, cuenta origen y cuenta destino.'); return; }
+  if(!rule.name||!rule.from_account||(!isNegate&&(isMulti?!destinations?.length:!rule.to_account))){
+    alert('Completá nombre, cuenta origen'+(isNegate?'.':' y cuenta(s) destino.')); return;
+  }
   const r=await fetch('/api/transform-rules/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rule)});
   const d=await r.json();
   if(d.ok){ cancelEtlForm(); loadEtlRules(); }
@@ -3684,7 +4035,18 @@ async function refreshData(){
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
-  initDynYears(); setLang(curLang); loadData();
+  initDynYears(); setLang(curLang);
+  // Sync year tab and month selectors to current-year / prev-month defaults
+  const _yrTab='yr'+_initYear;
+  document.querySelectorAll('[id^="tab-"]').forEach(p=>p.style.display='none');
+  const _p=document.getElementById('tab-'+_yrTab); if(_p) _p.style.display='';
+  ['yr2022','yr2023','yr2024','yr2025','yr2026'].forEach(k=>document.getElementById('yb-'+k)?.classList.toggle('active',k===_yrTab));
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.querySelector(`[data-tab="${_yrTab}-arg"]`)?.classList.add('active');
+  const sf=document.getElementById('sel-from'), st=document.getElementById('sel-to');
+  if(sf) sf.value=fState.from;
+  if(st) st.value=fState.to;
+  loadData();
   // Auto-activate global reorder mode if coming from the sidebar config link
   if(new URLSearchParams(location.search).get('reorder')==='1'){
     setTimeout(()=>{ if(!_globalReoMode) toggleGlobalReorderMode(); }, 1800);
@@ -3725,42 +4087,86 @@ function _txnRenderTable(){
   }
 
   const cur=curCur==='usd'?'USD':'ARS';
-  const colLabel={name:'Empleado',bruto:'Bruto',no_rem:'No Rem.',sac:'SAC',vac:'Vacaciones',total:'Total '+cur,date:'Fecha',ref:'Ref.',desc:'Descripción',amount:'Importe '+cur};
-  const thStyle = (col,align='left',nowrap=false)=>{
+  const colLabel={name:'Empleado',bruto:'Bruto',no_rem:'No Rem.',sac:'SAC',vac:'Vacaciones',
+    c0401:'Jubilación<br><span style="font-size:9px;font-weight:500;letter-spacing:.3px;opacity:.75">11% · 0401</span>',
+    c0402:'INSSJP<br><span style="font-size:9px;font-weight:500;letter-spacing:.3px;opacity:.75">3% · 0402</span>',
+    c0403:'Ob. Social<br><span style="font-size:9px;font-weight:500;letter-spacing:.3px;opacity:.75">3% · 0403</span>',
+    c0460:'Ganancias<br><span style="font-size:9px;font-weight:500;letter-spacing:.3px;opacity:.75">0460</span>',
+    haberes:'Haberes '+cur,neto:'Neto',
+    date:'Fecha',ref:'Ref.',desc:'Descripción',amount:'Importe '+cur};
+  const thStyle = (col,align='left',nowrap=false,extraStyle='')=>{
     const active=_txnSort.col===col;
     const icon = active ? (_txnSort.dir===1?'↑':'↓') : '<span style="opacity:.3">↕</span>';
-    return `<th onclick="_txnSortBy('${col}')" style="text-align:${align};padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;position:relative;color:${active?'#1e3a5f':'#64748b'};background:${active?'#e8f0fe':'#f1f5f9'};border-bottom:2px solid ${active?'#2563eb':'#e2e8f0'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='${active?'#e8f0fe':'#f1f5f9'}'">`+
+    return `<th onclick="_txnSortBy('${col}')" style="text-align:${align};padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;position:relative;color:${active?'#1e3a5f':'#64748b'};background:${active?'#e8f0fe':'#f1f5f9'};border-bottom:2px solid ${active?'#2563eb':'#e2e8f0'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s;${extraStyle}" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='${active?'#e8f0fe':'#f1f5f9'}'">`+
            (align==='right' ? icon+' ' : '') +
            colLabel[col] +
            (align==='left' ? ' '+icon : '') +
            `<span class="col-resizer" onmousedown="_startResize(event,this.closest('th'))" style="position:absolute;right:0;top:0;height:100%;width:5px;cursor:col-resize;background:transparent;z-index:2" onmouseover="this.style.background='rgba(37,99,235,.25)'" onmouseout="this.style.background='transparent'"></span>`+
            '</th>';
   };
+  const thRet=(col,nowrap=false)=>{
+    const active=_txnSort.col===col;
+    const icon = active ? (_txnSort.dir===1?'↑':'↓') : '<span style="opacity:.3">↕</span>';
+    return `<th onclick="_txnSortBy('${col}')" style="text-align:right;padding:9px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;position:relative;color:${active?'#7f1d1d':'#b91c1c'};background:${active?'#fee2e2':'#fff5f5'};border-bottom:2px solid ${active?'#dc2626':'#fecaca'};cursor:pointer;user-select:none;white-space:${nowrap?'nowrap':'normal'};transition:background .1s" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='${active?'#fee2e2':'#fff5f5'}'">`+
+           icon+' '+colLabel[col]+
+           `<span class="col-resizer" onmousedown="_startResize(event,this.closest('th'))" style="position:absolute;right:0;top:0;height:100%;width:5px;cursor:col-resize;background:transparent;z-index:2"></span>`+
+           '</th>';
+  };
 
   let html='<table id="txns-tbl" style="width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed">';
 
   if(isSalary){
-    html+=`<thead><tr>${thStyle('name','left')}${thStyle('bruto','right',true)}${thStyle('no_rem','right',true)}${thStyle('sac','right',true)}${thStyle('vac','right',true)}${thStyle('total','right',true)}</tr></thead><tbody>`;
-    let tB=0,tN=0,tS=0,tV=0,tT=0;
+    // Enrich entries with concept-level fields for sorting
+    rows.forEach(e=>{
+      const c=e.concepts||{};
+      e.c0401=c['0401']||0; e.c0402=c['0402']||0; e.c0403=c['0403']||0; e.c0460=c['0460']||0;
+      e.haberes=(e.bruto||0)+(e.no_rem||0)+(e.sac||0)+(e.vac||0);
+      e.neto=e.total||0;
+    });
+    html+=`<thead><tr>
+      ${thStyle('name','left')}
+      ${thStyle('haberes','right',true,'background:#dbeafe;color:#1e40af;border-bottom-color:#2563eb')}
+      ${thStyle('bruto','right',true)}${thStyle('no_rem','right',true)}${thStyle('sac','right',true)}${thStyle('vac','right',true)}
+      ${thRet('c0401')}${thRet('c0402')}${thRet('c0403')}${thRet('c0460')}
+      ${thStyle('neto','right',true)}
+    </tr></thead><tbody>`;
+    let tB=0,tN=0,tS=0,tV=0,tH=0,tNeto=0,t0401=0,t0402=0,t0403=0,t0460=0;
     rows.forEach((e,i)=>{
-      tB+=e.bruto;tN+=e.no_rem;tS+=e.sac;tV+=e.vac;tT+=e.total;
-      html+=`<tr style="background:${i%2?'#fafbfc':'#fff'};transition:background .1s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='${i%2?'#fafbfc':'#fff'}'">
+      tB+=e.bruto;tN+=e.no_rem;tS+=e.sac;tV+=e.vac;
+      tH+=e.haberes;tNeto+=e.neto;
+      t0401+=e.c0401;t0402+=e.c0402;t0403+=e.c0403;t0460+=e.c0460;
+      const rid='sal-row-'+i;
+      const hasC=e.concepts&&Object.keys(e.concepts).length>0;
+      const bg=i%2?'#fafbfc':'#fff';
+      const dash='<span style="color:#e2e8f0">—</span>';
+      const retDash='<span style="color:#fca5a5">—</span>';
+      html+=`<tr id="${rid}" style="background:${bg};transition:background .1s" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='${bg}'">
         <td style="padding:8px 10px;color:#1e293b;border-bottom:1px solid #f1f5f9;font-weight:500">${e.name}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#1e40af;background:#eff6ff;border-bottom:1px solid #dbeafe">${_fmtTxn(e.haberes)}</td>
         <td style="padding:8px 10px;text-align:right;color:#374151;border-bottom:1px solid #f1f5f9">${_fmtTxn(e.bruto)}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.no_rem?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.no_rem?_fmtTxn(e.no_rem):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.sac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.sac?_fmtTxn(e.sac):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;color:${e.vac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.vac?_fmtTxn(e.vac):'—'}</td>
-        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9">${_fmtTxn(e.total)}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.no_rem?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.no_rem?_fmtTxn(e.no_rem):dash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.sac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.sac?_fmtTxn(e.sac):dash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.vac?'#374151':'#cbd5e1'};border-bottom:1px solid #f1f5f9">${e.vac?_fmtTxn(e.vac):dash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.c0401?'#b91c1c':'#fca5a5'};background:#fff8f8;border-bottom:1px solid #f1f5f9">${e.c0401?_fmtTxn(e.c0401):retDash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.c0402?'#b91c1c':'#fca5a5'};background:#fff8f8;border-bottom:1px solid #f1f5f9">${e.c0402?_fmtTxn(e.c0402):retDash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.c0403?'#b91c1c':'#fca5a5'};background:#fff8f8;border-bottom:1px solid #f1f5f9">${e.c0403?_fmtTxn(e.c0403):retDash}</td>
+        <td style="padding:8px 10px;text-align:right;color:${e.c0460?'#b91c1c':'#fca5a5'};background:#fff8f8;border-bottom:1px solid #f1f5f9">${e.c0460?_fmtTxn(e.c0460):retDash}</td>
+        <td style="padding:8px 10px;text-align:right;color:#475569;border-bottom:1px solid #f1f5f9">${_fmtTxn(e.neto)}</td>
       </tr>`;
     });
-    if(!rows.length) html+=`<tr><td colspan="6" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
+    if(!rows.length) html+=`<tr><td colspan="10" style="padding:24px;text-align:center;color:#94a3b8;font-style:italic">Sin resultados</td></tr>`;
     html+=`<tr style="background:#1e3a5f">
       <td style="padding:9px 10px;font-weight:700;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.5px">TOTAL (${rows.length} empleados)</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd;background:rgba(37,99,235,.25)">${_fmtTxn(tH)}</td>
       <td style="padding:9px 10px;text-align:right;font-weight:700;color:#fff">${_fmtTxn(tB)}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tN?'#fff':'#64748b'}">${tN?_fmtTxn(tN):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tS?'#fff':'#64748b'}">${tS?_fmtTxn(tS):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tV?'#fff':'#64748b'}">${tV?_fmtTxn(tV):'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#93c5fd">${_fmtTxn(tT)}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tN?'#fff':'#475569'}">${tN?_fmtTxn(tN):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tS?'#fff':'#475569'}">${tS?_fmtTxn(tS):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${tV?'#fff':'#475569'}">${tV?_fmtTxn(tV):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${t0401?'#fca5a5':'#6b7280'};background:rgba(220,38,38,.2)">${t0401?_fmtTxn(t0401):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${t0402?'#fca5a5':'#6b7280'};background:rgba(220,38,38,.2)">${t0402?_fmtTxn(t0402):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${t0403?'#fca5a5':'#6b7280'};background:rgba(220,38,38,.2)">${t0403?_fmtTxn(t0403):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:${t0460?'#fca5a5':'#6b7280'};background:rgba(220,38,38,.2)">${t0460?_fmtTxn(t0460):'—'}</td>
+      <td style="padding:9px 10px;text-align:right;font-weight:700;color:#cbd5e1">${_fmtTxn(tNeto)}</td>
     </tr></tbody>`;
   } else {
     html+=`<thead><tr>${thStyle('date','left',true)}${thStyle('ref','left',true)}${thStyle('desc','left')}${thStyle('amount','right',true)}</tr></thead><tbody>`;
@@ -3784,9 +4190,52 @@ function _txnRenderTable(){
   wrap.innerHTML=html;
 }
 
+const CONCEPT_LABELS={
+  '0201':['Sueldo básico',              'rem'],
+  '0208':['Sueldo (otros)',             'rem'],
+  '0245':['Sueldo proporcional',        'rem'],
+  '0246':['Vacaciones proporcional',    'rem'],
+  '0247':['Vacaciones',                 'rem'],
+  '0248':['SAC',                        'rem'],
+  '0222':['Reint. Gastos Teletrabajo',  'no_rem'],
+  '0401':['Jubilación (11%)',           'ret'],
+  '0402':['INSSJP – Ley 19.032 (3%)',  'ret'],
+  '0403':['Obra Social (3%)',           'ret'],
+  '0460':['Impuesto a las Ganancias',   'ret'],
+  '6991':['Ret./Dev. Gcias Anual',      'ret'],
+  '0999':['Redondeo',                   'ret'],
+};
+function _toggleSalConcepts(detId){
+  const det=document.getElementById(detId);
+  if(!det) return;
+  const btn=det.previousElementSibling?.querySelector('button');
+  const open=det.style.display!=='none';
+  det.style.display=open?'none':'';
+  if(btn) btn.textContent=open?'▶':'▼';
+}
 function _txnSortBy(col){
   _txnSort = _txnSort.col===col ? {col,dir:_txnSort.dir*-1} : {col,dir:1};
   _txnRenderTable();
+}
+let _txnScrollTimer=null;
+function _txnScrollStart(dir){
+  const w=document.getElementById('txns-table-wrap');
+  if(!w) return;
+  function step(){ w.scrollLeft+=dir*18; _txnSyncThumb(); }
+  step();
+  _txnScrollTimer=setInterval(step,40);
+}
+function _txnScrollStop(){ clearInterval(_txnScrollTimer); _txnScrollTimer=null; }
+function _txnSyncThumb(){
+  const w=document.getElementById('txns-table-wrap');
+  if(!w) return;
+  const max=w.scrollWidth-w.clientWidth;
+  if(max<=0) return;
+  const pct=Math.round((w.scrollLeft/max)*70)+15; // 15%–85% range
+  ['txns-scroll-thumb','txns-scroll-thumb2'].forEach(id=>{
+    const t=document.getElementById(id);
+    if(t) t.style.marginLeft=Math.min(85,Math.max(0,pct-15))+'%';
+  });
 }
 
 function renderTxnMonth(mi){
@@ -3802,7 +4251,7 @@ function renderTxnMonth(mi){
   const body=document.getElementById('txns-body');
   if(!entries.length){body.innerHTML='<div style="color:#94a3b8;padding:40px;text-align:center">Sin movimientos</div>';return;}
   body.innerHTML=`
-    <div style="padding:0 0 12px;display:flex;align-items:center;gap:8px">
+    <div style="padding:0 0 10px;display:flex;align-items:center;gap:8px">
       <div style="position:relative;flex:1;max-width:320px">
         <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;pointer-events:none">🔍</span>
         <input id="txns-search" placeholder="Filtrar..." oninput="_txnQ=this.value;_txnRenderTable()"
@@ -3812,7 +4261,29 @@ function renderTxnMonth(mi){
       </div>
       <div id="txns-count" style="font-size:11px;color:#94a3b8"></div>
     </div>
-    <div id="txns-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px"></div>`;
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <button onmousedown="_txnScrollStart(-1)" onmouseup="_txnScrollStop()" onmouseleave="_txnScrollStop()" title="Desplazar izquierda"
+        style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:4px 14px;font-size:13px;cursor:pointer;color:#475569;line-height:1;flex-shrink:0;user-select:none"
+        onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">◀</button>
+      <div style="flex:1;height:6px;background:#f1f5f9;border-radius:3px;border:1px solid #e2e8f0;overflow:hidden">
+        <div id="txns-scroll-thumb" style="height:100%;background:#cbd5e1;border-radius:3px;width:30%;transition:width .2s"></div>
+      </div>
+      <button onmousedown="_txnScrollStart(1)" onmouseup="_txnScrollStop()" onmouseleave="_txnScrollStop()" title="Desplazar derecha"
+        style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:4px 14px;font-size:13px;cursor:pointer;color:#475569;line-height:1;flex-shrink:0;user-select:none"
+        onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">▶</button>
+    </div>
+    <div id="txns-table-wrap" style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px;scrollbar-width:none" onscroll="_txnSyncThumb()"></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
+      <button onmousedown="_txnScrollStart(-1)" onmouseup="_txnScrollStop()" onmouseleave="_txnScrollStop()"
+        style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:4px 14px;font-size:13px;cursor:pointer;color:#475569;line-height:1;flex-shrink:0;user-select:none"
+        onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">◀</button>
+      <div style="flex:1;height:6px;background:#f1f5f9;border-radius:3px;border:1px solid #e2e8f0;overflow:hidden">
+        <div id="txns-scroll-thumb2" style="height:100%;background:#cbd5e1;border-radius:3px;width:30%;transition:width .2s"></div>
+      </div>
+      <button onmousedown="_txnScrollStart(1)" onmouseup="_txnScrollStop()" onmouseleave="_txnScrollStop()"
+        style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:4px 14px;font-size:13px;cursor:pointer;color:#475569;line-height:1;flex-shrink:0;user-select:none"
+        onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">▶</button>
+    </div>`;
   _txnQ='';
   _txnRenderTable();
 }
@@ -3828,7 +4299,33 @@ function _startResize(e, th){
 }
 
 // ── Modal drag & resize ───────────────────────────────────────────────────────
-let _mdrag={on:false,ox:0,oy:0}, _mrsz={on:false,ox:0,oy:0,w:0,h:0};
+let _mdrag={on:false,ox:0,oy:0}, _mrsz={on:false,ox:0,oy:0,w:0,h:0}, _txnMaximized=false, _txnPrevRect=null;
+function _txnResizeBy(dw){
+  const box=document.getElementById('txns-box');
+  const vw=window.innerWidth;
+  const newW=Math.max(440,Math.min(vw-20,box.offsetWidth+dw));
+  box.style.width=newW+'px';
+  const newL=Math.max(0,Math.min(vw-newW,(vw-newW)/2));
+  box.style.left=newL+'px';
+}
+function _txnToggleMax(){
+  const box=document.getElementById('txns-box');
+  const btn=document.getElementById('txns-max-btn');
+  if(!_txnMaximized){
+    _txnPrevRect={left:box.style.left,top:box.style.top,width:box.style.width,height:box.style.height};
+    box.style.left='2vw'; box.style.top='2vh';
+    box.style.width='96vw'; box.style.height='96vh';
+    btn.textContent='⊡'; btn.title='Restaurar';
+    _txnMaximized=true;
+  } else {
+    if(_txnPrevRect){
+      box.style.left=_txnPrevRect.left; box.style.top=_txnPrevRect.top;
+      box.style.width=_txnPrevRect.width; box.style.height=_txnPrevRect.height;
+    }
+    btn.textContent='⛶'; btn.title='Maximizar';
+    _txnMaximized=false;
+  }
+}
 function _txnDragStart(e){
   if(e.button!==0) return;
   const box=document.getElementById('txns-box');
@@ -3866,7 +4363,11 @@ async function showTxns(code, name, yearKey){
   box.style.width=w+'px'; box.style.height=h+'px';
   box.style.left=Math.round((vw-w)/2)+'px'; box.style.top=Math.round((vh-h)/2)+'px';
   document.getElementById('txns-title').textContent=name;
-  document.getElementById('txns-sub').textContent=code+' · '+yearKey;
+  const _mos=LANGS[curLang].months_long;
+  const _periodStr=fState.from===fState.to
+    ?_mos[fState.from]+' '+yearKey
+    :_mos[fState.from]+' – '+_mos[fState.to]+' '+yearKey;
+  document.getElementById('txns-sub').textContent=code+' · '+_periodStr;
   document.getElementById('txns-tabs').innerHTML='';
   document.getElementById('txns-body').innerHTML=
     '<div style="color:#94a3b8;padding:48px;text-align:center;font-size:13px">Cargando movimientos...</div>';
@@ -3889,7 +4390,7 @@ async function showTxns(code, name, yearKey){
     let annTot=0, annCnt=0;
     months.forEach(mi=>{
       const ents=_txnsCache.data[String(mi)]||[];
-      ents.forEach(e=>{annTot+=isSal?e.total:e.amount;});
+      ents.forEach(e=>{annTot+=isSal?(e.bruto||0)+(e.no_rem||0)+(e.sac||0)+(e.vac||0):e.amount;});
       annCnt+=ents.length;
     });
     const bar=document.getElementById('txns-annual-bar');
@@ -3905,6 +4406,9 @@ async function showTxns(code, name, yearKey){
   }
 }
 function closeTxns(){
+  _txnMaximized=false; _txnPrevRect=null;
+  const maxBtn=document.getElementById('txns-max-btn');
+  if(maxBtn){maxBtn.textContent='⛶';maxBtn.title='Maximizar';}
   document.getElementById('txns-modal').style.display='none';
   const bar=document.getElementById('txns-annual-bar');
   if(bar) bar.style.display='none';
@@ -3990,6 +4494,68 @@ function clearAudit(){
   buildAuditList();
   applyAuditFilter();
 }
+
+// ── Upload BP PDF modal ──────────────────────────────────────────────────────
+function openUploadModal(){
+  document.getElementById('upload-modal').style.display='flex';
+  document.getElementById('up-status').textContent='';
+  document.getElementById('up-file').value='';
+}
+function closeUploadModal(){
+  document.getElementById('upload-modal').style.display='none';
+}
+function _readFileB64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=e=>res(e.target.result.split(',')[1]);
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+async function submitUploadBP(){
+  const country  = document.getElementById('up-country').value;
+  const year     = parseInt(document.getElementById('up-year').value);
+  const month    = parseInt(document.getElementById('up-month').value);
+  const bpFile   = document.getElementById('up-file').files[0];
+  const mayFile  = document.getElementById('up-file-may').files[0];
+  const status   = document.getElementById('up-status');
+  const btn      = document.getElementById('up-submit');
+  if(!bpFile && !mayFile){ status.textContent='Seleccioná al menos un archivo PDF.'; status.style.color='#dc2626'; return; }
+  status.textContent='Leyendo archivos...'; status.style.color='#64748b';
+  btn.disabled=true;
+  try{
+    const msgs=[];
+    if(bpFile){
+      status.textContent='Procesando BP...';
+      const pdf_base64 = await _readFileB64(bpFile);
+      const r = await fetch('/api/eerr/upload-bp',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({country,year,month,pdf_base64})
+      });
+      const d = await r.json();
+      if(d.ok) msgs.push(`BP: ${d.accounts} cuentas`);
+      else throw new Error('BP: '+(d.error||'error'));
+    }
+    if(mayFile){
+      status.textContent='Procesando Mayores...';
+      const pdf_base64 = await _readFileB64(mayFile);
+      const r = await fetch('/api/eerr/upload-mayores',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({country,year,month,pdf_base64})
+      });
+      const d = await r.json();
+      if(d.ok) msgs.push(`Mayores: ${d.transactions} transacciones`);
+      else throw new Error('Mayores: '+(d.error||'error'));
+    }
+    status.textContent='✔ '+msgs.join(' · '); status.style.color='#166534';
+    await loadData();
+    setTimeout(closeUploadModal,2500);
+  }catch(e){
+    status.textContent='Error: '+e.message; status.style.color='#dc2626';
+  }finally{
+    btn.disabled=false;
+  }
+}
 </script>
 
 <!-- Transaction detail modal — draggable + resizable -->
@@ -4007,7 +4573,12 @@ function clearAudit(){
         <span id="txns-annual-val" style="font-size:15px;font-weight:800;color:#1e3a5f;line-height:1.3"></span>
         <span id="txns-annual-cnt" style="font-size:9px;color:#64748b;margin-top:1px"></span>
       </div>
-      <button onclick="closeTxns()" style="background:#f1f5f9;border:none;font-size:16px;line-height:1;cursor:pointer;color:#64748b;padding:6px 9px;border-radius:7px;flex-shrink:0;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">&times;</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0" onmousedown="event.stopPropagation()">
+        <button onclick="_txnResizeBy(-120)" title="Achicar" style="background:#f1f5f9;border:1px solid #e2e8f0;font-size:14px;line-height:1;cursor:pointer;color:#64748b;padding:4px 9px;border-radius:7px;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">−</button>
+        <button onclick="_txnResizeBy(120)" title="Agrandar" style="background:#f1f5f9;border:1px solid #e2e8f0;font-size:14px;line-height:1;cursor:pointer;color:#64748b;padding:4px 9px;border-radius:7px;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">+</button>
+        <button id="txns-max-btn" onclick="_txnToggleMax()" title="Maximizar" style="background:#f1f5f9;border:1px solid #e2e8f0;font-size:13px;line-height:1;cursor:pointer;color:#64748b;padding:4px 9px;border-radius:7px;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">⛶</button>
+        <button onclick="closeTxns()" style="background:#f1f5f9;border:none;font-size:16px;line-height:1;cursor:pointer;color:#64748b;padding:6px 9px;border-radius:7px;transition:all .12s" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">&times;</button>
+      </div>
     </div>
     <!-- Month tabs -->
     <div id="txns-tabs" style="display:flex;border-bottom:1px solid #e2e8f0;padding:0 12px;flex-shrink:0;overflow-x:auto;background:#fff"></div>

@@ -829,7 +829,6 @@ async function saveModel(year) {
 
 // ── Historical P&L ───────────────────────────────────────────────────────
 let _chartPlHist = null;
-let _plOpen = {};   // section_code → expanded bool (default true)
 
 function fmtUSD(v) {
   const abs = Math.abs(Math.round(v));
@@ -908,15 +907,25 @@ async function renderHistoricalPL() {
   const wrap = $('pl-hist-wrap');
   if (!wrap) return;
 
-  const incSecs = d.sections.filter(s => s.type === 'income');
-  const expSecs = d.sections.filter(s => s.type === 'expense');
+  const BELOW_EBITDA = ['05', '07'];
+  const incSecs  = d.sections.filter(s => s.type === 'income');
+  const opexSecs = d.sections.filter(s => s.type === 'expense' && !BELOW_EBITDA.includes(s.code));
+  const blwSecs  = d.sections.filter(s => s.type === 'expense' &&  BELOW_EBITDA.includes(s.code));
 
-  // Pre-compute group totals
-  const ingTot = {}, expTot = {};
+  // Pre-compute group totals per year
+  const ingTot = {}, opexTot = {};
   YEARS.forEach(y => {
-    ingTot[y] = incSecs.reduce((s, sec) => s + (sec.totals[y] || 0), 0);
-    expTot[y] = expSecs.reduce((s, sec) => s + (sec.totals[y] || 0), 0);
+    const ys = String(y);
+    ingTot[y]  = incSecs.reduce ((s, sec) => s + (sec.totals[ys] || 0), 0);
+    opexTot[y] = opexSecs.reduce((s, sec) => s + (sec.totals[ys] || 0), 0);
   });
+
+  const fN = v => fmtN(v);
+  const fP = v => {
+    if (v === null || v === undefined) return '<span style="color:#cbd5e1">—</span>';
+    const c = v < 0 ? '#dc2626' : v < 15 ? '#d97706' : '#16a34a';
+    return `<span style="font-weight:700;color:${c}">${v.toFixed(1)}%</span>`;
+  };
 
   const thYears = YEARS.map(y => `<th class="th-yr">${y}</th>`).join('');
   let html = `<table class="hpl-table">
@@ -925,120 +934,102 @@ async function renderHistoricalPL() {
     <th class="th-cagr">CAGR</th>
   </tr></thead><tbody>`;
 
-  // ── INGRESOS divider ─────────────────────────────────────────────────
-  const ingAmts = YEARS.map(y => `<td>${fmtN(ingTot[y])}</td>`).join('');
+  // ── INGRESOS ──────────────────────────────────────────────────────────
   html += `<tr class="hpl-div">
-    <td class="tc">▶ INGRESOS</td>${YEARS.map(y=>`<td>${fmtN(ingTot[y])}</td>`).join('')}
+    <td class="tc">▶ INGRESOS</td>
+    ${YEARS.map(y=>`<td>${fN(ingTot[y])}</td>`).join('')}
     <td>${cagrStr(ingTot[YEARS[0]], ingTot[YEARS[N]], N)}</td>
   </tr>`;
 
   for (const sec of incSecs) {
-    const isOpen = _plOpen[sec.code] !== false;
-    const hasDetail = sec.accounts && sec.accounts.length > 1;
-    const tog = hasDetail
-      ? `<span class="hpl-toggle" id="tog-${sec.code}" onclick="toggleHPL('${sec.code}')">${isOpen?'▾':'▸'}</span>`
-      : '<span class="hpl-toggle" style="opacity:0">▸</span>';
     const v0 = sec.totals[String(YEARS[0])] || 0;
     const vN = sec.totals[String(YEARS[N])] || 0;
-    const cells = YEARS.map(y => `<td>${fmtN(sec.totals[String(y)] || 0)}</td>`).join('');
-    html += `<tr class="hpl-area" onclick="toggleHPL('${sec.code}')">
-      <td class="tc" style="padding-left:8px">${tog}${sec.name}</td>${cells}
+    html += `<tr class="hpl-area" style="cursor:default">
+      <td class="tc" style="padding-left:20px">${sec.name}</td>
+      ${YEARS.map(y=>`<td>${fN(sec.totals[String(y)]||0)}</td>`).join('')}
       <td>${cagrStr(v0, vN, N)}</td>
     </tr>`;
-    if (hasDetail) {
-      for (const acct of sec.accounts) {
-        const aCells = YEARS.map(y => `<td class="muted">${fmtN(acct.totals[String(y)] || 0)}</td>`).join('');
-        html += `<tr class="hpl-acc" data-hpl="${sec.code}" style="${isOpen?'':'display:none'}">
-          <td class="tc" style="padding-left:32px;font-size:11px;color:#64748b">${acct.name}</td>${aCells}<td></td>
-        </tr>`;
-      }
-    }
   }
 
-  // TOTAL INGRESOS
-  const ingTotCells = YEARS.map(y => `<td>${fmtN(ingTot[y])}</td>`).join('');
   html += `<tr class="hpl-tot">
-    <td class="tc">TOTAL INGRESOS</td>${ingTotCells}
+    <td class="tc">TOTAL INGRESOS</td>
+    ${YEARS.map(y=>`<td>${fN(ingTot[y])}</td>`).join('')}
     <td>${cagrStr(ingTot[YEARS[0]], ingTot[YEARS[N]], N)}</td>
   </tr>`;
 
-  // ── GASTOS OPERATIVOS divider ─────────────────────────────────────────
-  const gasDivCells = YEARS.map(y => `<td>${fmtN(expTot[y])}</td>`).join('');
+  // ── GASTOS OPERATIVOS ─────────────────────────────────────────────────
   html += `<tr class="hpl-div" style="background:#1e293b!important">
-    <td class="tc" style="background:#1e293b!important">▶ GASTOS OPERATIVOS</td>${gasDivCells}
-    <td>${cagrStr(expTot[YEARS[0]], expTot[YEARS[N]], N)}</td>
+    <td class="tc" style="background:#1e293b!important">▶ GASTOS OPERATIVOS</td>
+    ${YEARS.map(y=>`<td>${fN(opexTot[y])}</td>`).join('')}
+    <td>${cagrStr(opexTot[YEARS[0]], opexTot[YEARS[N]], N)}</td>
   </tr>`;
 
-  for (const sec of expSecs) {
-    const isOpen = _plOpen[sec.code] !== false;
-    const hasDetail = sec.accounts && sec.accounts.length > 1;
-    const tog = hasDetail
-      ? `<span class="hpl-toggle" id="tog-${sec.code}" onclick="toggleHPL('${sec.code}')">${isOpen?'▾':'▸'}</span>`
-      : '<span class="hpl-toggle" style="opacity:0">▸</span>';
+  for (const sec of opexSecs) {
     const v0 = sec.totals[String(YEARS[0])] || 0;
     const vN = sec.totals[String(YEARS[N])] || 0;
-    const cells = YEARS.map(y => {
-      const v = sec.totals[String(y)] || 0;
-      return `<td>${fmtN(v)}</td>`;
-    }).join('');
-    html += `<tr class="hpl-area" onclick="toggleHPL('${sec.code}')">
-      <td class="tc" style="padding-left:8px">${tog}${sec.name}</td>${cells}
+    html += `<tr class="hpl-area" style="cursor:default">
+      <td class="tc" style="padding-left:20px">${sec.name}</td>
+      ${YEARS.map(y=>`<td>${fN(sec.totals[String(y)]||0)}</td>`).join('')}
       <td>${cagrStr(Math.abs(v0), Math.abs(vN), N)}</td>
     </tr>`;
-    if (hasDetail) {
-      for (const acct of sec.accounts) {
-        const aCells = YEARS.map(y => `<td class="muted">${fmtN(acct.totals[String(y)] || 0)}</td>`).join('');
-        html += `<tr class="hpl-acc" data-hpl="${sec.code}" style="${isOpen?'':'display:none'}">
-          <td class="tc" style="padding-left:32px;font-size:11px;color:#64748b">${acct.name}</td>${aCells}<td></td>
-        </tr>`;
-      }
-    }
   }
 
-  // TOTAL GASTOS
-  const expTotCells = YEARS.map(y => `<td>${fmtN(expTot[y])}</td>`).join('');
   html += `<tr class="hpl-tot" style="background:#fef2f2!important;color:#991b1b!important">
-    <td class="tc" style="background:#fef2f2!important;color:#991b1b">TOTAL GASTOS</td>${expTotCells}
-    <td>${cagrStr(expTot[YEARS[0]], expTot[YEARS[N]], N)}</td>
+    <td class="tc" style="background:#fef2f2!important;color:#991b1b">TOTAL GASTOS OPERATIVOS</td>
+    ${YEARS.map(y=>`<td>${fN(opexTot[y])}</td>`).join('')}
+    <td>${cagrStr(opexTot[YEARS[0]], opexTot[YEARS[N]], N)}</td>
   </tr>`;
 
   // ── EBITDA ────────────────────────────────────────────────────────────
   const ebitV0 = S[YEARS[0]].ebitda, ebitVN = S[YEARS[N]].ebitda;
   const allPos = YEARS.every(y => S[y].ebitda >= 0);
-  const resCls = 'hpl-res' + (allPos ? '' : ' deficit');
-  const resCells = YEARS.map(y => {
-    const v = S[y].ebitda;
-    return `<td style="font-weight:800;color:${v<0?'#b91c1c':'#15803d'}">${fmtN(v)}</td>`;
-  }).join('');
-  html += `<tr class="${resCls}">
-    <td class="tc">EBITDA</td>${resCells}
+  html += `<tr class="hpl-res${allPos?'':' deficit'}">
+    <td class="tc">EBITDA</td>
+    ${YEARS.map(y => {
+      const v = S[y].ebitda;
+      return `<td style="font-weight:800;color:${v<0?'#b91c1c':'#15803d'}">${fN(v)}</td>`;
+    }).join('')}
     <td>${cagrStr(ebitV0, ebitVN, N)}</td>
   </tr>`;
 
-  // ── Margen EBITDA % ───────────────────────────────────────────────────
-  const marCells = YEARS.map(y => `<td>${fmtPct(S[y].margin)}</td>`).join('');
   html += `<tr class="hpl-mar">
-    <td class="tc" style="padding-left:20px;font-style:italic">Margen EBITDA %</td>${marCells}
+    <td class="tc" style="padding-left:20px;font-style:italic">Margen EBITDA %</td>
+    ${YEARS.map(y=>`<td>${fP(S[y].margin)}</td>`).join('')}
     <td></td>
   </tr>`;
 
-  // ── RESULTADO NETO (después de Financieros e Impuestos) ───────────────
+  // ── DEBAJO DEL EBITDA ─────────────────────────────────────────────────
+  if (blwSecs.length) {
+    html += `<tr class="hpl-div" style="background:#334155!important">
+      <td class="tc" style="background:#334155!important;font-size:9px;letter-spacing:.5px">▶ DEBAJO DEL EBITDA</td>
+      ${YEARS.map(()=>`<td style="background:#334155"></td>`).join('')}
+      <td style="background:#334155"></td>
+    </tr>`;
+    for (const sec of blwSecs) {
+      html += `<tr class="hpl-area" style="cursor:default">
+        <td class="tc" style="padding-left:20px">${sec.name}</td>
+        ${YEARS.map(y=>`<td>${fN(sec.totals[String(y)]||0)}</td>`).join('')}
+        <td></td>
+      </tr>`;
+    }
+  }
+
+  // ── RESULTADO NETO ────────────────────────────────────────────────────
   const netV0 = S[YEARS[0]].resultado_neto ?? S[YEARS[0]].ebitda;
   const netVN = S[YEARS[N]].resultado_neto ?? S[YEARS[N]].ebitda;
   const netAllPos = YEARS.every(y => (S[y].resultado_neto ?? S[y].ebitda) >= 0);
-  const netCls = 'hpl-res' + (netAllPos ? '' : ' deficit');
-  const netCells = YEARS.map(y => {
-    const v = S[y].resultado_neto ?? S[y].ebitda;
-    return `<td style="font-weight:700;color:${v<0?'#b91c1c':'#0c4a6e'}">${fmtN(v)}</td>`;
-  }).join('');
-  html += `<tr class="${netCls}" style="background:#f0f9ff!important;border-top:1px dashed #7dd3fc">
-    <td class="tc" style="color:#0c4a6e;font-size:12px">RESULTADO NETO</td>${netCells}
+  html += `<tr class="hpl-res${netAllPos?'':' deficit'}" style="background:#f0f9ff!important;border-top:1px dashed #7dd3fc">
+    <td class="tc" style="color:#0c4a6e">RESULTADO NETO</td>
+    ${YEARS.map(y => {
+      const v = S[y].resultado_neto ?? S[y].ebitda;
+      return `<td style="font-weight:700;color:${v<0?'#b91c1c':'#0c4a6e'}">${fN(v)}</td>`;
+    }).join('')}
     <td>${cagrStr(Math.abs(netV0), Math.abs(netVN), N)}</td>
   </tr>`;
 
-  const netMarCells = YEARS.map(y => `<td>${fmtPct(S[y].margen_neto ?? S[y].margin)}</td>`).join('');
   html += `<tr class="hpl-mar">
-    <td class="tc" style="padding-left:20px;font-style:italic">Margen neto %</td>${netMarCells}
+    <td class="tc" style="padding-left:20px;font-style:italic">Margen neto %</td>
+    ${YEARS.map(y=>`<td>${fP(S[y].margen_neto ?? S[y].margin)}</td>`).join('')}
     <td></td>
   </tr>`;
 
@@ -1046,14 +1037,6 @@ async function renderHistoricalPL() {
   wrap.innerHTML = html;
 }
 
-function toggleHPL(code) {
-  _plOpen[code] = !(_plOpen[code] !== false);
-  const tog = document.getElementById('tog-' + code);
-  if (tog) tog.textContent = _plOpen[code] ? '▾' : '▸';
-  document.querySelectorAll(`[data-hpl="${code}"]`).forEach(r => {
-    r.style.display = _plOpen[code] ? '' : 'none';
-  });
-}
 
 // ── Init ─────────────────────────────────────────────────────────────────
 (async function init() {

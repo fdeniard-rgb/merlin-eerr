@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merlin DQ — Data Room Verto</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background:#f1f5f9;display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;min-width:220px;background:#064e3b;color:#fff;display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sb-brand{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{font-size:20px;font-weight:900;letter-spacing:-.5px}.sb-logo span{opacity:.45;font-weight:400}
+.sb-tagline{font-size:10px;opacity:.5;margin-top:4px;text-transform:uppercase;letter-spacing:.8px}
+.sb-sec{padding:14px 16px 5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.4}
+.sb-item{display:flex;align-items:center;gap:9px;padding:11px 16px;font-size:13.5px;font-weight:600;border-left:3px solid transparent;color:rgba(255,255,255,.8);text-decoration:none;transition:all .12s}
+.sb-item:hover{background:rgba(255,255,255,.09)}
+.sb-item.active{background:rgba(255,255,255,.15);border-left-color:#6ee7b7;color:#d1fae5}
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:6px 0}
+.sb-spacer{flex:1}
+.sb-footer{padding:10px 16px;font-size:10px;opacity:.3;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{padding:12px 16px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.12)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:#059669;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sb-uinfo{flex:1;min-width:0}
+.sb-uname{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-urole{font-size:9px;opacity:.55;text-transform:uppercase;letter-spacing:.5px}
+.sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff}
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+.page-header{background:linear-gradient(135deg,#064e3b 0%,#059669 60%,#34d399 100%);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ph-left{display:flex;flex-direction:column;gap:4px}
+.ph-title{color:#fff;font-size:20px;font-weight:800}
+.ph-sub{color:rgba(255,255,255,.65);font-size:11.5px;font-weight:600}
+.btn-dl{display:flex;align-items:center;gap:7px;padding:9px 18px;background:#fff;color:#059669;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;transition:all .15s;flex-shrink:0}
+.btn-dl:hover{background:#ecfdf5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:0 28px;display:flex;gap:0;flex-shrink:0;overflow-x:auto}
+.tab-btn{padding:13px 20px;font-size:12.5px;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;white-space:nowrap;transition:color .12s}
+.tab-btn:hover{color:#059669}
+.tab-btn.active{color:#059669;border-bottom-color:#059669}
+.tab-content{display:none;padding:24px 28px;flex:1;flex-direction:column;gap:20px;overflow-y:auto}
+.tab-content.active{display:flex}
+.section-hdr{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;padding-bottom:6px;border-bottom:1px solid #e2e8f0}
+/* KPI grid */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi-card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-top:3px solid var(--kc,#059669)}
+.kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;margin-bottom:6px}
+.kpi-val{font-size:21px;font-weight:900;color:#1e293b;line-height:1}
+.kpi-sub{font-size:10.5px;color:#94a3b8;margin-top:5px}
+/* Summary table */
+.sum-table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+.sum-table thead th{padding:8px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid #1e3a5f;white-space:nowrap}
+.sum-table thead th.tc{text-align:left;min-width:200px;background:#f9fafb;color:#374151;position:sticky;left:0;z-index:5}
+.sum-table thead th.ty{text-align:right;min-width:130px;background:#334155;color:#e2e8f0}
+.sum-table thead th.tg{text-align:center;min-width:80px;background:#0f766e;color:#ccfbf1}
+.sum-table tbody td{padding:5px 14px;white-space:nowrap;border-bottom:1px solid #f3f4f6;text-align:right}
+.sum-table tbody td.tc{text-align:left;background:#fff;position:sticky;left:0;z-index:4}
+.tr-div td{background:#1e3a5f!important;color:#fff!important;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:7px 14px!important}
+.tr-div td.tc{background:#1e3a5f!important}
+.tr-sec td{background:#f0f4ff!important;font-weight:700;color:#1e3a5f;font-size:11.5px;padding:6px 14px!important;border-top:1px solid #dbeafe!important}
+.tr-sec td.tc{background:#f0f4ff!important;padding-left:20px!important}
+.tr-sub td{font-size:11.5px;color:#374151}
+.tr-sub td.tc{padding-left:28px!important}
+.tr-tot td{background:#eff6ff!important;font-weight:800;color:#1e3a5f;font-size:12.5px;border-top:2px solid #2563eb!important;border-bottom:2px solid #2563eb!important}
+.tr-tot td.tc{background:#eff6ff!important}
+.tr-res td{background:#f0fdf4!important;font-weight:800;font-size:13px;border-top:3px solid #16a34a!important;border-bottom:1px solid #bbf7d0!important;color:#15803d}
+.tr-res td.tc{background:#f0fdf4!important}
+.tr-net td{background:#ecfdf5!important;font-weight:700;font-size:12px;border-top:1px dashed #6ee7b7!important;color:#065f46}
+.tr-net td.tc{background:#ecfdf5!important}
+.tr-mar td{background:#f1f5f9!important;font-size:11.5px;color:#475569}
+.tr-mar td.tc{background:#f1f5f9!important;padding-left:24px!important;font-style:italic}
+/* Card wrapper */
+.card-wrap{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.card-head{background:#1e3a5f;padding:13px 18px}
+.card-head-title{color:#f1f5f9;font-weight:800;font-size:13.5px}
+.card-head-sub{color:#94a3b8;font-size:10.5px;margin-top:2px}
+/* Cap table */
+.entity-block{border:1.5px solid #e2e8f0;border-radius:12px;overflow:hidden}
+.entity-head{background:#1e3a5f;padding:12px 18px;color:#fff;font-weight:800;font-size:13px}
+.entity-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.entity-table th{background:#f8fafc;padding:8px 14px;text-align:left;font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #e2e8f0}
+.entity-table td{padding:10px 14px;border-bottom:1px solid #f3f4f6;font-weight:600}
+.entity-table tr:last-child td{border-bottom:none}
+.share-bar{height:7px;border-radius:4px;background:#dcfce7;overflow:hidden;margin-top:4px}
+.share-fill{height:100%;border-radius:4px;background:#059669;transition:width .4s}
+.badge-active{background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+/* Client ranking */
+.rank-row{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 16px;font-size:12px;border-bottom:1px solid #f3f4f6}
+.rank-row:last-child{border-bottom:none}
+.rank-num{color:#cbd5e1;font-weight:700;font-size:10px;text-align:right}
+.rank-bar-wrap{grid-column:1/-1;padding:0 16px 4px;margin-top:-4px}
+.rank-bar{height:4px;border-radius:2px;background:#f1f5f9;overflow:hidden}
+.rank-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#059669,#34d399)}
+/* Info banners */
+.info-banner{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 16px;font-size:12px;color:#166534;display:flex;gap:10px;align-items:flex-start}
+.loading{text-align:center;padding:40px;color:#94a3b8;font-size:12px}
+vpos{color:#16a34a;font-weight:600}
+.vneg{color:#dc2626;font-weight:600}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">merlin<span>dq</span></div>
+    <div class="sb-tagline">Intelligence Platform</div>
+  </div>
+  <div class="sb-sec">Módulos</div>
+  <a class="sb-item" href="/merlin-eerr">🏠 Inicio</a>
+  <a class="sb-item" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
+  <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
+  <a class="sb-item" href="/merlin-eerr/salarios">🌟 Gestión del Talento</a>
+  <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
+  <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
+  <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
+  <a class="sb-item" href="/merlin-eerr/investment-teaser">📊 Investment Teaser</a>
+  <a class="sb-item active" href="/merlin-eerr/data-room-verto">🔒 Data Room — Verto</a>
+  <div class="sb-divider"></div>
+  <div class="sb-sec">Administración</div>
+  <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración</a>
+  <div class="sb-spacer"></div>
+  <div class="sb-footer">Merlin Data Quality © 2026</div>
+  <div class="sb-user" id="sb-user"></div>
+</div>
+
+<div id="main">
+  <div class="page-header">
+    <div class="ph-left">
+      <div class="ph-title">🔒 Data Room — Fondo Verto</div>
+      <div class="ph-sub">Due diligence package · Information request · Julio 2026 · Developed by Fernando Deniard</div>
+    </div>
+    <a class="btn-dl" href="/docs/Merlin_Verto_Information_Package_2026.pdf" download>
+      <span style="font-size:18px">📄</span> Descargar PDF
+    </a>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="setTab('resumen')">📋 Resumen Ejecutivo</button>
+    <button class="tab-btn" onclick="setTab('pl')">📊 P&L Histórico 2022–2025</button>
+    <button class="tab-btn" onclick="setTab('arr')">📈 ARR & Clientes</button>
+    <button class="tab-btn" onclick="setTab('budget')">📋 Presupuesto 2026</button>
+    <button class="tab-btn" onclick="setTab('captable')">🏢 Cap Table</button>
+  </div>
+
+  <!-- TAB RESUMEN -->
+  <div class="tab-content active" id="tab-resumen">
+    <div class="info-banner">
+      <span style="font-size:18px;flex-shrink:0">📌</span>
+      <div><strong>Contexto:</strong> este paquete fue preparado en respuesta al pedido de due diligence del fondo Verto. Incluye los cinco puntos solicitados: (1) P&L histórico 2022–2025, (2) ARR/MRR y clientes, (3) Presupuesto 2026, (4) Cap table, (5) Org chart. Los nombres de clientes están anonimizados en el PDF descargable.</div>
+    </div>
+
+    <div class="kpi-row" id="res-kpis"><div class="loading">Cargando…</div></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card-wrap">
+        <div class="card-head">
+          <div class="card-head-title">Revenue vs EBITDA 2022–2025 (AR · USD)</div>
+          <div class="card-head-sub">Barras: Revenue · EBITDA · Línea: Margen EBITDA %</div>
+        </div>
+        <div style="padding:16px;height:260px"><canvas id="chart-hist"></canvas></div>
+      </div>
+      <div class="card-wrap">
+        <div class="card-head">
+          <div class="card-head-title">Top 10 Clientes por Revenue 2025</div>
+          <div class="card-head-sub">Anonimizados · en USD</div>
+        </div>
+        <div id="client-ranking" style="padding:8px 0"><div class="loading">Cargando…</div></div>
+      </div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card-head">
+        <div class="card-head-title">Estructura de la empresa — Holding</div>
+        <div class="card-head-sub">Tres entidades operativas · AR, MX, US</div>
+      </div>
+      <div style="padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+        <div style="border:1.5px solid #dbeafe;border-radius:10px;overflow:hidden">
+          <div style="background:#1e3a8a;padding:10px 14px;color:#fff;font-weight:800;font-size:12.5px">🇦🇷 Ases Consulting S.A.</div>
+          <div style="padding:12px 14px;font-size:12px;line-height:1.7;color:#374151">
+            <div style="margin-bottom:6px"><span style="font-weight:700">País:</span> Argentina</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Entidad:</span> S.A.</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Rol:</span> Holding operativo principal</div>
+            <div><span style="font-weight:700">Clientes AR:</span> ~51 activos 2025</div>
+          </div>
+        </div>
+        <div style="border:1.5px solid #dcfce7;border-radius:10px;overflow:hidden">
+          <div style="background:#166534;padding:10px 14px;color:#fff;font-weight:800;font-size:12.5px">🇲🇽 Data Quality México SAPI de CV</div>
+          <div style="padding:12px 14px;font-size:12px;line-height:1.7;color:#374151">
+            <div style="margin-bottom:6px"><span style="font-weight:700">País:</span> México</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Entidad:</span> SAPI de CV</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Rol:</span> Expansión MX</div>
+            <div><span style="font-weight:700">Revenue 2025:</span> USD 68K</div>
+          </div>
+        </div>
+        <div style="border:1.5px solid #fef9c3;border-radius:10px;overflow:hidden">
+          <div style="background:#854d0e;padding:10px 14px;color:#fff;font-weight:800;font-size:12.5px">🇺🇸 Data Quality USA LLC</div>
+          <div style="padding:12px 14px;font-size:12px;line-height:1.7;color:#374151">
+            <div style="margin-bottom:6px"><span style="font-weight:700">País:</span> Estados Unidos</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Entidad:</span> LLC</div>
+            <div style="margin-bottom:6px"><span style="font-weight:700">Rol:</span> Expansión US</div>
+            <div><span style="font-weight:700">Revenue 2025:</span> USD 96K</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB P&L -->
+  <div class="tab-content" id="tab-pl">
+    <div class="info-banner">
+      <span style="font-size:18px;flex-shrink:0">📊</span>
+      <div><strong>Metodología:</strong> datos extraídos directamente de la contabilidad AR (Ases Consulting SA). EBITDA excluye Financieros (neto) e Impuestos. Resultado Neto incluye todos los conceptos. Expresado en USD al tipo de cambio del mes.</div>
+    </div>
+    <div class="card-wrap" id="pl-table-wrap"><div class="loading">Cargando P&L…</div></div>
+  </div>
+
+  <!-- TAB ARR & CLIENTES -->
+  <div class="tab-content" id="tab-arr">
+    <div class="kpi-row" id="arr-kpis"><div class="loading">Cargando…</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card-wrap">
+        <div class="card-head">
+          <div class="card-head-title">Top 15 Clientes — Revenue 2025</div>
+          <div class="card-head-sub">Anonimizados · en USD</div>
+        </div>
+        <div id="arr-client-list" style="padding:8px 0"><div class="loading">Cargando…</div></div>
+      </div>
+      <div class="card-wrap">
+        <div class="card-head">
+          <div class="card-head-title">Revenue Mensual 2025 (AR · USD)</div>
+          <div class="card-head-sub">Tendencia acumulada</div>
+        </div>
+        <div style="padding:16px;height:260px"><canvas id="chart-monthly"></canvas></div>
+      </div>
+    </div>
+    <div class="card-wrap">
+      <div class="card-head">
+        <div class="card-head-title">Distribución por Tipo de Licencia</div>
+        <div class="card-head-sub">Lic. Mensual (SaaS) · Lic. PAYG · Servicios</div>
+      </div>
+      <div style="padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px" id="arr-by-product"></div>
+    </div>
+  </div>
+
+  <!-- TAB PRESUPUESTO 2026 -->
+  <div class="tab-content" id="tab-budget">
+    <div class="info-banner">
+      <span style="font-size:18px;flex-shrink:0">📋</span>
+      <div><strong>Presupuesto 2026 — Argentina:</strong> proyección anual aprobada por management. Incluye escenario de expansión con inversión incremental en Comercialización para la apertura LATAM.</div>
+    </div>
+    <div class="kpi-row" id="budget-kpis"><div class="loading">Cargando…</div></div>
+    <div class="card-wrap" id="budget-table-wrap"><div class="loading">Cargando presupuesto…</div></div>
+  </div>
+
+  <!-- TAB CAP TABLE -->
+  <div class="tab-content" id="tab-captable">
+    <div class="info-banner">
+      <span style="font-size:18px;flex-shrink:0">🏢</span>
+      <div><strong>Cap Table — Holding Merlin Data Quality:</strong> la compañía opera a través de tres entidades jurídicas. No existen accionistas externos ni deuda bancaria activa. El founder mantiene control mayoritario en las tres entidades.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="entity-block">
+        <div class="entity-head">🇦🇷 Ases Consulting S.A. — Entidad Principal (Argentina)</div>
+        <table class="entity-table">
+          <thead><tr><th>Accionista / Shareholder</th><th>Participación / Stake</th><th>Rol</th><th style="width:200px">Distribución</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Fernando Deniard</strong></td>
+              <td><span style="font-size:16px;font-weight:900;color:#059669">90.00%</span></td>
+              <td><span class="badge-active">CEO & Founder</span></td>
+              <td><div class="share-bar"><div class="share-fill" style="width:90%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Juan Cruz Deniard</td>
+              <td><span style="font-size:14px;font-weight:800;color:#0891b2">5.00%</span></td>
+              <td>Socio</td>
+              <td><div class="share-bar"><div class="share-fill" style="width:5%;background:#0891b2"></div></div></td>
+            </tr>
+            <tr>
+              <td>Mateo Deniard</td>
+              <td><span style="font-size:14px;font-weight:800;color:#0891b2">5.00%</span></td>
+              <td>Socio</td>
+              <td><div class="share-bar"><div class="share-fill" style="width:5%;background:#0891b2"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="entity-block">
+        <div class="entity-head" style="background:#166534">🇲🇽 Data Quality México SAPI de CV — México</div>
+        <table class="entity-table">
+          <thead><tr><th>Accionista / Shareholder</th><th>Participación / Stake</th><th>Rol</th><th style="width:200px">Distribución</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Fernando Deniard</strong></td>
+              <td><span style="font-size:16px;font-weight:900;color:#059669">99.00%</span></td>
+              <td><span class="badge-active">CEO & Founder</span></td>
+              <td><div class="share-bar"><div class="share-fill" style="width:99%"></div></div></td>
+            </tr>
+            <tr>
+              <td>Juan Cruz Deniard</td>
+              <td><span style="font-size:14px;font-weight:800;color:#0891b2">1.00%</span></td>
+              <td>Socio</td>
+              <td><div class="share-bar"><div class="share-fill" style="width:1%;background:#0891b2"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="entity-block">
+        <div class="entity-head" style="background:#854d0e">🇺🇸 Data Quality USA LLC — Estados Unidos</div>
+        <table class="entity-table">
+          <thead><tr><th>Accionista / Shareholder</th><th>Participación / Stake</th><th>Rol</th><th style="width:200px">Distribución</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Fernando Deniard</strong></td>
+              <td><span style="font-size:16px;font-weight:900;color:#059669">100.00%</span></td>
+              <td><span class="badge-active">CEO & Founder</span></td>
+              <td><div class="share-bar"><div class="share-fill" style="width:100%"></div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;font-size:12px;color:#475569">
+        <strong style="color:#1e293b">Notas:</strong> No existen opciones sobre acciones, warrants, deuda convertible ni accionistas preferentes. El founder Fernando Deniard mantiene control total de las tres entidades. No hay accionistas institucionales previos ni rondas de financiamiento anteriores. Esta sería la primera inversión externa en el grupo.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const $=id=>document.getElementById(id);
+const usd=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const fM=v=>{
+  if(!v&&v!==0) return '<span style="color:#cbd5e1">—</span>';
+  const a=Math.abs(Math.round(v)),s=v<0?'-':'';
+  return `<span style="color:${v<0?'#dc2626':'#1e293b'}">USD ${s}${a.toLocaleString('es-AR')}</span>`;
+};
+const fP=v=>{
+  if(v===null||v===undefined) return '—';
+  const c=v<0?'#dc2626':v<20?'#d97706':'#16a34a';
+  return `<span style="font-weight:700;color:${c}">${v.toFixed(1)}%</span>`;
+};
+const cgr=(v0,vN,n)=>{
+  if(!v0||v0<=0||vN<=0) return '—';
+  const r=(Math.pow(Math.abs(vN)/Math.abs(v0),1/n)-1)*100;
+  return `<span style="color:${r>=0?'#16a34a':'#dc2626'};font-weight:700">${r>=0?'+':''}${r.toFixed(1)}%</span>`;
+};
+
+let _histPL=null, _analytics=null, _budget=null;
+let _chartHist=null, _chartMonthly=null;
+
+const MONTHS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+async function init(){
+  try{
+    const r=await fetch('/api/users/me');
+    if(r.status===401){location.href='/login?next=/merlin-eerr/data-room-verto';return;}
+    const me=await r.json();
+    const ini=(me.name||me.email).split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    $('sb-user').innerHTML=`<div class="sb-avatar">${ini}</div><div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div><button class="sb-logout" onclick="logout()">Salir</button>`;
+    if(['admin','superadmin'].includes(me.role)) $('sb-admin-link').style.display='';
+  }catch(e){}
+  // Load all data in parallel
+  await Promise.all([loadHistPL(), loadAnalytics()]);
+  await loadBudget();
+}
+
+async function logout(){await fetch('/logout');location.href='/merlin-eerr/login';}
+
+function setTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    const tabs=['resumen','pl','arr','budget','captable'];
+    b.classList.toggle('active',tabs[i]===name);
+  });
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+name));
+}
+
+// ── Historical P&L ────────────────────────────────────────────────────────────
+async function loadHistPL(){
+  try{
+    const r=await fetch('/api/eerr/historical-pl');
+    _histPL=await r.json();
+  }catch(e){return;}
+  renderHistChart();
+  renderPLTable();
+  renderResumenKPIs();
+}
+
+function renderResumenKPIs(){
+  if(!_histPL) return;
+  const S=_histPL.summary, YRS=_histPL.years;
+  const y25=S['2025'], y22=S['2022'];
+  const sm={};_histPL.sections.forEach(s=>{sm[s.code]=s;});
+  const ingV=YRS.map(y=>S[String(y)].ingresos);
+  const ebV=YRS.map(y=>S[String(y)].ebitda);
+  $('res-kpis').innerHTML=[
+    {lbl:'Revenue 2025 (AR)',val:`$${usd(y25.ingresos)}`,sub:`CAGR 22–25: ${cgr(ingV[0],ingV[3],3)}`,kc:'#2563eb'},
+    {lbl:'EBITDA 2025 (AR)',val:`$${usd(y25.ebitda)}`,sub:`Margen: ${y25.margin?.toFixed(1)}%`,kc:'#059669'},
+    {lbl:'Resultado Neto 2025',val:`$${usd(y25.resultado_neto??y25.ebitda)}`,sub:`Margen neto: ${(y25.margen_neto??y25.margin)?.toFixed(1)}%`,kc:'#0891b2'},
+    {lbl:'EBITDA CAGR 22–25',val:cgr(ebV[0],ebV[3],3),sub:'Excluyendo Financieros e Impuestos',kc:'#7c3aed'},
+  ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+}
+
+function renderHistChart(){
+  if(!_histPL) return;
+  const S=_histPL.summary, YRS=_histPL.years;
+  const ctx=document.getElementById('chart-hist');
+  if(!ctx) return;
+  if(_chartHist) _chartHist.destroy();
+  _chartHist=new Chart(ctx,{data:{labels:YRS.map(String),datasets:[
+    {type:'bar',label:'Revenue',data:YRS.map(y=>S[String(y)].ingresos),backgroundColor:'rgba(37,99,235,.75)',yAxisID:'y',order:2,borderRadius:4},
+    {type:'bar',label:'EBITDA',data:YRS.map(y=>S[String(y)].ebitda),backgroundColor:'rgba(5,150,105,.85)',yAxisID:'y',order:2,borderRadius:4},
+    {type:'line',label:'Margen EBITDA %',data:YRS.map(y=>S[String(y)].margin),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',yAxisID:'yp',tension:.4,pointRadius:5,pointBackgroundColor:'#f59e0b',borderWidth:2.5,fill:true,order:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#cbd5e1',font:{size:11}}}},scales:{y:{ticks:{color:'#94a3b8',callback:v=>'$'+(v>=1e6?(v/1e6).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v)},grid:{color:'rgba(0,0,0,.06)'}},yp:{position:'right',min:0,max:100,ticks:{color:'#f59e0b',callback:v=>v+'%'},grid:{drawOnChartArea:false}},x:{ticks:{color:'#94a3b8'},grid:{display:false}}}}});
+}
+
+function renderPLTable(){
+  if(!_histPL) return;
+  const YRS=_histPL.years, S=_histPL.summary, N=YRS.length-1;
+  const sm={};_histPL.sections.forEach(s=>{sm[s.code]=s;});
+  const sv=(code,yr)=>sm[code]?.totals[String(yr)]||0;
+
+  const TH=`<th class="tc">Cuenta</th>`+YRS.map(y=>`<th class="ty">${y}</th>`).join('')+`<th class="tg">CAGR</th>`;
+  const rd=(l)=>`<tr class="tr-div"><td class="tc" colspan="${YRS.length+2}">▶ ${l}</td></tr>`;
+  const rs=(l,vals,cg,sub=false)=>`<tr class="${sub?'tr-sub':'tr-sec'}"><td class="tc">${l}</td>${vals.map(v=>`<td>${fM(v)}</td>`).join('')}<td style="text-align:center">${cg}</td></tr>`;
+  const rt=(l,vals,cg)=>`<tr class="tr-tot"><td class="tc">${l}</td>${vals.map(v=>`<td>${fM(v)}</td>`).join('')}<td style="text-align:center">${cg}</td></tr>`;
+  const rr=(l,vals,cg,cls='tr-res')=>`<tr class="${cls}"><td class="tc">${l}</td>${vals.map(v=>`<td>${fM(v)}</td>`).join('')}<td style="text-align:center">${cg}</td></tr>`;
+  const rm=(l,vals)=>`<tr class="tr-mar"><td class="tc">${l}</td>${vals.map(v=>`<td>${fP(v)}</td>`).join('')}<td></td></tr>`;
+
+  const ingV=YRS.map(y=>S[String(y)].ingresos);
+  const opexV=YRS.map(y=>S[String(y)].gastos-sv('05',y)-sv('07',y));
+  const ebitV=YRS.map(y=>S[String(y)].ebitda);
+  const marV=YRS.map(y=>S[String(y)].margin);
+  const netV=YRS.map(y=>S[String(y)].resultado_neto??S[String(y)].ebitda);
+  const nmV=YRS.map(y=>S[String(y)].margen_neto??S[String(y)].margin);
+
+  const html=`<div class="card-head"><div class="card-head-title">P&L Histórico — Argentina 2022–2025 · USD</div><div class="card-head-sub">Fuente: contabilidad · EBITDA excluye Financieros e Impuestos</div></div>
+  <div style="overflow-x:auto"><table class="sum-table">
+  <thead><tr>${TH}</tr></thead><tbody>
+  ${rd('Ingresos')}
+  ${rs('Ingresos Operativos',YRS.map(y=>sv('00_1',y)),cgr(sv('00_1',YRS[0]),sv('00_1',YRS[N]),N),true)}
+  ${rs('Otros Ingresos / Resultados',YRS.map(y=>sv('00_2',y)),'—',true)}
+  ${rt('TOTAL INGRESOS',ingV,cgr(ingV[0],ingV[N],N))}
+  ${rd('Gastos Operativos')}
+  ${rs('Implementación',YRS.map(y=>sv('01',y)),cgr(sv('01',YRS[0]),sv('01',YRS[N]),N),true)}
+  ${rs('I&amp;D / Desarrollo',YRS.map(y=>sv('02',y)),cgr(sv('02',YRS[0]),sv('02',YRS[N]),N),true)}
+  ${rs('Administración',YRS.map(y=>sv('03',y)),cgr(sv('03',YRS[0]),sv('03',YRS[N]),N),true)}
+  ${rs('Comercialización',YRS.map(y=>sv('04',y)),cgr(sv('04',YRS[0]),sv('04',YRS[N]),N),true)}
+  ${rt('TOTAL GASTOS OPERATIVOS',opexV,cgr(opexV[0],opexV[N],N))}
+  ${rr('EBITDA',ebitV,cgr(ebitV[0],ebitV[N],N))}
+  ${rm('Margen EBITDA %',marV)}
+  ${rd('Debajo del EBITDA')}
+  ${rs('Financieros (neto)',YRS.map(y=>sv('05',y)),'—',true)}
+  ${rs('Impuestos',YRS.map(y=>sv('07',y)),'—',true)}
+  ${rr('RESULTADO NETO',netV,cgr(Math.abs(netV[0]),Math.abs(netV[N]),N),'tr-net')}
+  ${rm('Margen Neto %',nmV)}
+  </tbody></table></div>`;
+
+  $('pl-table-wrap').innerHTML=html;
+  $('pl-table-wrap').className='card-wrap';
+}
+
+// ── Analytics (ARR & Clients) ─────────────────────────────────────────────────
+async function loadAnalytics(){
+  try{
+    const r=await fetch('/api/merlin/analytics?year=2025&entity=AR');
+    _analytics=await r.json();
+  }catch(e){return;}
+  renderARRKPIs();
+  renderClientRanking();
+  renderMonthlyChart();
+  renderByProduct();
+}
+
+function renderARRKPIs(){
+  if(!_analytics) return;
+  const k=_analytics.kpis;
+  $('arr-kpis').innerHTML=[
+    {lbl:'ARR 2025 (AR)',val:`$${usd(k.arr)}`,sub:'Annual Recurring Revenue',kc:'#2563eb'},
+    {lbl:'MRR último mes',val:`$${usd(k.mrr)}`,sub:'Monthly Recurring Revenue',kc:'#059669'},
+    {lbl:'Clientes activos 2025',val:k.active_clients,sub:`Ticket prom: $${usd(k.avg_ticket)}`,kc:'#7c3aed'},
+    {lbl:'% Recurrente',val:`${k.recurring_pct}%`,sub:'Licencias cloud SaaS',kc:'#d97706'},
+  ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+}
+
+function renderClientRanking(){
+  if(!_analytics) return;
+  const clients=(_analytics.by_client||[]).slice(0,10);
+  const maxV=clients[0]?.total||1;
+  const ANON=i=>`Cliente ${i+1}`;
+  const inner=clients.map((c,i)=>`
+    <div class="rank-row">
+      <span class="rank-num">${i+1}</span>
+      <span style="font-weight:700;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ANON(i)}</span>
+      <span style="font-size:11.5px;font-weight:700;color:#059669">$${usd(c.total)}</span>
+    </div>
+    <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-fill" style="width:${Math.round(c.total/maxV*100)}%"></div></div></div>`).join('');
+  $('client-ranking').innerHTML=inner||'<div class="loading">Sin datos</div>';
+  const top15=(_analytics.by_client||[]).slice(0,15);
+  const maxV2=top15[0]?.total||1;
+  $('arr-client-list').innerHTML=top15.map((c,i)=>`
+    <div class="rank-row">
+      <span class="rank-num">${i+1}</span>
+      <span style="font-weight:700;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ANON(i)}</span>
+      <span style="font-size:11.5px;font-weight:700;color:#059669;white-space:nowrap">$${usd(c.total)} <span style="color:#94a3b8;font-weight:400">(${c.pct||0}%)</span></span>
+    </div>
+    <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-fill" style="width:${Math.round(c.total/maxV2*100)}%"></div></div></div>`).join('');
+}
+
+function renderMonthlyChart(){
+  if(!_analytics) return;
+  const ctx=document.getElementById('chart-monthly');
+  if(!ctx) return;
+  if(_chartMonthly) _chartMonthly.destroy();
+  const data=(_analytics.monthly||[]).map(m=>m.total);
+  _chartMonthly=new Chart(ctx,{type:'bar',data:{labels:MONTHS,datasets:[{label:'Revenue USD',data,backgroundColor:'rgba(5,150,105,.75)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#94a3b8',callback:v=>'$'+usd(v)},grid:{color:'rgba(0,0,0,.06)'}},x:{ticks:{color:'#94a3b8'},grid:{display:false}}}}});
+}
+
+function renderByProduct(){
+  if(!_analytics) return;
+  const prods=_analytics.by_product||[];
+  const LABELS={license_cloud:'Licencia Cloud (SaaS)',license_payg:'Pay-As-You-Go',license_monthly:'Licencia Mensual (SaaS)',services:'Servicios / Implementación'};
+  $('arr-by-product').innerHTML=prods.map(p=>`<div style="text-align:center;padding:16px;border:1.5px solid #e2e8f0;border-radius:10px">
+    <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">${LABELS[p.key]||p.key}</div>
+    <div style="font-size:22px;font-weight:900;color:#1e293b">$${usd(p.total)}</div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:4px">${p.pct||0}% del total</div>
+    <div style="height:5px;border-radius:3px;background:#f1f5f9;margin-top:10px;overflow:hidden"><div style="height:100%;border-radius:3px;background:#059669;width:${p.pct||0}%"></div></div>
+  </div>`).join('');
+}
+
+// ── Budget 2026 ───────────────────────────────────────────────────────────────
+const BELOW_EBITDA_CODES=['05','07'];
+
+async function loadBudget(){
+  try{
+    const r=await fetch('/api/budget_data?country=AR&budget_year=2026&real_year=2025');
+    _budget=await r.json();
+  }catch(e){return;}
+  renderBudget();
+}
+
+function renderBudget(){
+  if(!_budget||!Array.isArray(_budget.sections)) return;
+  const sections=_budget.sections;
+
+  // Aggregate section totals from account budgets
+  const secTotals={};
+  for(const sec of sections){
+    const total=sec.accounts.reduce((s,a)=>s+(a.budget||[]).reduce((ss,v)=>ss+(v||0),0),0);
+    secTotals[sec.code]={name:sec.name,type:sec.type,total};
+  }
+
+  const incSecs=sections.filter(s=>s.type==='income');
+  const expSecs=sections.filter(s=>s.type==='expense'&&!BELOW_EBITDA_CODES.includes(s.code));
+  const belowSecs=sections.filter(s=>s.type==='expense'&&BELOW_EBITDA_CODES.includes(s.code));
+
+  const totalInc=incSecs.reduce((s,sec)=>s+(secTotals[sec.code]?.total||0),0);
+  const totalOpex=expSecs.reduce((s,sec)=>s+(secTotals[sec.code]?.total||0),0);
+  const totalBelow=belowSecs.reduce((s,sec)=>s+(secTotals[sec.code]?.total||0),0);
+  const ebitda=totalInc-totalOpex;
+  const netResult=totalInc-totalOpex-totalBelow;
+  const margin=totalInc>0?ebitda/totalInc*100:0;
+  const netMargin=totalInc>0?netResult/totalInc*100:0;
+
+  $('budget-kpis').innerHTML=[
+    {lbl:'Revenue Presupuestado 2026',val:`$${usd(totalInc)}`,sub:'Argentina · en USD',kc:'#2563eb'},
+    {lbl:'EBITDA Presupuestado',val:`$${usd(ebitda)}`,sub:`Margen: ${margin.toFixed(1)}%`,kc:'#059669'},
+    {lbl:'Gastos Operativos',val:`$${usd(totalOpex)}`,sub:'Excl. Financieros e Impuestos',kc:'#dc2626'},
+    {lbl:'Margen EBITDA Meta',val:`${margin.toFixed(1)}%`,sub:`Margen Neto: ${netMargin.toFixed(1)}%`,kc:'#7c3aed'},
+  ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  const mkRow=(sec,bold=false)=>{
+    const v=secTotals[sec.code]?.total||0;
+    return `<tr><td style="padding:7px 14px;padding-left:${bold?'14':'24'}px;font-weight:${bold?'700':'500'};color:#374151">${sec.name}</td><td style="padding:7px 14px;text-align:right;font-weight:${bold?'700':'400'}">${fM(v)}</td><td style="padding:7px 14px;text-align:right;color:#94a3b8;font-size:11.5px">${totalInc?(v/totalInc*100).toFixed(1)+'%':'—'}</td></tr>`;
+  };
+
+  $('budget-table-wrap').innerHTML=`
+  <div class="card-head"><div class="card-head-title">Presupuesto 2026 — Argentina · USD</div><div class="card-head-sub">Aprobado por management · Incluye plan de expansión LATAM</div></div>
+  <div style="overflow-x:auto"><table class="sum-table">
+    <thead><tr><th class="tc">Sección</th><th class="ty" style="min-width:160px">Anual</th><th class="tg" style="min-width:80px">% Rev</th></tr></thead>
+    <tbody>
+    <tr class="tr-div"><td class="tc" colspan="3">▶ Ingresos</td></tr>
+    ${incSecs.map(s=>mkRow(s,true)).join('')}
+    <tr class="tr-tot"><td class="tc">TOTAL INGRESOS</td><td>${fM(totalInc)}</td><td style="text-align:center">100%</td></tr>
+    <tr class="tr-div"><td class="tc" colspan="3">▶ Gastos Operativos</td></tr>
+    ${expSecs.map(s=>mkRow(s)).join('')}
+    <tr class="tr-tot" style="background:#fef2f2!important"><td class="tc" style="color:#991b1b">TOTAL GASTOS OPERATIVOS</td><td style="color:#991b1b">${fM(totalOpex)}</td><td style="text-align:right;color:#94a3b8">${totalInc?(totalOpex/totalInc*100).toFixed(1)+'%':'—'}</td></tr>
+    <tr class="tr-res"><td class="tc">EBITDA PROYECTADO</td><td>${fM(ebitda)}</td><td style="text-align:center">${fP(margin)}</td></tr>
+    ${belowSecs.length?`<tr class="tr-div"><td class="tc" colspan="3">▶ Debajo del EBITDA</td></tr>${belowSecs.map(s=>mkRow(s)).join('')}
+    <tr class="tr-net"><td class="tc">RESULTADO NETO PROYECTADO</td><td>${fM(netResult)}</td><td style="text-align:center">${fP(netMargin)}</td></tr>`:''}
+    </tbody>
+  </table></div>`;
+  $('budget-table-wrap').className='card-wrap';
+}
+
+init();
+</script>
+</body>
+</html>
