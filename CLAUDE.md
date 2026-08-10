@@ -58,6 +58,8 @@
 
 ***| `kyc-screen` | `/kyc-screen "<entidad>" <country_code>` | Expediente KYC estructurado |***
 
+***| `build-investment-teaser` | `/build-investment-teaser [sección\|audit\|refresh]` | Audita/actualiza `dashboard/teaser_general.html` con estándar de banca de inversión |***
+
 
 
 ***Códigos de país válidos: `ar` `mx` `br` `co` `cl` `pe` `ec` `py` `uy`***
