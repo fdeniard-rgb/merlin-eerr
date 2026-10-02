@@ -162,7 +162,11 @@ def _call_perplexity(prompt: str) -> dict:
                     'con su nombre oficial, sitio web (solo dominio, sin https://), '
                     'estimación de empleados y estimación de clientes si están disponibles (null si no). '
                     'Si no encontrás un número exacto de total de empresas, calculá una estimación razonada y marcá confidence como "medium" o "low". '
-                    'NUNCA respondas con count 0 — si hay empresas en el sector, estimá la cantidad con las fuentes disponibles.'
+                    'NUNCA respondas con count 0 — si hay empresas en el sector, estimá la cantidad con las fuentes disponibles. '
+                    'CONSISTENCIA OBLIGATORIA: si en "notes" desglosás el total en subcategorías (ej. "60 bancos + 13 '
+                    'compañías financieras"), el campo "count" DEBE ser exactamente la suma de ese desglose. Nunca '
+                    'muestres un "count" que no coincida con la suma de los números que vos mismo citás en "notes" — '
+                    'es preferible bajar la confidence a "low" antes que entregar un count inconsistente con tu propio texto.'
                 )
             },
             {'role': 'user', 'content': prompt}
@@ -195,6 +199,20 @@ def _call_research_api(prompt: str) -> dict:
         'Configurá TAVILY_API_KEY (gratis en tavily.com) o PERPLEXITY_API_KEY. '
         'Tavily: 1.000 búsquedas/mes gratis → https://app.tavily.com'
     )
+
+def _merge_decision_makers(existing, new_list):
+    """Merge decision-maker dicts by normalized name, keeping every contact ever found
+    (crawl results only ever add/update — never silently drop a previously found contact)."""
+    def norm(n): return (n or '').strip().lower()
+    merged = {}
+    for dm in existing or []:
+        key = norm(dm.get('name'))
+        if key: merged[key] = dict(dm)
+    for dm in new_list or []:
+        key = norm(dm.get('name'))
+        if not key: continue
+        merged[key] = {**merged.get(key, {}), **{k: v for k, v in dm.items() if v not in (None, '')}}
+    return list(merged.values())
 
 def _send_welcome_email(to_email: str, to_name: str, added_by: str):
     """Send welcome email in a background thread — never raises."""
@@ -407,6 +425,78 @@ def check_ai_status():
                 'running':True, 'models':[], 'model':'claude-haiku'}
 
 
+def parse_sys_xls(year):
+    """Parse Sumas y Saldos XLS for a given year (2022-2025).
+    Returns dict {account_code: {name, debe, haber, saldo}} for RESULTADOS only.
+    Saldo = Debe - Haber (positive = expense debit balance, negative = income credit balance).
+    No inflation adjustments included.
+    """
+    try:
+        import xlrd
+    except ImportError:
+        return {'error': 'xlrd not installed. Run: pip install xlrd'}
+
+    fname = f'SyS Historico {year} Ases.xls'
+    fpath = SYS_DIR / fname
+    if not fpath.exists():
+        return {'error': f'Archivo no encontrado: {fname}', 'accounts': {}}
+
+    try:
+        wb = xlrd.open_workbook(str(fpath))
+        sh = wb.sheet_by_index(0)
+    except Exception as e:
+        return {'error': str(e), 'accounts': {}}
+
+    accounts = {}
+    in_resultados = False
+    code_re = re.compile(r'^(\d+\.\d+\.\d+/\d+/\d+)\s*[-–]\s*(.+)$')
+
+    for r in range(sh.nrows):
+        raw0 = str(sh.cell_value(r, 0)).strip()
+        raw7 = str(sh.cell_value(r, 7)).strip() if sh.ncols > 7 else ''
+
+        if raw0 == 'RESULTADOS':
+            in_resultados = True
+            continue
+        if raw0 in ('ACTIVO', 'PASIVO', 'PATRIMONIO NETO'):
+            in_resultados = False
+            continue
+        if raw7 == 'Totales' or raw0 == 'Totales':
+            continue
+
+        if not in_resultados:
+            continue
+
+        m = code_re.match(raw0)
+        if not m:
+            continue
+
+        code = m.group(1).strip()
+        name = m.group(2).strip()[:80]
+
+        def _num(col):
+            try:
+                v = sh.cell_value(r, col)
+                return float(v) if v != '' else 0.0
+            except Exception:
+                return 0.0
+
+        debe  = _num(10)
+        haber = _num(12)
+        saldo = _num(15)
+        if saldo == 0.0:
+            saldo = debe - haber
+
+        accounts[code] = {
+            'name':  name,
+            'debe':  round(debe, 2),
+            'haber': round(haber, 2),
+            'saldo': round(saldo, 2),
+        }
+
+    return {'accounts': accounts, 'year': year, 'source': fname}
+
+
 def build_data_context(country, year):
     """Contexto compacto para LLM local — tabla cruzada mes × sección."""
     MN = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
@@ -573,6 +663,7 @@ ADMIN_WRITE = ADMIN_ALL - {'v_pl_monthly','v_pl_summary'}
 BASE     = Path(__file__).parent          # dashboard/
 PDF_DIR  = BASE.parent / 'datos'          # datos/
 AR_DIR   = PDF_DIR / 'AR'                 # datos/AR/
+SYS_DIR  = AR_DIR / 'Sumas y Saldos'     # datos/AR/Sumas y Saldos/
 MX_DIR   = PDF_DIR / 'MX'                 # datos/MX/
 EEUU_DIR = PDF_DIR / 'EEUU'               # datos/EEUU/
 DATA_JSON            = BASE / 'data.json'
@@ -784,10 +875,13 @@ _NUM_PAT = r'\d{1,3}(?:\.\d{3})*,\d{2}'
 # Handles both credit accounts (balance in parens) and debit accounts (plain balance)
 _TXN_RE  = re.compile(rf'^(\d{{2}}/\d{{2}}/\d{{2}})\s+(\S+)\s+(.+?)\s+({_NUM_PAT})\s+\(?{_NUM_PAT}\)?')
 
+_ACCT_HDR_RE = re.compile(r'^\d\.\d\.\d+/\d{2}/\d{2}')
+
 def parse_mayores_transactions(path, account_code):
     """Return list of {date, ref, desc, amount} journal entries for account in a Mayores PDF."""
     import PyPDF2
     if not os.path.exists(path):
+        print(f"  [txns] archivo no encontrado: {path}")
         return []
     try:
         reader = PyPDF2.PdfReader(path)
@@ -798,8 +892,21 @@ def parse_mayores_transactions(path, account_code):
             if not in_account:
                 if account_code in line and 'Total de la cuenta' not in line:
                     in_account = True
+                    print(f"  [txns] header '{account_code}': {line[:80]!r}")
                 continue
+            # Stop at the total line for this account
+            if 'Total de la cuenta' in line and account_code in line:
+                break
+            # Stop at any "Total de la cuenta" that belongs to another account
             if 'Total de la cuenta' in line:
+                stripped = line.strip()
+                if _ACCT_HDR_RE.search(stripped) and account_code not in stripped:
+                    break
+                # Bare "Total de la cuenta:" line (account code on next line)
+                if not _ACCT_HDR_RE.search(stripped):
+                    break
+            # Stop when entering a new account section
+            if _ACCT_HDR_RE.match(line.strip()) and account_code not in line:
                 break
             m = _TXN_RE.match(line.strip())
             if m:
@@ -814,6 +921,7 @@ def parse_mayores_transactions(path, account_code):
                     'date': m.group(1), 'ref': m.group(2),
                     'desc': desc, 'amount': amount
                 })
+        print(f"  [txns] {account_code} → {len(entries)} movs en {path}")
         return entries
     except Exception as e:
         print(f"  [WARN] parse_mayores_transactions {path}: {e}")
@@ -841,6 +949,710 @@ def parse_mx_balanza(path):
     except Exception as e:
         print(f'  [WARN] parse_mx_balanza {path}: {e}')
     return results
+
+# ── AR Sales sync from Mayores PDFs ──────────────────────────────────────────
+
+import unicodedata, re as _re
+
+def _norm(s):
+    """Normalize string for fuzzy client matching."""
+    s = unicodedata.normalize('NFD', s or '')
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    s = _re.sub(r'[^A-Z0-9 ]', ' ', s.upper())
+    return _re.sub(r'\s+', ' ', s).strip()
+
+_COMPANY_LEGAL_SUFFIXES = [
+    r'\bS\.?A\.?U\.?\b', r'\bS\.?A\.?\b', r'\bS\.?R\.?L\.?\b', r'\bLTDA\.?\b',
+    r'\bCORP\.?\b', r'\bINC\.?\b', r'\bLLC\b',
+]
+
+def _norm_company_name(s):
+    """Normalize a company name for duplicate detection: strips accents, legal
+    suffixes (S.A., S.R.L., ...) and parenthetical/trailing alt-names, so
+    'Claro Argentina S.A.' and 'Claro Argentina (AMX Argentina S.A.)' match."""
+    s = unicodedata.normalize('NFD', s or '')
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    s = _re.sub(r'\([^)]*\)', ' ', s)
+    s = _re.sub(r'/.*$', ' ', s)
+    s = s.upper()
+    for suf in _COMPANY_LEGAL_SUFFIXES:
+        s = _re.sub(suf, ' ', s)
+    s = _re.sub(r'[^A-Z0-9 ]', ' ', s)
+    return _re.sub(r'\s+', ' ', s).strip()
+
+def _detect_product_type(desc, amount):
+    d = (desc or '').upper()
+    if 'NCM' in d or 'NDM' in d or '/NC ' in d or '/ND ' in d:
+        return 'licencia'
+    if 'FMP' in d:
+        return 'license_monthly'
+    if 'FC B' in d:
+        return 'license_payg'
+    # FC A: large amounts → monthly, small → payg
+    return 'license_monthly' if abs(amount or 0) >= 5_000_000 else 'license_payg'
+
+_INV_RE = _re.compile(r'(\d{4}-\d{8})')
+
+def sync_sales_from_mayores(year):
+    """
+    Parse AR Mayores PDFs for income account 4.1.1/01/01 and sync to merlin_sales.
+    Returns dict: inserted, skipped, unmatched per month.
+    """
+    con = db.connect()
+    # Load clients once — build normalised name → id map
+    clients = con.execute('SELECT id, name FROM merlin_clients').fetchall()
+    norm_map = {_norm(r['name']): r['id'] for r in clients}
+
+    def match_client(raw_name):
+        n = _norm(raw_name)
+        if n in norm_map:
+            return norm_map[n]
+        # substring: return first client whose normalised name is contained in raw or vice-versa
+        for k, cid in norm_map.items():
+            if k and (k in n or n in k) and len(n) > 6:
+                return cid
+        # word-overlap: ≥ 3 common tokens of length > 3
+        toks = set(w for w in n.split() if len(w) > 3)
+        best_id, best_score = None, 0
+        for k, cid in norm_map.items():
+            ktoks = set(w for w in k.split() if len(w) > 3)
+            score = len(toks & ktoks)
+            if score > best_score:
+                best_score, best_id = score, cid
+        return best_id if best_score >= 3 else None
+
+    # Rates for conversion
+    rates = {r['month']: r['rate'] for r in con.execute(
+        "SELECT month, rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD' AND year=?",
+        (year,)).fetchall()}
+
+    now = __import__('datetime').datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+    result = {'year': year, 'months': {}}
+
+    for mi in range(1, 13):
+        path = str(AR_DIR / f'{str(mi).zfill(2)}-{year}-Mayores.pdf')
+        if not __import__('os').path.exists(path):
+            continue
+
+        txns = parse_mayores_transactions(path, '4.1.1/01/01')
+        if not txns:
+            continue
+
+        inserted, skipped, unmatched = [], [], []
+        for t in txns:
+            desc  = t.get('desc', '')
+            amt   = t.get('amount', 0)
+            date  = t.get('date', '')  # DD/MM/YY
+            # Parse date → YYYY-MM-DD
+            try:
+                parts = date.split('/')
+                inv_date = f'20{parts[2]}-{parts[1]}-{parts[0]}'
+            except Exception:
+                inv_date = f'{year}-{str(mi).zfill(2)}-01'
+
+            m = _INV_RE.search(desc)
+            inv_num = m.group(1) if m else ''
+
+            # Skip if already loaded
+            if inv_num and con.execute(
+                'SELECT 1 FROM merlin_sales WHERE year=? AND month=? AND invoice_number=?',
+                (year, mi, inv_num)).fetchone():
+                skipped.append(inv_num)
+                continue
+
+            # Extract raw client name (everything after the invoice number)
+            raw_name = desc
+            if inv_num:
+                raw_name = desc[desc.index(inv_num) + len(inv_num):].strip()
+            # Remove leading FC/FMP prefix if inv_num not found
+            raw_name = _re.sub(r'^S/\S+\s+', '', raw_name).strip()
+
+            client_id = match_client(raw_name)
+            if not client_id:
+                unmatched.append({'desc': desc, 'amount': amt})
+                continue
+
+            rate       = rates.get(mi, 1500)
+            amount_usd = round(abs(amt) / rate) * (1 if amt >= 0 else -1)
+            prod_type  = _detect_product_type(desc, amt)
+            is_rec     = 0 if prod_type == 'licencia' else 1
+            sale_desc  = f'Licencia Merlin Cloud – FC {inv_num}' if inv_num else desc[:80]
+
+            con.execute('''INSERT INTO merlin_sales
+                (year,month,invoice_date,entity,client_id,product_type,description,
+                 currency,amount_local,amount_usd,invoice_number,is_recurring,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                (year, mi, inv_date, 'AR', client_id, prod_type, sale_desc,
+                 'ARS', amt, amount_usd, inv_num, is_rec, now, now))
+            inserted.append({'inv': inv_num, 'client_id': client_id, 'usd': amount_usd})
+
+        con.commit()
+        result['months'][mi] = {'inserted': len(inserted), 'skipped': len(skipped),
+                                 'unmatched': unmatched}
+        if inserted or unmatched:
+            print(f'  [sync] {year}-{mi:02d}: +{len(inserted)} inserted, '
+                  f'{len(skipped)} skipped, {len(unmatched)} unmatched')
+
+    con.close()
+    return result
+
+
+# ── Accrued-revenue (devengo) ─────────────────────────────────────────────────
+
+import datetime as _dt
+
+_INV_NUM_RE  = _re.compile(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND)\s?\d{5,6}[-_]\d{8})', _re.IGNORECASE)
+# AR AFIP format: "Período Facturado Desde: DD/MM/YYYY Hasta: DD/MM/YYYY"
+_PERIOD_RE   = _re.compile(
+    r'[Pp]er[íi]odo\s+[Ff]acturado\s+[Dd]esde[:\s]+(\d{2}/\d{2}/\d{4})\s+[Hh]asta[:\s]+(\d{2}/\d{2}/\d{4})')
+# USA/Perú format: "Período del Servicio: desde el DD/MM/YYYY AL DD/MM/YYYY"
+# (sometimes no space between "el" and the date)
+_PERIOD_RE2  = _re.compile(
+    r'[Pp]er[íi]odo\s+del\s+[Ss]ervicio[:\s]+desde\s+el\s*(\d{2}/\d{2}/\d{4})\s+AL\s+(\d{2}/\d{2}/\d{4})',
+    _re.IGNORECASE)
+_EMIT_RE     = _re.compile(r'[Ff]echa de [Ee]misi[óo]n[:\s]+(\d{2}/\d{2}/\d{4})')
+# USA/Perú format: "Date of Issue : MM/DD/YYYY" (US date order)
+_EMIT_RE2    = _re.compile(r'Date\s+of\s+Issue\s*:\s*(\d{2}/\d{2}/\d{4})', _re.IGNORECASE)
+_CLIENT_RE   = _re.compile(r'Apellido y Nombre / Raz[óo]n Social[:\s]+(.+?)(?:\n|CUIT|Condici[óo]n)')
+_NET_RE      = _re.compile(r'Importe Neto Gravado[:\s]*\$[^\d]*([\d.,]+)')
+_SUBTOTAL_RE = _re.compile(r'(?<!\w)Subtotal[:\s]*\$[^\d]*([\d.,]+)')
+_TOTAL_RE    = _re.compile(r'Importe Total[:\s]*\$[^\d]*([\d.,]+)')
+# USA/Perú format: "usd759,65" or "Subtotal USD 892" (with or without space)
+_SUBTOTAL_USD_RE = _re.compile(r'(?:Subtotal|Total)\s+[Uu][Ss][Dd]\s*([\d.,]+)', _re.IGNORECASE)
+_CUOTA_RE    = _re.compile(r'[Cc]uota\s+(\d+)\s+de\s+(\d+)')
+
+
+def _parse_ars(s):
+    """'1.275.000,06' → float"""
+    s = s.replace('.', '').replace(',', '.')
+    try: return float(s)
+    except: return 0.0
+
+
+def _ym_add(year, month, delta):
+    """Add delta months to (year, month) → (year, month)."""
+    m = month - 1 + delta
+    return year + m // 12, m % 12 + 1
+
+
+def _period_months(from_d, to_d):
+    """Inclusive list of (year, month) from from_d to to_d."""
+    result, y, m = [], from_d.year, from_d.month
+    while (y, m) <= (to_d.year, to_d.month):
+        result.append((y, m))
+        y, m = _ym_add(y, m, 1)
+    return result
+
+
+def _accrual_months(from_d, to_d):
+    """Compute accrual month list with AFIP billing-date normalization.
+
+    Quirks fixed:
+    1. Billing on last days of month (day > 25): the license actually starts
+       the following month (AFIP records the billing date as the period start).
+    2. Period_to on day 1 for ~12-month periods (360-372 days): the license ended
+       at end of the previous month. Not applied to shorter spans (e.g. Sep1→Aug1
+       which is a valid 12-month period, not a 1-day overshoot).
+    3. After normalization, if from/to calendar months collide (e.g. Aug→Aug),
+       it is a 12-month contract — trim the extra month.
+    """
+    import calendar as _cal
+    original_days = (to_d - from_d).days
+    from_was_late  = from_d.day > 25
+    approx_one_yr  = 360 <= original_days <= 372
+
+    f, t = from_d, to_d
+
+    if f.day > 25:
+        f = _dt.date(f.year + (f.month == 12), f.month % 12 + 1, 1)
+
+    # Normalize "day 1" to-date only when:
+    #  a) from was late (> 25th) — both ends are AFIP billing-date artifacts, OR
+    #  b) the period is ~12 months and ends on day 1 (e.g. Apr30→May1 classic)
+    # Do NOT normalize mid-year periods like Sep1→Aug1 (335d, correct 12m).
+    if t.day == 1 and (from_was_late or approx_one_yr):
+        prev_m = t.month - 1 or 12
+        prev_y = t.year - (t.month == 1)
+        t = _dt.date(prev_y, prev_m, _cal.monthrange(prev_y, prev_m)[1])
+
+    months = _period_months(f, t)
+
+    # 13 → 12: annual licenses where the from/to calendar months collide
+    if len(months) == 13 and (original_days <= 367 or from_was_late):
+        months = months[:-1]
+
+    return months
+
+
+def parse_invoice_pdf(path):
+    """Extract key fields from a Merlin invoice PDF.
+
+    Returns dict with keys: invoice_number, invoice_date, client_name_raw,
+    description, amount_net, period_from, period_to, cuota_num, cuota_total.
+    Returns None on failure.
+    """
+    import pdfplumber as _pp
+    try:
+        with _pp.open(path) as doc:
+            text = '\n'.join(p.extract_text() or '' for p in doc.pages[:2])
+    except Exception:
+        return None
+
+    # Invoice number — prefer from text, fallback to filename
+    inv_m = _INV_NUM_RE.search(text)
+    if inv_m:
+        inv_num = inv_m.group(1).upper().replace(' ', '')
+    else:
+        fname = _os.path.basename(path)
+        fm = _re.search(r'((?:FCE?|FB|FA)\s?\d{5}-\d{8})', fname, _re.IGNORECASE)
+        inv_num = fm.group(1).upper().replace(' ', '') if fm else _os.path.splitext(fname)[0]
+
+    # Emission date: try AR format (DD/MM/YYYY) first, then USA format (MM/DD/YYYY)
+    em_ar  = _EMIT_RE.search(text)
+    em_us  = _EMIT_RE2.search(text)
+    inv_date = ''
+    if em_ar:
+        parts = em_ar.group(1).split('/')
+        try: inv_date = f'{parts[2]}-{parts[1]}-{parts[0]}'  # DD/MM/YYYY → YYYY-MM-DD
+        except: pass
+    elif em_us:
+        parts = em_us.group(1).split('/')
+        try: inv_date = f'{parts[2]}-{parts[0]}-{parts[1]}'  # MM/DD/YYYY → YYYY-MM-DD
+        except: pass
+
+    # Client name (AR AFIP format; USA invoices have "Billed To\nNAME")
+    cl_m = _CLIENT_RE.search(text)
+    if cl_m:
+        client_name_raw = cl_m.group(1).strip()
+    else:
+        bt_m = _re.search(r'Billed To\s*\n(.+)', text)
+        client_name_raw = bt_m.group(1).strip() if bt_m else ''
+
+    # Period (AR AFIP format, fallback to USA/Perú format)
+    per_m = _PERIOD_RE.search(text) or _PERIOD_RE2.search(text)
+    period_from = period_to = None
+    if per_m:
+        def _parse_date(s):
+            p = s.split('/')
+            return _dt.date(int(p[2]), int(p[1]), int(p[0]))
+        try:
+            period_from = _parse_date(per_m.group(1))
+            period_to   = _parse_date(per_m.group(2))
+        except Exception:
+            period_from = period_to = None
+
+    # Net amount (before IVA); also detect USD invoices (USA/Perú entity)
+    invoice_currency = 'ARS'
+    net_m = _NET_RE.search(text)
+    if net_m:
+        amount_net = _parse_ars(net_m.group(1))
+    else:
+        sub_m = _SUBTOTAL_RE.search(text)
+        if sub_m:
+            amount_net = _parse_ars(sub_m.group(1))
+        else:
+            # USA/Perú format: "Subtotal usd759,65" or "Total usd759,65"
+            usd_m = _SUBTOTAL_USD_RE.search(text)
+            if usd_m:
+                amount_net = _parse_ars(usd_m.group(1))
+                invoice_currency = 'USD'
+            else:
+                tot_m = _TOTAL_RE.search(text)
+                amount_net = _parse_ars(tot_m.group(1)) / 1.21 if tot_m else 0.0
+
+    # Description (first product/service line)
+    desc_lines = [l.strip() for l in text.splitlines()
+                  if _re.search(r'[Ll]icencia|[Ss]ervicio', l) and len(l.strip()) > 10]
+    description = desc_lines[0][:120] if desc_lines else ''
+
+    # Cuota X de Y
+    cuota_m = _CUOTA_RE.search(text)
+    cuota_num   = int(cuota_m.group(1)) if cuota_m else None
+    cuota_total = int(cuota_m.group(2)) if cuota_m else None
+
+    return {
+        'invoice_number':  inv_num,
+        'invoice_date':    inv_date,
+        'client_name_raw': client_name_raw,
+        'description':     description,
+        'amount_net':      amount_net,
+        'invoice_currency': invoice_currency,
+        'period_from':     period_from,
+        'period_to':       period_to,
+        'cuota_num':       cuota_num,
+        'cuota_total':     cuota_total,
+    }
+
+
+def sync_devengo_from_invoices(invoices_dir):
+    """Parse invoice PDFs from invoices_dir and populate merlin_devengo.
+
+    Idempotent: existing (invoice_number, year, month) rows are skipped.
+    Returns dict with inserted, skipped, errors lists.
+    """
+    import pathlib as _pl
+    db.init_db()  # ensure table exists
+    con = db.connect()
+    clients = con.execute('SELECT id, name FROM merlin_clients').fetchall()
+    norm_map = {_norm(r['name']): r['id'] for r in clients}
+
+    def _match_client(raw):
+        n = _norm(raw)
+        if n in norm_map: return norm_map[n]
+        for k, cid in norm_map.items():
+            if k and (k in n or n in k) and len(n) > 5:
+                return cid
+        toks = set(w for w in n.split() if len(w) > 3)
+        best_id, best_score = None, 0
+        for k, cid in norm_map.items():
+            ktoks = set(w for w in k.split() if len(w) > 3)
+            score = len(toks & ktoks)
+            if score > best_score:
+                best_score, best_id = score, cid
+        return best_id if best_score >= 2 else None
+
+    rates_cache = {}
+    def _get_rate(year, month):
+        k = (year, month)
+        if k not in rates_cache:
+            r = con.execute(
+                "SELECT rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD' AND year=? AND month=?",
+                (year, month)).fetchone()
+            rates_cache[k] = r['rate'] if r else 1500
+        return rates_cache[k]
+
+    # Scan recursively; skip credit/debit notes for devengo
+    _skip_re = _re.compile(r'(?:NC|ND)\d{5}|NOTA.DE.CR|NOTA.DE.DE', _re.IGNORECASE)
+    pdfs = sorted(p for p in _pl.Path(invoices_dir).rglob('*.pdf')
+                  if not _skip_re.search(p.name))
+    inserted, skipped, errors = [], [], []
+    now = _dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+
+    for pdf_path in pdfs:
+        try:
+            inv = parse_invoice_pdf(str(pdf_path))
+            if not inv:
+                errors.append({'file': pdf_path.name, 'reason': 'parse failed'})
+                continue
+
+            inv_num    = inv['invoice_number']
+            amount_net = inv['amount_net']
+            client_id  = _match_client(inv['client_name_raw'])
+            cuota_num  = inv['cuota_num']
+
+            # Determine billing period dates
+            if inv['period_from'] and inv['period_to']:
+                period_from = inv['period_from']
+                period_to   = inv['period_to']
+            else:
+                # No explicit period — use invoice month as the single recognition month
+                if inv['invoice_date']:
+                    try:
+                        _p = inv['invoice_date'].split('-')
+                        period_from = period_to = _dt.date(int(_p[0]), int(_p[1]), 1)
+                    except Exception:
+                        errors.append({'file': pdf_path.name, 'reason': 'no period and invalid invoice date'})
+                        continue
+                else:
+                    errors.append({'file': pdf_path.name, 'reason': 'no period found'})
+                    continue
+
+            # Determine which months get revenue
+            if cuota_num is not None and inv['cuota_total']:
+                # Monthly installment: recognize in the invoice emission month
+                if inv['invoice_date']:
+                    _p = inv['invoice_date'].split('-')
+                    months = [(int(_p[0]), int(_p[1]))]
+                else:
+                    y, m = _ym_add(period_from.year, period_from.month, cuota_num - 1)
+                    months = [(y, m)]
+            else:
+                months = _accrual_months(period_from, period_to)
+
+            n_months = len(months)
+            monthly_amount = amount_net / n_months if n_months else amount_net
+
+            # Replace all existing rows for this invoice (so re-sync is always current)
+            con.execute('DELETE FROM merlin_devengo WHERE invoice_number=?', (inv_num,))
+
+            inv_currency = inv.get('invoice_currency', 'ARS')
+            for (yr, mo) in months:
+                if inv_currency == 'USD':
+                    # USD invoices: amount_net is already in USD
+                    amount_usd    = round(monthly_amount, 2)
+                    amount_local  = round(monthly_amount * _get_rate(yr, mo), 2)
+                else:
+                    rate          = _get_rate(yr, mo)
+                    amount_usd    = round(monthly_amount / rate, 2)
+                    amount_local  = round(monthly_amount, 2)
+                entity = 'US' if inv_currency == 'USD' else 'AR'
+                con.execute('''
+                    INSERT INTO merlin_devengo
+                        (invoice_number, invoice_date, entity, client_id, client_name_raw,
+                         description, currency, amount_invoice, period_from, period_to,
+                         period_months, year, month, amount_monthly_local, amount_usd,
+                         source_file, created_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                ''', (inv_num, inv['invoice_date'], entity, client_id,
+                      inv['client_name_raw'], inv['description'], inv_currency,
+                      amount_net,
+                      period_from.strftime('%Y-%m-%d'), period_to.strftime('%Y-%m-%d'),
+                      n_months, yr, mo, amount_local, amount_usd,
+                      pdf_path.name, now))
+                inserted.append({'inv': inv_num, 'year': yr, 'month': mo,
+                                  'usd': amount_usd, 'client_id': client_id})
+            con.commit()
+        except Exception as _e:
+            errors.append({'file': pdf_path.name, 'reason': str(_e)})
+
+    con.close()
+    return {'inserted': len(inserted), 'errors': errors, 'rows': inserted}
+
+
+# Invoice-type patterns (filenames start with client name, then invoice type)
+_SALE_INV_RE    = _re.compile(r'(?:FCE?\s?[A-Z]?|FB|FA)\d{5}', _re.IGNORECASE)
+_CREDIT_NOTE_RE = _re.compile(r'(?:NC|NOTA.DE.CR)\d{5}|NOTA.DE.CR', _re.IGNORECASE)
+_DEBIT_NOTE_RE  = _re.compile(r'(?:ND|NOTA.DE.DE)\d{5}|NOTA.DE.DE', _re.IGNORECASE)
+
+
+def sync_sales_from_invoices(invoices_dir):
+    """Parse invoice PDFs from invoices_dir (recursively) and populate merlin_sales.
+
+    NC (Nota de Crédito) → negative amount (returns/refunds).
+    ND (Nota de Débito)  → positive adjustment.
+    FCE / FA / FB        → regular sales.
+    Idempotent: DELETE + INSERT per invoice_number.
+    """
+    import pathlib as _pl
+    db.init_db()
+    con = db.connect()
+    clients = con.execute('SELECT id, name FROM merlin_clients').fetchall()
+    norm_map = {_norm(r['name']): r['id'] for r in clients}
+
+    def _match_client(raw):
+        n = _norm(raw)
+        if n in norm_map: return norm_map[n]
+        for k, cid in norm_map.items():
+            if k and (k in n or n in k) and len(n) > 5:
+                return cid
+        toks = set(w for w in n.split() if len(w) > 3)
+        best_id, best_score = None, 0
+        for k, cid in norm_map.items():
+            ktoks = set(w for w in k.split() if len(w) > 3)
+            score = len(toks & ktoks)
+            if score > best_score:
+                best_score, best_id = score, cid
+        return best_id if best_score >= 2 else None
+
+    rates_cache = {}
+    def _get_rate(year, month):
+        k = (year, month)
+        if k not in rates_cache:
+            r = con.execute(
+                "SELECT rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD'"
+                " AND year=? AND month=?", (year, month)).fetchone()
+            rates_cache[k] = r['rate'] if r else 1500
+        return rates_cache[k]
+
+    pdfs = sorted(_pl.Path(invoices_dir).rglob('*.pdf'))
+    inserted, errors = [], []
+    now = _dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+
+    for pdf_path in pdfs:
+        fname = pdf_path.name
+        is_credit = bool(_CREDIT_NOTE_RE.search(fname))
+        is_debit  = bool(_DEBIT_NOTE_RE.search(fname))
+        is_sale   = bool(_SALE_INV_RE.search(fname))
+        if not (is_sale or is_credit or is_debit):
+            continue  # skip unknown file types
+
+        try:
+            inv = parse_invoice_pdf(str(pdf_path))
+            if not inv:
+                errors.append({'file': fname, 'reason': 'parse failed'})
+                continue
+
+            inv_num = inv['invoice_number']
+            if not inv_num:
+                errors.append({'file': fname, 'reason': 'no invoice number'})
+                continue
+
+            if not inv['invoice_date']:
+                errors.append({'file': fname, 'reason': 'no invoice date'})
+                continue
+
+            _p = inv['invoice_date'].split('-')
+            yr, mo = int(_p[0]), int(_p[1])
+
+            sign         = -1 if is_credit else 1
+            amount_local = round(inv['amount_net'] * sign, 2)
+            rate         = _get_rate(yr, mo)
+            amount_usd   = round(amount_local / rate, 2)
+            client_id    = _match_client(inv['client_name_raw'])
+            desc         = (inv['description'] or f'Licencia Merlin – {inv_num}')[:120]
+
+            # Auto-create client if not found
+            if not client_id and inv['client_name_raw']:
+                raw = inv['client_name_raw'].strip()
+                con.execute(
+                    "INSERT INTO merlin_clients"
+                    " (name, country_code, industry, segment, is_active, notes, created_at)"
+                    " VALUES (?,?,?,?,?,?,?)",
+                    (raw, 'AR', 'Otro', 'Enterprise', 1, 'Auto-creado desde factura PDF', now))
+                con.commit()
+                client_id = con.execute(
+                    "SELECT id FROM merlin_clients WHERE name=?", (raw,)).fetchone()['id']
+                norm_map[_norm(raw)] = client_id
+
+            if not client_id:
+                errors.append({'file': fname, 'reason': 'no client match'})
+                continue
+
+            con.execute('DELETE FROM merlin_sales WHERE invoice_number=?', (inv_num,))
+            con.execute('''INSERT INTO merlin_sales
+                (year, month, invoice_date, entity, client_id, product_type, description,
+                 currency, amount_local, amount_usd, invoice_number, is_recurring,
+                 created_at, updated_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                (yr, mo, inv['invoice_date'], 'AR', client_id, 'licencia', desc,
+                 'ARS', amount_local, amount_usd, inv_num, 1, now, now))
+            con.commit()
+            inserted.append({'inv': inv_num, 'year': yr, 'month': mo,
+                             'usd': amount_usd, 'client_id': client_id})
+        except Exception as _e:
+            errors.append({'file': fname, 'reason': str(_e)})
+
+    con.close()
+    return {'inserted': len(inserted), 'errors': errors, 'rows': inserted}
+
+
+def _merlin_devengo_data(year):
+    """Return accrued-revenue analytics for `year`."""
+    db.init_db()
+    con = db.connect()
+    rows = con.execute('''
+        SELECT d.invoice_number, d.invoice_date, d.entity,
+               d.client_id, d.client_name_raw, d.description,
+               d.currency, d.amount_invoice, d.period_from, d.period_to,
+               d.period_months, d.year, d.month,
+               d.amount_monthly_local, d.amount_usd,
+               COALESCE(c.name, d.client_name_raw) AS client_name,
+               c.industry, c.segment
+        FROM merlin_devengo d
+        LEFT JOIN merlin_clients c ON c.id = d.client_id
+        WHERE d.year = ?
+        ORDER BY d.month, d.invoice_number
+    ''', (year,)).fetchall()
+
+    # Also get cash sales for comparison (USD and ARS)
+    cash_rows = con.execute('''
+        SELECT s.month,
+               SUM(CASE WHEN s.currency='ARS' AND e.rate > 0
+                        THEN ROUND(s.amount_local / e.rate) ELSE s.amount_usd END) AS t_usd,
+               SUM(CASE WHEN s.currency='ARS' THEN s.amount_local
+                        ELSE s.amount_usd * COALESCE(e.rate, 1) END) AS t_ars
+        FROM merlin_sales s
+        LEFT JOIN exchange_rates e ON e.currency_from='ARS' AND e.currency_to='USD'
+            AND e.year=s.year AND e.month=s.month
+        WHERE s.year=? AND s.entity='AR'
+        GROUP BY s.month
+    ''', (year,)).fetchall()
+
+    # Totals across ALL years per invoice (to compute "other period" split)
+    inv_numbers = list({r['invoice_number'] for r in rows})
+    all_year_totals = {}
+    if inv_numbers:
+        placeholders = ','.join('?' * len(inv_numbers))
+        all_rows = con.execute(f'''
+            SELECT invoice_number,
+                   SUM(amount_usd)           AS total_usd_all,
+                   SUM(amount_monthly_local)  AS total_ars_all,
+                   COUNT(*)                   AS months_all
+            FROM merlin_devengo
+            WHERE invoice_number IN ({placeholders})
+            GROUP BY invoice_number
+        ''', inv_numbers).fetchall()
+        for ar in all_rows:
+            all_year_totals[ar['invoice_number']] = {
+                'total_usd_all': round(ar['total_usd_all'] or 0, 2),
+                'total_ars_all': round(ar['total_ars_all'] or 0, 2),
+                'months_all':    ar['months_all'] or 0,
+            }
+
+    con.close()
+
+    cash_by_month_usd = {r['month']: round(r['t_usd'] or 0, 2) for r in cash_rows}
+    cash_by_month_ars = {r['month']: round(r['t_ars'] or 0, 2) for r in cash_rows}
+
+    # Monthly devengado totals (USD and ARS)
+    dev_by_month_usd = {}
+    dev_by_month_ars = {}
+    for r in rows:
+        m = r['month']
+        dev_by_month_usd[m] = dev_by_month_usd.get(m, 0) + r['amount_usd']
+        dev_by_month_ars[m] = dev_by_month_ars.get(m, 0) + r['amount_monthly_local']
+
+    monthly = [{'month': m,
+                'devengado':     round(dev_by_month_usd.get(m, 0), 2),
+                'cobrado':       cash_by_month_usd.get(m, 0),
+                'devengado_ars': round(dev_by_month_ars.get(m, 0), 2),
+                'cobrado_ars':   cash_by_month_ars.get(m, 0)}
+               for m in range(1, 13)]
+
+    total_devengado     = sum(dev_by_month_usd.values())
+    total_cobrado       = sum(cash_by_month_usd.values())
+    total_devengado_ars = sum(dev_by_month_ars.values())
+    total_cobrado_ars   = sum(cash_by_month_ars.values())
+
+    # Per-invoice summary
+    inv_map = {}
+    for r in rows:
+        k = r['invoice_number']
+        if k not in inv_map:
+            inv_map[k] = {
+                'invoice_number':  r['invoice_number'],
+                'invoice_date':    r['invoice_date'],
+                'client_name':     r['client_name'],
+                'client_id':       r['client_id'],
+                'industry':        r['industry'],
+                'description':     r['description'],
+                'period_from':     r['period_from'],
+                'period_to':       r['period_to'],
+                'period_months':   r['period_months'],
+                'amount_invoice':  r['amount_invoice'],
+                'months_in_year':  [],
+                'total_usd_year':  0,
+                'total_ars_year':  0,
+            }
+        inv_map[k]['months_in_year'].append({
+            'month': r['month'], 'usd': round(r['amount_usd'], 2),
+            'ars': round(r['amount_monthly_local'], 2)
+        })
+        inv_map[k]['total_usd_year'] += r['amount_usd']
+        inv_map[k]['total_ars_year'] += r['amount_monthly_local']
+
+    invoices = sorted(inv_map.values(), key=lambda x: -x['total_usd_year'])
+    for inv in invoices:
+        inv['total_usd_year'] = round(inv['total_usd_year'], 2)
+        inv['total_ars_year'] = round(inv['total_ars_year'], 2)
+        at = all_year_totals.get(inv['invoice_number'], {})
+        inv['total_usd_all']   = at.get('total_usd_all', inv['total_usd_year'])
+        inv['total_ars_all']   = at.get('total_ars_all', inv['total_ars_year'])
+        inv['months_all']      = at.get('months_all',    len(inv['months_in_year']))
+
+    return {
+        'year':                 year,
+        'total_devengado':      round(total_devengado, 2),
+        'total_cobrado':        round(total_cobrado, 2),
+        'total_devengado_ars':  round(total_devengado_ars, 2),
+        'total_cobrado_ars':    round(total_cobrado_ars, 2),
+        'monthly':              monthly,
+        'invoices':             invoices,
+    }
+
+
+_os = __import__('os')
+
 
 def build_mx_year_data(year):
     """Build monthly MXN P&L from cumulative Balanza PDFs using YTD deltas."""
@@ -1513,11 +2325,21 @@ def _merlin_analytics(year, entity=None):
         WHERE s.year=? {ent_filter} GROUP BY s.month
     ''', (year - 1,) + ent_args).fetchall()
     clients_all = con.execute('SELECT id, name, country_code, industry, segment, is_active FROM merlin_clients ORDER BY name').fetchall()
+    prev_client_rev = {r['client_id']: r['rev'] for r in con.execute(f'''
+        SELECT s.client_id,
+               SUM(CASE WHEN s.currency='ARS' AND e.rate IS NOT NULL AND e.rate > 0
+                        THEN ROUND(s.amount_local / e.rate) ELSE s.amount_usd END) AS rev
+        FROM merlin_sales s
+        LEFT JOIN exchange_rates e ON e.currency_from='ARS' AND e.currency_to='USD'
+            AND e.year=s.year AND e.month=s.month
+        WHERE s.year=? {ent_filter} AND s.is_recurring=1
+        GROUP BY s.client_id
+    ''', (year - 1,) + ent_args).fetchall()}
     con.close()
 
     prev_monthly = {r['month']: r['t'] or 0 for r in prev_rows}
     EMPTY = {'total_ytd':0,'mrr':0,'arr':0,'active_clients':0,'retention_rate':0,
-             'recurring_pct':0,'avg_ticket':0,'mom_growth':0,'total_sales':0}
+             'recurring_pct':0,'avg_ticket':0,'mom_growth':0,'total_sales':0,'annual_nrr':None}
 
     if not rows:
         return {
@@ -1525,7 +2347,8 @@ def _merlin_analytics(year, entity=None):
             'monthly': [{'month':m,'total':0,'recurring':0,'one_time':0,'clients':0,'prev_year':prev_monthly.get(m,0)} for m in range(1,13)],
             'by_client':[], 'by_industry':[], 'by_product':[], 'by_entity':[],
             'heatmap':{}, 'concentration':{'top1_pct':0,'top3_pct':0,'top5_pct':0},
-            'recurrence':[], 'clients_list':[dict(c) for c in clients_all],
+            'recurrence':[], 'nrr_monthly':[],
+            'clients_list':[dict(c) for c in clients_all],
         }
 
     total_ytd  = sum(r['amount_usd'] for r in rows)
@@ -1571,15 +2394,17 @@ def _merlin_analytics(year, entity=None):
         if cid not in cbkt:
             cbkt[cid] = {'client_id':cid,'client_name':r['client_name'],
                          'client_country':r['client_country'],'industry':r['industry'],
-                         'segment':r['segment'],'total':0,'months':set(),'cnt':0}
-        cbkt[cid]['total'] += r['amount_usd']
+                         'segment':r['segment'],'total':0,'total_ars':0,'months':set(),'cnt':0}
+        cbkt[cid]['total']     += r['amount_usd']
+        cbkt[cid]['total_ars'] += (r['amount_local'] or 0)
         cbkt[cid]['months'].add(r['month'])
         cbkt[cid]['cnt']   += 1
     by_client = []
     for d in sorted(cbkt.values(), key=lambda x: -x['total']):
         by_client.append({'client_id':d['client_id'],'client_name':d['client_name'],
             'client_country':d['client_country'],'industry':d['industry'],'segment':d['segment'],
-            'total':round(d['total'],2),'pct':round(d['total']/total_ytd*100,1) if total_ytd else 0,
+            'total':round(d['total'],2),'total_ars':round(d['total_ars'],2),
+            'pct':round(d['total']/total_ytd*100,1) if total_ytd else 0,
             'months_active':len(d['months']),'avg_ticket':round(d['total']/d['cnt'],2),
             'sales_count':d['cnt'],'first_month':min(d['months']),'last_month':max(d['months'])})
 
@@ -1620,15 +2445,49 @@ def _merlin_analytics(year, entity=None):
                            'churned':len(churn),'total':len(curr)})
         prev_c = curr
 
+    # ── NRR ───────────────────────────────────────────────────────────────────
+    rec_rows = [r for r in rows if r['is_recurring']]
+    cm_rev = {}  # {client_id: {month: amount_usd}}
+    for r in rec_rows:
+        cid, m = r['client_id'], r['month']
+        if cid not in cm_rev: cm_rev[cid] = {}
+        cm_rev[cid][m] = cm_rev[cid].get(m, 0) + r['amount_usd']
+
+    # Annual NRR: cohort = clients with recurring rev in year-1
+    cohort_ids   = set(prev_client_rev.keys())
+    starting_rev = sum(prev_client_rev.values())
+    ending_rev   = sum(sum(cm_rev.get(cid, {}).values()) for cid in cohort_ids)
+    annual_nrr   = round(ending_rev / starting_rev * 100, 1) if starting_rev > 0 else None
+
+    # Monthly NRR (MoM cohort)
+    nrr_monthly = []
+    active_months = sorted(mbkt.keys())
+    for i in range(1, len(active_months)):
+        m, prev_m = active_months[i], active_months[i - 1]
+        cohort = {cid for cid in cm_rev if cm_rev[cid].get(prev_m, 0) > 0}
+        start  = sum(cm_rev[cid].get(prev_m, 0) for cid in cohort)
+        if start == 0: continue
+        end        = sum(cm_rev[cid].get(m, 0) for cid in cohort)
+        expansion  = sum(max(0, cm_rev[cid].get(m, 0) - cm_rev[cid].get(prev_m, 0)) for cid in cohort)
+        contraction= sum(max(0, cm_rev[cid].get(prev_m, 0) - cm_rev[cid].get(m, 0))
+                         for cid in cohort if cm_rev[cid].get(m, 0) > 0)
+        churn      = sum(cm_rev[cid].get(prev_m, 0) for cid in cohort if cm_rev[cid].get(m, 0) == 0)
+        nrr_monthly.append({
+            'month': m, 'starting_mrr': round(start, 2), 'ending_mrr': round(end, 2),
+            'expansion': round(expansion, 2), 'contraction': round(contraction, 2),
+            'churn': round(churn, 2), 'nrr_pct': round(end / start * 100, 1),
+        })
+
     return {
         'year': year,
         'kpis': {'total_ytd':round(total_ytd,2),'mrr':round(mrr,2),'arr':round(mrr*12,2),
                  'active_clients':len(cbkt),'retention_rate':retention,'recurring_pct':rec_pct,
                  'avg_ticket':round(total_ytd/len(rows),2) if rows else 0,
-                 'mom_growth':mom_growth,'total_sales':len(rows)},
+                 'mom_growth':mom_growth,'total_sales':len(rows),'annual_nrr':annual_nrr},
         'monthly':monthly,'by_client':by_client,'by_industry':by_industry,
         'by_product':by_product,'by_entity':by_entity,'heatmap':heatmap,
         'concentration':concentration,'recurrence':recurrence,
+        'nrr_monthly':nrr_monthly,
         'clients_list':[dict(c) for c in clients_all],
     }
 
@@ -1829,6 +2688,129 @@ def _save_transform_rules(rules):
     with open(TRANSFORM_RULES_PATH, 'w', encoding='utf-8') as f:
         json.dump(rules, f, ensure_ascii=False, indent=2)
 
+def _fetch_macro_err(e):
+    m = str(e)
+    if 'getaddrinfo' in m or 'Errno 11001' in m or 'Name or service' in m or 'socket' in m.lower():
+        return 'sin acceso a la red'
+    if 'timed out' in m or 'timeout' in m.lower():
+        return 'tiempo de espera agotado'
+    if '403' in m or 'Forbidden' in m:
+        return 'acceso denegado por el servidor'
+    if '404' in m or 'Not Found' in m:
+        return 'datos no disponibles'
+    return 'error de conexión'
+
+
+def _fetch_macro_data_online(year):
+    """Fetch IPC AR (INDEC), TC ARS/USD (BNA via bluelytics), TC MXN/USD (CDN API) in parallel."""
+    import calendar, datetime, threading
+    import urllib.request as _ur
+    import ssl as _ssl
+
+    ctx = _ssl._create_unverified_context()
+    now = datetime.datetime.now()
+
+    results = {
+        'tc':  [0.0] * 12,
+        'ipc': [0.0] * 12,
+        'mxn': [0.0] * 12,
+        'sources': {'tc': '', 'ipc': '', 'mxn': ''},
+        'errors': []
+    }
+    lock = threading.Lock()
+
+    def _get(url, timeout=12):
+        req = _ur.Request(url, headers={
+            'User-Agent': 'Mozilla/5.0 MerlinDQ/1.0',
+            'Accept': 'application/json'
+        })
+        with _ur.urlopen(req, context=ctx, timeout=timeout) as r:
+            return json.loads(r.read().decode('utf-8', errors='replace'))
+
+    def fetch_ipc():
+        try:
+            url = (f'https://apis.indec.gob.ar/series/api/series/'
+                   f'?ids=148.3_INIVELNAL_DICI_M_26&format=json&limit=24'
+                   f'&start_date={year}-01-01&end_date={year}-12-31')
+            data = _get(url, timeout=15)
+            filled = 0
+            for row in data.get('data', []):
+                date_s, val = row[0], row[1]
+                m = int(date_s[5:7]) - 1
+                if 0 <= m < 12 and val is not None:
+                    with lock:
+                        results['ipc'][m] = round(float(val), 2)
+                    filled += 1
+            with lock:
+                if filled:
+                    results['sources']['ipc'] = 'INDEC API oficial (apis.indec.gob.ar)'
+        except Exception as e:
+            with lock:
+                results['errors'].append(f'IPC INDEC: {_fetch_macro_err(e)}')
+
+    def fetch_tc_month(m):
+        month_num = m + 1
+        if year == now.year and month_num > now.month:
+            return
+        last_day = calendar.monthrange(year, month_num)[1]
+        for delta in range(6):
+            try:
+                day = last_day - delta
+                if day < 1:
+                    break
+                dt = datetime.date(year, month_num, day)
+                if dt > now.date():
+                    continue
+                url = f'https://api.bluelytics.com.ar/v2/historical?day={dt.isoformat()}'
+                data = _get(url, timeout=8)
+                val = data.get('oficial', {}).get('value_sell', 0)
+                if val and float(val) > 0:
+                    with lock:
+                        results['tc'][m] = round(float(val), 2)
+                    return
+            except Exception:
+                continue
+
+    def fetch_mxn_month(m):
+        month_num = m + 1
+        if year == now.year and month_num > now.month:
+            return
+        last_day = calendar.monthrange(year, month_num)[1]
+        dt = min(datetime.date(year, month_num, last_day), now.date())
+        for attempt_dt in [dt, dt - datetime.timedelta(days=1), dt - datetime.timedelta(days=2)]:
+            try:
+                url = (f'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api'
+                       f'@{attempt_dt.isoformat()}/v1/currencies/usd.min.json')
+                data = _get(url, timeout=10)
+                mxn = data.get('usd', {}).get('mxn', 0)
+                if mxn and float(mxn) > 0:
+                    with lock:
+                        results['mxn'][m] = round(float(mxn), 4)
+                    return
+            except Exception:
+                continue
+
+    threads = [threading.Thread(target=fetch_ipc, daemon=True)]
+    threads += [threading.Thread(target=fetch_tc_month, args=(m,), daemon=True) for m in range(12)]
+    threads += [threading.Thread(target=fetch_mxn_month, args=(m,), daemon=True) for m in range(12)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=18)
+
+    with lock:
+        if any(v > 0 for v in results['tc']):
+            results['sources']['tc'] = 'Bluelytics (BNA oficial vendedor)'
+        else:
+            results['errors'].append('TC ARS/USD: sin datos disponibles')
+        if any(v > 0 for v in results['mxn']):
+            results['sources']['mxn'] = 'Currency API vía JSDelivr (fawazahmed0)'
+        else:
+            results['errors'].append('TC MXN/USD: sin datos disponibles')
+
+    return results
+
+
 def _etl_destinations(rule):
     """Return normalized destinations list [{account, name, pct}] supporting legacy and multi-dest formats."""
     dests = rule.get('destinations')
@@ -1883,6 +2865,10 @@ def _apply_transform_rules(det, year, country_code):
                 continue
             txns = parse_mayores_transactions(may_path, from_code)
             adj = sum(t['amount'] for t in txns if keyword in t['desc'].upper()) if keyword else sum(t['amount'] for t in txns)
+            if adj <= 0:
+                _ma = rule.get('monthly_amounts') or []
+                if i < len(_ma) and _ma[i]:
+                    adj = float(_ma[i])
             if adj <= 0: continue
             det[from_sec][from_code]['vals_ars'][i] -= adj
             for dest in dests:
@@ -2383,6 +3369,76 @@ def build_data_from_db():
                 details[sec][code]['vals'][mi]=usd
                 if r['acct_type']=='income': ing_l[mi]+=loc; ing_u[mi]+=usd
                 else:                        gas_l[mi]+=loc; gas_u[mi]+=usd
+
+        # ── ETL reclassify (AR only; negate_sign ya está en la DB) ────────────
+        if ccode == 'AR':
+            for _rule in _load_transform_rules():
+                if not _rule.get('active', True): continue
+                if _rule.get('country', 'AR') != 'AR': continue
+                if _rule.get('rule_type', 'reclassify') != 'reclassify': continue
+                _ry = _rule.get('years', 'all')
+                if _ry != 'all':
+                    _ya = [str(y) for y in (_ry if isinstance(_ry, list) else [_ry])]
+                    if str(year) not in _ya: continue
+                _fc  = _rule.get('from_account', '')
+                if not _fc: continue
+                _kw  = (_rule.get('provider_keyword', '') or '').upper().strip()
+                _dst = _etl_destinations(_rule)
+                if not _dst: continue
+                _fsec = next((s for s, c in details.items() if _fc in c), None)
+                if _fsec is None: continue
+                for i in range(12):
+                    _mp = str(AR_DIR / f'{str(i+1).zfill(2)}-{year}-Mayores.pdf')
+                    _txns = parse_mayores_transactions(_mp, _fc)
+                    _adj = (sum(t['amount'] for t in _txns if _kw in t['desc'].upper())
+                            if _kw else sum(t['amount'] for t in _txns))
+                    if _adj <= 0:
+                        _ma = _rule.get('monthly_amounts') or []
+                        if i < len(_ma) and _ma[i]:
+                            _adj = float(_ma[i])
+                    if _adj <= 0: continue
+                    _r = rates[i] if rates[i] else 1.0
+                    details[_fsec][_fc]['vals_ars'][i] -= _adj
+                    details[_fsec][_fc]['vals'][i] = round(details[_fsec][_fc]['vals_ars'][i] / _r)
+                    for _d in _dst:
+                        _tc = _d.get('account', ''); _pct = float(_d.get('pct', 100)) / 100.0
+                        if not _tc: continue
+                        _da = round(_adj * _pct, 2)
+                        _tsec = next((s for s, c in details.items() if _tc in c), None)
+                        if _tsec is None:
+                            _tsec = _tc.split('/')[1] if '/' in _tc else '99'
+                            if _tsec not in details: details[_tsec] = {}
+                            details[_tsec][_tc] = {'name': _d.get('name', _tc), 'name_en': _d.get('name', _tc), 'vals_ars': [0.0]*12, 'vals': [0.0]*12}
+                        details[_tsec][_tc]['vals_ars'][i] += _da
+                        details[_tsec][_tc]['vals'][i] = round(details[_tsec][_tc]['vals_ars'][i] / _r)
+                        print(f"  [ETL DB] {year} M{i+1:02d}: {_da:,.0f} ARS  {_fc} -> {_tc}")
+
+        # Normalize all account vals to exchange_rates TC so consolidado and per-country EERR
+        # stay consistent. Without this, BP upload TC vs exchange_rates TC mismatch causes
+        # the same entity to show different totals in the two views (and even sign flips).
+        if ccode == 'AR':
+            _AR_GAS = {'01','02','03','04','05','07'}
+            _AR_INC = {'00_1','00_2'}
+            for _sec, _codes in details.items():
+                for _info in _codes.values():
+                    for _m in range(12):
+                        if _info['vals_ars'][_m]:
+                            _r = rates[_m] if rates[_m] else 1.0
+                            _info['vals'][_m] = round(_info['vals_ars'][_m] / _r)
+            gas_u = [0.0]*12; gas_l = [0.0]*12
+            ing_u = [0.0]*12; ing_l = [0.0]*12
+            for _sec, _codes in details.items():
+                _is_gas = _sec in _AR_GAS
+                _is_ing = _sec in _AR_INC
+                if not _is_gas and not _is_ing: continue
+                for _info in _codes.values():
+                    for _m in range(12):
+                        if _is_gas:
+                            gas_u[_m] += (_info['vals'][_m] or 0)
+                            gas_l[_m] += (_info['vals_ars'][_m] or 0)
+                        else:
+                            ing_u[_m] += (_info['vals'][_m] or 0)
+                            ing_l[_m] += (_info['vals_ars'][_m] or 0)
 
         pdb=read_ppto_from_db(ccode,year) or {}
         ing_p=pdb.get('ingresos',[0.0]*12); gas_p=pdb.get('gastos',[0.0]*12); areas_p=pdb.get('areas',[0.0]*6)
@@ -3203,10 +4259,212 @@ class Handler(SimpleHTTPRequestHandler):
         if p == '/api/merlin/clients':
             sess = self._require_auth('user')
             if not sess: return True
+            from datetime import date as _date
+            today = _date.today()
             con  = db.connect()
-            rows = con.execute('SELECT * FROM merlin_clients ORDER BY name').fetchall()
+            rows = con.execute('''
+                SELECT c.*,
+                       COALESCE(SUM(s.amount_usd),0) AS total_usd,
+                       COUNT(DISTINCT s.id)           AS sales_count
+                FROM merlin_clients c
+                LEFT JOIN merlin_sales s ON s.client_id = c.id
+                GROUP BY c.id
+                ORDER BY c.name
+            ''').fetchall()
             con.close()
-            self._json({'clients': [dict(r) for r in rows]})
+            result = []
+            for r in rows:
+                d = dict(r)
+                fa = d.get('fecha_alta')
+                if fa:
+                    try:
+                        years = round((_date.today() - _date.fromisoformat(fa)).days / 365.25, 1)
+                    except Exception:
+                        years = None
+                else:
+                    years = None
+                d['years'] = years
+                result.append(d)
+            self._json({'clients': result})
+            return True
+
+        if p == '/api/merlin/arr-ranking':
+            sess = self._require_auth('user')
+            if not sess: return True
+            YEARS = [2022, 2023, 2024, 2025, 2026]
+            YTD_MONTH = 9  # September 2026 — months available in current year
+
+            IND_LABEL = {
+                'banking':'Banca','insurance':'Seguros','retail':'Retail',
+                'health':'Salud','telecom':'Telecom','fintech':'Fintech',
+                'logistics':'Logística','other':'Otro','':'—',
+            }
+
+            con = db.connect()
+            # Monthly totals per client per year
+            rows = con.execute('''
+                SELECT s.year, s.month, s.client_id,
+                       c.name      AS client_name,
+                       c.industry  AS industry,
+                       c.segment   AS segment,
+                       SUM(s.amount_usd) AS usd
+                FROM merlin_sales s
+                LEFT JOIN merlin_clients c ON c.id = s.client_id
+                WHERE s.entity = 'AR'
+                  AND s.client_id IS NOT NULL
+                  AND s.year BETWEEN 2022 AND 2026
+                GROUP BY s.year, s.month, s.client_id
+                ORDER BY s.year, s.month, s.client_id
+            ''').fetchall()
+            con.close()
+
+            # Build per-client data: {client_id: {info, by_year:{yr: usd}, monthly:{yr:{mo:usd}}}}
+            clients_map = {}
+            for r in rows:
+                cid = r['client_id']
+                if cid not in clients_map:
+                    clients_map[cid] = {
+                        'client_id':   cid,
+                        'client_name': r['client_name'] or f'Cliente {cid}',
+                        'industry':    IND_LABEL.get(r['industry'] or '', r['industry'] or '—'),
+                        'segment':     r['segment'] or '—',
+                        'by_year':     {y: 0.0 for y in YEARS},
+                        'monthly':     {y: {} for y in YEARS},
+                    }
+                y, mo = r['year'], r['month']
+                clients_map[cid]['by_year'][y] = round(
+                    clients_map[cid]['by_year'].get(y, 0) + (r['usd'] or 0), 2)
+                clients_map[cid]['monthly'][y][mo] = round(r['usd'] or 0, 2)
+
+            # Year totals
+            year_totals = {y: sum(c['by_year'].get(y, 0) for c in clients_map.values()) for y in YEARS}
+
+            # Build client list with derived metrics
+            result_clients = []
+            for c in clients_map.values():
+                # % per year
+                pct_by_year = {
+                    y: round(c['by_year'][y] / year_totals[y] * 100, 1) if year_totals.get(y, 0) > 0 else 0
+                    for y in YEARS
+                }
+                # ARR: annualize from most recent active year
+                arr = 0.0
+                if c['by_year'].get(2026, 0) > 0:
+                    arr = round(c['by_year'][2026] / YTD_MONTH * 12, 0)
+                elif c['by_year'].get(2025, 0) > 0:
+                    arr = round(c['by_year'][2025], 0)
+
+                # MoM trend: last 3 months avg in 2026 vs same 3 months in 2025
+                m26 = c['monthly'].get(2026, {})
+                m25 = c['monthly'].get(2025, {})
+                recent_26 = sum(m26.get(mo, 0) for mo in [7, 8, 9]) / 3
+                recent_25 = sum(m25.get(mo, 0) for mo in [7, 8, 9]) / 3
+                yoy_pct = round((recent_26 - recent_25) / recent_25 * 100, 1) if recent_25 > 0 else None
+
+                # Active years count
+                active_years = sum(1 for y in YEARS if c['by_year'].get(y, 0) > 0)
+                grand_total  = round(sum(c['by_year'].get(y, 0) for y in YEARS), 2)
+
+                result_clients.append({
+                    'client_id':   c['client_id'],
+                    'client_name': c['client_name'],
+                    'industry':    c['industry'],
+                    'segment':     c['segment'],
+                    'by_year':     {str(y): round(c['by_year'].get(y, 0), 2) for y in YEARS},
+                    'pct_by_year': {str(y): pct_by_year.get(y, 0) for y in YEARS},
+                    'arr':         arr,
+                    'yoy_pct':     yoy_pct,
+                    'active_years':active_years,
+                    'grand_total': grand_total,
+                })
+
+            # Sort by grand total desc
+            result_clients.sort(key=lambda x: -x['grand_total'])
+
+            self._json({
+                'years':       YEARS,
+                'year_totals': {str(y): round(year_totals.get(y, 0), 2) for y in YEARS},
+                'arr_total':   round(sum(
+                    c['arr'] for c in result_clients if c['arr'] > 0), 2),
+                'clients':     result_clients,
+            })
+            return True
+
+        if p == '/api/merlin/clients-per-year':
+            sess = self._require_auth('user')
+            if not sess: return True
+            con  = db.connect()
+            # All sales grouped by year+client with totals
+            sales_rows = con.execute('''
+                SELECT s.year, s.client_id, c.name AS client_name,
+                       COUNT(*) AS sales_count,
+                       SUM(s.amount_usd)   AS total_usd,
+                       SUM(s.amount_local) AS total_ars
+                FROM merlin_sales s
+                LEFT JOIN merlin_clients c ON c.id = s.client_id
+                WHERE s.entity='AR' AND s.client_id IS NOT NULL
+                GROUP BY s.year, s.client_id
+                ORDER BY s.year, total_usd DESC
+            ''').fetchall()
+            con.close()
+
+            # Build per-year maps: {year: {client_id: {name, usd, ars, cnt}}}
+            year_clients = {}
+            for r in sales_rows:
+                y = r['year']
+                if y not in year_clients:
+                    year_clients[y] = {}
+                year_clients[y][r['client_id']] = {
+                    'client_id':   r['client_id'],
+                    'client_name': r['client_name'] or '(sin nombre)',
+                    'sales_count': r['sales_count'],
+                    'total_usd':   round(r['total_usd'] or 0, 2),
+                    'total_ars':   round(r['total_ars'] or 0, 2),
+                }
+
+            years = sorted(year_clients.keys())
+            result = []
+            prev_ids = set()
+            # First-year set: client_id → min year
+            first_year_map = {}
+            for y in years:
+                for cid in year_clients[y]:
+                    if cid not in first_year_map:
+                        first_year_map[cid] = y
+
+            for y in years:
+                cur_ids  = set(year_clients[y].keys())
+                new_ids  = {cid for cid in cur_ids if first_year_map.get(cid) == y}
+                lost_ids = prev_ids - cur_ids if prev_ids else set()
+
+                total_usd_year = sum(v['total_usd'] for v in year_clients[y].values())
+
+                def client_list(ids):
+                    out = []
+                    for cid in ids:
+                        # Look up in the year that has data for this client
+                        info = year_clients[y].get(cid)
+                        if not info:
+                            # lost client: get from previous year
+                            for py in reversed(range(years[0], y)):
+                                if py in year_clients and cid in year_clients[py]:
+                                    info = year_clients[py][cid]
+                                    break
+                        if info:
+                            out.append({**info, 'pct': round(info['total_usd']/total_usd_year*100,1) if total_usd_year else 0})
+                    return sorted(out, key=lambda x: -x['total_usd'])
+
+                result.append({
+                    'year':         y,
+                    'client_count': len(cur_ids),
+                    'new_clients':  len(new_ids),
+                    'lost_clients': len(lost_ids),
+                    'new_list':     client_list(new_ids),
+                    'lost_list':    client_list(lost_ids),
+                })
+                prev_ids = cur_ids
+
+            self._json({'by_year': result})
             return True
 
         if p == '/api/merlin/sales':
@@ -3234,6 +4492,71 @@ class Handler(SimpleHTTPRequestHandler):
             ''', (year,)).fetchall()
             con.close()
             self._json({'sales': [dict(r) for r in rows]})
+            return True
+
+        if p.startswith('/api/merlin/sales/abm'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs = parse_qs(urlparse(self.path).query)
+            year_filter = qs.get('year', [None])[0]
+            con = db.connect()
+            sql = '''
+                SELECT ms.id, ms.invoice_number, ms.invoice_date, ms.entity, ms.client_id,
+                       ms.product_type, ms.description, ms.currency,
+                       ms.amount_local, ms.amount_usd,
+                       ms.year, ms.month, ms.is_recurring,
+                       COALESCE(md.client_name_raw, '') AS client_name,
+                       md.period_from, md.period_to, md.period_months
+                FROM merlin_sales ms
+                LEFT JOIN (
+                    SELECT invoice_number, client_name_raw, period_from, period_to, period_months
+                    FROM merlin_devengo
+                    GROUP BY invoice_number
+                ) md ON md.invoice_number = ms.invoice_number
+            '''
+            params = []
+            if year_filter:
+                sql += ' WHERE ms.year = ?'
+                params.append(int(year_filter))
+            sql += ' ORDER BY ms.invoice_date DESC, ms.invoice_number'
+            rows = con.execute(sql, params).fetchall()
+            con.close()
+            self._json([dict(r) for r in rows])
+            return True
+
+        if p.startswith('/api/merlin/sales/sync-pdf'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs      = parse_qs(urlparse(self.path).query)
+            inv_dir = qs.get('dir', [str(AR_DIR / 'Ventas')])[0]
+            result  = sync_sales_from_invoices(inv_dir)
+            self._json(result)
+            return True
+
+        if p.startswith('/api/merlin/sales/sync'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', [2026])[0])
+            result = sync_sales_from_mayores(year)
+            self._json(result)
+            return True
+
+        if p.startswith('/api/merlin/devengo/sync'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs  = parse_qs(urlparse(self.path).query)
+            inv_dir = qs.get('dir', [str(AR_DIR / 'Ventas')])[0]
+            result  = sync_devengo_from_invoices(inv_dir)
+            self._json(result)
+            return True
+
+        if p.startswith('/api/merlin/devengo'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', [2026])[0])
+            self._json(_merlin_devengo_data(year))
             return True
 
         if p.startswith('/api/salaries/history'):
@@ -3470,9 +4793,14 @@ class Handler(SimpleHTTPRequestHandler):
                             if ry != 'all':
                                 allowed = [str(y) for y in (ry if isinstance(ry, list) else [ry])]
                                 if str(year) not in allowed: continue
+                            rule_type = rule.get('rule_type', 'reclassify')
                             fc    = rule.get('from_account', '')
                             kw    = (rule.get('provider_keyword', '') or '').upper().strip()
                             dests = _etl_destinations(rule)
+                            if rule_type == 'negate_sign':
+                                if account == fc:
+                                    entries = [{**e, 'amount': -e['amount']} for e in entries]
+                                continue
                             if account == fc:
                                 # FROM account: exclude reclassified transactions
                                 entries = [e for e in entries
@@ -3596,6 +4924,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('us_ventas.html')
         elif self.path == '/merlin-eerr/ventas-merlin':
             self._html('ventas_merlin.html')
+        elif self.path == '/merlin-eerr/devengo':
+            self._html('devengo_merlin.html')
         elif self.path == '/merlin-eerr/latam-market':
             self._html('latam_market.html')
         elif self.path == '/merlin-eerr/valuation':
@@ -3922,6 +5252,26 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
             self._json({'ok': True, 'inserted': inserted})
 
+        elif self.path.startswith('/api/macro/fetch-online'):
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', ['2026'])[0])
+            try:
+                data = _fetch_macro_data_online(year)
+                self._json(data)
+            except Exception as e:
+                self._json({'error': str(e), 'tc': [0]*12, 'ipc': [0]*12, 'mxn': [0]*12}, 500)
+
+        # ── Sumas y Saldos ───────────────────────────────────────────────────────
+        elif p.startswith('/api/sys/ar/'):
+            sess = self._require_auth('user')
+            if sess is None: return
+            yr_str = p.split('/')[-1]
+            if yr_str not in ('2022','2023','2024','2025'):
+                self._json({'error': 'Año no disponible (2022-2025)'}, 400)
+                return
+            result = parse_sys_xls(int(yr_str))
+            self._json(result)
+
         # ── LATAM Market Intelligence ─────────────────────────────────────────
         elif p == '/api/latam/summary':
             sess = self._require_auth('user')
@@ -4124,91 +5474,103 @@ class Handler(SimpleHTTPRequestHandler):
             self._json([dict(r) for r in rows])
             return True
 
-        # ── Historical P&L 2022-2025 (anchors the valuation model) ─────────────
+        # ── Historical P&L 2022-2026 (anchors the valuation model) ─────────────
         elif p == '/api/eerr/historical-pl':
             sess = self._require_auth('user')
             if not sess: return True
+            qs = parse_qs(urlparse(self.path).query)
+            country_code = (qs.get('country', ['ar'])[0] or 'ar').upper()
             con = db.connect()
-            YEARS = [2022, 2023, 2024, 2025]
-            # Section-level totals by year
+            YEARS = [2022, 2023, 2024, 2025, 2026]
+            # Section-level totals by year (USD + ARS)
             sec_rows = con.execute('''
                 SELECT p.year, s.section_code, s.name_es, s.acct_type, s.sort_order,
-                       COALESCE(SUM(p.amount_usd), 0) AS total_usd
+                       COALESCE(SUM(p.amount_usd), 0) AS total_usd,
+                       COALESCE(SUM(p.amount_local), 0) AS total_ars
                 FROM pl_monthly p
                 JOIN accounts a ON a.id = p.account_id
                 JOIN account_sections s ON s.id = a.section_id
-                WHERE a.country_id = 1 AND p.year BETWEEN 2022 AND 2025
+                JOIN countries c ON c.id = a.country_id
+                WHERE c.code = ? AND p.year BETWEEN 2022 AND 2026
                 GROUP BY p.year, s.section_code
                 ORDER BY s.sort_order, p.year
-            ''').fetchall()
-            # Account-level detail by year
+            ''', (country_code,)).fetchall()
+            # Account-level detail by year (USD + ARS)
             acct_rows = con.execute('''
                 SELECT p.year, a.code, a.name_es, s.section_code, s.acct_type,
-                       COALESCE(SUM(p.amount_usd), 0) AS total_usd
+                       COALESCE(SUM(p.amount_usd), 0) AS total_usd,
+                       COALESCE(SUM(p.amount_local), 0) AS total_ars
                 FROM pl_monthly p
                 JOIN accounts a ON a.id = p.account_id
                 JOIN account_sections s ON s.id = a.section_id
-                WHERE a.country_id = 1 AND p.year BETWEEN 2022 AND 2025
+                JOIN countries c ON c.id = a.country_id
+                WHERE c.code = ? AND p.year BETWEEN 2022 AND 2026
                 GROUP BY p.year, a.code
                 ORDER BY s.sort_order, a.code, p.year
-            ''').fetchall()
+            ''', (country_code,)).fetchall()
             con.close()
 
-            # Build section map: {section_code: {year: total}}
+            # Build section map with both currencies
             sec_map = {}
             for r in sec_rows:
                 sc = r['section_code']
                 if sc not in sec_map:
                     sec_map[sc] = {'name_es': r['name_es'], 'acct_type': r['acct_type'],
-                                   'sort_order': r['sort_order'], 'by_year': {}}
-                sec_map[sc]['by_year'][r['year']] = r['total_usd']
+                                   'sort_order': r['sort_order'], 'by_year': {}, 'by_year_ars': {}}
+                sec_map[sc]['by_year'][r['year']]     = r['total_usd']
+                sec_map[sc]['by_year_ars'][r['year']] = r['total_ars']
 
-            # Build account map: {code: {year: total}}
+            # Build account map with both currencies
             acct_map = {}
             for r in acct_rows:
                 code = r['code']
                 if code not in acct_map:
                     acct_map[code] = {'name_es': r['name_es'], 'section_code': r['section_code'],
-                                      'acct_type': r['acct_type'], 'by_year': {}}
-                acct_map[code]['by_year'][r['year']] = r['total_usd']
+                                      'acct_type': r['acct_type'], 'by_year': {}, 'by_year_ars': {}}
+                acct_map[code]['by_year'][r['year']]     = r['total_usd']
+                acct_map[code]['by_year_ars'][r['year']] = r['total_ars']
 
-            # Build output: ordered sections with per-year totals
+            # Build output: ordered sections with per-year totals for both currencies
             sections = []
             for sc, sm in sorted(sec_map.items(), key=lambda x: x[1]['sort_order']):
                 sections.append({
                     'code': sc,
                     'name': sm['name_es'],
                     'type': sm['acct_type'],
-                    'totals': {str(yr): round(sm['by_year'].get(yr, 0)) for yr in YEARS},
+                    'totals':     {str(yr): round(sm['by_year'].get(yr, 0))     for yr in YEARS},
+                    'totals_ars': {str(yr): round(sm['by_year_ars'].get(yr, 0)) for yr in YEARS},
                     'accounts': [
                         {'code': code, 'name': am['name_es'],
-                         'totals': {str(yr): round(am['by_year'].get(yr, 0)) for yr in YEARS}}
+                         'totals':     {str(yr): round(am['by_year'].get(yr, 0))     for yr in YEARS},
+                         'totals_ars': {str(yr): round(am['by_year_ars'].get(yr, 0)) for yr in YEARS}}
                         for code, am in acct_map.items() if am['section_code'] == sc
                     ]
                 })
 
-            # Aggregate totals
-            def year_total(acct_type, yr):
-                return sum(sm['by_year'].get(yr, 0) for sm in sec_map.values() if sm['acct_type'] == acct_type)
+            # Aggregate totals for both currencies
+            def year_total(acct_type, yr, ars=False):
+                key = 'by_year_ars' if ars else 'by_year'
+                return sum(sm[key].get(yr, 0) for sm in sec_map.values() if sm['acct_type'] == acct_type)
 
             summary = {}
             for yr in YEARS:
-                ing  = year_total('income',  yr)
-                gast = year_total('expense', yr)
-                # EBITDA excludes Financieros ('05') and Impuestos ('07')
-                fin_yr = sec_map.get('05', {}).get('by_year', {}).get(yr, 0)
-                tax_yr = sec_map.get('07', {}).get('by_year', {}).get(yr, 0)
-                opex   = gast - fin_yr - tax_yr
-                ebit   = ing - opex
-                net    = ing - gast
-                summary[str(yr)] = {
-                    'ingresos':       round(ing),
-                    'gastos':         round(gast),
-                    'ebitda':         round(ebit),
-                    'margin':         round(ebit / ing * 100, 1) if ing else 0,
-                    'resultado_neto': round(net),
-                    'margen_neto':    round(net / ing * 100, 1) if ing else 0,
-                }
+                for cur, is_ars in (('usd', False), ('ars', True)):
+                    ing  = year_total('income',  yr, is_ars)
+                    gast = year_total('expense', yr, is_ars)
+                    fin_yr = sec_map.get('05', {}).get('by_year_ars' if is_ars else 'by_year', {}).get(yr, 0)
+                    tax_yr = sec_map.get('07', {}).get('by_year_ars' if is_ars else 'by_year', {}).get(yr, 0)
+                    opex   = gast - fin_yr - tax_yr
+                    ebit   = ing - opex
+                    net    = ing - gast
+                    k = str(yr) if cur == 'usd' else f'{yr}_ars'
+                    summary[k] = {
+                        'ingresos':       round(ing),
+                        'gastos':         round(gast),
+                        'ebitda':         round(ebit),
+                        'margin':         round(ebit / ing * 100, 1) if ing else 0,
+                        'resultado_neto': round(net),
+                        'margen_neto':    round(net / ing * 100, 1) if ing else 0,
+                    }
 
             self._json({'years': YEARS, 'sections': sections, 'summary': summary})
             return True
@@ -4816,22 +6178,24 @@ class Handler(SimpleHTTPRequestHandler):
 
             if self.path == '/api/merlin/clients/save':
                 if not self._require_auth('admin'): return
-                rid    = body.get('id')
-                name   = (body.get('name') or '').strip()
+                rid        = body.get('id')
+                name       = (body.get('name') or '').strip()
                 if not name: self._json({'error':'Nombre requerido'},400); return
-                ind    = (body.get('industry') or 'other').strip()
-                seg    = (body.get('segment') or '').strip()
-                cc     = (body.get('country_code') or '').strip().upper()
-                notes  = (body.get('notes') or '').strip()
-                active = int(body.get('is_active', 1))
+                ind        = (body.get('industry') or 'other').strip()
+                seg        = (body.get('segment') or '').strip()
+                cc         = (body.get('country_code') or '').strip().upper()
+                notes      = (body.get('notes') or '').strip()
+                active     = int(body.get('is_active', 1))
+                fecha_alta = (body.get('fecha_alta') or '').strip() or None
                 con = db.connect()
-                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
                 if rid:
-                    con.execute('UPDATE merlin_clients SET name=?,country_code=?,industry=?,segment=?,is_active=?,notes=? WHERE id=?',
-                                (name, cc, ind, seg, active, notes, rid))
+                    con.execute(
+                        'UPDATE merlin_clients SET name=?,country_code=?,industry=?,segment=?,is_active=?,notes=?,fecha_alta=? WHERE id=?',
+                        (name, cc, ind, seg, active, notes, fecha_alta, rid))
                 else:
-                    cur = con.execute('INSERT INTO merlin_clients(name,country_code,industry,segment,is_active,notes) VALUES(?,?,?,?,?,?)',
-                                      (name, cc, ind, seg, active, notes))
+                    cur = con.execute(
+                        'INSERT INTO merlin_clients(name,country_code,industry,segment,is_active,notes,fecha_alta) VALUES(?,?,?,?,?,?,?)',
+                        (name, cc, ind, seg, active, notes, fecha_alta))
                     rid = cur.lastrowid
                 con.commit(); con.close()
                 self._json({'ok': True, 'id': rid}); return
@@ -6074,13 +7438,17 @@ class Handler(SimpleHTTPRequestHandler):
                                 'linkedin': li_url2, 'email': None, 'instagram': None,
                                 'notes': 'Proxycurl (perfil básico)',
                             })
-                    # Save primary DM
+                    # Save ALL decision-makers found (not just the primary), merged with prior contacts
                     if dms2:
                         p2 = dms2[0]
+                        existing_row2 = con2.execute('SELECT decision_makers_json FROM target_companies WHERE id=?', (cid,)).fetchone()
+                        existing_dms2 = json.loads(existing_row2['decision_makers_json']) if existing_row2 and existing_row2['decision_makers_json'] else []
+                        merged_dms2 = _merge_decision_makers(existing_dms2, [{**dm, 'source': 'proxycurl'} for dm in dms2])
                         con2.execute(
                             'UPDATE target_companies SET decision_maker_name=?,decision_maker_title=?,'
-                            'decision_maker_linkedin=?,decision_maker_email=?,enriched_at=?,updated_at=? WHERE id=?',
-                            (p2.get('name'), p2.get('title'), p2.get('linkedin'), p2.get('email'), now2, now2, cid)
+                            'decision_maker_linkedin=?,decision_maker_email=?,decision_makers_json=?,enriched_at=?,updated_at=? WHERE id=?',
+                            (p2.get('name'), p2.get('title'), p2.get('linkedin'), p2.get('email'),
+                             json.dumps(merged_dms2, ensure_ascii=False), now2, now2, cid)
                         )
                         con2.commit()
                     self._json({
@@ -6108,6 +7476,7 @@ class Handler(SimpleHTTPRequestHandler):
                              '/api/latam/partners/save',
                              '/api/latam/partners/delete',
                              '/api/latam/target-companies/save',
+                             '/api/latam/target-companies/remove-decision-maker',
                              '/api/latam/target-companies/enrich',
                              '/api/latam/target-companies/enrich-linkedin',
                              '/api/latam/target-companies/delete',
@@ -6155,8 +7524,55 @@ class Handler(SimpleHTTPRequestHandler):
                     pdf_b64 = body.get('pdf_base64','')
                     if not pdf_b64:
                         self._json({'ok':False,'error':'Sin PDF'}); return
-                    import base64, tempfile, os as _os
+                    import base64
                     pdf_bytes = base64.b64decode(pdf_b64)
+
+                    # ── México: Balanza de Comprobación acumulada YTD ──────────
+                    if country == 'MX':
+                        mm = str(month).zfill(2)
+                        dest_mx = MX_DIR / f'DQMX-{mm}-{year}.pdf'
+                        dest_mx.write_bytes(pdf_bytes)
+                        print(f'[Upload MX Balanza] guardado: {dest_mx}')
+                        mx_data = build_mx_year_data(year)
+                        if not mx_data:
+                            self._json({'ok':False,'error':'No se pudo parsear la Balanza de Comprobación MX (formato no reconocido)'}); return
+                        _rates_mx = (RATES_MXN_USD_2026 if year==2026
+                                     else globals().get(f'RATES_MXN_USD_{year}', [17.0]*12))
+                        _ucon = db.connect()
+                        # Borrar TODOS los registros MX del año antes de reimportar (balanza YTD reemplaza todo)
+                        _del_mx = _ucon.execute('''
+                            DELETE FROM pl_monthly
+                            WHERE year=?
+                              AND account_id IN (
+                                SELECT a.id FROM accounts a
+                                JOIN countries c ON c.id=a.country_id
+                                WHERE c.code='MX'
+                              )
+                        ''', (year,)).rowcount
+                        print(f'[Upload MX Balanza] {year} — eliminadas {_del_mx} filas previas (todas las fuentes) antes de reimportar')
+                        n = 0
+                        for sec, codes in mx_data['details'].items():
+                            for code, info in codes.items():
+                                for _mi in range(12):
+                                    val_local = (info.get('vals_ars') or [0.0]*12)[_mi]
+                                    if val_local == 0: continue
+                                    _r = _rates_mx[_mi] if _rates_mx[_mi] > 0 else 17.0
+                                    val_usd = round(val_local / _r)
+                                    db.upsert_pl_monthly(_ucon, 'MX', sec, code, info.get('name', code),
+                                                         year, _mi+1, val_local, val_usd,
+                                                         source_file=f'balanza_{year}_{str(_mi+1).zfill(2)}')
+                                    n += 1
+                        _ucon.commit()
+                        _ucon.close()
+                        d2 = build_data_from_db()
+                        with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
+                        months_loaded = sum(1 for v in mx_data['ing_mxn'] if v != 0) or sum(1 for v in mx_data['gas_mxn'] if v != 0)
+                        print(f'[Upload MX Balanza] {year} M{mm} — {n} registros, {months_loaded} meses actualizados')
+                        self._json({'ok':True,'accounts':n,'months_updated':months_loaded})
+                        return
+
+                    # ── AR / US: Balance Patrimonial mensual ──────────────────
+                    import tempfile, os as _os
                     with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tf:
                         tf.write(pdf_bytes); tmp_path = tf.name
                     try:
@@ -6164,8 +7580,32 @@ class Handler(SimpleHTTPRequestHandler):
                         if not result:
                             self._json({'ok':False,'error':'No se pudo parsear el PDF'}); return
                         _ucon = db.connect()
-                        _rates_arr = (RATES_2026_ACTUAL if year==2026 else
-                                     globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12))
+                        # Borrar filas provenientes de uploads previos para ese mes
+                        # (source LIKE 'upload_%' o 'mayores_%').
+                        # NO se tocan filas del bulk histórico (ej. source='arg2024') para
+                        # preservar datos de gastos que no están en el BP de ingresos.
+                        _del_n = _ucon.execute('''
+                            DELETE FROM pl_monthly
+                            WHERE year=? AND month=?
+                              AND (source_file LIKE 'upload_%' OR source_file LIKE 'mayores_%')
+                              AND account_id IN (
+                                SELECT a.id FROM accounts a
+                                JOIN countries c ON c.id=a.country_id
+                                WHERE c.code=?
+                              )
+                        ''', (year, month, country)).rowcount
+                        print(f'[Upload BP] {country} {year}/{month:02d} — eliminadas {_del_n} filas de uploads previos antes de reimportar')
+                        if country=='AR' and year==2026:
+                            _db26 = _ucon.execute(
+                                "SELECT month,rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD' AND year=2026 ORDER BY month"
+                            ).fetchall()
+                            _db26_arr = list(RATES_2026_ACTUAL)
+                            for _rr in _db26:
+                                _mi2 = int(_rr['month'])-1
+                                if 0<=_mi2<12 and _db26_arr[_mi2]==0: _db26_arr[_mi2]=float(_rr['rate'])
+                            _rates_arr = _db26_arr
+                        else:
+                            _rates_arr = globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12)
                         _rate_m = _rates_arr[month-1] if _rates_arr[month-1]>0 else RATE_2026_FALLBACK
                         n = 0
                         for sec, codes in result.get('det',{}).items():
@@ -6177,8 +7617,6 @@ class Handler(SimpleHTTPRequestHandler):
                                                      source_file=f'upload_{year}_{month:02d}')
                                 n += 1
                         # Aplicar reglas ETL negate_sign al mes recién cargado
-                        # Nota: la clave de sección en det puede no coincidir con
-                        # split('/')[1] — buscar la cuenta en todas las secciones.
                         _det = result.get('det', {})
                         for _rule in _load_transform_rules():
                             if not _rule.get('active', True): continue
@@ -6208,7 +7646,19 @@ class Handler(SimpleHTTPRequestHandler):
                         d2 = build_data_from_db()
                         with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
                         print(f'[Upload BP] {country} {year}/{month:02d} — {n} cuentas cargadas')
-                        self._json({'ok':True,'accounts':n})
+                        if n == 0:
+                            try:
+                                import PyPDF2 as _p2
+                                _rdr = _p2.PdfReader(tmp_path)
+                                _txt = '\n'.join([pg.extract_text() or '' for pg in _rdr.pages])[:600]
+                            except Exception:
+                                _txt = '(no se pudo leer texto)'
+                            print(f'[Upload BP] WARN 0 cuentas — primeras líneas del PDF:\n{_txt}')
+                            self._json({'ok':True,'accounts':0,
+                                        'warning':'El PDF no contiene cuentas reconocibles (formato inesperado o PDF escaneado)',
+                                        'pdf_preview': _txt[:300]})
+                        else:
+                            self._json({'ok':True,'accounts':n})
                     finally:
                         _os.unlink(tmp_path)
                 except Exception as e:
@@ -6240,29 +7690,42 @@ class Handler(SimpleHTTPRequestHandler):
                     # Adjust 4.1.1/01/01 income excluding "devengar" entries
                     adj = parse_mayores_account(str(dest), '4.1.1/01/01', ['devengar'])
                     n_txns = 0
-                    if adj is not None:
-                        rates_arr = (RATES_2026_ACTUAL if year==2026 else
-                                    globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12))
-                        rate = rates_arr[month-1] if rates_arr[month-1]>0 else RATE_2026_FALLBACK
-                        adj_usd = round(adj / rate) if rate else 0
-                        _ucon = db.connect()
-                        db.upsert_pl_monthly(_ucon, country, '00_1', '4.1.1/01/01',
-                                             'Ingresos Operativos',
-                                             year, month, adj, adj_usd,
-                                             source_file=f'mayores_{year}_{mm}')
-                        # Count transactions for report
-                        txns = list(parse_mayores_transactions(str(dest), '4.1.1/01/01'))
-                        n_txns = len(txns)
-                        # Store all account transactions in DB
+                    _ucon = db.connect()
+                    try:
+                        # Solo borrar la cuenta 4.1.1/01/01 para el mes/año — Mayores
+                        # únicamente actualiza esa cuenta, no hay necesidad de borrar otras.
+                        _del_may = _ucon.execute('''
+                            DELETE FROM pl_monthly
+                            WHERE year=? AND month=?
+                              AND account_id IN (
+                                SELECT a.id FROM accounts a
+                                JOIN countries c ON c.id=a.country_id
+                                WHERE c.code=? AND a.code='4.1.1/01/01'
+                              )
+                        ''', (year, month, country)).rowcount
+                        print(f'[Upload Mayores] {country} {year}/{month:02d} — eliminada fila de 4.1.1/01/01 ({_del_may}) antes de reimportar')
+                        if adj is not None:
+                            rates_arr = (RATES_2026_ACTUAL if year==2026 else
+                                        globals().get(f'RATES_{year}', [RATE_2026_FALLBACK]*12))
+                            rate = rates_arr[month-1] if rates_arr[month-1]>0 else RATE_2026_FALLBACK
+                            adj_usd = round(adj / rate) if rate else 0
+                            db.upsert_pl_monthly(_ucon, country, '00_1', '4.1.1/01/01',
+                                                 'Ingresos Operativos',
+                                                 year, month, adj, adj_usd,
+                                                 source_file=f'mayores_{year}_{mm}')
+                        # Store all account transactions (always — not gated on adj)
                         cid = _ucon.execute("SELECT id FROM countries WHERE code=?", (country,)).fetchone()
                         if cid:
                             cid = cid[0]
+                            # Use all known accounts for the country, not just those
+                            # with existing pl_monthly rows for this month, so that
+                            # complement invoices are captured even when the income
+                            # header account (4.1.1/01/01) is absent from the PDF.
                             acodes = [r[0] for r in _ucon.execute(
-                                '''SELECT DISTINCT a.code FROM pl_monthly p
-                                   JOIN accounts a ON a.id=p.account_id
+                                '''SELECT DISTINCT a.code FROM accounts a
                                    JOIN countries c ON c.id=a.country_id
-                                   WHERE c.code=? AND p.year=? AND p.month=?''',
-                                (country, year, month)
+                                   WHERE c.code=?''',
+                                (country,)
                             ).fetchall()]
                             for acode in acodes:
                                 for t in parse_mayores_transactions(str(dest), acode):
@@ -6276,6 +7739,7 @@ class Handler(SimpleHTTPRequestHandler):
                                     )
                                     n_txns += 1
                         _ucon.commit()
+                    finally:
                         _ucon.close()
                     # Rebuild data.json
                     d2 = build_data_from_db()
@@ -6285,6 +7749,119 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception as e:
                     import traceback; print(f'[Upload Mayores] ERROR: {traceback.format_exc()}')
                     self._json({'ok':False,'error':str(e)},500)
+                return
+
+            # ── Reset: borrar todo AR y re-sincronizar desde PDFs ────────────
+            if self.path == '/api/merlin/sales/reset-and-sync':
+                sess = self._require_auth('user')
+                if not sess: return
+                con = db.connect()
+                try:
+                    del_s = con.execute("DELETE FROM merlin_sales WHERE entity='AR'").rowcount
+                    del_d = con.execute("DELETE FROM merlin_devengo WHERE entity='AR'").rowcount
+                    con.commit()
+                finally:
+                    con.close()
+                print(f'[Reset+Sync] eliminadas: sales={del_s}, devengo={del_d}')
+                result_sales = sync_sales_from_invoices(str(AR_DIR / 'Ventas'))
+                result_dev   = sync_devengo_from_invoices(str(AR_DIR / 'Ventas'))
+                self._json({'ok': True, 'deleted_sales': del_s, 'deleted_devengo': del_d,
+                            'sales': result_sales, 'devengo': result_dev})
+                return
+
+            # ── ABM: borrar una factura (sales + devengo) ─────────────────────
+            if self.path == '/api/merlin/sales/delete-invoice':
+                sess = self._require_auth('user')
+                if not sess: return
+                invoice_number = (body.get('invoice_number') or '').strip()
+                entity = (body.get('entity') or 'AR').upper()
+                if not invoice_number:
+                    self._json({'ok': False, 'error': 'invoice_number requerido'}, 400); return
+                con = db.connect()
+                try:
+                    del_s = con.execute(
+                        'DELETE FROM merlin_sales WHERE invoice_number=? AND entity=?',
+                        (invoice_number, entity)).rowcount
+                    del_d = con.execute(
+                        'DELETE FROM merlin_devengo WHERE invoice_number=? AND entity=?',
+                        (invoice_number, entity)).rowcount
+                    con.commit()
+                finally:
+                    con.close()
+                self._json({'ok': True, 'deleted_sales': del_s, 'deleted_devengo': del_d})
+                return
+
+            # ── ABM: editar campos de una factura ─────────────────────────────
+            if self.path == '/api/merlin/sales/update-invoice':
+                sess = self._require_auth('user')
+                if not sess: return
+                invoice_number = (body.get('invoice_number') or '').strip()
+                entity = (body.get('entity') or 'AR').upper()
+                if not invoice_number:
+                    self._json({'ok': False, 'error': 'invoice_number requerido'}, 400); return
+                allowed = {'description', 'product_type', 'amount_local', 'amount_usd',
+                           'invoice_date', 'is_recurring'}
+                updates = {k: v for k, v in body.items() if k in allowed and v is not None}
+                con = db.connect()
+                try:
+                    if updates:
+                        set_clause = ', '.join(f'{k}=?' for k in updates)
+                        vals = list(updates.values()) + [invoice_number, entity]
+                        con.execute(
+                            f'UPDATE merlin_sales SET {set_clause}, updated_at=datetime("now")'
+                            f' WHERE invoice_number=? AND entity=?', vals)
+                    period_from = body.get('period_from')
+                    period_to   = body.get('period_to')
+                    if period_from or period_to:
+                        if period_from:
+                            con.execute(
+                                'UPDATE merlin_devengo SET period_from=? WHERE invoice_number=? AND entity=?',
+                                (period_from, invoice_number, entity))
+                        if period_to:
+                            con.execute(
+                                'UPDATE merlin_devengo SET period_to=? WHERE invoice_number=? AND entity=?',
+                                (period_to, invoice_number, entity))
+                    con.commit()
+                finally:
+                    con.close()
+                self._json({'ok': True})
+                return
+
+            # ── Subir facturas de ventas AR y re-sincronizar devengo ─────────
+            if self.path == '/api/merlin/sales/upload-invoices':
+                sess = self._require_auth('user')
+                if not sess: return
+                import base64 as _b64inv
+                year  = int(body.get('year', 2026))
+                files = body.get('files', [])
+                if not files:
+                    self._json({'ok': False, 'error': 'Sin archivos'}); return
+                inv_dir = AR_DIR / 'Ventas' / str(year)
+                inv_dir.mkdir(parents=True, exist_ok=True)
+                saved = []
+                errors_save = []
+                for f in files:
+                    fname = (f.get('filename') or 'invoice.pdf').strip()
+                    # Sanitize: strip path separators
+                    fname = fname.replace('/', '_').replace('\\', '_')
+                    if not fname.lower().endswith('.pdf'):
+                        fname += '.pdf'
+                    try:
+                        pdf_bytes = _b64inv.b64decode(f['pdf_base64'])
+                        dest = inv_dir / fname
+                        dest.write_bytes(pdf_bytes)
+                        saved.append(fname)
+                        print(f'[Upload Facturas] guardado: {dest}')
+                    except Exception as _fe:
+                        errors_save.append({'file': fname, 'error': str(_fe)})
+                if not saved:
+                    self._json({'ok': False, 'error': 'No se pudo guardar ningún archivo',
+                                'details': errors_save}); return
+                result_sales = sync_sales_from_invoices(str(AR_DIR / 'Ventas'))
+                result_dev   = sync_devengo_from_invoices(str(AR_DIR / 'Ventas'))
+                self._json({'ok': True, 'saved': len(saved), 'files': saved,
+                            'sales': result_sales, 'devengo': result_dev,
+                            'errors': errors_save})
                 return
 
             # ── Backup manual ─────────────────────────────────────────────
@@ -6467,7 +8044,7 @@ class Handler(SimpleHTTPRequestHandler):
                 country     = (body.get('country') or '').strip()
                 vertical    = (body.get('vertical') or '').strip()
                 custom_q    = (body.get('query') or '').strip()
-                period      = (body.get('period') or '2024-2025').strip()
+                period      = (body.get('period') or '2025-2026').strip()
                 min_emp     = body.get('min_employees')
                 min_clients = body.get('min_clients')
                 if not country or not vertical:
@@ -6601,6 +8178,20 @@ class Handler(SimpleHTTPRequestHandler):
                 vertical = (body.get('vertical') or '').strip()
                 name     = (body.get('company_name') or '').strip()
                 if not name: self._json({'error':'company_name requerido'},400); return
+                # Dedup guard: if no explicit id was given (new company being saved
+                # from research results), check whether a company with the same
+                # normalized name already exists for this country+vertical — name
+                # variants like "Claro Argentina" / "Claro Argentina S.A." / "Claro
+                # Argentina (AMX Argentina S.A.)" must resolve to one row, not three.
+                if not rid and country and vertical:
+                    target_key = _norm_company_name(name)
+                    existing = con.execute(
+                        'SELECT id, company_name FROM target_companies WHERE country=? AND vertical=?',
+                        (country, vertical)).fetchall()
+                    for ex in existing:
+                        if _norm_company_name(ex['company_name']) == target_key:
+                            rid = ex['id']
+                            break
                 website  = (body.get('website') or '').strip()
                 linkedin = (body.get('linkedin_url') or '').strip()
                 emp_raw  = body.get('employees_estimate')
@@ -6617,27 +8208,49 @@ class Handler(SimpleHTTPRequestHandler):
                 dm_email     = body.get('decision_maker_email') or None
                 dm_linkedin  = body.get('decision_maker_linkedin') or None
                 dm_instagram = body.get('decision_maker_instagram') or None
+                # Merge the single decisor field (if any) into the full contacts list —
+                # a manual save should never drop contacts already found via crawling.
+                existing_dms = []
+                if rid:
+                    existing_row = con.execute('SELECT decision_makers_json FROM target_companies WHERE id=?', (rid,)).fetchone()
+                    if existing_row and existing_row['decision_makers_json']:
+                        existing_dms = json.loads(existing_row['decision_makers_json'])
+                new_dm = [{'name':dm_name,'title':dm_title,'email':dm_email,'linkedin':dm_linkedin,
+                           'instagram':dm_instagram,'source':'manual'}] if dm_name else []
+                dms_json = json.dumps(_merge_decision_makers(existing_dms, new_dm), ensure_ascii=False)
                 if rid:
                     con.execute(
                         'UPDATE target_companies SET country=?,vertical=?,company_name=?,website=?,'
                         'linkedin_url=?,employees_estimate=?,clients_estimate=?,annual_revenue_usd=?,'
                         'notes=?,source=?,researched_at=?,updated_at=?,'
                         'decision_maker_name=?,decision_maker_title=?,decision_maker_email=?,'
-                        'decision_maker_linkedin=?,decision_maker_instagram=? WHERE id=?',
+                        'decision_maker_linkedin=?,decision_maker_instagram=?,decision_makers_json=? WHERE id=?',
                         (country,vertical,name,website,linkedin,employees,clients,revenue,
                          notes,source,researched_at,now,
-                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram,rid))
+                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram,dms_json,rid))
                 else:
                     con.execute(
                         'INSERT INTO target_companies(country,vertical,company_name,website,linkedin_url,'
                         'employees_estimate,clients_estimate,annual_revenue_usd,notes,source,researched_at,updated_at,'
-                        'decision_maker_name,decision_maker_title,decision_maker_email,decision_maker_linkedin,decision_maker_instagram)'
-                        ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        'decision_maker_name,decision_maker_title,decision_maker_email,decision_maker_linkedin,decision_maker_instagram,decision_makers_json)'
+                        ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                         (country,vertical,name,website,linkedin,employees,clients,revenue,
                          notes,source,researched_at,now,
-                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram))
+                         dm_name,dm_title,dm_email,dm_linkedin,dm_instagram,dms_json))
                     rid = con.execute('SELECT last_insert_rowid()').fetchone()[0]
                 con.commit(); self._json({'ok': True, 'id': rid})
+
+            elif p == '/api/latam/target-companies/remove-decision-maker':
+                cid = body.get('id')
+                dm_name_rm = (body.get('name') or '').strip().lower()
+                if not cid or not dm_name_rm: self._json({'error':'id y name requeridos'},400); return
+                row = con.execute('SELECT decision_makers_json FROM target_companies WHERE id=?', (cid,)).fetchone()
+                dms_list = json.loads(row['decision_makers_json']) if row and row['decision_makers_json'] else []
+                dms_list = [dm for dm in dms_list if (dm.get('name') or '').strip().lower() != dm_name_rm]
+                con.execute('UPDATE target_companies SET decision_makers_json=?,updated_at=? WHERE id=?',
+                            (json.dumps(dms_list, ensure_ascii=False), now, cid))
+                con.commit()
+                self._json({'ok': True, 'decision_makers': dms_list})
 
             elif p == '/api/latam/target-companies/enrich':
                 cid = body.get('id')
@@ -6710,15 +8323,19 @@ class Handler(SimpleHTTPRequestHandler):
                     ep_parsed = json.loads(clean)
                     dms = ep_parsed.get('decision_makers',[])
                     primary = dms[0] if dms else {}
-                    # Save primary DM and company LinkedIn to DB
+                    # Save ALL decision-makers found (not just the primary) — merged with
+                    # whatever was already saved from prior crawls / manual edits.
+                    existing_row = con.execute('SELECT decision_makers_json FROM target_companies WHERE id=?', (cid,)).fetchone()
+                    existing_dms = json.loads(existing_row['decision_makers_json']) if existing_row and existing_row['decision_makers_json'] else []
+                    merged_dms = _merge_decision_makers(existing_dms, [{**dm, 'source': 'perplexity'} for dm in dms])
                     con.execute(
                         'UPDATE target_companies SET decision_maker_name=?,decision_maker_title=?,'
                         'decision_maker_linkedin=?,decision_maker_email=?,decision_maker_instagram=?,'
-                        'decision_maker_notes=?,'
+                        'decision_maker_notes=?,decision_makers_json=?,'
                         'linkedin_url=COALESCE(NULLIF(linkedin_url,""),?),enriched_at=?,updated_at=? WHERE id=?',
                         (primary.get('name'), primary.get('title'),
                          primary.get('linkedin'), primary.get('email'), primary.get('instagram'),
-                         primary.get('notes'),
+                         primary.get('notes'), json.dumps(merged_dms, ensure_ascii=False),
                          ep_parsed.get('company_linkedin'), now, now, cid)
                     )
                     con.commit()
@@ -6943,6 +8560,30 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     # ── DB init ───────────────────────────────────────────────────────────────
     db.init_db()
+
+    # target_companies.decision_makers_json — holds ALL decision-makers found via
+    # crawling (Perplexity/Proxycurl), not just the single "primary" contact.
+    import sqlite3 as _sqlite3_boot
+    _bcon = db.connect()
+    try:
+        _bcon.execute('ALTER TABLE target_companies ADD COLUMN decision_makers_json TEXT')
+        _bcon.commit()
+        print('[Merlin] target_companies.decision_makers_json agregada')
+    except _sqlite3_boot.OperationalError:
+        pass
+    finally:
+        _bcon.close()
+
+    # merlin_clients.fecha_alta — manual client start date for seniority tracking
+    _bcon2 = db.connect()
+    try:
+        _bcon2.execute('ALTER TABLE merlin_clients ADD COLUMN fecha_alta DATE')
+        _bcon2.commit()
+        print('[Merlin] merlin_clients.fecha_alta agregada')
+    except _sqlite3_boot.OperationalError:
+        pass
+    finally:
+        _bcon2.close()
 
     # Fast startup: rebuild data from DB if we have P&L rows; skip PDF parsing
     _con = db.connect()
