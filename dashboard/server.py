@@ -1105,6 +1105,10 @@ _INV_NUM_RE  = _re.compile(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND)\s?\d{5,6}[-_]\d{8})'
 # AR AFIP format: "Período Facturado Desde: DD/MM/YYYY Hasta: DD/MM/YYYY"
 _PERIOD_RE   = _re.compile(
     r'[Pp]er[íi]odo\s+[Ff]acturado\s+[Dd]esde[:\s]+(\d{2}/\d{2}/\d{4})\s+[Hh]asta[:\s]+(\d{2}/\d{2}/\d{4})')
+# Layout variant: labels "Desde: Hasta:" on one line, then dates on the NEXT line (multi-copy PDFs)
+_PERIOD_RE3  = _re.compile(
+    r'[Pp]er[íi]odo\s+[Ff]acturado\s+[Dd]esde:.*?[Hh]asta:[^\n]*\n\s*(\d{2}/\d{2}/\d{4})\s+(\d{2}/\d{2}/\d{4})',
+    _re.DOTALL)
 # USA/Perú format: "Período del Servicio: desde el DD/MM/YYYY AL DD/MM/YYYY"
 # (sometimes no space between "el" and the date)
 _PERIOD_RE2  = _re.compile(
@@ -1113,12 +1117,21 @@ _PERIOD_RE2  = _re.compile(
 _EMIT_RE     = _re.compile(r'[Ff]echa de [Ee]misi[óo]n[:\s]+(\d{2}/\d{2}/\d{4})')
 # USA/Perú format: "Date of Issue : MM/DD/YYYY" (US date order)
 _EMIT_RE2    = _re.compile(r'Date\s+of\s+Issue\s*:\s*(\d{2}/\d{2}/\d{4})', _re.IGNORECASE)
+# Fallback: emission date appears directly before the sender's CUIT (11 digits) on next line.
+# Covers multi-copy PDFs where "ORIGINAL/DUPLICADO" watermark breaks the label→value adjacency.
+_EMIT_RE_CUIT = _re.compile(r'(\d{2}/\d{2}/\d{4})\s*\n\s*(\d{11})')
 _CLIENT_RE   = _re.compile(r'Apellido y Nombre / Raz[óo]n Social[:\s]+(.+?)(?:\n|CUIT|Condici[óo]n)')
-_NET_RE      = _re.compile(r'Importe Neto Gravado[:\s]*\$[^\d]*([\d.,]+)')
-_SUBTOTAL_RE = _re.compile(r'(?<!\w)Subtotal[:\s]*\$[^\d]*([\d.,]+)')
-_TOTAL_RE    = _re.compile(r'Importe Total[:\s]*\$[^\d]*([\d.,]+)')
+# Amount patterns: \$? makes peso sign optional — handles ARS ("$ 1.275.000") and USD ("190000,00")
+_NET_RE      = _re.compile(r'Importe Neto Gravado[:\s]*(?:\$|USD)?\s*([\d.,]+)')
+_SUBTOTAL_RE = _re.compile(r'(?<!\w)Subtotal[:\s]*(?:\$|USD)?\s*([\d.,]+)')
+_TOTAL_RE    = _re.compile(r'Importe Total[:\s]*(?:\$|USD)?\s*([\d.,]+)')
+# Factura B / reversed column layout: pdfplumber extracts right column first.
+# Text reads "44437,25\nSubtotal:\nImporte Otros Tributos:" — value BEFORE label.
+_SUBTOTAL_REV_RE = _re.compile(r'([\d.,]+)\s*\n\s*Subtotal:\s*\n\s*Importe Otros Tributos')
 # USA/Perú format: "usd759,65" or "Subtotal USD 892" (with or without space)
 _SUBTOTAL_USD_RE = _re.compile(r'(?:Subtotal|Total)\s+[Uu][Ss][Dd]\s*([\d.,]+)', _re.IGNORECASE)
+# Detect FCE invoices billed in USD (AR entity but USD currency — common for large corporates)
+_CURRENCY_USD_RE = _re.compile(r'Moneda\s*:\s*USD|USD\s*[-–]\s*D[oó]lar\s+Estadounidense', _re.IGNORECASE)
 _CUOTA_RE    = _re.compile(r'[Cc]uota\s+(\d+)\s+de\s+(\d+)')
 
 
@@ -1204,12 +1217,16 @@ def parse_invoice_pdf(path):
         inv_num = inv_m.group(1).upper().replace(' ', '')
     else:
         fname = _os.path.basename(path)
-        fm = _re.search(r'((?:FCE?|FB|FA)\s?\d{5}-\d{8})', fname, _re.IGNORECASE)
+        # Use same pattern as _INV_NUM_RE (accepts both hyphen and underscore separators)
+        fm = _re.search(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND)\s?\d{5,6}[-_]\d{8})', fname, _re.IGNORECASE)
         inv_num = fm.group(1).upper().replace(' ', '') if fm else _os.path.splitext(fname)[0]
 
-    # Emission date: try AR format (DD/MM/YYYY) first, then USA format (MM/DD/YYYY)
-    em_ar  = _EMIT_RE.search(text)
-    em_us  = _EMIT_RE2.search(text)
+    # Emission date: try AR format (DD/MM/YYYY) first, then USA format, then CUIT-proximity fallback.
+    # The CUIT fallback covers multi-copy PDFs where "ORIGINAL/DUPLICADO" watermark appears between
+    # "Fecha de Emisión:" and the actual date, breaking standard adjacency.
+    em_ar   = _EMIT_RE.search(text)
+    em_us   = _EMIT_RE2.search(text)
+    em_cuit = _EMIT_RE_CUIT.search(text)
     inv_date = ''
     if em_ar:
         parts = em_ar.group(1).split('/')
@@ -1218,6 +1235,10 @@ def parse_invoice_pdf(path):
     elif em_us:
         parts = em_us.group(1).split('/')
         try: inv_date = f'{parts[2]}-{parts[0]}-{parts[1]}'  # MM/DD/YYYY → YYYY-MM-DD
+        except: pass
+    elif em_cuit:
+        parts = em_cuit.group(1).split('/')
+        try: inv_date = f'{parts[2]}-{parts[1]}-{parts[0]}'  # DD/MM/YYYY → YYYY-MM-DD
         except: pass
 
     # Client name (AR AFIP format; USA invoices have "Billed To\nNAME")
@@ -1228,8 +1249,8 @@ def parse_invoice_pdf(path):
         bt_m = _re.search(r'Billed To\s*\n(.+)', text)
         client_name_raw = bt_m.group(1).strip() if bt_m else ''
 
-    # Period (AR AFIP format, fallback to USA/Perú format)
-    per_m = _PERIOD_RE.search(text) or _PERIOD_RE2.search(text)
+    # Period (AR AFIP format, then split-line variant, then USA/Perú format)
+    per_m = _PERIOD_RE.search(text) or _PERIOD_RE3.search(text) or _PERIOD_RE2.search(text)
     period_from = period_to = None
     if per_m:
         def _parse_date(s):
@@ -1241,8 +1262,13 @@ def parse_invoice_pdf(path):
         except Exception:
             period_from = period_to = None
 
-    # Net amount (before IVA); also detect USD invoices (USA/Perú entity)
-    invoice_currency = 'ARS'
+    # Currency detection — must happen before amount parsing.
+    # AR FCE invoices billed in USD have "Moneda: USD - Dólar Estadounidense" in the footer.
+    invoice_currency = 'USD' if _CURRENCY_USD_RE.search(text) else 'ARS'
+
+    # Net amount (before IVA).
+    # For ARS invoices amounts look like "$ 1.275.000,06"; for USD like "190000,00" (no $).
+    # _NET_RE now accepts both thanks to (?:\$|USD)? being optional.
     net_m = _NET_RE.search(text)
     if net_m:
         amount_net = _parse_ars(net_m.group(1))
@@ -1251,14 +1277,34 @@ def parse_invoice_pdf(path):
         if sub_m:
             amount_net = _parse_ars(sub_m.group(1))
         else:
-            # USA/Perú format: "Subtotal usd759,65" or "Total usd759,65"
-            usd_m = _SUBTOTAL_USD_RE.search(text)
-            if usd_m:
-                amount_net = _parse_ars(usd_m.group(1))
-                invoice_currency = 'USD'
+            # Factura B / reversed column layout: value appears BEFORE label in extracted text
+            rev_m = _SUBTOTAL_REV_RE.search(text)
+            if rev_m:
+                amount_net = _parse_ars(rev_m.group(1))
             else:
-                tot_m = _TOTAL_RE.search(text)
-                amount_net = _parse_ars(tot_m.group(1)) / 1.21 if tot_m else 0.0
+                # USA/Perú format: "Subtotal usd759,65" or "Total usd759,65"
+                usd_m = _SUBTOTAL_USD_RE.search(text)
+                if usd_m:
+                    amount_net = _parse_ars(usd_m.group(1))
+                    invoice_currency = 'USD'
+                else:
+                    tot_m = _TOTAL_RE.search(text)
+                    amount_net = _parse_ars(tot_m.group(1)) / 1.21 if tot_m else 0.0
+
+    # Guard: USD amounts from AR FCE never have thousands-dot separators; if parsed value
+    # looks like it came from the ARS-equivalent line (value > 10× typical USD range),
+    # re-parse dividing by the exchange rate embedded in the PDF when possible.
+    if invoice_currency == 'USD' and amount_net > 5_000_000:
+        # Likely captured the ARS total (e.g. 32,645,800) instead of USD net (190,000).
+        # Try to find the exchange rate printed in the PDF ("tipo de cambio consignado de X")
+        rate_m = _re.search(r'tipo de cambio[^\d]+([\d.,]+)', text, _re.IGNORECASE)
+        if rate_m:
+            try:
+                rate_val = float(rate_m.group(1).replace(',', '.'))
+                if rate_val > 10:
+                    amount_net = round(amount_net / rate_val, 2)
+            except Exception:
+                pass
 
     # Description (first product/service line)
     desc_lines = [l.strip() for l in text.splitlines()
@@ -1485,9 +1531,15 @@ def sync_sales_from_invoices(invoices_dir):
             yr, mo = int(_p[0]), int(_p[1])
 
             sign         = -1 if is_credit else 1
-            amount_local = round(inv['amount_net'] * sign, 2)
+            inv_currency = inv.get('invoice_currency', 'ARS')
             rate         = _get_rate(yr, mo)
-            amount_usd   = round(amount_local / rate, 2)
+            if inv_currency == 'USD':
+                # FCE billed in USD (e.g. DirecTV, Prisma): net is already USD
+                amount_usd   = round(inv['amount_net'] * sign, 2)
+                amount_local = round(amount_usd * rate, 2)
+            else:
+                amount_local = round(inv['amount_net'] * sign, 2)
+                amount_usd   = round(amount_local / rate, 2) if rate else 0.0
             client_id    = _match_client(inv['client_name_raw'])
             desc         = (inv['description'] or f'Licencia Merlin – {inv_num}')[:120]
 
@@ -1508,14 +1560,17 @@ def sync_sales_from_invoices(invoices_dir):
                 errors.append({'file': fname, 'reason': 'no client match'})
                 continue
 
+            pf = inv['period_from'].strftime('%Y-%m-%d') if inv.get('period_from') else ''
+            pt = inv['period_to'].strftime('%Y-%m-%d')   if inv.get('period_to')   else ''
+            cn = (inv.get('client_name_raw') or '').strip()
             con.execute('DELETE FROM merlin_sales WHERE invoice_number=?', (inv_num,))
             con.execute('''INSERT INTO merlin_sales
                 (year, month, invoice_date, entity, client_id, product_type, description,
                  currency, amount_local, amount_usd, invoice_number, is_recurring,
-                 created_at, updated_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                 period_from, period_to, client_name, created_at, updated_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
                 (yr, mo, inv['invoice_date'], 'AR', client_id, 'licencia', desc,
-                 'ARS', amount_local, amount_usd, inv_num, 1, now, now))
+                 inv_currency, amount_local, amount_usd, inv_num, 1, pf, pt, cn, now, now))
             con.commit()
             inserted.append({'inv': inv_num, 'year': yr, 'month': mo,
                              'usd': amount_usd, 'client_id': client_id})
@@ -4505,9 +4560,18 @@ class Handler(SimpleHTTPRequestHandler):
                        ms.product_type, ms.description, ms.currency,
                        ms.amount_local, ms.amount_usd,
                        ms.year, ms.month, ms.is_recurring,
-                       COALESCE(md.client_name_raw, '') AS client_name,
-                       md.period_from, md.period_to, md.period_months
+                       COALESCE(NULLIF(ms.client_name,''), mc.name, md.client_name_raw, '') AS client_name,
+                       COALESCE(NULLIF(ms.period_from,''), md.period_from,
+                           CASE WHEN ms.year IS NOT NULL AND ms.month IS NOT NULL
+                                THEN printf('%04d-%02d-01', ms.year, ms.month) ELSE '' END
+                       ) AS period_from,
+                       COALESCE(NULLIF(ms.period_to,''), md.period_to,
+                           CASE WHEN ms.year IS NOT NULL AND ms.month IS NOT NULL
+                                THEN date(printf('%04d-%02d-01', ms.year, ms.month), '+1 month', '-1 day') ELSE '' END
+                       ) AS period_to,
+                       COALESCE(md.period_months, 1) AS period_months
                 FROM merlin_sales ms
+                LEFT JOIN merlin_clients mc ON mc.id = ms.client_id
                 LEFT JOIN (
                     SELECT invoice_number, client_name_raw, period_from, period_to, period_months
                     FROM merlin_devengo
@@ -7800,7 +7864,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if not invoice_number:
                     self._json({'ok': False, 'error': 'invoice_number requerido'}, 400); return
                 allowed = {'description', 'product_type', 'amount_local', 'amount_usd',
-                           'invoice_date', 'is_recurring'}
+                           'invoice_date', 'is_recurring', 'client_name',
+                           'period_from', 'period_to'}
                 updates = {k: v for k, v in body.items() if k in allowed and v is not None}
                 con = db.connect()
                 try:
