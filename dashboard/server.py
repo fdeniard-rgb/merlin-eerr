@@ -1316,6 +1316,9 @@ def parse_invoice_pdf(path):
     cuota_num   = int(cuota_m.group(1)) if cuota_m else None
     cuota_total = int(cuota_m.group(2)) if cuota_m else None
 
+    # Normalize to hyphen as canonical format (some filenames use underscore separator)
+    inv_num = inv_num.replace('_', '-')
+
     return {
         'invoice_number':  inv_num,
         'invoice_date':    inv_date,
@@ -1418,8 +1421,15 @@ def sync_devengo_from_invoices(invoices_dir):
             n_months = len(months)
             monthly_amount = amount_net / n_months if n_months else amount_net
 
-            # Replace all existing rows for this invoice (so re-sync is always current)
-            con.execute('DELETE FROM merlin_devengo WHERE invoice_number=?', (inv_num,))
+            # Replace all existing rows for this invoice (so re-sync is always current).
+            # Also delete zombie rows where old parser stored the full filename as invoice_number.
+            inv_num_us = inv_num.replace('-', '_')
+            con.execute(
+                "DELETE FROM merlin_devengo WHERE invoice_number=? OR invoice_number=?"
+                " OR (invoice_number LIKE ? AND amount_usd=0)"
+                " OR (invoice_number LIKE ? AND amount_usd=0)",
+                (inv_num, inv_num_us,
+                 '%' + inv_num, '%' + inv_num_us))
 
             inv_currency = inv.get('invoice_currency', 'ARS')
             for (yr, mo) in months:
@@ -1431,7 +1441,7 @@ def sync_devengo_from_invoices(invoices_dir):
                     rate          = _get_rate(yr, mo)
                     amount_usd    = round(monthly_amount / rate, 2)
                     amount_local  = round(monthly_amount, 2)
-                entity = 'US' if inv_currency == 'USD' else 'AR'
+                entity = 'AR'  # All invoices here are Argentine entity regardless of currency
                 con.execute('''
                     INSERT INTO merlin_devengo
                         (invoice_number, invoice_date, entity, client_id, client_name_raw,
@@ -1563,7 +1573,15 @@ def sync_sales_from_invoices(invoices_dir):
             pf = inv['period_from'].strftime('%Y-%m-%d') if inv.get('period_from') else ''
             pt = inv['period_to'].strftime('%Y-%m-%d')   if inv.get('period_to')   else ''
             cn = (inv.get('client_name_raw') or '').strip()
-            con.execute('DELETE FROM merlin_sales WHERE invoice_number=?', (inv_num,))
+            # Delete: exact match (hyphen), underscore variant, and zombie rows where the full
+            # filename was stored as invoice_number (old parser fallback bug).
+            inv_num_us = inv_num.replace('-', '_')
+            con.execute(
+                "DELETE FROM merlin_sales WHERE invoice_number=? OR invoice_number=?"
+                " OR (invoice_number LIKE ? AND amount_usd=0)"
+                " OR (invoice_number LIKE ? AND amount_usd=0)",
+                (inv_num, inv_num_us,
+                 '%' + inv_num, '%' + inv_num_us))
             con.execute('''INSERT INTO merlin_sales
                 (year, month, invoice_date, entity, client_id, product_type, description,
                  currency, amount_local, amount_usd, invoice_number, is_recurring,
