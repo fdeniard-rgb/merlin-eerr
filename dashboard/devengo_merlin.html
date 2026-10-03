@@ -31,7 +31,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .sb-sub{display:flex;align-items:center;gap:7px;padding:7px 16px 7px 34px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.55);cursor:pointer;border-left:3px solid transparent;text-decoration:none;transition:color .15s,background .15s}
 .sb-sub:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
 .sb-sub.active{color:#a5b4fc;border-left-color:#6366f1;background:rgba(255,255,255,.08)}
-#main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .page-hdr{background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .page-title{color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
 .page-title .badge{background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px}
@@ -43,7 +43,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .btn-refresh:disabled{opacity:.5;cursor:wait}
 .btn-refresh .spin{display:inline-block;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.page-body{padding:24px 28px;display:flex;flex-direction:column;gap:20px;flex:1;overflow-y:auto}
+.page-body{padding:0;display:flex;flex-direction:column;gap:0;flex:1;overflow:hidden;min-height:0}
 .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .kpi-card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-left:4px solid var(--kc)}
 .kpi-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:8px}
@@ -93,14 +93,38 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3
 .abm-yr-sel{padding:5px 10px;border:1.5px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;color:#334155;background:#fff;outline:none;cursor:pointer}
 .abm-yr-sel:focus{border-color:#818cf8}
 .abm-count{font-size:11px;color:#94a3b8;white-space:nowrap;margin-left:auto}
+#kpi-bar{display:flex;gap:1px;background:#e2e8f0;border-bottom:2px solid #c4b5fd;flex-shrink:0}
+.kpi-b{flex:1;background:#fff;padding:10px 22px;display:flex;flex-direction:column;justify-content:center;border-left:3px solid var(--kbc,#94a3b8);min-width:0}
+.kpi-b-val{font-size:19px;font-weight:900;color:#1e293b;font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-b-lbl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#94a3b8;margin-top:2px;white-space:nowrap}
+.kpi-yr{padding:7px 16px;background:#faf5ff}
+.kpi-yr-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#1e293b;margin-bottom:2px;white-space:nowrap}
+.kpi-yr-val{font-size:14px;font-weight:900;color:var(--kbc,#4f46e5);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-yr-brk{font-size:9px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.5;margin-top:1px;color:#94a3b8}
+.kpi-yr.active-yr{background:#f5f3ff;box-shadow:inset 0 -3px 0 var(--kbc)}
 table.abm-tbl{width:100%;border-collapse:collapse;font-size:12px}
-table.abm-tbl th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;background:#f8fafc;border-bottom:2px solid #c4b5fd;white-space:nowrap;position:sticky;top:0;z-index:1}
-table.abm-tbl td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+table.abm-tbl th{padding:7px 10px;text-align:left;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#334155;background:#f8fafc;border-bottom:2px solid #e2e8f0;border-right:1px solid #e2e8f0;white-space:nowrap;position:sticky;top:0;z-index:3;user-select:none;overflow:hidden}
+.col-rsz{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;background:transparent;z-index:10;transition:background .1s}
+.col-rsz:hover,.col-rsz.dragging{background:rgba(99,102,241,.35)}
+.col-rsz-active *{user-select:none!important;cursor:col-resize!important}
+table.abm-tbl thead tr.abm-flt-row td{padding:4px 6px;background:#f0f0ff;border-bottom:2px solid #c4b5fd;border-right:1px solid #ddd6fe;position:sticky;top:35px;z-index:2}
+table.abm-tbl td{padding:7px 10px;border-bottom:1px solid #f1f5f9;border-right:1px solid #f1f5f9;vertical-align:middle}
 table.abm-tbl tr:hover td{background:#f5f3ff}
+.abm-flt-inp{width:100%;padding:3px 7px;font-size:10.5px;border:1px solid #c4b5fd;border-radius:4px;background:#fff;font-family:inherit;color:#334155;outline:none;box-sizing:border-box}
+.abm-flt-inp:focus{border-color:#818cf8;box-shadow:0 0 0 2px rgba(99,102,241,.12)}
+.abm-flt-sel{width:100%;padding:3px 5px;font-size:10.5px;border:1px solid #c4b5fd;border-radius:4px;background:#fff;font-family:inherit;color:#334155;outline:none;cursor:pointer}
 .abm-tbl td.td-r{text-align:right}
 .abm-tbl td.td-c{text-align:center}
+table.abm-tbl tfoot td{position:sticky;bottom:0;background:#f0f0ff;border-top:2px solid #c4b5fd;z-index:2}
+table.abm-tbl.ars-mode .abm-col-usd{display:none!important}
+table.abm-tbl th.yr-col{background:#f5f3ff;color:#4f46e5}
+table.abm-tbl th.yr-col:first-of-type{border-left:2px solid #c4b5fd}
+.abm-yr-badge{display:inline-block;background:#4f46e5;color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;margin-left:3px;vertical-align:middle;letter-spacing:.2px}
 .btn-abm-edit{padding:3px 9px;font-size:11px;font-weight:700;background:#ede9fe;color:#4f46e5;border:1px solid #c4b5fd;border-radius:5px;cursor:pointer;font-family:inherit}
 .btn-abm-edit:hover{background:#ddd6fe}
+.amt-zero-badge{cursor:pointer;color:#b45309;font-size:9.5px;font-weight:800;background:#fef3c7;border:1px dashed #f59e0b;border-radius:4px;padding:2px 8px;white-space:nowrap;transition:background .1s}
+.amt-zero-badge:hover{background:#fde68a;border-color:#d97706}
+.amt-inline-input{width:130px;font-size:11px;padding:2px 5px;border:1.5px solid #4f46e5;border-radius:4px;font-family:inherit;text-align:right;background:#f5f3ff;outline:none}
 .btn-abm-del{padding:3px 9px;font-size:11px;font-weight:700;background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;border-radius:5px;cursor:pointer;font-family:inherit;margin-left:4px}
 .btn-abm-del:hover{background:#fecaca}
 .abm-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
@@ -135,6 +159,7 @@ table.abm-tbl tr:hover td{background:#f5f3ff}
 .login-btn:hover{background:#3730a3}
 .login-err{color:#ef4444;font-size:12px;margin-top:8px;display:none}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -168,6 +193,7 @@ table.abm-tbl tr:hover td{background:#f5f3ff}
       <button class="btn-refresh" id="btn-upload-inv" onclick="document.getElementById('inv-file-input').click()" title="Subir PDFs de facturas y devengar automáticamente">↑ Subir facturas</button>
       <input type="file" id="inv-file-input" multiple accept=".pdf" style="display:none" onchange="uploadFacturas(this)">
       <button class="btn-refresh" id="btn-sync" onclick="syncDevengo()">↻ Sincronizar facturas</button>
+      <button class="btn-refresh" id="btn-export-xl" onclick="exportToExcel()" title="Exportar toda la grilla a Excel (.xlsx) con todos los años devengados" style="background:#166534;color:#fff;border-color:#166534">⬇ Excel</button>
       <div class="curr-toggle" style="margin-left:8px">
         <button class="curr-btn active" id="dv-curr-usd" onclick="setDevCurrency('USD')">USD</button>
         <button class="curr-btn"        id="dv-curr-ars" onclick="setDevCurrency('ARS')">ARS</button>
@@ -175,127 +201,91 @@ table.abm-tbl tr:hover td{background:#f5f3ff}
     </div>
   </div>
 
-  <div class="page-body">
+  <div class="page-body" style="padding:0;gap:0;overflow:hidden">
 
-    <!-- KPIs -->
-    <div class="kpi-row">
-      <div class="kpi-card" style="--kc:#4f46e5"><div class="kpi-label">Total devengado año</div><div class="kpi-val" id="dv-kpi-total">—</div></div>
-      <div class="kpi-card" style="--kc:#10b981"><div class="kpi-label">Total facturado AR</div><div class="kpi-val" id="dv-kpi-cobrado">—</div></div>
-      <div class="kpi-card" style="--kc:#f59e0b"><div class="kpi-label">Facturas con período</div><div class="kpi-val" id="dv-kpi-invoices">—</div></div>
-      <div class="kpi-card" style="--kc:#6366f1"><div class="kpi-label">Diferencia facturado − devengado</div><div class="kpi-val" id="dv-kpi-diff">—</div></div>
+    <!-- KPIs ocultos — DOM vivo para que el JS siga funcionando -->
+    <div style="display:none">
+      <span id="dv-kpi-total"></span><span id="dv-kpi-cobrado"></span>
+      <span id="dv-kpi-invoices"></span><span id="dv-kpi-diff"></span>
+      <div id="dv-monthly-grid"></div><span id="dv-monthly-total"></span>
+      <div id="dv-monthly-title"></div><div id="dv-chart-title"></div>
+      <canvas id="chart-devengo"></canvas>
     </div>
 
-    <!-- Monthly accrued income grid -->
-    <div class="card">
-      <div class="card-hdr">
+    <!-- Grilla unificada de facturas — ocupa toda la pantalla -->
+    <div class="card" id="card-abm" style="margin:0;border-radius:0;border:none;box-shadow:none;flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0">
+      <div class="card-hdr" style="flex-shrink:0;border-bottom:2px solid #e2e8f0">
         <div>
-          <div class="card-title" id="dv-monthly-title">Ingresos devengados — mes a mes</div>
-          <div class="card-sub">Total reconocido por criterio devengo en cada mes del año seleccionado</div>
-        </div>
-        <span id="dv-monthly-total" style="font-size:12px;color:#64748b;font-weight:700"></span>
-      </div>
-      <div style="overflow-x:auto;padding:16px 20px 20px">
-        <div id="dv-monthly-grid" style="display:flex;gap:10px;min-width:max-content"></div>
-      </div>
-    </div>
-
-    <!-- Comparison chart -->
-    <div class="card">
-      <div class="card-hdr">
-        <div>
-          <div class="card-title" id="dv-chart-title">Facturado vs Devengado — mensual USD</div>
-          <div class="card-sub">Criterio caja vs criterio devengo para ventas AR</div>
-        </div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-devengo" style="max-height:260px"></canvas></div>
-    </div>
-
-    <!-- Invoice table -->
-    <div class="card">
-      <div class="card-hdr">
-        <div>
-          <div class="card-title">Facturas — distribución mensual devengada</div>
-          <div class="card-sub" id="dv-tbl-sub">Cada fila = una factura; cada columna mensual muestra ARS | TC | USD</div>
-        </div>
-        <span class="tbl-count" id="dv-inv-count"></span>
-      </div>
-      <!-- Top scroll mirror -->
-      <div class="tbl-wrap" id="dv-top-scroll-wrap" style="overflow-x:auto;overflow-y:hidden;height:12px;margin-bottom:-1px">
-        <div id="dv-top-scroll-inner" style="height:1px"></div>
-      </div>
-      <div class="tbl-wrap" id="dv-tbl-wrap" style="max-height:560px;overflow-y:auto">
-        <table class="dtbl" id="tbl-devengo">
-          <thead>
-          <tr id="dv-thead">
-            <th class="sth" data-col="invoice_number" onclick="setDevSort('invoice_number')" style="min-width:170px">N° Factura<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth" data-col="invoice_date"   onclick="setDevSort('invoice_date')"   style="min-width:90px">Fecha<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth" data-col="client_name"    onclick="setDevSort('client_name')">Cliente<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th style="min-width:180px">Descripción<div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-c" data-col="period_from"    onclick="setDevSort('period_from')"    style="min-width:150px">Período<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-c" data-col="period_months"  onclick="setDevSort('period_months')">Meses<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-r" data-col="total_ars_year" onclick="setDevSort('total_ars_year')" style="min-width:130px;border-left:2px solid #c4b5fd">Este año<div style="font-size:9px;font-weight:400;color:#a5b4fc;margin-top:1px">meses · ARS · USD</div><span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-r" data-col="total_usd_other" onclick="setDevSort('total_usd_other')" style="min-width:130px">Otro período<div style="font-size:9px;font-weight:400;color:#a5b4fc;margin-top:1px">meses · ARS · USD</div><span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-r" data-col="amount_invoice"  onclick="setDevSort('amount_invoice')">Monto ARS<div style="font-size:9px;font-weight:400;color:#a5b4fc;margin-top:1px">total factura</div><span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th class="sth td-r" data-col="total_usd_year"  onclick="setDevSort('total_usd_year')" id="dv-th-year">USD en año<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
-            <th style="min-width:260px">Distribución mensual<div class="rh" onmousedown="startResize(event,this)"></div></th>
-          </tr>
-          <tr id="dv-filter-row">
-            <td><input type="text" id="dv-f-invoice" class="dv-filter" placeholder="🔍 Nro…"></td>
-            <td></td>
-            <td><input type="text" id="dv-f-client"  class="dv-filter" placeholder="🔍 Cliente…"></td>
-            <td><input type="text" id="dv-f-desc"    class="dv-filter" placeholder="🔍 Descripción…"></td>
-            <td colspan="7"></td>
-          </tr>
-          </thead>
-          <tbody id="dv-tbody"><tr><td colspan="11" class="no-data">Cargando…</td></tr></tbody>
-          <tfoot id="dv-tfoot"></tfoot>
-        </table>
-      </div>
-    </div>
-
-    <!-- ABM Facturas -->
-    <div class="card" id="card-abm">
-      <div class="card-hdr">
-        <div>
-          <div class="card-title">ABM Facturas</div>
-          <div class="card-sub">Gestión individual de facturas — editar y eliminar registros de ventas</div>
+          <div class="card-title">Facturas — Revisión y gestión completa</div>
+          <div class="card-sub">Una fila por factura · distribución mensual devengada · todos los campos editables</div>
         </div>
         <span class="abm-count" id="abm-count"></span>
+        <button onclick="resetColWidths()" title="Restablecer anchos de columna a los valores originales" style="margin-left:8px;padding:3px 9px;font-size:10px;font-weight:700;background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;border-radius:5px;cursor:pointer;font-family:inherit;white-space:nowrap" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">↔ Restablecer columnas</button>
       </div>
-      <div class="abm-toolbar">
-        <select class="abm-yr-sel" id="abm-yr" onchange="filterAbm()">
-          <option value="">Todos los años</option>
-          <option value="2022">2022</option>
-          <option value="2023">2023</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026">2026</option>
-        </select>
-        <input class="abm-search" id="abm-q-inv"    placeholder="🔍 N° factura…"   oninput="filterAbm()">
-        <input class="abm-search" id="abm-q-client" placeholder="🔍 Cliente…"       oninput="filterAbm()">
-        <input class="abm-search" id="abm-q-desc"   placeholder="🔍 Descripción…"   oninput="filterAbm()">
+
+      <!-- KPI devengado por año -->
+      <div id="kpi-yr-bar" style="display:flex;gap:1px;background:#e9d5ff;border-bottom:2px solid #c4b5fd;flex-shrink:0">
+        <div class="kpi-b kpi-yr" style="--kbc:#64748b"><div class="kpi-yr-lbl">Devengado 2021</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2021">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2021"></div></div>
+        <div class="kpi-b kpi-yr" style="--kbc:#0891b2"><div class="kpi-yr-lbl">Devengado 2022</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2022">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2022"></div></div>
+        <div class="kpi-b kpi-yr" style="--kbc:#7c3aed"><div class="kpi-yr-lbl">Devengado 2023</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2023">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2023"></div></div>
+        <div class="kpi-b kpi-yr" style="--kbc:#059669"><div class="kpi-yr-lbl">Devengado 2024</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2024">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2024"></div></div>
+        <div class="kpi-b kpi-yr" style="--kbc:#f59e0b"><div class="kpi-yr-lbl">Devengado 2025</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2025">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2025"></div></div>
+        <div class="kpi-b kpi-yr" style="--kbc:#4f46e5"><div class="kpi-yr-lbl">Devengado 2026</div><div class="kpi-b-val kpi-yr-val" id="kpi-yr-2026">—</div><div class="kpi-yr-brk" id="kpi-yr-brk-2026"></div></div>
       </div>
-      <div class="tbl-wrap" style="max-height:520px;overflow-y:auto">
-        <table class="abm-tbl">
+
+      <!-- Mirror scroll top -->
+      <div id="abm-top-scroll" style="overflow-x:auto;overflow-y:hidden;height:10px;flex-shrink:0;border-bottom:1px solid #e2e8f0">
+        <div id="abm-top-inner" style="height:1px"></div>
+      </div>
+      <div id="abm-scroll-wrap" style="flex:1;overflow-x:auto;overflow-y:auto;min-height:0">
+        <table class="abm-tbl" id="abm-tbl-main" style="min-width:1060px">
           <thead>
             <tr>
-              <th>N° Factura</th>
-              <th>Fecha</th>
-              <th>Cliente</th>
-              <th>Descripción</th>
-              <th class="td-c">Tipo</th>
-              <th class="td-c">Período</th>
-              <th class="td-c">Meses</th>
-              <th class="td-r">ARS</th>
-              <th class="td-r">USD</th>
-              <th class="td-c">Tipo</th>
-              <th></th>
+              <th onclick="abmSort('invoice_date')"   style="cursor:pointer;min-width:90px">Fecha <span id="abms-invoice_date"></span></th>
+              <th onclick="abmSort('invoice_number')" style="cursor:pointer;min-width:130px">N° Factura <span id="abms-invoice_number"></span></th>
+              <th onclick="abmSort('client_name')"    style="cursor:pointer;min-width:160px">Cliente <span id="abms-client_name"></span></th>
+              <th onclick="abmSort('period_from')"    style="cursor:pointer;min-width:85px" class="td-c">Desde <span id="abms-period_from"></span></th>
+              <th onclick="abmSort('period_to')"      style="cursor:pointer;min-width:85px" class="td-c">Hasta <span id="abms-period_to"></span></th>
+              <th onclick="abmSort('period_months')"  style="cursor:pointer;min-width:50px" class="td-c">Meses <span id="abms-period_months"></span></th>
+              <th onclick="abmSort('_total_fact')" style="cursor:pointer;min-width:110px" class="td-r" id="abm-th-total">Total ARS <span id="abms-_total_fact"></span></th>
+              <th onclick="abmSort('_cuota')" style="cursor:pointer;min-width:100px" class="td-r" id="abm-th-cuota">Cuota ARS <span id="abms-_cuota"></span></th>
+              <th style="min-width:95px" class="td-c">Tipo</th>
+              <th onclick="abmSort('amount_usd')"     style="cursor:pointer;min-width:90px"  class="td-r abm-col-usd">USD Fact. <span id="abms-amount_usd"></span></th>
+              <th onclick="abmSort('_yr2021')" style="cursor:pointer;min-width:72px;border-left:2px solid #c4b5fd" class="td-r yr-col">2021 <span id="abms-_yr2021"></span></th>
+              <th onclick="abmSort('_yr2022')" style="cursor:pointer;min-width:72px" class="td-r yr-col">2022 <span id="abms-_yr2022"></span></th>
+              <th onclick="abmSort('_yr2023')" style="cursor:pointer;min-width:72px" class="td-r yr-col">2023 <span id="abms-_yr2023"></span></th>
+              <th onclick="abmSort('_yr2024')" style="cursor:pointer;min-width:72px" class="td-r yr-col">2024 <span id="abms-_yr2024"></span></th>
+              <th onclick="abmSort('_yr2025')" style="cursor:pointer;min-width:72px" class="td-r yr-col">2025 <span id="abms-_yr2025"></span></th>
+              <th onclick="abmSort('_yr2026')" style="cursor:pointer;min-width:72px" class="td-r yr-col">2026 <span id="abms-_yr2026"></span></th>
+              <th style="min-width:65px"></th>
+            </tr>
+            <tr class="abm-flt-row">
+              <td><select id="abm-yr"      class="abm-flt-sel" onchange="filterAbm()">
+                <option value="">Todos</option>
+                <option value="2022">2022</option><option value="2023">2023</option>
+                <option value="2024">2024</option><option value="2025">2025</option>
+                <option value="2026">2026</option>
+              </select></td>
+              <td><input id="abm-q-inv"    class="abm-flt-inp" placeholder="🔍 Nro…"     oninput="filterAbm()"></td>
+              <td><input id="abm-q-client" class="abm-flt-inp" placeholder="🔍 Cliente…" oninput="filterAbm()"></td>
+              <td></td><td></td><td></td><td></td><td></td>
+              <td><select id="abm-tipo" class="abm-flt-sel" onchange="filterAbm()">
+                <option value="">Todos</option>
+                <option value="license_monthly">LC Mens.</option>
+                <option value="license_annual">LC Anual</option>
+                <option value="implementation">Impl.</option>
+                <option value="maintenance">Mant.</option>
+                <option value="consulting">Consult.</option>
+                <option value="other">Otro</option>
+              </select></td>
+              <td class="abm-col-usd"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
             </tr>
           </thead>
-          <tbody id="abm-tbody"><tr><td colspan="11" class="no-data">Cargando…</td></tr></tbody>
+          <tbody id="abm-tbody"><tr><td colspan="17" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot id="abm-tfoot"></tfoot>
         </table>
       </div>
-      <div id="abm-paginator" style="padding:12px 18px;font-size:11px;color:#94a3b8;display:flex;gap:10px;align-items:center"></div>
+      <div id="abm-paginator" style="padding:8px 18px;font-size:11px;color:#94a3b8;display:flex;gap:10px;align-items:center;border-top:1px solid #e2e8f0;flex-shrink:0;background:#fafafa"></div>
     </div>
 
   </div><!-- /page-body -->
@@ -319,8 +309,8 @@ table.abm-tbl tr:hover td{background:#f5f3ff}
       <input type="date" id="modal-invoice-date">
     </div>
     <div class="modal-field">
-      <label>Cliente (raw)</label>
-      <input type="text" id="modal-client-name" readonly style="background:#f8fafc;color:#94a3b8">
+      <label>Cliente</label>
+      <input type="text" id="modal-client-name" placeholder="Nombre del cliente">
     </div>
     <div class="modal-field">
       <label>Descripción</label>
@@ -349,21 +339,35 @@ table.abm-tbl tr:hover td{background:#f5f3ff}
     <div class="modal-row">
       <div class="modal-field">
         <label>Monto ARS (total factura)</label>
-        <input type="number" id="modal-amount-local" step="0.01">
+        <input type="number" id="modal-amount-local" step="0.01" oninput="calcCuota()">
       </div>
       <div class="modal-field">
         <label>Monto USD</label>
-        <input type="number" id="modal-amount-usd" step="0.01">
+        <input type="number" id="modal-amount-usd" step="0.01" oninput="calcCuota()">
       </div>
     </div>
     <div class="modal-row">
       <div class="modal-field">
         <label>Período desde</label>
-        <input type="date" id="modal-period-from">
+        <input type="date" id="modal-period-from" onchange="calcCuota()">
       </div>
       <div class="modal-field">
         <label>Período hasta</label>
-        <input type="date" id="modal-period-to">
+        <input type="date" id="modal-period-to" onchange="calcCuota()">
+      </div>
+    </div>
+    <div id="modal-cuota-row" style="background:#f0f0ff;border:1px solid #c4b5fd;border-radius:8px;padding:10px 16px;margin-bottom:4px;display:flex;gap:24px;align-items:center">
+      <div style="flex:1">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6366f1;margin-bottom:3px">Cuota mensual ARS</div>
+        <div id="cuota-ars" style="font-size:15px;font-weight:900;color:#4f46e5;font-variant-numeric:tabular-nums">—</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#059669;margin-bottom:3px">Cuota mensual USD</div>
+        <div id="cuota-usd" style="font-size:15px;font-weight:900;color:#059669;font-variant-numeric:tabular-nums">—</div>
+      </div>
+      <div style="flex:0 0 auto;text-align:right">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin-bottom:3px">Meses</div>
+        <div id="cuota-meses" style="font-size:15px;font-weight:900;color:#334155">—</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -411,7 +415,7 @@ async function setYear(y){
   await loadDevengo();
 }
 
-// ── Column resize ─────────────────────────────────────────────────────────────
+// ── Column resize (legacy — kept for any resizable header) ────────────────────
 let _rz = null;
 function startResize(e,handle){
   e.preventDefault(); e.stopPropagation();
@@ -424,52 +428,17 @@ function startResize(e,handle){
 function doResize(e){ if(!_rz) return; const w=Math.max(50,_rz.w0+(e.clientX-_rz.x0)); _rz.th.style.width=w+'px'; _rz.th.style.minWidth=w+'px'; }
 function stopResize(){ if(_rz){_rz.handle.classList.remove('resizing');_rz=null;} document.removeEventListener('mousemove',doResize); document.removeEventListener('mouseup',stopResize); }
 
-// ── Sort ──────────────────────────────────────────────────────────────────────
-let _dvSort = {col:'total_usd_year', dir:-1};
-let _dvFilters = {invoice:'', client:'', desc:''};
-
-function updateSortTH(theadId,col,dir){
-  const el=$(theadId); if(!el) return;
-  el.querySelectorAll('th.sth').forEach(th=>{
-    th.classList.remove('asc','desc');
-    if(th.dataset.col===col) th.classList.add(dir>0?'asc':'desc');
-  });
-}
-function setDevSort(col){
-  if(_dvSort.col===col) _dvSort.dir*=-1; else{_dvSort.col=col;_dvSort.dir=-1;}
-  updateSortTH('dv-thead',col,_dvSort.dir);
-  if(_devData) renderDevengo(_devData);
-}
-
-// ── Filters ───────────────────────────────────────────────────────────────────
-function _initDevFilters(){
-  const fi=$('dv-f-invoice'),fc=$('dv-f-client'),fd=$('dv-f-desc');
-  if(!fi||fi._dvBound) return; fi._dvBound=true;
-  const apply=()=>{
-    _dvFilters.invoice=fi.value.trim().toLowerCase();
-    _dvFilters.client =fc.value.trim().toLowerCase();
-    _dvFilters.desc   =fd.value.trim().toLowerCase();
-    if(_devData) renderDevengo(_devData);
-  };
-  [fi,fc,fd].forEach(el=>el.addEventListener('input',apply));
-}
-
-// ── Top scroll mirror ─────────────────────────────────────────────────────────
-function _initDevTopScroll(){
-  const top=$('dv-top-scroll-wrap'),bot=$('dv-tbl-wrap'),inner=$('dv-top-scroll-inner');
-  if(!top||!bot||!inner||top._dvScrollBound) return; top._dvScrollBound=true;
-  const sync=()=>{ inner.style.width=bot.scrollWidth+'px'; };
-  new ResizeObserver(sync).observe(bot); sync();
-  let ignore=false;
-  top.addEventListener('scroll',()=>{ if(ignore) return; ignore=true; bot.scrollLeft=top.scrollLeft; ignore=false; });
-  bot.addEventListener('scroll',()=>{ if(ignore) return; ignore=true; top.scrollLeft=bot.scrollLeft; ignore=false; });
-}
+// ── Column resize ─────────────────────────────────────────────────────────────
 
 // ── Currency toggle ───────────────────────────────────────────────────────────
 function setDevCurrency(cur){
   _devCurrency=cur;
   [['dv-curr-usd',cur==='USD'],['dv-curr-ars',cur==='ARS']].forEach(([id,on])=>{ const el=$(id); if(el) el.classList.toggle('active',on); });
+  const tbl=$('abm-tbl-main'); if(tbl) tbl.classList.toggle('ars-mode', cur==='ARS');
+  const thTotal=$('abm-th-total'); if(thTotal) thTotal.firstChild.textContent = cur==='ARS' ? 'Total ARS ' : 'Total USD ';
+  const thCuota=$('abm-th-cuota'); if(thCuota) thCuota.firstChild.textContent = cur==='ARS' ? 'Cuota ARS ' : 'Cuota USD ';
   if(_devData) renderDevengo(_devData);
+  if(_abmData) renderAbm();
 }
 
 // ── Sync ──────────────────────────────────────────────────────────────────────
@@ -525,7 +494,8 @@ async function uploadFacturas(input){
     showToast(`✓ ${data.saved} PDFs guardados | Ventas: ${salesIns} nuevas | Devengo: ${devIns} filas`);
     if(data.errors&&data.errors.length) console.warn('[upload errors]',data.errors);
     _devData=null;
-    await loadDevengo();
+    _abmData=null;   // invalidate grid cache so loadAbm fetches fresh data
+    await Promise.all([loadDevengo(), loadAbm()]);
   }catch(e){ showToast('Error al subir: '+e.message); console.error(e); }
   finally{ btn.disabled=false; btn.innerHTML='↑ Subir facturas'; }
 }
@@ -542,7 +512,7 @@ async function loadDevengo(){
   }catch(e){
     console.error('[devengo]',e);
     ['dv-kpi-total','dv-kpi-cobrado','dv-kpi-invoices','dv-kpi-diff'].forEach(id=>{ const el=$(id); if(el) el.textContent='—'; });
-    $('dv-tbody').innerHTML=`<tr><td colspan="11" class="no-data" style="color:#ef4444">Error: ${e.message}. Reiniciá el servidor y recargá.</td></tr>`;
+    showToast('Error al cargar devengo: '+e.message);
   }
 }
 
@@ -613,9 +583,6 @@ function renderMonthlyGrid(d){
 
 // ── Render ────────────────────────────────────────────────────────────────────
 function renderDevengo(d){
-  _initDevFilters();
-  _initDevTopScroll();
-  updateSortTH('dv-thead',_dvSort.col,_dvSort.dir);
   renderMonthlyGrid(d);
 
   const isARS  = _devCurrency==='ARS';
@@ -653,124 +620,12 @@ function renderDevengo(d){
     scales:{y:{ticks:{callback:v=>abbr(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}
   });
 
-  const thYear=$('dv-th-year'); if(thYear) thYear.firstChild.textContent=isARS?'ARS en año':'USD en año';
   const chartTitle=$('dv-chart-title'); if(chartTitle) chartTitle.textContent=isARS?'Facturado vs Devengado — mensual ARS':'Facturado vs Devengado — mensual USD';
 
-  // Sort + filter
-  const sortedAll=[...d.invoices].sort((a,b)=>{
-    const col=_dvSort.col,dir=_dvSort.dir,va=a[col],vb=b[col];
-    if(va==null&&vb==null) return 0; if(va==null) return 1; if(vb==null) return -1;
-    if(typeof va==='string') return dir*va.localeCompare(vb);
-    return dir*(va-vb);
-  });
-
-  const totalCount=sortedAll.length;
-  if(!totalCount){
-    $('dv-tbody').innerHTML='<tr><td colspan="11" class="no-data">Sin facturas devengadas para este año</td></tr>';
-    $('dv-tfoot').innerHTML=''; $('dv-inv-count').textContent='0 facturas'; return;
-  }
-
-  const fInv=_dvFilters.invoice,fCli=_dvFilters.client,fDesc=_dvFilters.desc;
-  const invoices=sortedAll.filter(inv=>{
-    if(fInv&&!(inv.invoice_number||'').toLowerCase().includes(fInv)) return false;
-    if(fCli&&!(inv.client_name||'').toLowerCase().includes(fCli))    return false;
-    if(fDesc&&!(inv.description||'').toLowerCase().includes(fDesc))  return false;
-    return true;
-  });
-
-  $('dv-inv-count').textContent = invoices.length<totalCount
-    ? `${invoices.length} de ${totalCount} facturas`
-    : `${totalCount} factura${totalCount!==1?'s':''}`;
-
-  if(!invoices.length){
-    $('dv-tbody').innerHTML='<tr><td colspan="11" class="no-data">Sin resultados para el filtro aplicado</td></tr>';
-    $('dv-tfoot').innerHTML=''; return;
-  }
-
-  let totalARS=0,totalYear=0;
-  $('dv-tbody').innerHTML=invoices.map(inv=>{
-    const periodStr=[inv.period_from,inv.period_to].map(s=>s?s.slice(0,7).replace('-','/'):'—').join(' → ');
-    const arsF=fmtARS(inv.amount_invoice);
-    const yearVal=isARS?inv.total_ars_year:inv.total_usd_year;
-    const avgUSD=inv.total_usd_year/(inv.months_in_year.length||1);
-    totalARS+=inv.amount_invoice; totalYear+=yearVal;
-
-    const monthCols=inv.months_in_year.map((mo,idx)=>{
-      const arsStr=Math.round(mo.ars).toLocaleString('es-AR');
-      const usdStr=Math.round(mo.usd).toLocaleString('es-AR');
-      const tc=mo.usd>0?Math.round(mo.ars/mo.usd).toLocaleString('es-AR'):'—';
-      const pct=Math.min(100,Math.round(mo.usd/(avgUSD||1)*100));
-      const bg=`rgba(79,70,229,${(0.06+pct/160).toFixed(2)})`;
-      const sep=idx<inv.months_in_year.length-1?'border-right:1px solid #cbd5e1;':'';
-      return `<span style="display:inline-flex;flex-direction:column;align-items:flex-end;padding:4px 7px;${sep}background:${bg};min-width:76px;vertical-align:top">
-        <span style="font-size:9px;color:#475569;font-weight:700;align-self:center;letter-spacing:.4px;margin-bottom:2px">${MONTHS_ABR[mo.month-1]}</span>
-        <span style="font-size:9.5px;color:#1e293b;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">${arsStr}</span>
-        <span style="font-size:8px;color:#94a3b8;white-space:nowrap">TC&nbsp;${tc}</span>
-        <span style="font-size:9.5px;color:#4f46e5;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums">$&nbsp;${usdStr}</span>
-      </span>`;
-    }).join('');
-    const monthDots=`<span style="display:inline-flex;border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;overflow-x:auto">${monthCols}</span>`;
-
-    const mThisYr=inv.months_in_year.length;
-    const mOther=Math.max(0,(inv.months_all||inv.period_months)-mThisYr);
-    const arsThisYr=inv.total_ars_year||0,usdThisYr=inv.total_usd_year||0;
-    const arsOther=Math.max(0,(inv.total_ars_all||inv.amount_invoice)-arsThisYr);
-    const usdOther=Math.max(0,(inv.total_usd_all||usdThisYr)-usdThisYr);
-    inv.total_usd_other=usdOther;
-
-    const splitCell=(m,ars,usd_,accent)=>{
-      if(!m) return `<td class="td-r" style="color:#cbd5e1;font-size:11px">—</td>`;
-      return `<td class="td-r" style="font-size:11px;${accent?'border-left:2px solid #c4b5fd':''}">
-        <span style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px">
-          <span style="font-size:9px;color:#94a3b8;font-weight:700">${m} mes${m!==1?'es':''}</span>
-          <span style="color:#475569;font-weight:600;white-space:nowrap">${Math.round(ars).toLocaleString('es-AR')}</span>
-          <span style="color:#4f46e5;font-weight:700;white-space:nowrap">$ ${Math.round(usd_).toLocaleString('es-AR')}</span>
-        </span></td>`;
-    };
-
-    const fechaStr=inv.invoice_date?inv.invoice_date.slice(0,10).split('-').reverse().join('/'):'—';
-    return `<tr>
-      <td style="font-family:monospace;font-size:11px;color:#4f46e5;font-weight:700">${inv.invoice_number}</td>
-      <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${fechaStr}</td>
-      <td><strong>${inv.client_name||'—'}</strong></td>
-      <td style="font-size:11px;color:#64748b;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${inv.description}">${inv.description}</td>
-      <td class="td-c" style="font-size:11px;white-space:nowrap">${periodStr}</td>
-      <td class="td-c">${inv.period_months}</td>
-      ${splitCell(mThisYr,arsThisYr,usdThisYr,true)}
-      ${splitCell(mOther,arsOther,usdOther,false)}
-      <td class="td-r" style="font-size:11px">${arsF}</td>
-      <td class="td-r" style="font-weight:700">${fmt(yearVal)}</td>
-      <td style="padding:6px 8px">${monthDots}</td>
-    </tr>`;
-  }).join('');
-
-  // Footer totals
-  const fl=invoices.length<d.invoices.length?`${invoices.length} de ${d.invoices.length} facturas`:`${invoices.length} facturas`;
-  const tArsYr=invoices.reduce((s,i)=>s+(i.total_ars_year||0),0);
-  const tUsdYr=invoices.reduce((s,i)=>s+(i.total_usd_year||0),0);
-  const tArsOt=invoices.reduce((s,i)=>s+Math.max(0,(i.total_ars_all||i.amount_invoice)-(i.total_ars_year||0)),0);
-  const tUsdOt=invoices.reduce((s,i)=>s+Math.max(0,(i.total_usd_all||i.total_usd_year||0)-(i.total_usd_year||0)),0);
-  const mThisS=invoices.reduce((s,i)=>s+i.months_in_year.length,0);
-  const mOthS =invoices.reduce((s,i)=>s+Math.max(0,(i.months_all||i.period_months)-i.months_in_year.length),0);
-  $('dv-tfoot').innerHTML=`<tr style="background:#f8fafc;font-weight:700;border-top:2px solid #e2e8f0">
-    <td colspan="5" style="padding:10px 14px;font-size:12px;color:#475569">TOTAL — ${fl}</td>
-    <td class="td-c" style="font-size:11px">${invoices.reduce((s,i)=>s+i.period_months,0)} m</td>
-    <td class="td-r" style="font-size:11px;padding:8px 10px;border-left:2px solid #c4b5fd">
-      <span style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px">
-        <span style="font-size:9px;color:#94a3b8">${mThisS} meses</span>
-        <span style="color:#475569">${Math.round(tArsYr).toLocaleString('es-AR')}</span>
-        <span style="color:#4f46e5">$ ${Math.round(tUsdYr).toLocaleString('es-AR')}</span>
-      </span></td>
-    <td class="td-r" style="font-size:11px;padding:8px 10px">
-      <span style="display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px">
-        <span style="font-size:9px;color:#94a3b8">${mOthS} meses</span>
-        <span style="color:#475569">${Math.round(tArsOt).toLocaleString('es-AR')}</span>
-        <span style="color:#4f46e5">$ ${Math.round(tUsdOt).toLocaleString('es-AR')}</span>
-      </span></td>
-    <td class="td-r" style="font-size:12px;padding:10px 14px">${fmtARS(totalARS)}</td>
-    <td class="td-r" style="font-size:13px;color:#4f46e5;padding:10px 14px">${fmt(totalYear)}</td>
-    <td></td>
-  </tr>`;
+  // Build lookup for ABM unified grid and refresh it
+  buildDevLookup(d);
+  renderKpis();
+  if(_abmData) renderAbm();
 }
 
 // ── Reset + re-sync ───────────────────────────────────────────────────────────
@@ -791,22 +646,204 @@ async function resetAndSync(){
   finally{ btn.disabled=false; btn.innerHTML='⟳ Borrar y recargar'; }
 }
 
-// ── ABM ───────────────────────────────────────────────────────────────────────
-let _abmData = null;
-let _abmPage = 0;
+// ── ABM + DevLookup ────────────────────────────────────────────────────────────
+let _abmData   = null;
+let _devLookup = {};   // invoice_number → devengo data for selected year
+let _abmPage   = 0;
+let _abmSort   = {col:'invoice_date', dir:1};
 const ABM_PAGE_SIZE = 100;
+const ABM_YEARS = [2021,2022,2023,2024,2025,2026];
+
+function buildDevLookup(d){
+  _devLookup = {};
+  (d.invoices||[]).forEach(inv => { _devLookup[inv.invoice_number] = inv; });
+  // (year badges removed with old columns)
+}
+
+// ── Column Resize ─────────────────────────────────────────────────────────────
+const COL_WIDTH_KEY = 'abm-col-widths-v2';
+
+function initColResize(){
+  const ths = document.querySelectorAll('#abm-tbl-main thead tr:first-child th');
+  ths.forEach((th, ci) => {
+    // Avoid duplicate handles
+    if(th.querySelector('.col-rsz')) return;
+    const handle = document.createElement('span');
+    handle.className = 'col-rsz';
+    handle.title = 'Arrastrar para cambiar ancho';
+    th.appendChild(handle);
+
+    handle.addEventListener('mousedown', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const startX = ev.clientX;
+      const startW = th.getBoundingClientRect().width;
+      handle.classList.add('dragging');
+      document.body.classList.add('col-rsz-active');
+
+      const onMove = mv => {
+        const newW = Math.max(36, startW + mv.clientX - startX);
+        th.style.width    = newW + 'px';
+        th.style.minWidth = newW + 'px';
+      };
+      const onUp = () => {
+        handle.classList.remove('dragging');
+        document.body.classList.remove('col-rsz-active');
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup',   onUp);
+        _saveColWidths();
+      };
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup',   onUp);
+    });
+  });
+  _restoreColWidths();
+}
+
+function _saveColWidths(){
+  try{
+    const ths = document.querySelectorAll('#abm-tbl-main thead tr:first-child th');
+    const w = Array.from(ths).map(th => th.style.width || '');
+    localStorage.setItem(COL_WIDTH_KEY, JSON.stringify(w));
+  }catch(e){}
+}
+
+function _restoreColWidths(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(COL_WIDTH_KEY)||'[]');
+    if(!saved.length) return;
+    const ths = document.querySelectorAll('#abm-tbl-main thead tr:first-child th');
+    ths.forEach((th, i) => {
+      if(saved[i]){ th.style.width = saved[i]; th.style.minWidth = saved[i]; }
+    });
+  }catch(e){}
+}
+
+function resetColWidths(){
+  try{ localStorage.removeItem(COL_WIDTH_KEY); }catch(e){}
+  const ths = document.querySelectorAll('#abm-tbl-main thead tr:first-child th');
+  ths.forEach(th => { th.style.width=''; th.style.minWidth=''; });
+}
+
+// ── Export to Excel ───────────────────────────────────────────────────────────
+function exportToExcel(){
+  if(!_abmData){ showToast('Sin datos para exportar'); return; }
+  if(typeof XLSX === 'undefined'){ showToast('Librería Excel no cargada aún, reintentá'); return; }
+
+  const btn = $('btn-export-xl');
+  if(btn){ btn.disabled=true; btn.textContent='Generando…'; }
+
+  const isARS = _devCurrency === 'ARS';
+  const cur   = isARS ? 'ARS' : 'USD';
+  const rows  = _abmFiltered();   // respeta filtros activos pero exporta TODAS las páginas
+
+  // Encabezados
+  const headers = [
+    'Fecha','N° Factura','Cliente','Desde','Hasta','Meses',
+    `Total ${cur}`,`Cuota ${cur}`,'Tipo',
+    ...ABM_YEARS.map(y => `Dev. ${y} (${cur})`),
+    'Total Devengado'
+  ];
+
+  const data = [headers];
+
+  rows.forEach(r => {
+    const months = (() => {
+      let m = r.period_months || 1;
+      if(r.period_from && r.period_to){
+        const f = new Date(r.period_from+'T00:00:00');
+        const t = new Date(r.period_to  +'T00:00:00');
+        const c = (t.getFullYear()-f.getFullYear())*12+t.getMonth()-f.getMonth()+1;
+        if(c > m) m = c;
+      }
+      return m;
+    })();
+
+    const totalV = isARS
+      ? Math.abs(r.amount_local || r.amount_usd || 0)
+      : Math.abs(r.amount_usd || 0);
+    const cuotaV = totalV ? totalV / months : 0;
+    const yrMap  = _yearValueMap(r);
+
+    const yrVals = ABM_YEARS.map(yr => {
+      const v = yrMap[yr];
+      return v ? parseFloat(v.toFixed(2)) : 0;
+    });
+    const totalDev = yrVals.reduce((s,v)=>s+v, 0);
+
+    data.push([
+      r.invoice_date   ? r.invoice_date.slice(0,10) : '',
+      r.invoice_number || '',
+      r.client_name    || '',
+      (r.period_from||'').slice(0,7),
+      (r.period_to  ||'').slice(0,7),
+      months,
+      totalV  ? parseFloat(totalV.toFixed(2))  : 0,
+      cuotaV  ? parseFloat(cuotaV.toFixed(2))  : 0,
+      r.product_type || '',
+      ...yrVals,
+      parseFloat(totalDev.toFixed(2))
+    ]);
+  });
+
+  // Fila de totales al final
+  const totRow = ['TOTAL', '', `${rows.length} facturas`, '', '', ''];
+  const tTotal = rows.reduce((s,r)=> s + (isARS?(r.amount_local||0):(r.amount_usd||0)), 0);
+  totRow.push(parseFloat(tTotal.toFixed(2)), '','');
+  ABM_YEARS.forEach(yr => {
+    const t = rows.reduce((s,r)=>{ const v=_yearValueMap(r)[yr]; return s+(v||0); }, 0);
+    totRow.push(parseFloat(t.toFixed(2)));
+  });
+  const grandDevTotal = ABM_YEARS.reduce((s,yr)=>{
+    return s + rows.reduce((ss,r)=>{ const v=_yearValueMap(r)[yr]; return ss+(v||0); }, 0);
+  }, 0);
+  totRow.push(parseFloat(grandDevTotal.toFixed(2)));
+  data.push(totRow);
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // Anchos de columna sugeridos
+  ws['!cols'] = [
+    {wch:12},{wch:24},{wch:32},{wch:10},{wch:10},{wch:7},
+    {wch:14},{wch:14},{wch:14},{wch:14},
+    ...ABM_YEARS.map(()=>({wch:16})),
+    {wch:18}
+  ];
+
+  // Estilo de encabezado (requiere xlsx-style, fallback sin estilo si no disponible)
+  const wb = XLSX.utils.book_new();
+  const today = new Date().toISOString().slice(0,10);
+  const sheetName = `Devengo_${cur}_${today}`;
+  XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0,31));
+
+  XLSX.writeFile(wb, `Merlin_VentasDevengadas_${cur}_${today}.xlsx`);
+  showToast(`✓ Excel exportado: ${rows.length} facturas · ${ABM_YEARS.length} años`);
+
+  if(btn){ btn.disabled=false; btn.textContent='⬇ Excel'; }
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+
+function abmSort(col){
+  if(_abmSort.col===col) _abmSort.dir*=-1; else{_abmSort.col=col;_abmSort.dir=-1;}
+  _abmPage = 0;
+  document.querySelectorAll('[id^="abms-"]').forEach(el=>{
+    el.textContent = el.id==='abms-'+col ? (_abmSort.dir>0?'▲':'▼') : '';
+  });
+  renderAbm();
+}
 
 async function loadAbm(){
   if(_abmData){ renderAbm(); return; }
-  $('abm-tbody').innerHTML='<tr><td colspan="11" class="no-data">Cargando…</td></tr>';
+  $('abm-tbody').innerHTML='<tr><td colspan="17" class="no-data">Cargando…</td></tr>';
   try{
     const r = await fetch('/api/merlin/sales/abm');
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
     _abmData = await r.json();
     _abmPage = 0;
     renderAbm();
+    initColResize();
   }catch(e){
-    $('abm-tbody').innerHTML=`<tr><td colspan="11" class="no-data" style="color:#ef4444">Error: ${e.message}</td></tr>`;
+    $('abm-tbody').innerHTML=`<tr><td colspan="17" class="no-data" style="color:#ef4444">Error: ${e.message}</td></tr>`;
   }
 }
 
@@ -817,20 +854,77 @@ function filterAbm(){
 
 function _abmFiltered(){
   if(!_abmData) return [];
-  const yr  = ($('abm-yr').value||'').trim();
-  const qi  = ($('abm-q-inv').value||'').toLowerCase().trim();
-  const qc  = ($('abm-q-client').value||'').toLowerCase().trim();
-  const qd  = ($('abm-q-desc').value||'').toLowerCase().trim();
-  return _abmData.filter(r=>{
+  const yr  = ($('abm-yr')||{value:''}).value.trim();
+  const qi  = ($('abm-q-inv')||{value:''}).value.toLowerCase().trim();
+  const qc  = ($('abm-q-client')||{value:''}).value.toLowerCase().trim();
+  const qt  = ($('abm-tipo')||{value:''}).value.trim();
+  let rows = _abmData.filter(r=>{
     if(yr && String(r.year) !== yr) return false;
     if(qi && !(r.invoice_number||'').toLowerCase().includes(qi)) return false;
     if(qc && !(r.client_name||r.description||'').toLowerCase().includes(qc)) return false;
-    if(qd && !(r.description||'').toLowerCase().includes(qd)) return false;
+    if(qt && r.product_type !== qt) return false;
     return true;
   });
+  // Sort
+  rows = rows.slice().sort((a,b)=>{
+    const col=_abmSort.col, dir=_abmSort.dir;
+    let va, vb;
+    if(col==='_usd_year'){
+      va = (_devLookup[a.invoice_number]||{}).total_usd_year||0;
+      vb = (_devLookup[b.invoice_number]||{}).total_usd_year||0;
+    } else if(col.startsWith('_yr')){
+      const yr = parseInt(col.slice(3));
+      va = (_yearValueMap(a)[yr])||0;
+      vb = (_yearValueMap(b)[yr])||0;
+    } else {
+      va=a[col]; vb=b[col];
+    }
+    if(va==null&&vb==null) return 0; if(va==null) return 1; if(vb==null) return -1;
+    if(typeof va==='string') return dir*va.localeCompare(vb);
+    return dir*(va-vb);
+  });
+  return rows;
+}
+
+function _yearValueMap(r){
+  const isARS  = _devCurrency === 'ARS';
+  // Fallback to USD when ARS amount is missing
+  const totalV = isARS ? Math.abs(r.amount_local || r.amount_usd || 0) : Math.abs(r.amount_usd||0);
+  if(!totalV) return {};
+
+  let from = r.period_from ? new Date(r.period_from+'T00:00:00')
+           : new Date(`${r.year||2022}-${String(r.month||1).padStart(2,'0')}-01T00:00:00`);
+  let to   = r.period_to ? new Date(r.period_to+'T00:00:00') : null;
+
+  // Compute months from actual dates when available — the DB fallback COALESCE(period_months,1)
+  // returns 1 for invoices without devengo records, causing incorrect proration.
+  let months = r.period_months || 1;
+  if(from && to) {
+    const computed = (to.getFullYear() - from.getFullYear()) * 12
+                   + to.getMonth() - from.getMonth() + 1;
+    if(computed > months) months = computed;
+  }
+  if(!to) to = new Date(from.getFullYear(), from.getMonth() + months - 1, 1);
+
+  const cuota = totalV / months;
+  const fromYear = from.getFullYear();
+  const toYear   = to.getFullYear();
+  const result = {};
+  for(let yr = fromYear; yr <= toYear; yr++){
+    const yFrom = new Date(Math.max(from.getTime(), new Date(`${yr}-01-01T00:00:00`).getTime()));
+    const yTo   = new Date(Math.min(to.getTime(),   new Date(`${yr}-12-31T00:00:00`).getTime()));
+    if(yFrom > yTo) continue;
+    const mCount = (yTo.getFullYear()-yFrom.getFullYear())*12 + yTo.getMonth()-yFrom.getMonth() + 1;
+    result[yr] = cuota * mCount;
+  }
+  return result;
 }
 
 function renderAbm(){
+  const isARS = _devCurrency === 'ARS';
+  const tbl = $('abm-tbl-main'); if(tbl) tbl.classList.toggle('ars-mode', isARS);
+  const thTotal=$('abm-th-total'); if(thTotal) thTotal.firstChild.textContent = isARS ? 'Total ARS ' : 'Total USD ';
+  const thCuota=$('abm-th-cuota'); if(thCuota) thCuota.firstChild.textContent = isARS ? 'Cuota ARS ' : 'Cuota USD ';
   const all  = _abmFiltered();
   const total= all.length;
   const start= _abmPage * ABM_PAGE_SIZE;
@@ -841,51 +935,126 @@ function renderAbm(){
     : `${total} factura${total!==1?'s':''}`;
 
   if(!page.length){
-    $('abm-tbody').innerHTML='<tr><td colspan="11" class="no-data">Sin resultados</td></tr>';
-    $('abm-paginator').innerHTML=''; return;
+    $('abm-tbody').innerHTML='<tr><td colspan="17" class="no-data">Sin resultados</td></tr>';
+    $('abm-paginator').innerHTML=''; $('abm-tfoot').innerHTML=''; return;
   }
 
-  const fmtARS = v => v!=null ? Math.round(v).toLocaleString('es-AR') : '—';
-  const fmtUSD = v => v!=null ? '$'+Math.round(v).toLocaleString('en-US') : '—';
-  const ptLabel = {license_monthly:'LC mens',license_annual:'LC anual',implementation:'Impl.',
+  const fmtARSn = v => v!=null ? Math.round(v).toLocaleString('es-AR') : '—';
+  const fmtUSDn = v => v!=null ? '$'+Math.round(v).toLocaleString('en-US') : '—';
+  const fmtV = v => {
+    if(!v) return '—';
+    return isARS ? fmtARSn(Math.abs(v)) : fmtUSDn(Math.abs(v));
+  };
+  const ptLabel = {license_monthly:'LC Mens',license_annual:'LC Anual',implementation:'Impl.',
                    maintenance:'Mant.',consulting:'Consult.',other:'Otro'};
+  const ptClr   = {license_monthly:'#4f46e5',license_annual:'#7c3aed',implementation:'#0891b2',
+                   maintenance:'#0369a1',consulting:'#059669',other:'#64748b'};
 
-  $('abm-tbody').innerHTML = page.map(r=>{
+  // Extract short invoice code
+  // Handles: FCE00002-201, FCE A00002-00000201, NC00002-14, GIRE NOTA DE CREDITO 00002-17
+  const invCode = s => {
+    // Standard: 2-4 letters immediately followed by digits (FCE00002-00000201)
+    let m = (s||'').match(/[A-Z]{2,4}\d{4,6}[-_]\d+/);
+    if (m) return m[0];
+    // AFIP with space: FCE A00002-00000201 → FCEA00002-00000201
+    m = (s||'').match(/([A-Z]{2,4})\s+([A-Z]?\d{4,6}[-_]\d+)/);
+    if (m) return m[1] + m[2];
+    // NC/ND with pure number: 00002-00000017
+    const upper = (s||'').toUpperCase();
+    const isNC = upper.includes('NOTA DE CR');
+    const isND = upper.includes('NOTA DE D') && !isNC;
+    m = (s||'').match(/\b(\d{4,6})[-_](\d{5,})\b/);
+    if (m) return (isNC ? 'NC' : isND ? 'ND' : '') + m[1] + '-' + m[2];
+    return s||'—';
+  };
+  // Extract client name from invoice_number prefix when client_name is null
+  const extractClient = s => {
+    // Standard prefix: CLIENT FCE00002-...
+    let m = (s||'').match(/^(.*?)\s+[A-Z]{2,4}\d{4,6}[-_]\d+/);
+    if (m) return m[1].trim();
+    // AFIP with space: CLIENT FCE A00002-...
+    m = (s||'').match(/^(.*?)\s+[A-Z]{2,4}\s+[A-Z]?\d{4,6}[-_]\d+/);
+    if (m) return m[1].trim();
+    // Pure numeric NC/ND: CLIENT NOTA DE CREDITO 00002-...
+    m = (s||'').match(/^(.*?)\s+\d{4,6}[-_]\d{5,}/);
+    if (m) return m[1].trim();
+    return null;
+  };
+
+  $('abm-tbody').innerHTML = page.map((r,pi)=>{
+    const globalIdx = start + pi;
     const fecha = r.invoice_date ? r.invoice_date.slice(0,10).split('-').reverse().join('/') : '—';
-    const clientDisp = r.client_name || r.description || '—';
-    const descDisp = (r.description||'').length>55 ? (r.description||'').slice(0,55)+'…' : (r.description||'—');
-    const periodDisp = (r.period_from && r.period_to)
-      ? r.period_from.slice(0,7).replace('-','/') + ' → ' + r.period_to.slice(0,7).replace('-','/')
-      : '—';
-    const pt = ptLabel[r.product_type] || r.product_type || '—';
-    const recBadge = r.is_recurring
-      ? `<span class="abm-badge rec">Rec.</span>`
-      : `<span class="abm-badge one">Única</span>`;
-    const rowIdx = start + page.indexOf(r);
-    return `<tr data-abm-idx="${rowIdx}">
-      <td style="font-family:monospace;font-size:11px;color:#4f46e5;font-weight:700;white-space:nowrap">${r.invoice_number||'—'}</td>
+    const clientDisp = r.client_name || extractClient(r.invoice_number) || '—';
+    const desde = r.period_from ? r.period_from.slice(0,7).replace('-','/') : '—';
+    const hasta = r.period_to   ? r.period_to.slice(0,7).replace('-','/')   : '—';
+    const pt  = ptLabel[r.product_type] || r.product_type || '—';
+    const clr = ptClr[r.product_type] || '#64748b';
+    const dev = _devLookup[r.invoice_number];
+    const hasDevData = dev && (dev.months_in_year||[]).length>0;
+    const code = invCode(r.invoice_number);
+    const months     = r.period_months || 1;
+    const isUSDFallback = isARS && !r.amount_local && !!r.amount_usd;
+    const totalFactV = isARS ? (r.amount_local || r.amount_usd || 0) : (r.amount_usd||0);
+    const cuotaV     = totalFactV / months;
+    const fmtTotal   = v => {
+      if(!v) return '<span style="color:#cbd5e1">—</span>';
+      const s = isUSDFallback ? fmtUSDn(v) : (isARS ? fmtARSn(v) : fmtUSDn(v));
+      return isUSDFallback ? `<span style="color:#94a3b8;font-style:italic" title="Sin importe ARS — mostrando USD">${s}</span>` : s;
+    };
+    r._total_fact = totalFactV;
+    r._cuota      = cuotaV;
+    const yrMap = _yearValueMap(r);
+    const isNeg = (isARS ? r.amount_local : r.amount_usd) < 0;
+    const zeroAmt = !totalFactV && months > 1;
+    const totalCell = zeroAmt
+      ? `<span class="amt-zero-badge" onclick="inlineEditAmt(event,'${(r.invoice_number||'').replace(/'/g,"\\'")}','${r.entity||'AR'}')" title="Click para ingresar el importe total de la factura">＋ Ingresar importe</span>`
+      : fmtTotal(totalFactV);
+    const cuotaCell = (zeroAmt || !cuotaV) ? '<span style="color:#e2e8f0">—</span>' : fmtTotal(cuotaV);
+    return `<tr data-abm-idx="${globalIdx}" style="${hasDevData?'':'opacity:.85'}">
       <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${fecha}</td>
-      <td style="font-size:11px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.client_name||''}">${clientDisp}</td>
-      <td style="font-size:11px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#64748b" title="${r.description||''}">${descDisp}</td>
-      <td class="td-c" style="font-size:10px;color:#64748b">${pt}</td>
-      <td class="td-c" style="font-size:10px;white-space:nowrap;color:#475569">${periodDisp}</td>
+      <td style="font-family:monospace;font-size:11px;color:#4f46e5;font-weight:700;white-space:nowrap" title="${r.invoice_number||''}">${code}</td>
+      <td style="font-size:11px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600" title="${r.client_name||''}">${clientDisp}</td>
+      <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${desde}</td>
+      <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${hasta}</td>
       <td class="td-c" style="font-size:11px">${r.period_months||'—'}</td>
-      <td class="td-r" style="font-size:11px;font-variant-numeric:tabular-nums">${fmtARS(r.amount_local)}</td>
-      <td class="td-r" style="font-size:11px;font-variant-numeric:tabular-nums;color:#4f46e5;font-weight:700">${fmtUSD(r.amount_usd)}</td>
-      <td class="td-c">${recBadge}</td>
-      <td class="td-c" style="white-space:nowrap">
-        <button class="btn-abm-edit" onclick="openEditModal(_abmFiltered()[${rowIdx}])">✎ Editar</button>
-        <button class="btn-abm-del"  onclick="confirmDeleteInvoice(_abmFiltered()[${rowIdx}].invoice_number, _abmFiltered()[${rowIdx}].entity||'AR')">✕ Borrar</button>
+      <td class="td-r" style="font-size:11px;font-variant-numeric:tabular-nums;color:#334155">${totalCell}</td>
+      <td class="td-r" style="font-size:11px;font-variant-numeric:tabular-nums;font-weight:700;color:#4f46e5">${cuotaCell}</td>
+      <td class="td-c" style="white-space:nowrap"><span style="background:${clr}18;color:${clr};font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;white-space:nowrap">${pt}</span></td>
+      <td class="td-r abm-col-usd" style="font-size:11px;font-variant-numeric:tabular-nums;color:#4f46e5;font-weight:700">${fmtUSDn(r.amount_usd)}</td>
+      ${ABM_YEARS.map((yr,yi)=>{const v=yrMap[yr];return`<td class="td-r" style="font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 6px;color:${v?(isNeg?'#dc2626':'#4f46e5'):'#cbd5e1'}${yi===0?';border-left:2px solid #e9d5ff':''}">${v?fmtV(v):'—'}</td>`;}).join('')}
+      <td class="td-c" style="white-space:nowrap;padding:4px 6px">
+        <button class="btn-abm-edit" onclick="openEditModal(_abmFiltered()[${globalIdx}])">✎</button>
+        <button class="btn-abm-del"  onclick="confirmDeleteInvoice(_abmFiltered()[${globalIdx}].invoice_number,_abmFiltered()[${globalIdx}].entity||'AR')">✕</button>
       </td>
     </tr>`;
   }).join('');
 
+  calibrateStickyFlt();
+  renderKpis();
+
+  // Footer totals
+  const tARS = page.reduce((s,r)=>s+(r.amount_local||0),0);
+  const tUSD = page.reduce((s,r)=>s+(r.amount_usd||0),0);
+  const tTotal = isARS ? tARS : tUSD;
+  const tYear = {}; ABM_YEARS.forEach(yr=>{tYear[yr]=0;});
+  page.forEach(r=>{ const m=_yearValueMap(r); ABM_YEARS.forEach(yr=>{tYear[yr]+=(m[yr]||0);}); });
+  $('abm-tfoot').innerHTML=`<tr style="background:#f8fafc;font-weight:700;border-top:2px solid #e2e8f0;font-size:11px">
+    <td colspan="6" style="padding:8px 14px;color:#475569">TOTAL — ${page.length} de ${total} facturas mostradas</td>
+    <td class="td-r" style="padding:8px 10px;color:#334155">${isARS ? fmtARSn(tTotal) : fmtUSDn(tTotal)}</td>
+    <td></td>
+    <td style="padding:8px 10px"></td>
+    <td class="td-r abm-col-usd" style="padding:8px 10px;color:#4f46e5">${fmtUSDn(tUSD)}</td>
+    ${ABM_YEARS.map((yr,yi)=>`<td class="td-r" style="padding:6px 6px;font-size:10px;font-variant-numeric:tabular-nums;color:#6366f1${yi===0?';border-left:2px solid #c4b5fd':''}">${tYear[yr]?fmtV(tYear[yr]):''}</td>`).join('')}
+    <td></td>
+  </tr>`;
+
   // Paginator
   const pages = Math.ceil(total / ABM_PAGE_SIZE);
   if(pages <= 1){ $('abm-paginator').innerHTML=''; return; }
-  const pagBtns = Array.from({length:pages},(_,i)=>
-    `<button onclick="_abmPage=${i};renderAbm()" style="padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid ${i===_abmPage?'#4f46e5':'#e2e8f0'};background:${i===_abmPage?'#4f46e5':'#fff'};color:${i===_abmPage?'#fff':'#475569'}">${i+1}</button>`
-  ).join('');
+  const pagBtns = Array.from({length:Math.min(pages,10)},(_,i)=>{
+    const pg = pages<=10 ? i : (i===0?0:i===9?pages-1:_abmPage<=4?i:_abmPage>=pages-5?pages-10+i:_abmPage-4+i);
+    return `<button onclick="_abmPage=${pg};renderAbm()" style="padding:3px 9px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid ${pg===_abmPage?'#4f46e5':'#e2e8f0'};background:${pg===_abmPage?'#4f46e5':'#fff'};color:${pg===_abmPage?'#fff':'#475569'}">${pg+1}</button>`;
+  }).join('');
   $('abm-paginator').innerHTML = `<span>Página ${_abmPage+1} de ${pages}</span> ${pagBtns}
     <span style="margin-left:auto">Mostrando ${start+1}–${Math.min(start+ABM_PAGE_SIZE,total)} de ${total}</span>`;
 }
@@ -907,6 +1076,23 @@ async function confirmDeleteInvoice(invoiceNumber, entity){
   }catch(e){ showToast('Error: '+e.message); console.error(e); }
 }
 
+function calcCuota(){
+  const ars  = parseFloat($('modal-amount-local').value) || 0;
+  const usd  = parseFloat($('modal-amount-usd').value)   || 0;
+  const from = $('modal-period-from').value;
+  const to   = $('modal-period-to').value;
+  let months = 1;
+  if(from && to){
+    const f = new Date(from + 'T00:00:00'), t = new Date(to + 'T00:00:00');
+    months = Math.max(1, (t.getFullYear()-f.getFullYear())*12 + t.getMonth()-f.getMonth() + 1);
+  }
+  const fmtARS = v => v ? Math.round(v).toLocaleString('es-AR') : '—';
+  const fmtUSD = v => v ? '$' + (v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  $('cuota-ars').textContent   = ars ? fmtARS(ars/months) : '—';
+  $('cuota-usd').textContent   = usd ? fmtUSD(usd/months) : '—';
+  $('cuota-meses').textContent = months;
+}
+
 function openEditModal(row){
   if(!row) return;
   $('modal-inv-num').textContent = row.invoice_number || '';
@@ -922,11 +1108,54 @@ function openEditModal(row){
   $('modal-amount-usd').value = row.amount_usd != null ? row.amount_usd : '';
   $('modal-period-from').value = (row.period_from||'').slice(0,10);
   $('modal-period-to').value = (row.period_to||'').slice(0,10);
+  calcCuota();
   $('modal-edit').classList.add('open');
 }
 
 function closeEditModal(){
   $('modal-edit').classList.remove('open');
+}
+
+function inlineEditAmt(e, invNum, entity){
+  e.stopPropagation();
+  const cell = e.target.closest('td');
+  if(!cell) return;
+  const inp = document.createElement('input');
+  inp.className = 'amt-inline-input';
+  inp.type = 'number';
+  inp.min = '0';
+  inp.step = '0.01';
+  inp.placeholder = 'Importe ARS';
+  inp.title = 'Ingrese el total de la factura en ARS. Enter para guardar, Esc para cancelar.';
+  cell.innerHTML = '';
+  cell.appendChild(inp);
+  inp.focus();
+
+  let saving = false;
+  const save = async () => {
+    if(saving) return;
+    const val = parseFloat(inp.value);
+    if(!val || isNaN(val) || val <= 0){ renderAbm(); return; }
+    saving = true;
+    inp.disabled = true;
+    try{
+      const res = await fetch('/api/merlin/sales/update-invoice',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({invoice_number: invNum, entity, amount_local: val})
+      });
+      const d = await res.json();
+      if(!d.ok) throw new Error(d.error||'Error al guardar');
+      const row = (_abmData||[]).find(r=>r.invoice_number===invNum&&(r.entity||'AR')===entity);
+      if(row){ row.amount_local = val; }
+      showToast(`✓ Importe actualizado: $ ${Math.round(val).toLocaleString('es-AR')}`);
+    }catch(ex){ showToast('Error: '+ex.message); console.error(ex); }
+    renderAbm();
+  };
+  inp.addEventListener('keydown', ev => {
+    if(ev.key==='Enter'){ ev.preventDefault(); save(); }
+    if(ev.key==='Escape'){ renderAbm(); }
+  });
+  inp.addEventListener('blur', () => { if(!saving) save(); });
 }
 
 async function saveEditInvoice(){
@@ -937,6 +1166,7 @@ async function saveEditInvoice(){
     invoice_number: invNum,
     entity,
     invoice_date:   $('modal-invoice-date').value || null,
+    client_name:    $('modal-client-name').value.trim() || null,
     description:    $('modal-description').value.trim() || null,
     product_type:   $('modal-product-type').value || null,
     is_recurring:   parseInt($('modal-is-recurring').value),
@@ -959,14 +1189,15 @@ async function saveEditInvoice(){
     if(_abmData){
       const idx=_abmData.findIndex(r=>r.invoice_number===invNum && r.entity===entity);
       if(idx>=0){
-        if(payload.description) _abmData[idx].description = payload.description;
+        if(payload.client_name)  _abmData[idx].client_name  = payload.client_name;
+        if(payload.description)  _abmData[idx].description  = payload.description;
         if(payload.product_type) _abmData[idx].product_type = payload.product_type;
         if(payload.invoice_date) _abmData[idx].invoice_date = payload.invoice_date;
         if(payload.amount_local!=null) _abmData[idx].amount_local = payload.amount_local;
-        if(payload.amount_usd!=null)   _abmData[idx].amount_usd = payload.amount_usd;
+        if(payload.amount_usd!=null)   _abmData[idx].amount_usd   = payload.amount_usd;
         if(payload.is_recurring!=null) _abmData[idx].is_recurring = payload.is_recurring;
-        if(payload.period_from) _abmData[idx].period_from = payload.period_from;
-        if(payload.period_to)   _abmData[idx].period_to = payload.period_to;
+        if(payload.period_from)  _abmData[idx].period_from = payload.period_from;
+        if(payload.period_to)    _abmData[idx].period_to   = payload.period_to;
       }
     }
     renderAbm();
@@ -980,6 +1211,113 @@ document.addEventListener('click',e=>{
   const ov=$('modal-edit');
   if(ov&&ov.classList.contains('open')&&e.target===ov) closeEditModal();
 });
+
+// Mirror scroll: top bar ↔ table wrapper
+(function(){
+  const top=$('abm-top-scroll'), wrap=$('abm-scroll-wrap'), inner=$('abm-top-inner');
+  if(!top||!wrap||!inner) return;
+  const sync=()=>{ inner.style.width=wrap.scrollWidth+'px'; };
+  new ResizeObserver(sync).observe(wrap); sync();
+  let lock=false;
+  top.addEventListener('scroll',()=>{ if(lock)return; lock=true; wrap.scrollLeft=top.scrollLeft; lock=false; });
+  wrap.addEventListener('scroll',()=>{ if(lock)return; lock=true; top.scrollLeft=wrap.scrollLeft; lock=false; });
+})();
+
+// ── KPI bar ───────────────────────────────────────────────────────────────────
+function renderKpis(){
+  const fU = v => '$' + Math.round(v||0).toLocaleString('en-US');
+  const set = (id, v) => { const el=$(id); if(el) el.textContent=v; };
+
+  // KPI 1 & 2: filtered by selected year
+  const yearData = (_abmData||[]).filter(r=>String(r.year)===String(_year));
+  set('kpi-n-facturas', yearData.length.toLocaleString('en-US'));
+  set('kpi-n-facturas-lbl', `Facturas ${_year}`);
+
+  const totalUSD = yearData.reduce((s,r)=>s+(r.amount_usd||0),0);
+  set('kpi-facturado', fU(totalUSD));
+  set('kpi-facturado-lbl', `Facturado real ${_year} (USD)`);
+
+  // KPI 3: devengado selected year (from _devData)
+  const devYear = _devData ? (_devData.total_devengado||0) : 0;
+  set('kpi-devengado-yr', fU(devYear));
+  set('kpi-devengado-yr-lbl', `Devengado ${_year}`);
+
+  // KPI 4: estimated devengo for next year from active contracts
+  const ny = _year + 1;
+  const nyStart = ny + '-01-01', nyEnd = ny + '-12-31';
+  let devNext = 0;
+  (_abmData||[]).forEach(r=>{
+    if(!r.period_from||!r.period_to||!r.amount_usd||!r.period_months) return;
+    if(r.period_to < nyStart || r.period_from > nyEnd) return;
+    const effFrom = r.period_from < nyStart ? nyStart : r.period_from;
+    const effTo   = r.period_to   > nyEnd   ? nyEnd   : r.period_to;
+    const f=new Date(effFrom), t=new Date(effTo);
+    const overlap = Math.max(1,(t.getFullYear()-f.getFullYear())*12+t.getMonth()-f.getMonth()+1);
+    devNext += (r.amount_usd) * Math.min(1, overlap / r.period_months);
+  });
+  set('kpi-dev-next', fU(devNext));
+  set('kpi-dev-next-lbl', `A devengar ${ny}`);
+
+  // KPI barra anual: total devengado por año (todos los comprobantes)
+  const isARS = _devCurrency === 'ARS';
+  const fmtKpi = v => isARS
+    ? '$ ' + Math.round(v||0).toLocaleString('es-AR')
+    : 'USD ' + Math.round(v||0).toLocaleString('en-US');
+  const fmtShort = v => {
+    if(!v) return '0';
+    if(isARS){ if(v>=1e6) return `$${(v/1e6).toFixed(1)}M`; if(v>=1e3) return `$${Math.round(v/1e3)}k`; return `$${Math.round(v)}`; }
+    else      { if(v>=1e6) return `$${(v/1e6).toFixed(1)}M`; if(v>=1e3) return `$${Math.round(v/1e3)}k`; return `$${Math.round(v)}`; }
+  };
+
+  const yrTotals = {};   // total reconocido en cada año
+  const yrCarry  = {};   // porción que viene de contratos de años anteriores
+  ABM_YEARS.forEach(yr => { yrTotals[yr] = 0; yrCarry[yr] = 0; });
+
+  (_abmData||[]).forEach(r => {
+    const m = _yearValueMap(r);
+    // Año de inicio del período del contrato
+    const startYr = r.period_from
+      ? new Date(r.period_from + 'T00:00:00').getFullYear()
+      : (r.year || 2022);
+    ABM_YEARS.forEach(yr => {
+      const v = m[yr] || 0;
+      if(!v) return;
+      yrTotals[yr] += v;
+      if(startYr < yr) yrCarry[yr] += v;   // carry: contrato empezó antes de este año
+    });
+  });
+
+  ABM_YEARS.forEach(yr => {
+    set(`kpi-yr-${yr}`, fmtKpi(yrTotals[yr]));
+    const brkEl = $(`kpi-yr-brk-${yr}`);
+    if(brkEl){
+      const carry = yrCarry[yr];
+      const nuevo = yrTotals[yr] - carry;
+      if(yrTotals[yr] > 0){
+        brkEl.innerHTML =
+          `<span title="Carry de años anteriores" style="color:#a78bfa">↑ ${fmtKpi(carry)}</span>` +
+          ` <span style="color:#cbd5e1">+</span>` +
+          ` <span title="Contratos nuevos ${yr}" style="color:var(--kbc)">${fmtKpi(nuevo)}</span>`;
+      } else {
+        brkEl.textContent = '';
+      }
+    }
+  });
+
+  // Resaltar el año activo
+  document.querySelectorAll('.kpi-yr').forEach(el => el.classList.remove('active-yr'));
+  const activeCard = $(`kpi-yr-${_year}`);
+  if(activeCard) activeCard.closest('.kpi-yr').classList.add('active-yr');
+}
+
+// Calibrate filter row sticky top to match first header row height
+function calibrateStickyFlt(){
+  const hdr = document.querySelector('#abm-tbl-main thead tr:first-child th');
+  if(!hdr) return;
+  const h = hdr.closest('tr').offsetHeight || 35;
+  document.querySelectorAll('.abm-flt-row td').forEach(td=>td.style.top=h+'px');
+}
+window.addEventListener('resize', calibrateStickyFlt);
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 async function init(){
