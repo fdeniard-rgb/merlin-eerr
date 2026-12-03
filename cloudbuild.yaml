@@ -1,5 +1,19 @@
 steps:
 - name: 'gcr.io/cloud-builders/docker'
   args: ['build', '--no-cache', '-t', 'gcr.io/$PROJECT_ID/merlin-eerr', '.']
+
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/merlin-eerr']
+
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+  - run
+  - deploy
+  - merlin-eerr
+  - --image=gcr.io/$PROJECT_ID/merlin-eerr
+  - --region=us-central1
+  - --quiet
+
 images: ['gcr.io/$PROJECT_ID/merlin-eerr']
 timeout: '900s'
