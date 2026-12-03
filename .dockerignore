@@ -1,0 +1,30 @@
+# Secrets y datos sensibles — NUNCA en la imagen
+datos/
+.claude/
+*.bat
+*.log
+*.txt
+*.csv
+*.xlsx
+*.pyc
+__pycache__/
+dashboard/__pycache__/
+dashboard/auth_config.py
+
+# Dev files
+debug_*.py
+inspect_*.py
+seed_*.py
+gen_dashboard.py
+gen_filters.py
+generar_*.py
+patch_script.py
+read_*.py
+query/
+test_html/
+docs/
+src/
+
+# Git
+.git/
+.gitignore

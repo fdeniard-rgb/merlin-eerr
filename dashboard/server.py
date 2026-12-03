@@ -8894,38 +8894,55 @@ if __name__ == '__main__':
     auth.warmup(_con)
     _con.close()
 
-    # ── TLS setup ─────────────────────────────────────────────────────────────
-    cert_path, key_path = crypto.ensure_tls_cert()
-
-    # Try to install cert into Windows trust store (silently, needs admin once)
-    if not crypto.install_cert_windows():
-        print('[TLS] Para evitar advertencias del browser, ejecutá UNA VEZ como administrador:')
-        print(f'      certutil -addstore -f "Root" "{cert_path}"')
-
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-    ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
-
-    # ── Harden file permissions on datos/ ────────────────────────────────────
-    crypto.harden_data_dir(BASE.parent / 'datos')
-
-    # ── HTTP server + SSL wrap ────────────────────────────────────────────────
     server_dir = str(BASE.parent)
-    server = ThreadedHTTPServer(('127.0.0.1', 8765),
-                                lambda *a, **kw: Handler(*a, directory=server_dir, **kw))
-    server.socket = ctx.wrap_socket(server.socket, server_side=True)
 
-    fp = crypto.cert_fingerprint()
-    sep = '-' * 58
-    print()
-    print(sep)
-    print('  Merlin DQ -- HTTPS activo')
-    print(sep)
-    print(f'  URL:         https://127.0.0.1:8765/merlin-eerr')
-    print(f'  Cert SHA256: {fp[:29]}')
-    print(f'               {fp[30:]}')
-    print(sep)
-    print()
+    # ── Cloud Run mode (K_SERVICE env var is always set by Cloud Run) ─────────
+    CLOUD_RUN = bool(os.environ.get('K_SERVICE'))
 
-    threading.Timer(1.5, lambda: webbrowser.open('https://127.0.0.1:8765/merlin-eerr')).start()
-    server.serve_forever()
+    if CLOUD_RUN:
+        port = int(os.environ.get('PORT', 8080))
+        server = ThreadedHTTPServer(
+            ('0.0.0.0', port),
+            lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
+        )
+        sep = '-' * 58
+        print()
+        print(sep)
+        print(f'  Merlin DQ -- Cloud Run (HTTP en puerto {port})')
+        print(sep)
+        print()
+        server.serve_forever()
+    else:
+        # ── Local: TLS self-signed ────────────────────────────────────────────
+        cert_path, key_path = crypto.ensure_tls_cert()
+
+        if not crypto.install_cert_windows():
+            print('[TLS] Para evitar advertencias del browser, ejecutá UNA VEZ como administrador:')
+            print(f'      certutil -addstore -f "Root" "{cert_path}"')
+
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+
+        crypto.harden_data_dir(BASE.parent / 'datos')
+
+        server = ThreadedHTTPServer(
+            ('127.0.0.1', 8765),
+            lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
+        )
+        server.socket = ctx.wrap_socket(server.socket, server_side=True)
+
+        fp = crypto.cert_fingerprint()
+        sep = '-' * 58
+        print()
+        print(sep)
+        print('  Merlin DQ -- HTTPS activo')
+        print(sep)
+        print(f'  URL:         https://127.0.0.1:8765/merlin-eerr')
+        print(f'  Cert SHA256: {fp[:29]}')
+        print(f'               {fp[30:]}')
+        print(sep)
+        print()
+
+        threading.Timer(1.5, lambda: webbrowser.open('https://127.0.0.1:8765/merlin-eerr')).start()
+        server.serve_forever()

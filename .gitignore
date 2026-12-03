@@ -13,6 +13,7 @@ data.json
 
 # Temp & Debug
 *.txt
+!requirements.txt
 *.log
 *.tmp
 debug_*.py
