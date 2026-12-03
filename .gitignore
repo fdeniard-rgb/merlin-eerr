@@ -67,5 +67,7 @@ dashboard/server.err
 dashboard/out.txt
 
 # --- CLAUDE AI ---
-.claude/
+.claude/settings*
+.claude/settings.local.json
+!.claude/skills/
 ANTIGRAVITY_UX_SKILL.md

@@ -1101,7 +1101,7 @@ def sync_sales_from_mayores(year):
 
 import datetime as _dt
 
-_INV_NUM_RE  = _re.compile(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND)\s?\d{5,6}[-_]\d{8})', _re.IGNORECASE)
+_INV_NUM_RE  = _re.compile(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND[A-Z]?|DN|E)\s?\d{4,6}[-_]\d{7,8})', _re.IGNORECASE)
 # AR AFIP format: "Período Facturado Desde: DD/MM/YYYY Hasta: DD/MM/YYYY"
 _PERIOD_RE   = _re.compile(
     r'[Pp]er[íi]odo\s+[Ff]acturado\s+[Dd]esde[:\s]+(\d{2}/\d{2}/\d{4})\s+[Hh]asta[:\s]+(\d{2}/\d{2}/\d{4})')
@@ -1218,7 +1218,7 @@ def parse_invoice_pdf(path):
     else:
         fname = _os.path.basename(path)
         # Use same pattern as _INV_NUM_RE (accepts both hyphen and underscore separators)
-        fm = _re.search(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND)\s?\d{5,6}[-_]\d{8})', fname, _re.IGNORECASE)
+        fm = _re.search(r'((?:FCE?\s?[A-Z]?|FB|FA|NC|ND[A-Z]?|DN|E)\s?\d{4,6}[-_]\d{7,8})', fname, _re.IGNORECASE)
         inv_num = fm.group(1).upper().replace(' ', '') if fm else _os.path.splitext(fname)[0]
 
     # Emission date: try AR format (DD/MM/YYYY) first, then USA format, then CUIT-proximity fallback.
@@ -1316,8 +1316,11 @@ def parse_invoice_pdf(path):
     cuota_num   = int(cuota_m.group(1)) if cuota_m else None
     cuota_total = int(cuota_m.group(2)) if cuota_m else None
 
-    # Normalize to hyphen as canonical format (some filenames use underscore separator)
+    # Normalize to hyphen as canonical format; pad comp nro to 8 digits if short (e.g. 7-digit)
     inv_num = inv_num.replace('_', '-')
+    _pad_m = _re.match(r'^([A-Z]+\d+)-(\d{6,7})$', inv_num)
+    if _pad_m:
+        inv_num = _pad_m.group(1) + '-' + _pad_m.group(2).zfill(8)
 
     return {
         'invoice_number':  inv_num,
@@ -4329,6 +4332,18 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'industries': [dict(r) for r in rows]})
             return True
 
+        if p == '/api/merlin/clients/sales-count':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs  = parse_qs(urlparse(self.path).query)
+            cid = qs.get('id', [None])[0]
+            if not cid: self._json({'error': 'id requerido'}, 400); return True
+            con = db.connect()
+            ns = con.execute('SELECT COUNT(*) FROM merlin_sales   WHERE client_id=?', (cid,)).fetchone()[0]
+            nd = con.execute('SELECT COUNT(*) FROM merlin_devengo WHERE client_id=?', (cid,)).fetchone()[0]
+            con.close()
+            self._json({'sales': ns, 'devengo': nd}); return True
+
         if p == '/api/merlin/clients':
             sess = self._require_auth('user')
             if not sess: return True
@@ -4351,7 +4366,7 @@ class Handler(SimpleHTTPRequestHandler):
                 fa = d.get('fecha_alta')
                 if fa:
                     try:
-                        years = round((_date.today() - _date.fromisoformat(fa)).days / 365.25, 1)
+                        years = round((_date.today() - _date.fromisoformat(fa)).days / 365.25)
                     except Exception:
                         years = None
                 else:
@@ -4361,11 +4376,13 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'clients': result})
             return True
 
-        if p == '/api/merlin/arr-ranking':
+        if p.startswith('/api/merlin/arr-ranking'):
             sess = self._require_auth('user')
             if not sess: return True
             YEARS = [2022, 2023, 2024, 2025, 2026]
             YTD_MONTH = 9  # September 2026 — months available in current year
+            qs   = parse_qs(urlparse(self.path).query)
+            mode = qs.get('mode', ['reales'])[0]  # 'reales' | 'devengo'
 
             IND_LABEL = {
                 'banking':'Banca','insurance':'Seguros','retail':'Retail',
@@ -4375,20 +4392,37 @@ class Handler(SimpleHTTPRequestHandler):
 
             con = db.connect()
             # Monthly totals per client per year
-            rows = con.execute('''
-                SELECT s.year, s.month, s.client_id,
-                       c.name      AS client_name,
-                       c.industry  AS industry,
-                       c.segment   AS segment,
-                       SUM(s.amount_usd) AS usd
-                FROM merlin_sales s
-                LEFT JOIN merlin_clients c ON c.id = s.client_id
-                WHERE s.entity = 'AR'
-                  AND s.client_id IS NOT NULL
-                  AND s.year BETWEEN 2022 AND 2026
-                GROUP BY s.year, s.month, s.client_id
-                ORDER BY s.year, s.month, s.client_id
-            ''').fetchall()
+            if mode == 'devengo':
+                rows = con.execute('''
+                    SELECT d.year, d.month, d.client_id,
+                           COALESCE(c.name, d.client_name_raw) AS client_name,
+                           c.industry   AS industry,
+                           c.segment    AS segment,
+                           c.fecha_alta AS fecha_alta,
+                           SUM(d.amount_usd) AS usd
+                    FROM merlin_devengo d
+                    LEFT JOIN merlin_clients c ON c.id = d.client_id
+                    WHERE d.client_id IS NOT NULL
+                      AND d.year BETWEEN 2022 AND 2026
+                    GROUP BY d.year, d.month, d.client_id
+                    ORDER BY d.year, d.month, d.client_id
+                ''').fetchall()
+            else:
+                rows = con.execute('''
+                    SELECT s.year, s.month, s.client_id,
+                           c.name       AS client_name,
+                           c.industry   AS industry,
+                           c.segment    AS segment,
+                           c.fecha_alta AS fecha_alta,
+                           SUM(s.amount_usd) AS usd
+                    FROM merlin_sales s
+                    LEFT JOIN merlin_clients c ON c.id = s.client_id
+                    WHERE s.entity = 'AR'
+                      AND s.client_id IS NOT NULL
+                      AND s.year BETWEEN 2022 AND 2026
+                    GROUP BY s.year, s.month, s.client_id
+                    ORDER BY s.year, s.month, s.client_id
+                ''').fetchall()
             con.close()
 
             # Build per-client data: {client_id: {info, by_year:{yr: usd}, monthly:{yr:{mo:usd}}}}
@@ -4401,6 +4435,7 @@ class Handler(SimpleHTTPRequestHandler):
                         'client_name': r['client_name'] or f'Cliente {cid}',
                         'industry':    IND_LABEL.get(r['industry'] or '', r['industry'] or '—'),
                         'segment':     r['segment'] or '—',
+                        'fecha_alta':  r['fecha_alta'] or '',
                         'by_year':     {y: 0.0 for y in YEARS},
                         'monthly':     {y: {} for y in YEARS},
                     }
@@ -4443,6 +4478,7 @@ class Handler(SimpleHTTPRequestHandler):
                     'client_name': c['client_name'],
                     'industry':    c['industry'],
                     'segment':     c['segment'],
+                    'fecha_alta':  c['fecha_alta'],
                     'by_year':     {str(y): round(c['by_year'].get(y, 0), 2) for y in YEARS},
                     'pct_by_year': {str(y): pct_by_year.get(y, 0) for y in YEARS},
                     'arr':         arr,
@@ -4455,6 +4491,7 @@ class Handler(SimpleHTTPRequestHandler):
             result_clients.sort(key=lambda x: -x['grand_total'])
 
             self._json({
+                'mode':        mode,
                 'years':       YEARS,
                 'year_totals': {str(y): round(year_totals.get(y, 0), 2) for y in YEARS},
                 'arr_total':   round(sum(
@@ -4578,6 +4615,7 @@ class Handler(SimpleHTTPRequestHandler):
                        ms.product_type, ms.description, ms.currency,
                        ms.amount_local, ms.amount_usd,
                        ms.year, ms.month, ms.is_recurring,
+                       mc.fecha_alta,
                        COALESCE(NULLIF(ms.client_name,''), mc.name, md.client_name_raw, '') AS client_name,
                        COALESCE(NULLIF(ms.period_from,''), md.period_from,
                            CASE WHEN ms.year IS NOT NULL AND ms.month IS NOT NULL
@@ -4764,6 +4802,33 @@ class Handler(SimpleHTTPRequestHandler):
                              new_val=role, details=f'nombre={name}')
                 con.commit()
                 _send_welcome_email(email, name, sess.get('name') or sess['email'])
+                self._json({'ok': True})
+            except Exception as e:
+                self._json({'error': str(e)}, 400)
+            finally:
+                con.close()
+            return True
+
+        if p == '/api/users/delete':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            uid = body.get('id')
+            if not uid:
+                self._json({'error': 'id requerido'}, 400); return True
+            con = db.connect()
+            try:
+                row = con.execute('SELECT email, role FROM users WHERE id=?', (uid,)).fetchone()
+                if not row:
+                    self._json({'error': 'Usuario no encontrado'}, 404); return True
+                if row['role'] == 'superadmin':
+                    self._json({'error': 'No se puede eliminar un superadmin'}); return True
+                if row['email'] == sess['email']:
+                    self._json({'error': 'No podés eliminarte a vos mismo'}); return True
+                con.execute('DELETE FROM sessions WHERE user_id=?', (uid,))
+                con.execute('DELETE FROM users WHERE id=?', (uid,))
+                db.log_audit(con, sess['email'], sess['role'], 'Eliminar usuario',
+                             table_name='users', record_key=row['email'])
+                con.commit()
                 self._json({'ok': True})
             except Exception as e:
                 self._json({'error': str(e)}, 400)
@@ -5016,6 +5081,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('teaser.html')
         elif self.path == '/merlin-eerr/investment-teaser':
             self._html('teaser_general.html')
+        elif self.path == '/merlin-eerr/audit-eerr':
+            self._html('audit_eerr.html')
         elif self.path == '/merlin-eerr/data-room-verto':
             self._html('teaser_verto.html')
         elif self.path == '/docs/Merlin_Verto_Information_Package_2026.pdf':
@@ -5421,6 +5488,32 @@ class Handler(SimpleHTTPRequestHandler):
                     'projected_tam_2031': round(total_tam * (1 + avg_cagr/100) ** 5),
                 }
             })
+            return True
+
+        elif p == '/api/latam/merlin-share':
+            sess = self._require_auth('user')
+            if not sess: return True
+            COUNTRY_MAP = {'AR':'Argentina','MX':'Mexico','PE':'Peru','CO':'Colombia','CL':'Chile','UY':'Uruguay','PY':'Paraguay','EC':'Ecuador','BR':'Brazil'}
+            INDUSTRY_MAP = {'banking':'Banking','fintech':'Fintech','health':'Health','insurance':'Insurance','insurtech':'Insurtech','logistics':'Logistics','retail':'Retail','telecom':'Telecom','servicios':'Servicios','industria':'Industria','gobierno':'Gobierno','it':'IT'}
+            con = db.connect()
+            rows = con.execute('''
+                SELECT mc.country_code, mc.industry,
+                       COUNT(DISTINCT ms.client_id) AS clients,
+                       COALESCE(SUM(ms.amount_usd),0) AS arr_usd
+                FROM merlin_sales ms
+                JOIN merlin_clients mc ON mc.id = ms.client_id
+                WHERE ms.invoice_date >= date("now","-12 months")
+                GROUP BY mc.country_code, mc.industry
+            ''').fetchall()
+            con.close()
+            data = []
+            for r in rows:
+                country  = COUNTRY_MAP.get(r['country_code'], '')
+                vertical = INDUSTRY_MAP.get(r['industry'], '')
+                if not country or not vertical: continue
+                data.append({'country': country, 'industry_vertical': vertical,
+                             'arr_usd': round(r['arr_usd'], 2), 'clients': r['clients']})
+            self._json({'data': data})
             return True
 
         elif p == '/api/latam/market-intelligence':
@@ -6183,7 +6276,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Users management (superadmin only) ────────────────────────
             if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
-                             '/api/users/update', '/api/permissions/save'):
+                             '/api/users/update', '/api/users/delete', '/api/permissions/save'):
                 self._handle_users_post(body); return
 
             # ── US License Sales ABM ──────────────────────────────────────
@@ -6286,7 +6379,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if not self._require_auth('admin'): return
                 rid = body.get('id')
                 if not rid: self._json({'error':'id requerido'},400); return
+                delete_sales = body.get('delete_sales', False)
                 con = db.connect()
+                if delete_sales:
+                    con.execute('DELETE FROM merlin_devengo WHERE client_id=?', (rid,))
+                    con.execute('DELETE FROM merlin_sales   WHERE client_id=?', (rid,))
                 con.execute('DELETE FROM merlin_clients WHERE id=?', (rid,))
                 con.commit(); con.close()
                 self._json({'ok': True}); return
@@ -6677,7 +6774,33 @@ class Handler(SimpleHTTPRequestHandler):
                         "   proveedor_complemento=excluded.proveedor_complemento",
                         (emp, country, proveedor))
                     con.commit()
-                    self._json({'ok': True})
+                    # Auto-sync this employee's complement from transactions
+                    synced = 0
+                    if proveedor:
+                        country_row = con.execute("SELECT id FROM countries WHERE code=?", (country,)).fetchone()
+                        if country_row:
+                            cid = country_row[0]
+                            sd_rows = con.execute(
+                                "SELECT id, year, month FROM salary_details"
+                                " WHERE employee_name=? AND country_code=?",
+                                (emp, country)
+                            ).fetchall()
+                            for sd in sd_rows:
+                                total = con.execute(
+                                    "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                                    " WHERE country_id=? AND year=? AND month=?"
+                                    "   AND UPPER(description) LIKE ?",
+                                    (cid, sd['year'], sd['month'], f'%{proveedor}%')
+                                ).fetchone()[0]
+                                if total > 0:
+                                    con.execute(
+                                        "UPDATE salary_details SET amount_complemento=? WHERE id=?",
+                                        (total, sd['id'])
+                                    )
+                                    synced += 1
+                            if synced:
+                                con.commit()
+                    self._json({'ok': True, 'synced': synced})
                 finally:
                     con.close()
                 return
@@ -6766,7 +6889,33 @@ class Handler(SimpleHTTPRequestHandler):
                         "   fecha_ingreso=excluded.fecha_ingreso",
                         (effective_name, 'AR', is_active, proveedor, canonical_area, role_code, legajo, division_code, fecha_baja, fecha_ingreso))
                     con.commit()
-                    self._json({'ok': True, 'affected': affected, 'new_name': effective_name})
+                    # Auto-sync complemento if proveedor is set
+                    synced = 0
+                    if proveedor:
+                        country_row = con.execute("SELECT id FROM countries WHERE code='AR'").fetchone()
+                        if country_row:
+                            cid = country_row[0]
+                            sd_rows = con.execute(
+                                "SELECT id, year, month FROM salary_details"
+                                " WHERE employee_name=? AND country_code='AR'",
+                                (effective_name,)
+                            ).fetchall()
+                            for sd in sd_rows:
+                                total = con.execute(
+                                    "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                                    " WHERE country_id=? AND year=? AND month=?"
+                                    "   AND UPPER(description) LIKE ?",
+                                    (cid, sd['year'], sd['month'], f'%{proveedor}%')
+                                ).fetchone()[0]
+                                if total > 0:
+                                    con.execute(
+                                        "UPDATE salary_details SET amount_complemento=? WHERE id=?",
+                                        (total, sd['id'])
+                                    )
+                                    synced += 1
+                            if synced:
+                                con.commit()
+                    self._json({'ok': True, 'affected': affected, 'new_name': effective_name, 'synced': synced})
                 finally:
                     con.close()
                 return
@@ -7551,7 +7700,9 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path in ('/api/latam/market-intelligence/save',
                              '/api/latam/market-intelligence/delete',
                              '/api/latam/market-intelligence/bulk-ticket',
+                             '/api/latam/market-intelligence/bulk-ticket-grid',
                              '/api/latam/market-intelligence/bulk-sam',
+                             '/api/latam/market-intelligence/bulk-companies',
                              '/api/latam/market-intelligence/research',
                              '/api/latam/competitors/save',
                              '/api/latam/competitors/delete',
@@ -8122,6 +8273,50 @@ class Handler(SimpleHTTPRequestHandler):
                     self._json({'error': 'type debe ser "vertical" o "country"'}, 400); return
                 con.commit()
                 self._json({'ok': True, 'updated': cur.rowcount, 'type': btype, 'value': bvalue, 'sam_pct': bpct})
+
+            elif p == '/api/latam/market-intelligence/bulk-ticket-grid':
+                updates = body.get('updates', [])
+                if not updates:
+                    self._json({'error': 'updates requerido'}, 400); return
+                updated = 0
+                for u in updates:
+                    country  = (u.get('country') or '').strip()
+                    vertical = (u.get('vertical') or '').strip()
+                    ticket_raw = u.get('ticket')
+                    if not country or not vertical or ticket_raw is None:
+                        continue
+                    try:
+                        ticket = int(ticket_raw)
+                    except (ValueError, TypeError):
+                        continue
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET avg_ticket_usd=?,updated_at=? WHERE country=? AND industry_vertical=?',
+                        (ticket, now, country, vertical))
+                    updated += cur.rowcount
+                con.commit()
+                self._json({'ok': True, 'updated': updated})
+
+            elif p == '/api/latam/market-intelligence/bulk-companies':
+                updates = body.get('updates', [])
+                if not updates:
+                    self._json({'error': 'updates requerido'}, 400); return
+                updated = 0
+                for u in updates:
+                    country  = (u.get('country') or '').strip()
+                    vertical = (u.get('vertical') or '').strip()
+                    count_raw = u.get('count')
+                    if not country or not vertical or count_raw is None:
+                        continue
+                    try:
+                        count = int(count_raw)
+                    except (ValueError, TypeError):
+                        continue
+                    cur = con.execute(
+                        'UPDATE market_intelligence SET company_count_in_vertical=?,updated_at=? WHERE country=? AND industry_vertical=?',
+                        (count, now, country, vertical))
+                    updated += cur.rowcount
+                con.commit()
+                self._json({'ok': True, 'updated': updated})
 
             elif p == '/api/latam/market-intelligence/research':
                 country     = (body.get('country') or '').strip()

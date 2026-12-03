@@ -1881,9 +1881,12 @@ async function loadPeriods() {
   }
   // Build year buttons from actual data
   const years = [...new Set(periods.map(p => p.year))].sort((a,b) => b-a);
-  const latest = periods[0]; // most recent period
-  S.year = latest.year;
-  S.monthFrom = S.monthTo = latest.month;
+  // Keep current year if it still exists in data, otherwise use latest
+  if (!S.year || !years.includes(S.year)) {
+    const latest = periods[0]; // most recent period
+    S.year = latest.year;
+    S.monthFrom = S.monthTo = latest.month;
+  }
   _buildYearBtns(years, S.year);
   _syncSelects();
   _updateQuickBtns();
@@ -1894,6 +1897,13 @@ async function loadPeriods() {
 // ── Data load ─────────────────────────────────────────────────────────────────
 async function loadMonthly() {
   const {year:y, monthFrom:mf, monthTo:mt} = S;
+  // Auto-sync complementos before loading so amounts are current
+  try {
+    await fetch('/api/salaries/synccomplementos', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ country_code: 'AR' }),
+    });
+  } catch(_) {}
   const r = await fetch(`/api/salaries/monthly?year=${y}&month_from=${mf}&month_to=${mt}`);
   if (!r.ok) { showToast('Error cargando datos: ' + r.status); return; }
   const d = await r.json();
@@ -3161,6 +3171,14 @@ function editProveedorCell(td, empName) {
       td.innerHTML = val
         ? `<span class="prov-name">${val}</span>`
         : `<span class="prov-empty">＋ agregar</span>`;
+      if (val) {
+        if (d.synced > 0) {
+          showToast(`✓ Proveedor guardado · ${d.synced} ${d.synced===1?'mes':'meses'} con complemento sincronizados`);
+          loadMonthly();
+        } else {
+          showToast('✓ Proveedor guardado · no se encontraron datos en Libro de Mayores');
+        }
+      }
     } else {
       showToast('⚠ ' + (d.error || 'Error'));
       td.innerHTML = current
@@ -3394,7 +3412,8 @@ async function uploadSalaryPDF() {
       // Replace footer buttons with single "Cerrar" button
       const footer = document.querySelector('#salary-pdf-modal .em-footer');
       footer.innerHTML = `<button class="btn-save" onclick="closeSalaryPDFModal()" style="background:#166534;min-width:160px;font-size:14px">✓ Cerrar</button>`;
-      // Reload data in background
+      // Reload data in background (loadPeriods updates year buttons first)
+      await loadPeriods();
       Promise.all([loadEmployees(), loadMonthly()]);
       showToast(`✓ Sueldos ${MONTHS[month]} ${year} cargados — ${d.loaded} registros`);
     } else {

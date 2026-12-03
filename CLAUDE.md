@@ -60,6 +60,8 @@
 
 ***| `build-investment-teaser` | `/build-investment-teaser [sección\|audit\|refresh]` | Audita/actualiza `dashboard/teaser_general.html` con estándar de banca de inversión |***
 
+***| `audit-eerr` | `/audit-eerr [country_code] [year]` | Auditoría contable PDF vs DB — genera `dashboard/audit_eerr.html` |***
+
 
 
 ***Códigos de país válidos: `ar` `mx` `br` `co` `cl` `pe` `ec` `py` `uy`***
