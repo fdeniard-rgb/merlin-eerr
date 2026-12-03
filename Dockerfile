@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # App code
 COPY dashboard/ ./dashboard/
+# auth_config_cloudrun.py tiene solo env vars (sin secrets hardcodeados)
+RUN cp /app/dashboard/auth_config_cloudrun.py /app/dashboard/auth_config.py
 
 # datos/ se monta desde GCS en Cloud Run — no se incluye en la imagen.
 # Para tests locales con Docker, montá el directorio:
