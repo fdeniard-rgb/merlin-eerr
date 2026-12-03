@@ -32,7 +32,7 @@ _lock = threading.Lock()
 
 COOKIE_NAME    = 'merlin_session'
 PREAUTH_COOKIE = 'merlin_preauth'
-APP_NAME       = 'MerlinDQ'
+APP_NAME       = 'MerlinEERR'
 
 # Pre-auth store: tokens issued after OAuth but before MFA verification
 # {token: {'user': dict, 'expires': datetime}}
