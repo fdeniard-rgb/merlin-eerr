@@ -1,0 +1,5 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '--no-cache', '-t', 'gcr.io/$PROJECT_ID/merlin-eerr', '.']
+images: ['gcr.io/$PROJECT_ID/merlin-eerr']
+timeout: '900s'
