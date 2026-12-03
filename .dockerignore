@@ -4,6 +4,7 @@ datos/
 *.bat
 *.log
 *.txt
+!requirements.txt
 *.csv
 *.xlsx
 *.pyc
