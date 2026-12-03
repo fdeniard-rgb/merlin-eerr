@@ -86,7 +86,7 @@ footer strong{color:#475569}
     <div class="hdr-icon">🔍</div>
     <div>
       <div class="hdr-title">Auditoría Contable — EERR Merlin AR</div>
-      <div class="hdr-sub">Generado: 2026-12-02 23:34:57 · Años auditados: 2022, 2023, 2024, 2025, 2026</div>
+      <div class="hdr-sub">Generado: 2026-12-02 23:59:33 · Años auditados: 2022, 2023, 2024, 2025, 2026</div>
     </div>
   </div>
   <div class="hdr-status" style="background:#dc262622;border-color:#dc262655;color:#dc2626">
@@ -104,12 +104,12 @@ footer strong{color:#475569}
   </div>
   <div class="kpi" style="--kc:#059669">
     <div class="kpi-label">✓ OK</div>
-    <div class="kpi-val" style="color:#059669">227</div>
+    <div class="kpi-val" style="color:#059669">229</div>
     <div class="kpi-sub">69% del total</div>
   </div>
   <div class="kpi" style="--kc:#d97706">
     <div class="kpi-label">⚠ Observaciones</div>
-    <div class="kpi-val" style="color:#d97706">10</div>
+    <div class="kpi-val" style="color:#d97706">8</div>
     <div class="kpi-sub">Revisar pero no crítico</div>
   </div>
   <div class="kpi" style="--kc:#dc2626">
@@ -124,23 +124,12 @@ footer strong{color:#475569}
   </div>
 </div>
 
-<!-- Methodology note -->
-<div style="margin:0 32px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px">
-  <div style="font-size:12px;font-weight:800;color:#1d4ed8;margin-bottom:8px">📋 Nota Metodológica del Auditor</div>
-  <div style="font-size:11.5px;color:#1e40af;line-height:1.6">
-    <strong>Gastos (4.2.%):</strong> Concordancia excelente — datos cargados directo de PDFs BP (∆ &lt;0.5% en casi todos los meses).<br>
-    <strong>Ingresos (4.1.%) — 2022/2023/2024:</strong> Discrepancias detectadas. El revenue de servicios en <code>pl_monthly</code> para períodos pre-2025 fue cargado desde el scanner de facturas (Merlin Sales), no desde el PDF BP directamente. Las diferencias reflejan distintos criterios de reconocimiento (fecha de factura vs fecha contable). <strong>Hallazgo de auditoría: validar con el Contador si <code>pl_monthly</code> pre-2025 debe reconciliarse contra el BP o si el origen del dato es correcto por diseño.</strong><br>
-    <strong>Salarios:</strong> 2 errores — probablemente 2 PDFs de sueldos con diferencias de redondeo o empleados en tránsito. Verificar manualmente las fechas afectadas en el detalle.<br>
-    <strong>Complementos (COMPLEMENT_SYNC):</strong> Paradas Méndez tiene 12 períodos sin complemento — no se encontraron transacciones coincidentes en Mayores. Elvis tiene 2026/07 sin complemento (Mayores 07-2026 no está cargado en DB — ver WARN MAYORES_LOADED).
-  </div>
-</div>
-
 <!-- Filters -->
 <div class="filter-bar">
   <span class="filter-label">Estado:</span>
   <button class="filter-btn active" onclick="filterStatus('ALL')">Todos (330)</button>
-  <button class="filter-btn" onclick="filterStatus('OK')">✓ OK (227)</button>
-  <button class="filter-btn" onclick="filterStatus('WARN')">⚠ WARN (10)</button>
+  <button class="filter-btn" onclick="filterStatus('OK')">✓ OK (229)</button>
+  <button class="filter-btn" onclick="filterStatus('WARN')">⚠ WARN (8)</button>
   <button class="filter-btn" onclick="filterStatus('ERROR')">✗ ERROR (93)</button>
   <div class="filter-sep"></div>
   <span class="filter-label">Año:</span>
@@ -2362,14 +2351,14 @@ footer strong{color:#475569}
   <td class="td-num">0.00%</td>
   <td><span class="badge badge-ok">✓ OK</span></td>
   <td class="td-detail">PDF: +$385,760,871 | DB: +$385,760,871 | Δ $0 (0.00%)</td>
-</tr><tr class="row-warn" data-status="WARN" data-period="2026-07" data-year="2026">
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
   <td class="td-period">2026-07</td>
   <td>Mayores cargados</td>
   <td class="td-num">—</td>
-  <td class="td-num">0</td>
+  <td class="td-num">124</td>
   <td class="td-num">—</td>
-  <td><span class="badge badge-warn">⚠ WARN</span></td>
-  <td class="td-detail">PDF Mayores 07-2026 — 0 transacciones en DB ⚠ PDF existe pero no fue cargado en transactions</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 07-2026 — 124 transacciones en DB</td>
 </tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
   <td class="td-period">2026-08</td>
   <td>Datos en DB</td>
@@ -2781,19 +2770,19 @@ footer strong{color:#475569}
 </tr><tr class="row-warn" data-status="WARN" data-period="2026-10" data-year="2026">
   <td class="td-period">2026-10</td>
   <td>Complementos sincronizados</td>
-  <td class="td-num">0</td>
+  <td class="td-num">8</td>
   <td class="td-num">12</td>
   <td class="td-num">—</td>
   <td><span class="badge badge-warn">⚠ WARN</span></td>
-  <td class="td-detail">PARADAS MENDEZ, MARIA EUG — 12 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/02, 2026/03, 2026/04…</td>
-</tr><tr class="row-warn" data-status="WARN" data-period="2026-10" data-year="2026">
+  <td class="td-detail">PARADAS MENDEZ, MARIA EUG — 4 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/03</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
   <td class="td-period">2026-10</td>
   <td>Complementos sincronizados</td>
-  <td class="td-num">11</td>
+  <td class="td-num">12</td>
   <td class="td-num">12</td>
   <td class="td-num">—</td>
-  <td><span class="badge badge-warn">⚠ WARN</span></td>
-  <td class="td-detail">GONCALVES DE ABREU, ELVIS — 1 períodos sin complemento: 2026/07</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">GONCALVES DE ABREU, ELVIS — 12 períodos con complemento ✓</td>
 </tr><tr class="row-warn" data-status="WARN" data-period="2020-06" data-year="2020">
   <td class="td-period">2020-06</td>
   <td>Complementos sincronizados</td>
@@ -2818,7 +2807,7 @@ footer strong{color:#475569}
 
 <!-- Periods with issues -->
 <div class="sections-card">
-  <div class="sections-hdr">📋 Períodos con Observaciones o Errores (49 períodos)</div>
+  <div class="sections-hdr">📋 Períodos con Observaciones o Errores (48 períodos)</div>
   <details class="period-detail">
   <summary>2020-06 <span class="badge badge-warn">1 WARN</span> </summary>
   <div class="issue-list"><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: SABRINA FRAMARIN — 1 períodos sin complemento: 2020/06</div></div>
@@ -2961,11 +2950,8 @@ footer strong{color:#475569}
   <summary>2025-12 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
   <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $1,388,433,971 | DB: $594,185,738 | Δ $794,248,233 (57.20%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$1,089,145,835 | DB: +$294,897,602 | Δ $794,248,233 (72.92%)</div></div>
 </details><details class="period-detail">
-  <summary>2026-07 <span class="badge badge-warn">1 WARN</span> </summary>
-  <div class="issue-list"><div class="issue-item issue-warn"><strong>Mayores cargados</strong>: PDF Mayores 07-2026 — 0 transacciones en DB ⚠ PDF existe pero no fue cargado en transactions</div></div>
-</details><details class="period-detail">
-  <summary>2026-10 <span class="badge badge-warn">2 WARN</span> </summary>
-  <div class="issue-list"><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: PARADAS MENDEZ, MARIA EUG — 12 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/02, 2026/03, 2026/04…</div><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: GONCALVES DE ABREU, ELVIS — 1 períodos sin complemento: 2026/07</div></div>
+  <summary>2026-10 <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: PARADAS MENDEZ, MARIA EUG — 4 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/03</div></div>
 </details>
 </div>
 
