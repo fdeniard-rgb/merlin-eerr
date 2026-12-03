@@ -6785,12 +6785,16 @@ class Handler(SimpleHTTPRequestHandler):
                                 " WHERE employee_name=? AND country_code=?",
                                 (emp, country)
                             ).fetchall()
+                            # Multi-word LIKE: each word matched independently (handles reversed name order)
+                            prov_words = [w for w in proveedor.upper().split() if len(w) >= 4] or [proveedor.upper()]
+                            like_sql = ' AND '.join(['UPPER(description) LIKE ?' for _ in prov_words])
+                            like_vals = [f'%{w}%' for w in prov_words]
                             for sd in sd_rows:
                                 total = con.execute(
-                                    "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
-                                    " WHERE country_id=? AND year=? AND month=?"
-                                    "   AND UPPER(description) LIKE ?",
-                                    (cid, sd['year'], sd['month'], f'%{proveedor}%')
+                                    f"SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                                    f" WHERE country_id=? AND year=? AND month=?"
+                                    f"   AND {like_sql}",
+                                    (cid, sd['year'], sd['month'], *like_vals)
                                 ).fetchone()[0]
                                 if total > 0:
                                     con.execute(
@@ -6900,12 +6904,16 @@ class Handler(SimpleHTTPRequestHandler):
                                 " WHERE employee_name=? AND country_code='AR'",
                                 (effective_name,)
                             ).fetchall()
+                            # Multi-word LIKE: each word matched independently (handles reversed name order)
+                            prov_words = [w for w in proveedor.upper().split() if len(w) >= 4] or [proveedor.upper()]
+                            like_sql = ' AND '.join(['UPPER(description) LIKE ?' for _ in prov_words])
+                            like_vals = [f'%{w}%' for w in prov_words]
                             for sd in sd_rows:
                                 total = con.execute(
-                                    "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
-                                    " WHERE country_id=? AND year=? AND month=?"
-                                    "   AND UPPER(description) LIKE ?",
-                                    (cid, sd['year'], sd['month'], f'%{proveedor}%')
+                                    f"SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                                    f" WHERE country_id=? AND year=? AND month=?"
+                                    f"   AND {like_sql}",
+                                    (cid, sd['year'], sd['month'], *like_vals)
                                 ).fetchone()[0]
                                 if total > 0:
                                     con.execute(
@@ -6943,6 +6951,10 @@ class Handler(SimpleHTTPRequestHandler):
                 for row in proveedores:
                     emp_name = row['employee_name']
                     keyword  = row['proveedor_complemento']
+                    # Multi-word LIKE: each word matched independently (handles reversed name order)
+                    kw_words = [w for w in keyword.upper().split() if len(w) >= 4] or [keyword.upper()]
+                    kw_like_sql = ' AND '.join(['UPPER(description) LIKE ?' for _ in kw_words])
+                    kw_like_vals = [f'%{w}%' for w in kw_words]
                     # Find all salary_details rows for this employee
                     sd_rows = con.execute(
                         "SELECT id, area, year, month FROM salary_details"
@@ -6952,10 +6964,10 @@ class Handler(SimpleHTTPRequestHandler):
                     for sd in sd_rows:
                         # Sum matching transactions for same month
                         total = con.execute(
-                            "SELECT COALESCE(SUM(amount_local),0) FROM transactions"
-                            " WHERE country_id=? AND year=? AND month=?"
-                            "   AND description LIKE ?",
-                            (cid, sd['year'], sd['month'], f'%{keyword}%')
+                            f"SELECT COALESCE(SUM(amount_local),0) FROM transactions"
+                            f" WHERE country_id=? AND year=? AND month=?"
+                            f"   AND {kw_like_sql}",
+                            (cid, sd['year'], sd['month'], *kw_like_vals)
                         ).fetchone()[0]
                         if total > 0:
                             con.execute(
