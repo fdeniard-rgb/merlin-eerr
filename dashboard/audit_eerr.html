@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoría EERR — Merlin AR</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;background:#f1f5f9;color:#1e293b;min-height:100vh}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hdr-icon{font-size:28px}
+.hdr-title{color:#fff;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.hdr-sub{color:rgba(255,255,255,.65);font-size:11.5px;margin-top:3px}
+.hdr-status{display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.3)}
+.hdr-status-dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+
+/* ── KPI row ── */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:20px 32px}
+.kpi{background:#fff;border-radius:12px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,.07);border-left:4px solid var(--kc)}
+.kpi-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#64748b;margin-bottom:7px}
+.kpi-val{font-size:28px;font-weight:900;color:#1e293b;line-height:1}
+.kpi-sub{font-size:10.5px;color:#94a3b8;margin-top:4px}
+
+/* ── Filters ── */
+.filter-bar{padding:0 32px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter-label{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+.filter-btn{padding:4px 12px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #e2e8f0;background:#fff;color:#475569;font-family:inherit;transition:all .12s}
+.filter-btn:hover{border-color:#94a3b8;background:#f8fafc}
+.filter-btn.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.filter-sep{width:1px;height:20px;background:#e2e8f0;margin:0 4px}
+
+/* ── Table card ── */
+.card{margin:0 32px 24px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.card-hdr{padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:800;color:#1e293b}
+.row-count{font-size:11px;color:#94a3b8}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f8fafc;padding:9px 12px;text-align:left;font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.td-period{font-weight:700;font-family:monospace;font-size:12px;white-space:nowrap}
+.td-num{text-align:right;font-variant-numeric:tabular-nums;font-family:monospace;font-size:11.5px;white-space:nowrap}
+.td-detail{color:#475569;font-size:11px;max-width:340px}
+
+tr.row-ok    td{background:#f0fdf4}
+tr.row-warn  td{background:#fffbeb}
+tr.row-error td{background:#fef2f2}
+tr.row-missing td{background:#f8fafc}
+tr.row-hidden{display:none}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.badge-ok     {background:#dcfce7;color:#166534}
+.badge-warn   {background:#fef9c3;color:#92400e}
+.badge-error  {background:#fee2e2;color:#991b1b}
+.badge-missing{background:#f1f5f9;color:#64748b}
+
+/* ── Period details ── */
+.sections-card{margin:0 32px 24px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.sections-hdr{padding:14px 18px;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:800;color:#1e293b}
+details.period-detail{border-bottom:1px solid #f1f5f9}
+details.period-detail:last-child{border-bottom:none}
+summary{padding:12px 18px;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;list-style:none;user-select:none}
+summary:hover{background:#f8fafc}
+summary::-webkit-details-marker{display:none}
+.issue-list{padding:8px 18px 14px 36px;display:flex;flex-direction:column;gap:6px}
+.issue-item{padding:7px 12px;border-radius:7px;font-size:11.5px;line-height:1.4}
+.issue-warn {background:#fffbeb;border-left:3px solid #fbbf24;color:#78350f}
+.issue-error{background:#fef2f2;border-left:3px solid #f87171;color:#7f1d1d}
+.review-flag{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700}
+
+/* ── Footer ── */
+footer{text-align:center;padding:20px 32px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#fff;margin-top:8px}
+footer strong{color:#475569}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-icon">🔍</div>
+    <div>
+      <div class="hdr-title">Auditoría Contable — EERR Merlin AR</div>
+      <div class="hdr-sub">Generado: 2026-12-02 23:34:57 · Años auditados: 2022, 2023, 2024, 2025, 2026</div>
+    </div>
+  </div>
+  <div class="hdr-status" style="background:#dc262622;border-color:#dc262655;color:#dc2626">
+    <div class="hdr-status-dot" style="background:#dc2626"></div>
+    ✗ CON ERRORES
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi" style="--kc:#64748b">
+    <div class="kpi-label">Total Checks</div>
+    <div class="kpi-val">330</div>
+    <div class="kpi-sub">5 años · 60 períodos</div>
+  </div>
+  <div class="kpi" style="--kc:#059669">
+    <div class="kpi-label">✓ OK</div>
+    <div class="kpi-val" style="color:#059669">227</div>
+    <div class="kpi-sub">69% del total</div>
+  </div>
+  <div class="kpi" style="--kc:#d97706">
+    <div class="kpi-label">⚠ Observaciones</div>
+    <div class="kpi-val" style="color:#d97706">10</div>
+    <div class="kpi-sub">Revisar pero no crítico</div>
+  </div>
+  <div class="kpi" style="--kc:#dc2626">
+    <div class="kpi-label">✗ Errores</div>
+    <div class="kpi-val" style="color:#dc2626">93</div>
+    <div class="kpi-sub">28% del total</div>
+  </div>
+  <div class="kpi" style="--kc:#0ea5e9">
+    <div class="kpi-label">◎ Sin datos</div>
+    <div class="kpi-val" style="color:#0ea5e9">0</div>
+    <div class="kpi-sub">Períodos sin PDF fuente</div>
+  </div>
+</div>
+
+<!-- Methodology note -->
+<div style="margin:0 32px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px">
+  <div style="font-size:12px;font-weight:800;color:#1d4ed8;margin-bottom:8px">📋 Nota Metodológica del Auditor</div>
+  <div style="font-size:11.5px;color:#1e40af;line-height:1.6">
+    <strong>Gastos (4.2.%):</strong> Concordancia excelente — datos cargados directo de PDFs BP (∆ &lt;0.5% en casi todos los meses).<br>
+    <strong>Ingresos (4.1.%) — 2022/2023/2024:</strong> Discrepancias detectadas. El revenue de servicios en <code>pl_monthly</code> para períodos pre-2025 fue cargado desde el scanner de facturas (Merlin Sales), no desde el PDF BP directamente. Las diferencias reflejan distintos criterios de reconocimiento (fecha de factura vs fecha contable). <strong>Hallazgo de auditoría: validar con el Contador si <code>pl_monthly</code> pre-2025 debe reconciliarse contra el BP o si el origen del dato es correcto por diseño.</strong><br>
+    <strong>Salarios:</strong> 2 errores — probablemente 2 PDFs de sueldos con diferencias de redondeo o empleados en tránsito. Verificar manualmente las fechas afectadas en el detalle.<br>
+    <strong>Complementos (COMPLEMENT_SYNC):</strong> Paradas Méndez tiene 12 períodos sin complemento — no se encontraron transacciones coincidentes en Mayores. Elvis tiene 2026/07 sin complemento (Mayores 07-2026 no está cargado en DB — ver WARN MAYORES_LOADED).
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <span class="filter-label">Estado:</span>
+  <button class="filter-btn active" onclick="filterStatus('ALL')">Todos (330)</button>
+  <button class="filter-btn" onclick="filterStatus('OK')">✓ OK (227)</button>
+  <button class="filter-btn" onclick="filterStatus('WARN')">⚠ WARN (10)</button>
+  <button class="filter-btn" onclick="filterStatus('ERROR')">✗ ERROR (93)</button>
+  <div class="filter-sep"></div>
+  <span class="filter-label">Año:</span>
+  <button class="filter-btn active" onclick="filterYear('ALL')">Todos</button>
+  <button class="filter-btn" onclick="filterYear('2022')">2022</button><button class="filter-btn" onclick="filterYear('2023')">2023</button><button class="filter-btn" onclick="filterYear('2024')">2024</button><button class="filter-btn" onclick="filterYear('2025')">2025</button><button class="filter-btn" onclick="filterYear('2026')">2026</button>
+  <div class="filter-sep"></div>
+  <span id="visible-count" style="font-size:11px;color:#94a3b8;margin-left:4px"></span>
+</div>
+
+<!-- Main table -->
+<div class="card">
+  <div class="card-hdr">
+    <div class="card-title">Detalle de Checks</div>
+    <div class="row-count" id="table-count">330 registros</div>
+  </div>
+  <div class="table-wrap">
+    <table id="audit-table">
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Check</th>
+          <th style="text-align:right">PDF (fuente)</th>
+          <th style="text-align:right">DB (cargado)</th>
+          <th style="text-align:right">Diferencia</th>
+          <th>Status</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody id="audit-body">
+        <tr class="row-ok" data-status="OK" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$31,334,005</td>
+  <td class="td-num">$29,799,256</td>
+  <td class="td-num">4.90%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $31,334,005 | DB: $29,799,256 | Δ $1,534,749 (4.90%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$12,466,525</td>
+  <td class="td-num">$12,466,525</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $12,466,525 | DB: $12,466,525 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$18,867,480</td>
+  <td class="td-num">$17,332,731</td>
+  <td class="td-num">8.13%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$18,867,480 | DB: +$17,332,731 | Δ $1,534,749 (8.13%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">112</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 01-2022 — 112 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$10,856,194</td>
+  <td class="td-num">$6,929,071</td>
+  <td class="td-num">36.17%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $10,856,194 | DB: $6,929,071 | Δ $3,927,123 (36.17%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$11,790,536</td>
+  <td class="td-num">$11,790,536</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $11,790,536 | DB: $11,790,536 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$934,342</td>
+  <td class="td-num">$4,861,465</td>
+  <td class="td-num">80.78%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $934,342 (neg) | DB: $4,861,465 (neg) | Δ $3,927,123 (80.78%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">98</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 02-2022 — 98 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-03" data-year="2022">
+  <td class="td-period">2022-03</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-03" data-year="2022">
+  <td class="td-period">2022-03</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$9,933,313</td>
+  <td class="td-num">$5,439,089</td>
+  <td class="td-num">45.24%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $9,933,313 | DB: $5,439,089 | Δ $4,494,224 (45.24%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-03" data-year="2022">
+  <td class="td-period">2022-03</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$16,805,829</td>
+  <td class="td-num">$16,805,829</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $16,805,829 | DB: $16,805,829 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-03" data-year="2022">
+  <td class="td-period">2022-03</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$6,872,516</td>
+  <td class="td-num">$11,366,740</td>
+  <td class="td-num">39.54%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $6,872,516 (neg) | DB: $11,366,740 (neg) | Δ $4,494,224 (39.54%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-03" data-year="2022">
+  <td class="td-period">2022-03</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">124</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 03-2022 — 124 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-04" data-year="2022">
+  <td class="td-period">2022-04</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-04" data-year="2022">
+  <td class="td-period">2022-04</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$24,930,752</td>
+  <td class="td-num">$13,003,854</td>
+  <td class="td-num">47.84%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $24,930,752 | DB: $13,003,854 | Δ $11,926,898 (47.84%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-04" data-year="2022">
+  <td class="td-period">2022-04</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$13,306,891</td>
+  <td class="td-num">$13,306,891</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $13,306,891 | DB: $13,306,891 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-04" data-year="2022">
+  <td class="td-period">2022-04</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$11,623,860</td>
+  <td class="td-num">$303,038</td>
+  <td class="td-num">102.61%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$11,623,860 | DB: $303,038 (neg) | Δ $11,926,898 (102.61%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-04" data-year="2022">
+  <td class="td-period">2022-04</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">137</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 04-2022 — 137 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-05" data-year="2022">
+  <td class="td-period">2022-05</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-05" data-year="2022">
+  <td class="td-period">2022-05</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$25,816,375</td>
+  <td class="td-num">$18,009,949</td>
+  <td class="td-num">30.24%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $25,816,375 | DB: $18,009,949 | Δ $7,806,426 (30.24%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-05" data-year="2022">
+  <td class="td-period">2022-05</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$15,974,904</td>
+  <td class="td-num">$15,974,904</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $15,974,904 | DB: $15,974,904 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-05" data-year="2022">
+  <td class="td-period">2022-05</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$9,841,471</td>
+  <td class="td-num">$2,035,046</td>
+  <td class="td-num">79.32%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$9,841,471 | DB: +$2,035,046 | Δ $7,806,426 (79.32%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-05" data-year="2022">
+  <td class="td-period">2022-05</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">113</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 05-2022 — 113 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-06" data-year="2022">
+  <td class="td-period">2022-06</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-06" data-year="2022">
+  <td class="td-period">2022-06</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$43,127,685</td>
+  <td class="td-num">$35,403,419</td>
+  <td class="td-num">17.91%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $43,127,685 | DB: $35,403,419 | Δ $7,724,265 (17.91%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-06" data-year="2022">
+  <td class="td-period">2022-06</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$21,577,121</td>
+  <td class="td-num">$21,577,121</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $21,577,121 | DB: $21,577,121 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-06" data-year="2022">
+  <td class="td-period">2022-06</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$21,550,564</td>
+  <td class="td-num">$13,826,298</td>
+  <td class="td-num">35.84%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$21,550,564 | DB: +$13,826,298 | Δ $7,724,265 (35.84%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-06" data-year="2022">
+  <td class="td-period">2022-06</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">98</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 06-2022 — 98 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-07" data-year="2022">
+  <td class="td-period">2022-07</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-07" data-year="2022">
+  <td class="td-period">2022-07</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$51,028,350</td>
+  <td class="td-num">$165,124,951</td>
+  <td class="td-num">69.10%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $51,028,350 | DB: $165,124,951 | Δ $114,096,600 (neg) (69.10%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-07" data-year="2022">
+  <td class="td-period">2022-07</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$14,950,291</td>
+  <td class="td-num">$14,950,291</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $14,950,291 | DB: $14,950,291 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-07" data-year="2022">
+  <td class="td-period">2022-07</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$36,078,060</td>
+  <td class="td-num">$150,174,660</td>
+  <td class="td-num">75.98%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$36,078,060 | DB: +$150,174,660 | Δ $114,096,600 (neg) (75.98%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-07" data-year="2022">
+  <td class="td-period">2022-07</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">140</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 07-2022 — 140 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-08" data-year="2022">
+  <td class="td-period">2022-08</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-08" data-year="2022">
+  <td class="td-period">2022-08</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$39,489,140</td>
+  <td class="td-num">$27,631,935</td>
+  <td class="td-num">30.03%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $39,489,140 | DB: $27,631,935 | Δ $11,857,205 (30.03%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-08" data-year="2022">
+  <td class="td-period">2022-08</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$20,579,172</td>
+  <td class="td-num">$20,579,172</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $20,579,172 | DB: $20,579,172 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-08" data-year="2022">
+  <td class="td-period">2022-08</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$18,909,968</td>
+  <td class="td-num">$7,052,762</td>
+  <td class="td-num">62.70%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$18,909,968 | DB: +$7,052,762 | Δ $11,857,205 (62.70%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-08" data-year="2022">
+  <td class="td-period">2022-08</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">135</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 08-2022 — 135 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-09" data-year="2022">
+  <td class="td-period">2022-09</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-09" data-year="2022">
+  <td class="td-period">2022-09</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$62,494,744</td>
+  <td class="td-num">$41,255,583</td>
+  <td class="td-num">33.99%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $62,494,744 | DB: $41,255,583 | Δ $21,239,162 (33.99%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-09" data-year="2022">
+  <td class="td-period">2022-09</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$19,937,380</td>
+  <td class="td-num">$19,937,380</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $19,937,380 | DB: $19,937,380 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-09" data-year="2022">
+  <td class="td-period">2022-09</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$42,557,365</td>
+  <td class="td-num">$21,318,203</td>
+  <td class="td-num">49.91%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$42,557,365 | DB: +$21,318,203 | Δ $21,239,162 (49.91%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-09" data-year="2022">
+  <td class="td-period">2022-09</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">128</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 09-2022 — 128 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-10" data-year="2022">
+  <td class="td-period">2022-10</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">38</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">38 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-10" data-year="2022">
+  <td class="td-period">2022-10</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$36,864,921</td>
+  <td class="td-num">$23,609,967</td>
+  <td class="td-num">35.96%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $36,864,921 | DB: $23,609,967 | Δ $13,254,954 (35.96%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-10" data-year="2022">
+  <td class="td-period">2022-10</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$19,028,406</td>
+  <td class="td-num">$19,028,406</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $19,028,406 | DB: $19,028,406 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-10" data-year="2022">
+  <td class="td-period">2022-10</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$17,836,515</td>
+  <td class="td-num">$4,581,561</td>
+  <td class="td-num">74.31%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$17,836,515 | DB: +$4,581,561 | Δ $13,254,954 (74.31%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-10" data-year="2022">
+  <td class="td-period">2022-10</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">112</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 10-2022 — 112 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-11" data-year="2022">
+  <td class="td-period">2022-11</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-11" data-year="2022">
+  <td class="td-period">2022-11</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$42,833,791</td>
+  <td class="td-num">$18,784,959</td>
+  <td class="td-num">56.14%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $42,833,791 | DB: $18,784,959 | Δ $24,048,832 (56.14%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-11" data-year="2022">
+  <td class="td-period">2022-11</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$19,935,149</td>
+  <td class="td-num">$19,935,149</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $19,935,149 | DB: $19,935,149 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-11" data-year="2022">
+  <td class="td-period">2022-11</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$22,898,642</td>
+  <td class="td-num">$1,150,190</td>
+  <td class="td-num">105.02%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$22,898,642 | DB: $1,150,190 (neg) | Δ $24,048,832 (105.02%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-11" data-year="2022">
+  <td class="td-period">2022-11</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">120</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 11-2022 — 120 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-12" data-year="2022">
+  <td class="td-period">2022-12</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">53</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">53 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-12" data-year="2022">
+  <td class="td-period">2022-12</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$55,256,421</td>
+  <td class="td-num">$22,708,199</td>
+  <td class="td-num">58.90%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $55,256,421 | DB: $22,708,199 | Δ $32,548,222 (58.90%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2022-12" data-year="2022">
+  <td class="td-period">2022-12</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$15,704,141</td>
+  <td class="td-num">$15,953,322</td>
+  <td class="td-num">1.56%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: $15,704,141 | DB: $15,953,322 | Δ $249,181 (neg) (1.56%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-12" data-year="2022">
+  <td class="td-period">2022-12</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$39,552,280</td>
+  <td class="td-num">$6,754,877</td>
+  <td class="td-num">82.92%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$39,552,280 | DB: +$6,754,877 | Δ $32,797,403 (82.92%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2022-12" data-year="2022">
+  <td class="td-period">2022-12</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">242</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 12-2022 — 242 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-01" data-year="2023">
+  <td class="td-period">2023-01</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-01" data-year="2023">
+  <td class="td-period">2023-01</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$38,381,938</td>
+  <td class="td-num">$28,902,418</td>
+  <td class="td-num">24.70%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $38,381,938 | DB: $28,902,418 | Δ $9,479,521 (24.70%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-01" data-year="2023">
+  <td class="td-period">2023-01</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$28,966,163</td>
+  <td class="td-num">$28,966,163</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $28,966,163 | DB: $28,966,163 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-01" data-year="2023">
+  <td class="td-period">2023-01</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$9,415,775</td>
+  <td class="td-num">$63,746</td>
+  <td class="td-num">100.68%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$9,415,775 | DB: $63,746 (neg) | Δ $9,479,521 (100.68%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-01" data-year="2023">
+  <td class="td-period">2023-01</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">125</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 01-2023 — 125 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-02" data-year="2023">
+  <td class="td-period">2023-02</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-02" data-year="2023">
+  <td class="td-period">2023-02</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$36,928,224</td>
+  <td class="td-num">$18,940,848</td>
+  <td class="td-num">48.71%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $36,928,224 | DB: $18,940,848 | Δ $17,987,376 (48.71%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-02" data-year="2023">
+  <td class="td-period">2023-02</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$34,322,604</td>
+  <td class="td-num">$34,322,604</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $34,322,604 | DB: $34,322,604 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-02" data-year="2023">
+  <td class="td-period">2023-02</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$2,605,620</td>
+  <td class="td-num">$15,381,756</td>
+  <td class="td-num">116.94%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$2,605,620 | DB: $15,381,756 (neg) | Δ $17,987,376 (116.94%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-02" data-year="2023">
+  <td class="td-period">2023-02</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">109</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 02-2023 — 109 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-03" data-year="2023">
+  <td class="td-period">2023-03</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-03" data-year="2023">
+  <td class="td-period">2023-03</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$42,057,665</td>
+  <td class="td-num">$33,446,580</td>
+  <td class="td-num">20.47%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $42,057,665 | DB: $33,446,580 | Δ $8,611,085 (20.47%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-03" data-year="2023">
+  <td class="td-period">2023-03</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$36,083,293</td>
+  <td class="td-num">$36,083,293</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $36,083,293 | DB: $36,083,293 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-03" data-year="2023">
+  <td class="td-period">2023-03</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$5,974,373</td>
+  <td class="td-num">$2,636,713</td>
+  <td class="td-num">144.13%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$5,974,373 | DB: $2,636,713 (neg) | Δ $8,611,085 (144.13%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-03" data-year="2023">
+  <td class="td-period">2023-03</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">129</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 03-2023 — 129 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-04" data-year="2023">
+  <td class="td-period">2023-04</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-04" data-year="2023">
+  <td class="td-period">2023-04</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$54,603,915</td>
+  <td class="td-num">$38,385,650</td>
+  <td class="td-num">29.70%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $54,603,915 | DB: $38,385,650 | Δ $16,218,265 (29.70%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-04" data-year="2023">
+  <td class="td-period">2023-04</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$26,658,850</td>
+  <td class="td-num">$26,658,850</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $26,658,850 | DB: $26,658,850 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-04" data-year="2023">
+  <td class="td-period">2023-04</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$27,945,065</td>
+  <td class="td-num">$11,726,800</td>
+  <td class="td-num">58.04%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$27,945,065 | DB: +$11,726,800 | Δ $16,218,265 (58.04%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-04" data-year="2023">
+  <td class="td-period">2023-04</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">118</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 04-2023 — 118 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-05" data-year="2023">
+  <td class="td-period">2023-05</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-05" data-year="2023">
+  <td class="td-period">2023-05</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$27,308,036</td>
+  <td class="td-num">$2,678,334</td>
+  <td class="td-num">90.19%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $27,308,036 | DB: $2,678,334 | Δ $24,629,702 (90.19%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-05" data-year="2023">
+  <td class="td-period">2023-05</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$34,113,993</td>
+  <td class="td-num">$34,113,993</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $34,113,993 | DB: $34,113,993 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-05" data-year="2023">
+  <td class="td-period">2023-05</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$6,805,957</td>
+  <td class="td-num">$31,435,659</td>
+  <td class="td-num">78.35%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $6,805,957 (neg) | DB: $31,435,659 (neg) | Δ $24,629,702 (78.35%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-05" data-year="2023">
+  <td class="td-period">2023-05</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">108</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 05-2023 — 108 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-06" data-year="2023">
+  <td class="td-period">2023-06</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">45</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">45 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-06" data-year="2023">
+  <td class="td-period">2023-06</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$99,657,379</td>
+  <td class="td-num">$74,643,616</td>
+  <td class="td-num">25.10%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $99,657,379 | DB: $74,643,616 | Δ $25,013,763 (25.10%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-06" data-year="2023">
+  <td class="td-period">2023-06</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$48,348,876</td>
+  <td class="td-num">$48,348,876</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $48,348,876 | DB: $48,348,876 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-06" data-year="2023">
+  <td class="td-period">2023-06</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$51,308,503</td>
+  <td class="td-num">$26,294,740</td>
+  <td class="td-num">48.75%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$51,308,503 | DB: +$26,294,740 | Δ $25,013,763 (48.75%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-06" data-year="2023">
+  <td class="td-period">2023-06</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">157</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 06-2023 — 157 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-07" data-year="2023">
+  <td class="td-period">2023-07</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-07" data-year="2023">
+  <td class="td-period">2023-07</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$96,438,527</td>
+  <td class="td-num">$60,526,874</td>
+  <td class="td-num">37.24%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $96,438,527 | DB: $60,526,874 | Δ $35,911,652 (37.24%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-07" data-year="2023">
+  <td class="td-period">2023-07</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$45,735,977</td>
+  <td class="td-num">$45,735,977</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $45,735,977 | DB: $45,735,977 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-07" data-year="2023">
+  <td class="td-period">2023-07</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$50,702,550</td>
+  <td class="td-num">$14,790,897</td>
+  <td class="td-num">70.83%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$50,702,550 | DB: +$14,790,897 | Δ $35,911,652 (70.83%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-07" data-year="2023">
+  <td class="td-period">2023-07</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">178</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 07-2023 — 178 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-08" data-year="2023">
+  <td class="td-period">2023-08</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-08" data-year="2023">
+  <td class="td-period">2023-08</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$122,872,916</td>
+  <td class="td-num">$78,301,558</td>
+  <td class="td-num">36.27%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $122,872,916 | DB: $78,301,558 | Δ $44,571,358 (36.27%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-08" data-year="2023">
+  <td class="td-period">2023-08</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$51,697,980</td>
+  <td class="td-num">$51,697,980</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $51,697,980 | DB: $51,697,980 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-08" data-year="2023">
+  <td class="td-period">2023-08</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$71,174,936</td>
+  <td class="td-num">$26,603,578</td>
+  <td class="td-num">62.62%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$71,174,936 | DB: +$26,603,578 | Δ $44,571,358 (62.62%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-08" data-year="2023">
+  <td class="td-period">2023-08</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">133</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 08-2023 — 133 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-09" data-year="2023">
+  <td class="td-period">2023-09</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-09" data-year="2023">
+  <td class="td-period">2023-09</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$168,049,298</td>
+  <td class="td-num">$151,826,147</td>
+  <td class="td-num">9.65%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $168,049,298 | DB: $151,826,147 | Δ $16,223,151 (9.65%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-09" data-year="2023">
+  <td class="td-period">2023-09</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$51,213,935</td>
+  <td class="td-num">$51,213,935</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $51,213,935 | DB: $51,213,935 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-09" data-year="2023">
+  <td class="td-period">2023-09</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$116,835,363</td>
+  <td class="td-num">$100,612,212</td>
+  <td class="td-num">13.89%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$116,835,363 | DB: +$100,612,212 | Δ $16,223,151 (13.89%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-09" data-year="2023">
+  <td class="td-period">2023-09</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">158</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 09-2023 — 158 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-10" data-year="2023">
+  <td class="td-period">2023-10</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-10" data-year="2023">
+  <td class="td-period">2023-10</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$129,923,780</td>
+  <td class="td-num">$90,208,224</td>
+  <td class="td-num">30.57%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $129,923,780 | DB: $90,208,224 | Δ $39,715,556 (30.57%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-10" data-year="2023">
+  <td class="td-period">2023-10</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$56,659,818</td>
+  <td class="td-num">$56,659,818</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $56,659,818 | DB: $56,659,818 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-10" data-year="2023">
+  <td class="td-period">2023-10</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$73,263,962</td>
+  <td class="td-num">$33,548,406</td>
+  <td class="td-num">54.21%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$73,263,962 | DB: +$33,548,406 | Δ $39,715,556 (54.21%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-10" data-year="2023">
+  <td class="td-period">2023-10</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">178</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 10-2023 — 178 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-11" data-year="2023">
+  <td class="td-period">2023-11</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-11" data-year="2023">
+  <td class="td-period">2023-11</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$80,300,472</td>
+  <td class="td-num">$57,429,455</td>
+  <td class="td-num">28.48%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $80,300,472 | DB: $57,429,455 | Δ $22,871,017 (28.48%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-11" data-year="2023">
+  <td class="td-period">2023-11</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$65,209,529</td>
+  <td class="td-num">$65,209,529</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $65,209,529 | DB: $65,209,529 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-11" data-year="2023">
+  <td class="td-period">2023-11</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$15,090,942</td>
+  <td class="td-num">$7,780,074</td>
+  <td class="td-num">151.55%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$15,090,942 | DB: $7,780,074 (neg) | Δ $22,871,017 (151.55%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-11" data-year="2023">
+  <td class="td-period">2023-11</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">144</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 11-2023 — 144 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-12" data-year="2023">
+  <td class="td-period">2023-12</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">52</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">52 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-12" data-year="2023">
+  <td class="td-period">2023-12</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$21,403,717</td>
+  <td class="td-num">$5,450,824</td>
+  <td class="td-num">125.47%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $21,403,717 | DB: $5,450,824 (neg) | Δ $26,854,541 (125.47%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-12" data-year="2023">
+  <td class="td-period">2023-12</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$5,796,144</td>
+  <td class="td-num">$169,552,925</td>
+  <td class="td-num">96.58%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $5,796,144 | DB: $169,552,925 | Δ $163,756,781 (neg) (96.58%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2023-12" data-year="2023">
+  <td class="td-period">2023-12</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$15,607,573</td>
+  <td class="td-num">$175,003,749</td>
+  <td class="td-num">108.92%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$15,607,573 | DB: $175,003,749 (neg) | Δ $190,611,322 (108.92%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2023-12" data-year="2023">
+  <td class="td-period">2023-12</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">245</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 12-2023 — 245 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-01" data-year="2024">
+  <td class="td-period">2024-01</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">45</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">45 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-01" data-year="2024">
+  <td class="td-period">2024-01</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$233,973,050</td>
+  <td class="td-num">$232,831,983</td>
+  <td class="td-num">0.49%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $233,973,050 | DB: $232,831,983 | Δ $1,141,067 (0.49%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-01" data-year="2024">
+  <td class="td-period">2024-01</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$156,449,941</td>
+  <td class="td-num">$156,449,941</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $156,449,941 | DB: $156,449,941 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2024-01" data-year="2024">
+  <td class="td-period">2024-01</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$77,523,109</td>
+  <td class="td-num">$76,382,042</td>
+  <td class="td-num">1.47%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: +$77,523,109 | DB: +$76,382,042 | Δ $1,141,067 (1.47%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-01" data-year="2024">
+  <td class="td-period">2024-01</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">128</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 01-2024 — 128 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-02" data-year="2024">
+  <td class="td-period">2024-02</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-02" data-year="2024">
+  <td class="td-period">2024-02</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$166,089,511</td>
+  <td class="td-num">$166,089,511</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $166,089,511 | DB: $166,089,511 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-02" data-year="2024">
+  <td class="td-period">2024-02</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$85,334,509</td>
+  <td class="td-num">$85,334,509</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $85,334,509 | DB: $85,334,509 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-02" data-year="2024">
+  <td class="td-period">2024-02</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$80,755,003</td>
+  <td class="td-num">$80,755,003</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$80,755,003 | DB: +$80,755,003 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-02" data-year="2024">
+  <td class="td-period">2024-02</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">134</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 02-2024 — 134 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-03" data-year="2024">
+  <td class="td-period">2024-03</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">46</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">46 cuentas cargadas en DB</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2024-03" data-year="2024">
+  <td class="td-period">2024-03</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$183,858,502</td>
+  <td class="td-num">$182,900,356</td>
+  <td class="td-num">0.52%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: $183,858,502 | DB: $182,900,356 | Δ $958,146 (0.52%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-03" data-year="2024">
+  <td class="td-period">2024-03</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$93,180,499</td>
+  <td class="td-num">$93,180,499</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $93,180,499 | DB: $93,180,499 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2024-03" data-year="2024">
+  <td class="td-period">2024-03</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$90,678,003</td>
+  <td class="td-num">$89,719,857</td>
+  <td class="td-num">1.06%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: +$90,678,003 | DB: +$89,719,857 | Δ $958,146 (1.06%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-03" data-year="2024">
+  <td class="td-period">2024-03</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">154</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 03-2024 — 154 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-04" data-year="2024">
+  <td class="td-period">2024-04</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-04" data-year="2024">
+  <td class="td-period">2024-04</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$283,030,717</td>
+  <td class="td-num">$248,706,783</td>
+  <td class="td-num">12.13%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $283,030,717 | DB: $248,706,783 | Δ $34,323,934 (12.13%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-04" data-year="2024">
+  <td class="td-period">2024-04</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$89,498,304</td>
+  <td class="td-num">$89,498,304</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $89,498,304 | DB: $89,498,304 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-04" data-year="2024">
+  <td class="td-period">2024-04</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$193,532,413</td>
+  <td class="td-num">$159,208,479</td>
+  <td class="td-num">17.74%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$193,532,413 | DB: +$159,208,479 | Δ $34,323,934 (17.74%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-04" data-year="2024">
+  <td class="td-period">2024-04</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">158</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 04-2024 — 158 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-05" data-year="2024">
+  <td class="td-period">2024-05</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-05" data-year="2024">
+  <td class="td-period">2024-05</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$185,204,795</td>
+  <td class="td-num">$167,216,669</td>
+  <td class="td-num">9.71%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $185,204,795 | DB: $167,216,669 | Δ $17,988,126 (9.71%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-05" data-year="2024">
+  <td class="td-period">2024-05</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$130,780,965</td>
+  <td class="td-num">$130,780,965</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $130,780,965 | DB: $130,780,965 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-05" data-year="2024">
+  <td class="td-period">2024-05</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$54,423,830</td>
+  <td class="td-num">$36,435,704</td>
+  <td class="td-num">33.05%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$54,423,830 | DB: +$36,435,704 | Δ $17,988,126 (33.05%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-05" data-year="2024">
+  <td class="td-period">2024-05</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">119</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 05-2024 — 119 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-06" data-year="2024">
+  <td class="td-period">2024-06</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">46</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">46 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-06" data-year="2024">
+  <td class="td-period">2024-06</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$536,526,825</td>
+  <td class="td-num">$511,837,969</td>
+  <td class="td-num">4.60%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $536,526,825 | DB: $511,837,969 | Δ $24,688,857 (4.60%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-06" data-year="2024">
+  <td class="td-period">2024-06</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$187,836,047</td>
+  <td class="td-num">$187,836,047</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $187,836,047 | DB: $187,836,047 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-06" data-year="2024">
+  <td class="td-period">2024-06</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$348,690,778</td>
+  <td class="td-num">$324,001,921</td>
+  <td class="td-num">7.08%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$348,690,778 | DB: +$324,001,921 | Δ $24,688,857 (7.08%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-06" data-year="2024">
+  <td class="td-period">2024-06</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">164</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 06-2024 — 164 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-07" data-year="2024">
+  <td class="td-period">2024-07</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-07" data-year="2024">
+  <td class="td-period">2024-07</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$170,148,503</td>
+  <td class="td-num">$115,754,128</td>
+  <td class="td-num">31.97%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $170,148,503 | DB: $115,754,128 | Δ $54,394,375 (31.97%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-07" data-year="2024">
+  <td class="td-period">2024-07</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$129,185,748</td>
+  <td class="td-num">$129,185,748</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $129,185,748 | DB: $129,185,748 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-07" data-year="2024">
+  <td class="td-period">2024-07</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$40,962,755</td>
+  <td class="td-num">$13,431,620</td>
+  <td class="td-num">132.79%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$40,962,755 | DB: $13,431,620 (neg) | Δ $54,394,375 (132.79%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-07" data-year="2024">
+  <td class="td-period">2024-07</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">134</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 07-2024 — 134 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-08" data-year="2024">
+  <td class="td-period">2024-08</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-08" data-year="2024">
+  <td class="td-period">2024-08</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$387,856,831</td>
+  <td class="td-num">$387,309,415</td>
+  <td class="td-num">0.14%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $387,856,831 | DB: $387,309,415 | Δ $547,417 (0.14%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-08" data-year="2024">
+  <td class="td-period">2024-08</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$167,632,607</td>
+  <td class="td-num">$167,632,607</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $167,632,607 | DB: $167,632,607 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-08" data-year="2024">
+  <td class="td-period">2024-08</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$220,224,224</td>
+  <td class="td-num">$219,676,808</td>
+  <td class="td-num">0.25%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$220,224,224 | DB: +$219,676,808 | Δ $547,417 (0.25%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-08" data-year="2024">
+  <td class="td-period">2024-08</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">128</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 08-2024 — 128 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-09" data-year="2024">
+  <td class="td-period">2024-09</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-09" data-year="2024">
+  <td class="td-period">2024-09</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$341,013,149</td>
+  <td class="td-num">$304,575,863</td>
+  <td class="td-num">10.69%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $341,013,149 | DB: $304,575,863 | Δ $36,437,287 (10.69%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-09" data-year="2024">
+  <td class="td-period">2024-09</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$225,270,509</td>
+  <td class="td-num">$225,270,509</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $225,270,509 | DB: $225,270,509 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-09" data-year="2024">
+  <td class="td-period">2024-09</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$115,742,641</td>
+  <td class="td-num">$79,305,354</td>
+  <td class="td-num">31.48%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$115,742,641 | DB: +$79,305,354 | Δ $36,437,287 (31.48%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-09" data-year="2024">
+  <td class="td-period">2024-09</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">121</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 09-2024 — 121 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-10" data-year="2024">
+  <td class="td-period">2024-10</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-10" data-year="2024">
+  <td class="td-period">2024-10</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$73,417,391</td>
+  <td class="td-num">$54,902,651</td>
+  <td class="td-num">25.22%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $73,417,391 | DB: $54,902,651 | Δ $18,514,740 (25.22%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-10" data-year="2024">
+  <td class="td-period">2024-10</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$169,341,002</td>
+  <td class="td-num">$169,341,002</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $169,341,002 | DB: $169,341,002 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-10" data-year="2024">
+  <td class="td-period">2024-10</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$95,923,611</td>
+  <td class="td-num">$114,438,351</td>
+  <td class="td-num">16.18%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $95,923,611 (neg) | DB: $114,438,351 (neg) | Δ $18,514,740 (16.18%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-10" data-year="2024">
+  <td class="td-period">2024-10</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">129</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 10-2024 — 129 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-11" data-year="2024">
+  <td class="td-period">2024-11</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-11" data-year="2024">
+  <td class="td-period">2024-11</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$358,494,058</td>
+  <td class="td-num">$267,730,507</td>
+  <td class="td-num">25.32%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $358,494,058 | DB: $267,730,507 | Δ $90,763,552 (25.32%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-11" data-year="2024">
+  <td class="td-period">2024-11</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$151,869,131</td>
+  <td class="td-num">$151,869,131</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $151,869,131 | DB: $151,869,131 | Δ $0 (neg) (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-11" data-year="2024">
+  <td class="td-period">2024-11</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$206,624,927</td>
+  <td class="td-num">$115,861,375</td>
+  <td class="td-num">43.93%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$206,624,927 | DB: +$115,861,375 | Δ $90,763,552 (43.93%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-11" data-year="2024">
+  <td class="td-period">2024-11</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">159</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 11-2024 — 159 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-12" data-year="2024">
+  <td class="td-period">2024-12</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">46</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">46 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-12" data-year="2024">
+  <td class="td-period">2024-12</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$878,437,525</td>
+  <td class="td-num">$3,089,921,869</td>
+  <td class="td-num">71.57%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $878,437,525 | DB: $3,089,921,869 | Δ $2,211,484,344 (neg) (71.57%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-12" data-year="2024">
+  <td class="td-period">2024-12</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$56,986,448</td>
+  <td class="td-num">$595,033,945</td>
+  <td class="td-num">90.42%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $56,986,448 | DB: $595,033,945 | Δ $538,047,497 (neg) (90.42%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2024-12" data-year="2024">
+  <td class="td-period">2024-12</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$821,451,077</td>
+  <td class="td-num">$2,494,887,924</td>
+  <td class="td-num">67.07%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$821,451,077 | DB: +$2,494,887,924 | Δ $1,673,436,847 (neg) (67.07%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2024-12" data-year="2024">
+  <td class="td-period">2024-12</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">254</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 12-2024 — 254 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-01" data-year="2025">
+  <td class="td-period">2025-01</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">39 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-01" data-year="2025">
+  <td class="td-period">2025-01</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$250,886,157</td>
+  <td class="td-num">$250,412,603</td>
+  <td class="td-num">0.19%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $250,886,157 | DB: $250,412,603 | Δ $473,554 (0.19%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-01" data-year="2025">
+  <td class="td-period">2025-01</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$207,255,601</td>
+  <td class="td-num">$207,255,601</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $207,255,601 | DB: $207,255,601 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2025-01" data-year="2025">
+  <td class="td-period">2025-01</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$43,630,556</td>
+  <td class="td-num">$43,157,002</td>
+  <td class="td-num">1.09%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: +$43,630,556 | DB: +$43,157,002 | Δ $473,554 (1.09%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-01" data-year="2025">
+  <td class="td-period">2025-01</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">118</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 01-2025 — 118 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-02" data-year="2025">
+  <td class="td-period">2025-02</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-02" data-year="2025">
+  <td class="td-period">2025-02</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$160,518,062</td>
+  <td class="td-num">$145,450,562</td>
+  <td class="td-num">9.39%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $160,518,062 | DB: $145,450,562 | Δ $15,067,500 (9.39%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-02" data-year="2025">
+  <td class="td-period">2025-02</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$192,581,472</td>
+  <td class="td-num">$192,581,472</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $192,581,472 | DB: $192,581,472 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-02" data-year="2025">
+  <td class="td-period">2025-02</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$32,063,410</td>
+  <td class="td-num">$47,130,910</td>
+  <td class="td-num">31.97%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $32,063,410 (neg) | DB: $47,130,910 (neg) | Δ $15,067,500 (31.97%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-02" data-year="2025">
+  <td class="td-period">2025-02</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">115</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 02-2025 — 115 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-03" data-year="2025">
+  <td class="td-period">2025-03</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-03" data-year="2025">
+  <td class="td-period">2025-03</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$231,324,598</td>
+  <td class="td-num">$226,134,598</td>
+  <td class="td-num">2.24%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $231,324,598 | DB: $226,134,598 | Δ $5,190,000 (2.24%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-03" data-year="2025">
+  <td class="td-period">2025-03</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$371,024,338</td>
+  <td class="td-num">$371,024,338</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $371,024,338 | DB: $371,024,338 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2025-03" data-year="2025">
+  <td class="td-period">2025-03</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$139,699,741</td>
+  <td class="td-num">$144,889,741</td>
+  <td class="td-num">3.58%</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF: $139,699,741 (neg) | DB: $144,889,741 (neg) | Δ $5,190,000 (3.58%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-03" data-year="2025">
+  <td class="td-period">2025-03</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">154</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 03-2025 — 154 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-04" data-year="2025">
+  <td class="td-period">2025-04</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-04" data-year="2025">
+  <td class="td-period">2025-04</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$309,857,937</td>
+  <td class="td-num">$189,771,821</td>
+  <td class="td-num">38.76%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $309,857,937 | DB: $189,771,821 | Δ $120,086,117 (38.76%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-04" data-year="2025">
+  <td class="td-period">2025-04</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$207,650,299</td>
+  <td class="td-num">$207,650,299</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $207,650,299 | DB: $207,650,299 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-04" data-year="2025">
+  <td class="td-period">2025-04</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$102,207,639</td>
+  <td class="td-num">$17,878,478</td>
+  <td class="td-num">117.49%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$102,207,639 | DB: $17,878,478 (neg) | Δ $120,086,117 (117.49%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-04" data-year="2025">
+  <td class="td-period">2025-04</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">139</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 04-2025 — 139 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-05" data-year="2025">
+  <td class="td-period">2025-05</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">42 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-05" data-year="2025">
+  <td class="td-period">2025-05</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$274,696,237</td>
+  <td class="td-num">$230,787,430</td>
+  <td class="td-num">15.98%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $274,696,237 | DB: $230,787,430 | Δ $43,908,807 (15.98%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-05" data-year="2025">
+  <td class="td-period">2025-05</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$196,480,756</td>
+  <td class="td-num">$196,480,756</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $196,480,756 | DB: $196,480,756 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-05" data-year="2025">
+  <td class="td-period">2025-05</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$78,215,481</td>
+  <td class="td-num">$34,306,674</td>
+  <td class="td-num">56.14%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$78,215,481 | DB: +$34,306,674 | Δ $43,908,807 (56.14%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-05" data-year="2025">
+  <td class="td-period">2025-05</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">124</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 05-2025 — 124 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-06" data-year="2025">
+  <td class="td-period">2025-06</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-06" data-year="2025">
+  <td class="td-period">2025-06</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$811,622,156</td>
+  <td class="td-num">$600,254,982</td>
+  <td class="td-num">26.04%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $811,622,156 | DB: $600,254,982 | Δ $211,367,175 (26.04%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-06" data-year="2025">
+  <td class="td-period">2025-06</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$281,564,076</td>
+  <td class="td-num">$281,564,076</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $281,564,076 | DB: $281,564,076 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-06" data-year="2025">
+  <td class="td-period">2025-06</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$530,058,080</td>
+  <td class="td-num">$318,690,906</td>
+  <td class="td-num">39.88%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$530,058,080 | DB: +$318,690,906 | Δ $211,367,175 (39.88%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-06" data-year="2025">
+  <td class="td-period">2025-06</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">146</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 06-2025 — 146 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-07" data-year="2025">
+  <td class="td-period">2025-07</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-07" data-year="2025">
+  <td class="td-period">2025-07</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$377,129,463</td>
+  <td class="td-num">$331,977,541</td>
+  <td class="td-num">11.97%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $377,129,463 | DB: $331,977,541 | Δ $45,151,921 (11.97%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-07" data-year="2025">
+  <td class="td-period">2025-07</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$175,066,232</td>
+  <td class="td-num">$175,066,232</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $175,066,232 | DB: $175,066,232 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-07" data-year="2025">
+  <td class="td-period">2025-07</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$202,063,230</td>
+  <td class="td-num">$156,911,309</td>
+  <td class="td-num">22.35%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$202,063,230 | DB: +$156,911,309 | Δ $45,151,921 (22.35%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-07" data-year="2025">
+  <td class="td-period">2025-07</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">140</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 07-2025 — 140 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-08" data-year="2025">
+  <td class="td-period">2025-08</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-08" data-year="2025">
+  <td class="td-period">2025-08</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$596,201,724</td>
+  <td class="td-num">$424,266,026</td>
+  <td class="td-num">28.84%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $596,201,724 | DB: $424,266,026 | Δ $171,935,698 (28.84%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-08" data-year="2025">
+  <td class="td-period">2025-08</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$250,359,020</td>
+  <td class="td-num">$250,359,020</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $250,359,020 | DB: $250,359,020 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-08" data-year="2025">
+  <td class="td-period">2025-08</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$345,842,704</td>
+  <td class="td-num">$173,907,006</td>
+  <td class="td-num">49.72%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$345,842,704 | DB: +$173,907,006 | Δ $171,935,698 (49.71%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-08" data-year="2025">
+  <td class="td-period">2025-08</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">167</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 08-2025 — 167 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-09" data-year="2025">
+  <td class="td-period">2025-09</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">43</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">43 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-09" data-year="2025">
+  <td class="td-period">2025-09</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$675,496,358</td>
+  <td class="td-num">$478,660,826</td>
+  <td class="td-num">29.14%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $675,496,358 | DB: $478,660,826 | Δ $196,835,533 (29.14%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-09" data-year="2025">
+  <td class="td-period">2025-09</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$263,573,472</td>
+  <td class="td-num">$263,573,472</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $263,573,472 | DB: $263,573,472 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-09" data-year="2025">
+  <td class="td-period">2025-09</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$411,922,887</td>
+  <td class="td-num">$215,087,354</td>
+  <td class="td-num">47.78%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$411,922,887 | DB: +$215,087,354 | Δ $196,835,533 (47.78%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-09" data-year="2025">
+  <td class="td-period">2025-09</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">175</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 09-2025 — 175 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-10" data-year="2025">
+  <td class="td-period">2025-10</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">45</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">45 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-10" data-year="2025">
+  <td class="td-period">2025-10</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$428,724,861</td>
+  <td class="td-num">$391,546,861</td>
+  <td class="td-num">8.67%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $428,724,861 | DB: $391,546,861 | Δ $37,178,000 (8.67%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-10" data-year="2025">
+  <td class="td-period">2025-10</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$252,160,602</td>
+  <td class="td-num">$252,160,602</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $252,160,602 | DB: $252,160,602 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-10" data-year="2025">
+  <td class="td-period">2025-10</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$176,564,258</td>
+  <td class="td-num">$139,386,258</td>
+  <td class="td-num">21.06%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$176,564,258 | DB: +$139,386,258 | Δ $37,178,000 (21.06%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-10" data-year="2025">
+  <td class="td-period">2025-10</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">171</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 10-2025 — 171 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-11" data-year="2025">
+  <td class="td-period">2025-11</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">44</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">44 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-11" data-year="2025">
+  <td class="td-period">2025-11</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$618,993,004</td>
+  <td class="td-num">$413,936,057</td>
+  <td class="td-num">33.13%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $618,993,004 | DB: $413,936,057 | Δ $205,056,947 (33.13%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-11" data-year="2025">
+  <td class="td-period">2025-11</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$468,616,187</td>
+  <td class="td-num">$468,616,187</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $468,616,187 | DB: $468,616,187 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-11" data-year="2025">
+  <td class="td-period">2025-11</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$150,376,817</td>
+  <td class="td-num">$54,680,130</td>
+  <td class="td-num">136.36%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$150,376,817 | DB: $54,680,130 (neg) | Δ $205,056,947 (136.36%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-11" data-year="2025">
+  <td class="td-period">2025-11</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">148</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 11-2025 — 148 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-12" data-year="2025">
+  <td class="td-period">2025-12</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-12" data-year="2025">
+  <td class="td-period">2025-12</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$1,388,433,971</td>
+  <td class="td-num">$594,185,738</td>
+  <td class="td-num">57.20%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $1,388,433,971 | DB: $594,185,738 | Δ $794,248,233 (57.20%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-12" data-year="2025">
+  <td class="td-period">2025-12</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$299,288,136</td>
+  <td class="td-num">$299,288,136</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $299,288,136 | DB: $299,288,136 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2025-12" data-year="2025">
+  <td class="td-period">2025-12</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$1,089,145,835</td>
+  <td class="td-num">$294,897,602</td>
+  <td class="td-num">72.92%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: +$1,089,145,835 | DB: +$294,897,602 | Δ $794,248,233 (72.92%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2025-12" data-year="2025">
+  <td class="td-period">2025-12</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">153</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 12-2025 — 153 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$449,991,897</td>
+  <td class="td-num">$449,991,897</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $449,991,897 | DB: $449,991,897 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$291,330,443</td>
+  <td class="td-num">$291,330,443</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $291,330,443 | DB: $291,330,443 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$158,661,454</td>
+  <td class="td-num">$158,661,454</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$158,661,454 | DB: +$158,661,454 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">107</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 01-2026 — 107 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">41 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$133,220,424</td>
+  <td class="td-num">$133,220,424</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $133,220,424 | DB: $133,220,424 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$315,430,817</td>
+  <td class="td-num">$315,430,817</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $315,430,817 | DB: $315,430,817 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$182,210,393</td>
+  <td class="td-num">$182,210,393</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $182,210,393 (neg) | DB: $182,210,393 (neg) | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">121</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 02-2026 — 121 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">40 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$132,629,869</td>
+  <td class="td-num">$132,629,869</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $132,629,869 | DB: $132,629,869 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$418,119,609</td>
+  <td class="td-num">$418,119,609</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $418,119,609 | DB: $418,119,609 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$285,489,741</td>
+  <td class="td-num">$285,489,741</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $285,489,741 (neg) | DB: $285,489,741 (neg) | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">133</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 03-2026 — 133 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">39 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$385,109,633</td>
+  <td class="td-num">$385,109,633</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $385,109,633 | DB: $385,109,633 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$300,713,928</td>
+  <td class="td-num">$300,713,928</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $300,713,928 | DB: $300,713,928 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$84,395,705</td>
+  <td class="td-num">$84,395,705</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$84,395,705 | DB: +$84,395,705 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">116</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 04-2026 — 116 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">38</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">38 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$526,456,697</td>
+  <td class="td-num">$526,456,697</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $526,456,697 | DB: $526,456,697 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$370,135,865</td>
+  <td class="td-num">$370,135,865</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $370,135,865 | DB: $370,135,865 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$156,320,832</td>
+  <td class="td-num">$156,320,832</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$156,320,832 | DB: +$156,320,832 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">119</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 05-2026 — 119 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">39 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$246,368,098</td>
+  <td class="td-num">$246,368,098</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $246,368,098 | DB: $246,368,098 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$421,318,701</td>
+  <td class="td-num">$421,318,701</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $421,318,701 | DB: $421,318,701 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$174,950,603</td>
+  <td class="td-num">$174,950,603</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $174,950,603 (neg) | DB: $174,950,603 (neg) | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">123</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 06-2026 — 123 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">38</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">38 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$696,982,793</td>
+  <td class="td-num">$696,982,793</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $696,982,793 | DB: $696,982,793 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$311,221,921</td>
+  <td class="td-num">$311,221,921</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $311,221,921 | DB: $311,221,921 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$385,760,871</td>
+  <td class="td-num">$385,760,871</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$385,760,871 | DB: +$385,760,871 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">0</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PDF Mayores 07-2026 — 0 transacciones en DB ⚠ PDF existe pero no fue cargado en transactions</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">39 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$828,132,811</td>
+  <td class="td-num">$828,132,811</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $828,132,811 | DB: $828,132,811 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$345,315,857</td>
+  <td class="td-num">$345,315,857</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $345,315,857 | DB: $345,315,857 | Δ $0 (neg) (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$482,816,954</td>
+  <td class="td-num">$482,816,954</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: +$482,816,954 | DB: +$482,816,954 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">133</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 08-2026 — 133 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">36</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">36 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$225,866,907</td>
+  <td class="td-num">$225,866,907</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $225,866,907 | DB: $225,866,907 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$305,024,481</td>
+  <td class="td-num">$305,024,481</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $305,024,481 | DB: $305,024,481 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$79,157,574</td>
+  <td class="td-num">$79,157,574</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $79,157,574 (neg) | DB: $79,157,574 (neg) | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">105</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 09-2026 — 105 transacciones en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Datos en DB</td>
+  <td class="td-num">—</td>
+  <td class="td-num">36</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">36 cuentas cargadas en DB</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Ingresos BP vs DB</td>
+  <td class="td-num">$143,758,400</td>
+  <td class="td-num">$143,758,400</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $143,758,400 | DB: $143,758,400 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Gastos BP vs DB</td>
+  <td class="td-num">$304,862,092</td>
+  <td class="td-num">$304,862,092</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $304,862,092 | DB: $304,862,092 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Resultado Neto</td>
+  <td class="td-num">$161,103,692</td>
+  <td class="td-num">$161,103,692</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $161,103,692 (neg) | DB: $161,103,692 (neg) | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Mayores cargados</td>
+  <td class="td-num">—</td>
+  <td class="td-num">123</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF Mayores 10-2026 — 123 transacciones en DB</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$4,338,480</td>
+  <td class="td-num">$4,221,124</td>
+  <td class="td-num">2.71%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $4,338,480 | DB: $4,221,124 | Δ $117,357 (2.71%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">32</td>
+  <td class="td-num">31</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: 32 empleados | DB: 31 empleados — DIFERENCIA de 1 empleado(s)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-01" data-year="2022">
+  <td class="td-period">2022-01</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$3,715,542</td>
+  <td class="td-num">$3,615,635</td>
+  <td class="td-num">2.69%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $3,715,542 | DB: $3,615,635 | Δ $99,907 (2.69%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$135,603,505</td>
+  <td class="td-num">$135,603,505</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $135,603,505 | DB: $135,603,505 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">40</td>
+  <td class="td-num">40</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 40 empleados | DB: 40 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-01" data-year="2026">
+  <td class="td-period">2026-01</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$114,695,294</td>
+  <td class="td-num">$114,695,294</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $114,695,294 | DB: $114,695,294 | Δ $0 (0.00%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$4,363,160</td>
+  <td class="td-num">$4,143,116</td>
+  <td class="td-num">5.04%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $4,363,160 | DB: $4,143,116 | Δ $220,044 (5.04%)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">30</td>
+  <td class="td-num">29</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: 30 empleados | DB: 29 empleados — DIFERENCIA de 1 empleado(s)</td>
+</tr><tr class="row-error" data-status="ERROR" data-period="2022-02" data-year="2022">
+  <td class="td-period">2022-02</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$3,719,045</td>
+  <td class="td-num">$3,533,908</td>
+  <td class="td-num">4.98%</td>
+  <td><span class="badge badge-error">✗ ERROR</span></td>
+  <td class="td-detail">PDF: $3,719,045 | DB: $3,533,908 | Δ $185,137 (4.98%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$132,604,420</td>
+  <td class="td-num">$132,604,420</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $132,604,420 | DB: $132,604,420 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">41</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 41 empleados | DB: 41 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-02" data-year="2026">
+  <td class="td-period">2026-02</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$109,672,052</td>
+  <td class="td-num">$109,672,052</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $109,672,052 | DB: $109,672,052 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$133,553,146</td>
+  <td class="td-num">$133,553,146</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $133,553,146 | DB: $133,553,146 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">41</td>
+  <td class="td-num">41</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 41 empleados | DB: 41 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-03" data-year="2026">
+  <td class="td-period">2026-03</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$119,349,030</td>
+  <td class="td-num">$119,349,030</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $119,349,030 | DB: $119,349,030 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$144,915,004</td>
+  <td class="td-num">$144,915,004</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $144,915,004 | DB: $144,915,004 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">42</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 42 empleados | DB: 42 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-04" data-year="2026">
+  <td class="td-period">2026-04</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$124,371,954</td>
+  <td class="td-num">$124,371,954</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $124,371,954 | DB: $124,371,954 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$144,356,208</td>
+  <td class="td-num">$144,356,208</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $144,356,208 | DB: $144,356,208 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">42</td>
+  <td class="td-num">42</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 42 empleados | DB: 42 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-05" data-year="2026">
+  <td class="td-period">2026-05</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$183,545,387</td>
+  <td class="td-num">$183,545,387</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $183,545,387 | DB: $183,545,387 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$199,089,946</td>
+  <td class="td-num">$199,089,946</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $199,089,946 | DB: $199,089,946 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">39</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 39 empleados | DB: 39 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-06" data-year="2026">
+  <td class="td-period">2026-06</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$163,856,909</td>
+  <td class="td-num">$163,856,909</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $163,856,909 | DB: $163,856,909 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$138,502,500</td>
+  <td class="td-num">$138,502,500</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $138,502,500 | DB: $138,502,500 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">38</td>
+  <td class="td-num">38</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 38 empleados | DB: 38 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-07" data-year="2026">
+  <td class="td-period">2026-07</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$114,809,921</td>
+  <td class="td-num">$114,809,921</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $114,809,921 | DB: $114,809,921 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$132,028,454</td>
+  <td class="td-num">$132,028,454</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $132,028,454 | DB: $132,028,454 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">37</td>
+  <td class="td-num">37</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 37 empleados | DB: 37 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-08" data-year="2026">
+  <td class="td-period">2026-08</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$108,174,633</td>
+  <td class="td-num">$108,174,633</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $108,174,633 | DB: $108,174,633 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$134,656,126</td>
+  <td class="td-num">$134,656,126</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $134,656,126 | DB: $134,656,126 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">38</td>
+  <td class="td-num">38</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 38 empleados | DB: 38 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-09" data-year="2026">
+  <td class="td-period">2026-09</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$110,229,715</td>
+  <td class="td-num">$110,229,715</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $110,229,715 | DB: $110,229,715 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Sueldos — Bruto total</td>
+  <td class="td-num">$143,971,526</td>
+  <td class="td-num">$143,971,526</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $143,971,526 | DB: $143,971,526 | Δ $0 (0.00%)</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Sueldos — Headcount</td>
+  <td class="td-num">39</td>
+  <td class="td-num">39</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: 39 empleados | DB: 39 empleados</td>
+</tr><tr class="row-ok" data-status="OK" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Sueldos — Neto recibo</td>
+  <td class="td-num">$117,540,317</td>
+  <td class="td-num">$117,540,317</td>
+  <td class="td-num">0.00%</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">PDF: $117,540,317 | DB: $117,540,317 | Δ $0 (0.00%)</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Complementos sincronizados</td>
+  <td class="td-num">0</td>
+  <td class="td-num">12</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">PARADAS MENDEZ, MARIA EUG — 12 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/02, 2026/03, 2026/04…</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2026-10" data-year="2026">
+  <td class="td-period">2026-10</td>
+  <td>Complementos sincronizados</td>
+  <td class="td-num">11</td>
+  <td class="td-num">12</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">GONCALVES DE ABREU, ELVIS — 1 períodos sin complemento: 2026/07</td>
+</tr><tr class="row-warn" data-status="WARN" data-period="2020-06" data-year="2020">
+  <td class="td-period">2020-06</td>
+  <td>Complementos sincronizados</td>
+  <td class="td-num">0</td>
+  <td class="td-num">1</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-warn">⚠ WARN</span></td>
+  <td class="td-detail">SABRINA FRAMARIN — 1 períodos sin complemento: 2020/06</td>
+</tr><tr class="row-ok" data-status="OK" data-period="GENERAL" data-year="GENE">
+  <td class="td-period">GENERAL</td>
+  <td>Mapeo de cuentas</td>
+  <td class="td-num">62</td>
+  <td class="td-num">63</td>
+  <td class="td-num">—</td>
+  <td><span class="badge badge-ok">✓ OK</span></td>
+  <td class="td-detail">Todas las 62 cuentas de PDFs están mapeadas en DB ✓</td>
+</tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Periods with issues -->
+<div class="sections-card">
+  <div class="sections-hdr">📋 Períodos con Observaciones o Errores (49 períodos)</div>
+  <details class="period-detail">
+  <summary>2020-06 <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: SABRINA FRAMARIN — 1 períodos sin complemento: 2020/06</div></div>
+</details><details class="period-detail">
+  <summary>2022-01 <span class="badge badge-error">5 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $31,334,005 | DB: $29,799,256 | Δ $1,534,749 (4.90%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$18,867,480 | DB: +$17,332,731 | Δ $1,534,749 (8.13%)</div><div class="issue-item issue-error"><strong>Sueldos — Bruto total</strong>: PDF: $4,338,480 | DB: $4,221,124 | Δ $117,357 (2.71%)</div><div class="issue-item issue-error"><strong>Sueldos — Headcount</strong>: PDF: 32 empleados | DB: 31 empleados — DIFERENCIA de 1 empleado(s)</div><div class="issue-item issue-error"><strong>Sueldos — Neto recibo</strong>: PDF: $3,715,542 | DB: $3,615,635 | Δ $99,907 (2.69%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-02 <span class="badge badge-error">5 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $10,856,194 | DB: $6,929,071 | Δ $3,927,123 (36.17%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: $934,342 (neg) | DB: $4,861,465 (neg) | Δ $3,927,123 (80.78%)</div><div class="issue-item issue-error"><strong>Sueldos — Bruto total</strong>: PDF: $4,363,160 | DB: $4,143,116 | Δ $220,044 (5.04%)</div><div class="issue-item issue-error"><strong>Sueldos — Headcount</strong>: PDF: 30 empleados | DB: 29 empleados — DIFERENCIA de 1 empleado(s)</div><div class="issue-item issue-error"><strong>Sueldos — Neto recibo</strong>: PDF: $3,719,045 | DB: $3,533,908 | Δ $185,137 (4.98%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-03 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $9,933,313 | DB: $5,439,089 | Δ $4,494,224 (45.24%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: $6,872,516 (neg) | DB: $11,366,740 (neg) | Δ $4,494,224 (39.54%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-04 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $24,930,752 | DB: $13,003,854 | Δ $11,926,898 (47.84%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$11,623,860 | DB: $303,038 (neg) | Δ $11,926,898 (102.61%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-05 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $25,816,375 | DB: $18,009,949 | Δ $7,806,426 (30.24%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$9,841,471 | DB: +$2,035,046 | Δ $7,806,426 (79.32%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-06 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $43,127,685 | DB: $35,403,419 | Δ $7,724,265 (17.91%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$21,550,564 | DB: +$13,826,298 | Δ $7,724,265 (35.84%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-07 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $51,028,350 | DB: $165,124,951 | Δ $114,096,600 (neg) (69.10%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$36,078,060 | DB: +$150,174,660 | Δ $114,096,600 (neg) (75.98%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-08 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $39,489,140 | DB: $27,631,935 | Δ $11,857,205 (30.03%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$18,909,968 | DB: +$7,052,762 | Δ $11,857,205 (62.70%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-09 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $62,494,744 | DB: $41,255,583 | Δ $21,239,162 (33.99%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$42,557,365 | DB: +$21,318,203 | Δ $21,239,162 (49.91%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-10 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $36,864,921 | DB: $23,609,967 | Δ $13,254,954 (35.96%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$17,836,515 | DB: +$4,581,561 | Δ $13,254,954 (74.31%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-11 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $42,833,791 | DB: $18,784,959 | Δ $24,048,832 (56.14%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$22,898,642 | DB: $1,150,190 (neg) | Δ $24,048,832 (105.02%)</div></div>
+</details><details class="period-detail">
+  <summary>2022-12 <span class="badge badge-error">2 ERROR</span> <span class="badge badge-warn">1 WARN</span> <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $55,256,421 | DB: $22,708,199 | Δ $32,548,222 (58.90%)</div><div class="issue-item issue-warn"><strong>Gastos BP vs DB</strong>: PDF: $15,704,141 | DB: $15,953,322 | Δ $249,181 (neg) (1.56%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$39,552,280 | DB: +$6,754,877 | Δ $32,797,403 (82.92%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-01 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $38,381,938 | DB: $28,902,418 | Δ $9,479,521 (24.70%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$9,415,775 | DB: $63,746 (neg) | Δ $9,479,521 (100.68%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-02 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $36,928,224 | DB: $18,940,848 | Δ $17,987,376 (48.71%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$2,605,620 | DB: $15,381,756 (neg) | Δ $17,987,376 (116.94%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-03 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $42,057,665 | DB: $33,446,580 | Δ $8,611,085 (20.47%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$5,974,373 | DB: $2,636,713 (neg) | Δ $8,611,085 (144.13%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-04 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $54,603,915 | DB: $38,385,650 | Δ $16,218,265 (29.70%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$27,945,065 | DB: +$11,726,800 | Δ $16,218,265 (58.04%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-05 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $27,308,036 | DB: $2,678,334 | Δ $24,629,702 (90.19%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: $6,805,957 (neg) | DB: $31,435,659 (neg) | Δ $24,629,702 (78.35%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-06 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $99,657,379 | DB: $74,643,616 | Δ $25,013,763 (25.10%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$51,308,503 | DB: +$26,294,740 | Δ $25,013,763 (48.75%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-07 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $96,438,527 | DB: $60,526,874 | Δ $35,911,652 (37.24%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$50,702,550 | DB: +$14,790,897 | Δ $35,911,652 (70.83%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-08 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $122,872,916 | DB: $78,301,558 | Δ $44,571,358 (36.27%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$71,174,936 | DB: +$26,603,578 | Δ $44,571,358 (62.62%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-09 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $168,049,298 | DB: $151,826,147 | Δ $16,223,151 (9.65%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$116,835,363 | DB: +$100,612,212 | Δ $16,223,151 (13.89%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-10 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $129,923,780 | DB: $90,208,224 | Δ $39,715,556 (30.57%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$73,263,962 | DB: +$33,548,406 | Δ $39,715,556 (54.21%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-11 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $80,300,472 | DB: $57,429,455 | Δ $22,871,017 (28.48%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$15,090,942 | DB: $7,780,074 (neg) | Δ $22,871,017 (151.55%)</div></div>
+</details><details class="period-detail">
+  <summary>2023-12 <span class="badge badge-error">3 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $21,403,717 | DB: $5,450,824 (neg) | Δ $26,854,541 (125.47%)</div><div class="issue-item issue-error"><strong>Gastos BP vs DB</strong>: PDF: $5,796,144 | DB: $169,552,925 | Δ $163,756,781 (neg) (96.58%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$15,607,573 | DB: $175,003,749 (neg) | Δ $190,611,322 (108.92%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-01 <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Resultado Neto</strong>: PDF: +$77,523,109 | DB: +$76,382,042 | Δ $1,141,067 (1.47%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-03 <span class="badge badge-warn">2 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Ingresos BP vs DB</strong>: PDF: $183,858,502 | DB: $182,900,356 | Δ $958,146 (0.52%)</div><div class="issue-item issue-warn"><strong>Resultado Neto</strong>: PDF: +$90,678,003 | DB: +$89,719,857 | Δ $958,146 (1.06%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-04 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $283,030,717 | DB: $248,706,783 | Δ $34,323,934 (12.13%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$193,532,413 | DB: +$159,208,479 | Δ $34,323,934 (17.74%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-05 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $185,204,795 | DB: $167,216,669 | Δ $17,988,126 (9.71%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$54,423,830 | DB: +$36,435,704 | Δ $17,988,126 (33.05%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-06 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $536,526,825 | DB: $511,837,969 | Δ $24,688,857 (4.60%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$348,690,778 | DB: +$324,001,921 | Δ $24,688,857 (7.08%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-07 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $170,148,503 | DB: $115,754,128 | Δ $54,394,375 (31.97%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$40,962,755 | DB: $13,431,620 (neg) | Δ $54,394,375 (132.79%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-09 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $341,013,149 | DB: $304,575,863 | Δ $36,437,287 (10.69%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$115,742,641 | DB: +$79,305,354 | Δ $36,437,287 (31.48%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-10 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $73,417,391 | DB: $54,902,651 | Δ $18,514,740 (25.22%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: $95,923,611 (neg) | DB: $114,438,351 (neg) | Δ $18,514,740 (16.18%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-11 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $358,494,058 | DB: $267,730,507 | Δ $90,763,552 (25.32%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$206,624,927 | DB: +$115,861,375 | Δ $90,763,552 (43.93%)</div></div>
+</details><details class="period-detail">
+  <summary>2024-12 <span class="badge badge-error">3 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $878,437,525 | DB: $3,089,921,869 | Δ $2,211,484,344 (neg) (71.57%)</div><div class="issue-item issue-error"><strong>Gastos BP vs DB</strong>: PDF: $56,986,448 | DB: $595,033,945 | Δ $538,047,497 (neg) (90.42%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$821,451,077 | DB: +$2,494,887,924 | Δ $1,673,436,847 (neg) (67.07%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-01 <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Resultado Neto</strong>: PDF: +$43,630,556 | DB: +$43,157,002 | Δ $473,554 (1.09%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-02 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $160,518,062 | DB: $145,450,562 | Δ $15,067,500 (9.39%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: $32,063,410 (neg) | DB: $47,130,910 (neg) | Δ $15,067,500 (31.97%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-03 <span class="badge badge-error">1 ERROR</span> <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $231,324,598 | DB: $226,134,598 | Δ $5,190,000 (2.24%)</div><div class="issue-item issue-warn"><strong>Resultado Neto</strong>: PDF: $139,699,741 (neg) | DB: $144,889,741 (neg) | Δ $5,190,000 (3.58%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-04 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $309,857,937 | DB: $189,771,821 | Δ $120,086,117 (38.76%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$102,207,639 | DB: $17,878,478 (neg) | Δ $120,086,117 (117.49%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-05 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $274,696,237 | DB: $230,787,430 | Δ $43,908,807 (15.98%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$78,215,481 | DB: +$34,306,674 | Δ $43,908,807 (56.14%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-06 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $811,622,156 | DB: $600,254,982 | Δ $211,367,175 (26.04%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$530,058,080 | DB: +$318,690,906 | Δ $211,367,175 (39.88%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-07 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $377,129,463 | DB: $331,977,541 | Δ $45,151,921 (11.97%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$202,063,230 | DB: +$156,911,309 | Δ $45,151,921 (22.35%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-08 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $596,201,724 | DB: $424,266,026 | Δ $171,935,698 (28.84%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$345,842,704 | DB: +$173,907,006 | Δ $171,935,698 (49.71%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-09 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $675,496,358 | DB: $478,660,826 | Δ $196,835,533 (29.14%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$411,922,887 | DB: +$215,087,354 | Δ $196,835,533 (47.78%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-10 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $428,724,861 | DB: $391,546,861 | Δ $37,178,000 (8.67%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$176,564,258 | DB: +$139,386,258 | Δ $37,178,000 (21.06%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-11 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $618,993,004 | DB: $413,936,057 | Δ $205,056,947 (33.13%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$150,376,817 | DB: $54,680,130 (neg) | Δ $205,056,947 (136.36%)</div></div>
+</details><details class="period-detail">
+  <summary>2025-12 <span class="badge badge-error">2 ERROR</span>  <span class="review-flag">⚡ REQUIERE REVISIÓN MANUAL</span></summary>
+  <div class="issue-list"><div class="issue-item issue-error"><strong>Ingresos BP vs DB</strong>: PDF: $1,388,433,971 | DB: $594,185,738 | Δ $794,248,233 (57.20%)</div><div class="issue-item issue-error"><strong>Resultado Neto</strong>: PDF: +$1,089,145,835 | DB: +$294,897,602 | Δ $794,248,233 (72.92%)</div></div>
+</details><details class="period-detail">
+  <summary>2026-07 <span class="badge badge-warn">1 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Mayores cargados</strong>: PDF Mayores 07-2026 — 0 transacciones en DB ⚠ PDF existe pero no fue cargado en transactions</div></div>
+</details><details class="period-detail">
+  <summary>2026-10 <span class="badge badge-warn">2 WARN</span> </summary>
+  <div class="issue-list"><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: PARADAS MENDEZ, MARIA EUG — 12 períodos sin complemento: 2022/01, 2022/02, 2026/01, 2026/02, 2026/03, 2026/04…</div><div class="issue-item issue-warn"><strong>Complementos sincronizados</strong>: GONCALVES DE ABREU, ELVIS — 1 períodos sin complemento: 2026/07</div></div>
+</details>
+</div>
+
+<!-- Footer -->
+<footer>
+  <strong>Desarrollado por Fernando Deniard</strong> | Merlin Data Quality © 2026 |
+  Revisado por Claude — validación automatizada, sujeta a revisión humana del Contador Responsable.
+</footer>
+
+<script>
+let activeStatus = 'ALL';
+let activeYear   = 'ALL';
+
+function applyFilters() {
+  const rows  = document.querySelectorAll('#audit-body tr');
+  let visible = 0;
+  rows.forEach(r => {
+    const matchS = activeStatus === 'ALL' || r.dataset.status === activeStatus;
+    const matchY = activeYear   === 'ALL' || r.dataset.year   === activeYear;
+    r.classList.toggle('row-hidden', !(matchS && matchY));
+    if (matchS && matchY) visible++;
+  });
+  document.getElementById('table-count').textContent = visible + ' registros';
+}
+
+function filterStatus(s) {
+  activeStatus = s;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    if (b.textContent.includes('OK') || b.textContent.includes('WARN') ||
+        b.textContent.includes('ERROR') || b.textContent.includes('Todos')) {
+      if (!b.getAttribute('onclick').includes('Year')) b.classList.remove('active');
+    }
+  });
+  event.target.classList.add('active');
+  applyFilters();
+}
+
+function filterYear(y) {
+  activeYear = y;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes('Year')) {
+      b.classList.remove('active');
+    }
+  });
+  event.target.classList.add('active');
+  applyFilters();
+}
+</script>
+</body>
+</html>

@@ -37,10 +37,17 @@ No das por bueno ningún número sin cruzarlo con la fuente original. Una difere
 
 ### PASO 1 — Escribir y ejecutar el script de auditoría
 
-Escribí el script Python `C:\Users\fdeniard\AppData\Local\Temp\audit_eerr_run.py` con la lógica completa de auditoría descrita en la sección **Checks obligatorios**. Luego ejecutalo con:
+Escribí el script Python `C:\Users\fdeniard\AppData\Local\Temp\audit_eerr_run.py` con la lógica completa de auditoría. Luego ejecutalo con:
 
 ```
 python -I C:\Users\fdeniard\AppData\Local\Temp\audit_eerr_run.py --country AR --year {year}
+```
+
+**Nota de implementación — query de ingresos:** Los ingresos `4.1.1/%` se suman directamente. Los ingresos `4.1.2/%` (resultados financieros, LEC, tenencia) se guardan en DB con signo natural (negativo = pérdida), pero `extract_pdf` usa `abs()`. Usar `SUM(ABS(amount_local))` para `4.1.2/%` para alinear la convención del PDF. Si después del fix aún quedan errores en 2022-2024, documentar como hallazgo: el revenue pre-2025 en `pl_monthly` puede provenir del scanner de facturas (Merlin Sales) con criterio de reconocimiento distinto al BP contable.
+
+Generar luego el HTML con:
+```
+python -I C:\Users\fdeniard\AppData\Local\Temp\gen_audit_html.py
 ```
 
 El script debe importar `sys, os, json` y hacer `sys.path.insert(0, 'dashboard')` y `os.chdir` al root del proyecto antes de importar `db` y `server`.
