@@ -5083,6 +5083,10 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('teaser_general.html')
         elif self.path == '/merlin-eerr/audit-eerr':
             self._html('audit_eerr.html')
+        elif self.path == '/merlin-eerr/audit-ventas-2026':
+            self._html('audit_ventas_2026.html')
+        elif self.path == '/merlin-eerr/audit-ventas-historico':
+            self._html('audit_ventas_historico.html')
         elif self.path == '/merlin-eerr/data-room-verto':
             self._html('teaser_verto.html')
         elif self.path == '/docs/Merlin_Verto_Information_Package_2026.pdf':
