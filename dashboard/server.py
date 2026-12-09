@@ -3826,7 +3826,7 @@ class Handler(SimpleHTTPRequestHandler):
                 preauth_token = auth.create_preauth(user)
                 preauth_cookie = (f'{auth.PREAUTH_COOKIE}={preauth_token}; '
                                   f'Path=/; HttpOnly; SameSite=Lax; Max-Age=600')
-                mfa_page = '/mfa/verify' if user.get('mfa_enabled') else '/mfa/setup'
+                mfa_page = '/mfa/verify' if (user.get('mfa_enabled') and user.get('mfa_secret')) else '/mfa/setup'
                 dest = (mfa_page + '?next=' + next_dest) if next_dest else mfa_page
                 self.send_response(302)
                 self.send_header('Location', dest)
