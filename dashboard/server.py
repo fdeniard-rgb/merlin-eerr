@@ -2873,25 +2873,51 @@ _ALL_MODULES = [
     {'id': 'audit',        'label': 'Auditoría P&L',         'group': 'Auditoría',    'icon': '🔍'},
 ]
 
-def _load_modules_config():
-    """Return list of modules with enabled status from app_config DB."""
+_ALL_ROLES = ['superadmin', 'admin', 'user']
+
+def _load_modules_config(user_role=None, user_id=None):
+    """Return list of modules visible to the given user/role.
+    If user_role is None, return full config (for admin ABM).
+    """
+    cfg = {}
     try:
         con = db.connect()
         row = con.execute("SELECT value FROM app_config WHERE key='modules_config'").fetchone()
         if row:
             saved = json.loads(row['value'])
-            return [{**m, 'enabled': saved.get(m['id'], True)} for m in _ALL_MODULES]
+            for mid, v in saved.items():
+                # Migrate old bool format to new dict format
+                if isinstance(v, (bool, int)):
+                    cfg[mid] = {'roles': _ALL_ROLES if v else [], 'users': []}
+                else:
+                    cfg[mid] = v
     except Exception as e:
         print(f'[modules] load failed: {e}')
-    return [{**m, 'enabled': True} for m in _ALL_MODULES]
 
-def _save_modules_config(enabled_map):
-    """Persist {module_id: bool} map to app_config DB."""
+    result = []
+    for m in _ALL_MODULES:
+        mcfg = cfg.get(m['id'], {'roles': _ALL_ROLES, 'users': []})
+        allowed_roles = mcfg.get('roles', _ALL_ROLES)
+        allowed_users = [int(u) for u in mcfg.get('users', []) if str(u).isdigit()]
+
+        if user_role is None:
+            # Admin view: return full config without filtering
+            enabled = True
+        elif user_role == 'superadmin':
+            enabled = True
+        else:
+            enabled = (user_role in allowed_roles) or (user_id in allowed_users)
+
+        result.append({**m, 'enabled': enabled, 'roles': allowed_roles, 'users': allowed_users})
+    return result
+
+def _save_modules_config(config_map):
+    """Persist {module_id: {roles, users}} map to app_config DB."""
     try:
         con = db.connect()
         con.execute(
             "INSERT OR REPLACE INTO app_config(key, value, updated_at) VALUES('modules_config',?,strftime('%Y-%m-%dT%H:%M:%S','now'))",
-            (json.dumps(enabled_map, ensure_ascii=False),)
+            (json.dumps(config_map, ensure_ascii=False),)
         )
         con.commit()
     except Exception as e:
@@ -5139,7 +5165,10 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'rules': _load_transform_rules()})
             return True
         elif self.path == '/api/modules':
-            self._json({'modules': _load_modules_config()})
+            sess = self._session()
+            u_role = sess.get('role') if sess else None
+            u_id   = sess.get('user_id') if sess else None
+            self._json({'modules': _load_modules_config(user_role=u_role, user_id=u_id)})
             return True
         elif self.path == '/api/config':
             self._json(check_ai_status())
@@ -6415,8 +6444,19 @@ class Handler(SimpleHTTPRequestHandler):
             # ── Transform Rules ETL ───────────────────────────────────────
             if self.path == '/api/modules/save':
                 if not self._require_auth('admin'): return
-                enabled_map = {m['id']: bool(body.get(m['id'], True)) for m in _ALL_MODULES}
-                _save_modules_config(enabled_map)
+                config_map = {}
+                for m in _ALL_MODULES:
+                    mid = m['id']
+                    mc = body.get(mid, {})
+                    if isinstance(mc, dict):
+                        roles = [r for r in mc.get('roles', _ALL_ROLES) if r in _ALL_ROLES]
+                        users = [int(u) for u in mc.get('users', []) if str(u).isdigit()]
+                    else:
+                        # backward compat: old bool format
+                        roles = _ALL_ROLES if mc else []
+                        users = []
+                    config_map[mid] = {'roles': roles, 'users': users}
+                _save_modules_config(config_map)
                 self._json({'ok': True})
                 return
 
