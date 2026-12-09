@@ -43,7 +43,7 @@ import salary_parser
 import backup
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
-DEV_MODE = True
+DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
 _DEV_SESSION = {'email': 'dev@local', 'username': 'Dev', 'role': 'superadmin',
                 'user_id': 0, 'name': 'Dev'}
 
