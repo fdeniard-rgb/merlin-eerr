@@ -2789,8 +2789,27 @@ def _cct_scrape_soesgype():
     return {'tope': max(amounts), 'url': url} if amounts else None
 
 
+_DEFAULT_ETL_RULES = [
+    {"id": "rule-espba001", "name": "ESPBA S.A — I&D → Comercialización",
+     "country": "AR", "provider_keyword": "ESPBA", "from_account": "4.2.1/02/26",
+     "from_name": "Honorarios - I & D", "to_name": "", "to_account": "", "years": "all",
+     "active": True, "rule_type": "reclassify",
+     "destinations": [{"account": "4.2.1/04/06", "name": "Honorarios - Comercialización", "pct": 50},
+                      {"account": "4.2.1/03/04", "name": "Honorarios - Administración", "pct": 50}]},
+    {"id": "rule-afe76647", "name": "Latin Medios - Oficina",
+     "country": "AR", "provider_keyword": "LATINMEDIOS.COM S.A.",
+     "from_account": "4.2.1/04/06", "to_account": "4.2.1/03/12",
+     "from_name": "Honorarios - Comercialización", "to_name": "Alquiler - Administración",
+     "years": "all", "active": True, "destinations": None},
+    {"id": "rule-278c6818", "name": "Cambio de Signo - LEC",
+     "country": "AR", "provider_keyword": "", "from_account": "4.1.2/04/00",
+     "from_name": "Ganancia por LEC", "to_name": "", "to_account": "",
+     "years": "all", "active": True, "destinations": None,
+     "rule_type": "negate_sign", "created_at": "2026-07-30"},
+]
+
 def _load_transform_rules():
-    """Load ETL rules from DB (primary) with fallback to JSON file for migration."""
+    """Load ETL rules from DB (primary) with fallback to JSON file, then to defaults."""
     try:
         con = db.connect()
         rows = con.execute(
@@ -2805,14 +2824,16 @@ def _load_transform_rules():
         try:
             with open(TRANSFORM_RULES_PATH, 'r', encoding='utf-8') as f:
                 rules = json.load(f)
-            # Auto-migrate to DB
             if rules:
                 _save_transform_rules(rules)
                 print(f'[ETL] migrated {len(rules)} rules from JSON to DB')
             return rules
         except Exception:
             pass
-    return []
+    # Seed defaults if DB table is empty and no JSON (first run in Cloud Run)
+    _save_transform_rules(_DEFAULT_ETL_RULES)
+    print(f'[ETL] seeded {len(_DEFAULT_ETL_RULES)} default ETL rules into DB')
+    return _DEFAULT_ETL_RULES
 
 def _save_transform_rules(rules):
     """Persist ETL rules to DB and keep JSON file in sync for local dev."""
