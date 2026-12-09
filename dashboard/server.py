@@ -4922,6 +4922,27 @@ class Handler(SimpleHTTPRequestHandler):
                 to_m    = int(params.get('to',  ['11'])[0])
                 is_salary = bool(re.match(r'4\.2\.1/\d+/01$', account.strip()))
                 etl_rules = [r for r in _load_transform_rules() if r.get('active', True)]
+                def _txns_from_db(account_code, year_str, month_1idx):
+                    """Query transactions table; returns list of {date,ref,desc,amount}."""
+                    try:
+                        con_t = db.connect()
+                        rows = con_t.execute(
+                            """SELECT t.txn_date, t.ref, t.description, t.amount_local
+                               FROM transactions t
+                               JOIN countries c ON c.id = t.country_id
+                               WHERE c.code='AR'
+                                 AND t.account_code=?
+                                 AND t.year=?
+                                 AND t.month=?
+                               ORDER BY t.txn_date""",
+                            (account_code, int(year_str), month_1idx)
+                        ).fetchall()
+                        return [{'date': r[0] or '', 'ref': r[1] or '', 'desc': r[2] or '', 'amount': r[3] or 0.0}
+                                for r in rows]
+                    except Exception as e:
+                        print(f'[txns_db] {account_code} {year_str}/{month_1idx}: {e}')
+                        return []
+
                 result = {}
                 for mi in range(from_m, to_m + 1):
                     mm = str(mi + 1).zfill(2)
@@ -4929,10 +4950,15 @@ class Handler(SimpleHTTPRequestHandler):
                     if is_salary:
                         entries = parse_sueldos_detail(account, year, mi)
                         if not entries:
-                            # No uploaded salary PDF for this month — fall back to Mayores
-                            entries = list(parse_mayores_transactions(may_path, account))
+                            # Try DB transactions first, then fall back to Mayores PDF
+                            entries = _txns_from_db(account, year, mi + 1)
+                            if not entries:
+                                entries = list(parse_mayores_transactions(may_path, account))
                     else:
-                        entries = list(parse_mayores_transactions(may_path, account))
+                        # Try DB transactions first (available in Cloud Run); fall back to PDF
+                        entries = _txns_from_db(account, year, mi + 1)
+                        if not entries:
+                            entries = list(parse_mayores_transactions(may_path, account))
                         # Apply ETL transform rules to keep detail in sync with P&L totals
                         for rule in etl_rules:
                             if rule.get('country', 'AR') != 'AR': continue
@@ -4956,7 +4982,7 @@ class Handler(SimpleHTTPRequestHandler):
                                 for dest in dests:
                                     if account != dest.get('account', ''): continue
                                     pct   = float(dest.get('pct', 100)) / 100.0
-                                    src   = list(parse_mayores_transactions(may_path, fc))
+                                    src   = _txns_from_db(fc, year, mi + 1) or list(parse_mayores_transactions(may_path, fc))
                                     moved = [e for e in src if kw in e['desc'].upper()] if kw else src
                                     # Scale by split % so detail matches P&L; tag split entries
                                     label = f' [{int(pct*100)}%]' if pct < 1.0 else ''
