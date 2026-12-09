@@ -916,7 +916,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
           </tr></thead>
           <tbody id="tc-body-pp"></tbody>
         </table>
-        <div class="ind-footer">Fuente: BNA — Dólar billete tipo vendedor. 2026 = presupuesto estimado (editable).</div>
+        <div class="ind-footer" id="ind-footer-tc">Fuente: BNA — Dólar billete tipo vendedor. Ppto = presupuesto estimado (editable).</div>
       </div>
       <!-- IPC -->
       <div>
@@ -932,7 +932,7 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
           </tr></thead>
           <tbody id="ipc-body-pp"></tbody>
         </table>
-        <div class="ind-footer">Fuente: INDEC — IPC nacional, variación mensual. 2026 estimado editable.</div>
+        <div class="ind-footer">Fuente: INDEC — IPC nacional, variación mensual. Estimado Ppto editable.</div>
       </div>
     </div>
     <div class="ind-save-bar" id="ind-save-bar">
@@ -2325,12 +2325,19 @@ async function loadIndBase() {
 async function renderIndicadores() {
   if (!S.data) return;
   const base = await loadIndBase();
-  const r24  = (base.rates?.['2024']) || [];
-  const r25  = S.data.rates_real   || [];
-  const r26  = S.data.rates_budget || [];
-  const i24  = (base.ipc?.['2024'])  || [];
-  const i25  = S.data.ipc_real     || [];
-  const i26  = S.data.ipc_budget   || [];
+  const pptYear = S.budgetYear;
+
+  // Historical years: 2024 through pptYear-1 (from data.json)
+  const histYears = [];
+  for (let y = 2024; y < pptYear; y++) histYears.push(y);
+  const histRates = histYears.map(y => (base.rates?.[String(y)]) || []);
+  const histIpc   = histYears.map(y => (base.ipc?.[String(y)])   || []);
+
+  // Ppto arrays with dirty overrides
+  const rPpto = Array.from({length:12}, (_,m) =>
+    S.dirtyRates.has('tc:'+m) ? S.dirtyRates.get('tc:'+m) : (S.data.rates_budget?.[m]||0));
+  const iPpto = Array.from({length:12}, (_,m) =>
+    S.dirtyRates.has('ipc:'+m) ? S.dirtyRates.get('ipc:'+m) : (S.data.ipc_budget?.[m]||0));
 
   const fmtTC  = v => v>0 ? '$ '+v.toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:0}) : '—';
   const fmtVar = (cur, prev) => {
@@ -2341,58 +2348,82 @@ async function renderIndicadores() {
   const fmtIPC = v => v>0 ? v.toFixed(1)+'%' : '—';
   const ipcCls = v => v>5?'vneg':v>3?'muted':'vpos';
 
-  // ── TC table ─────────────────────────────────────────────────────
-  document.getElementById('ind-th-tc26').textContent = `${S.budgetYear} Ppto ✏`;
+  // ── TC table ──────────────────────────────────────────────────────
+  // Dynamic thead
+  document.querySelector('#tc-body-pp').closest('table').querySelector('thead tr').innerHTML =
+    '<th>Mes</th>' +
+    histYears.map(y => `<th>${y}</th><th>Var%</th>`).join('') +
+    `<th class="th-ppto26" id="ind-th-tc26">${pptYear} Ppto ✏</th><th>Var%</th>`;
+
   let tcRows = '';
   for (let m = 0; m < 12; m++) {
-    const v24=r24[m]||0, v25=r25[m]||0;
-    const v26 = S.dirtyRates.has('tc:'+m) ? S.dirtyRates.get('tc:'+m) : (r26[m]||0);
-    tcRows += `<tr>
-      <td>${L('months')[m]}</td>
-      <td>${fmtTC(v24)}</td>${fmtVar(v24,r24[m-1]||0)}
-      <td>${fmtTC(v25)}</td>${fmtVar(v25,m>0?r25[m-1]||(r24[11]||0):r24[11]||0)}
-      <td class="td-ppto26" onclick="indStartEdit(this,'tc',${m})" data-type="tc" data-m="${m}">${fmtTC(v26)}</td>
-      ${fmtVar(v26,m>0?(S.dirtyRates.has('tc:'+(m-1))?S.dirtyRates.get('tc:'+(m-1)):(r26[m-1]||0)):v25)}
-    </tr>`;
+    let row = `<td>${L('months')[m]}</td>`;
+    for (let yi = 0; yi < histYears.length; yi++) {
+      const v = histRates[yi][m]||0;
+      const prev = m>0 ? (histRates[yi][m-1]||0) : (yi>0 ? (histRates[yi-1][11]||0) : 0);
+      row += `<td>${fmtTC(v)}</td>${fmtVar(v, prev)}`;
+    }
+    const vP = rPpto[m];
+    const prevP = m>0 ? rPpto[m-1] : (histRates.at(-1)?.[11]||0);
+    row += `<td class="td-ppto26" onclick="indStartEdit(this,'tc',${m})" data-type="tc" data-m="${m}">${fmtTC(vP)}</td>`;
+    row += fmtVar(vP, prevP);
+    tcRows += `<tr>${row}</tr>`;
   }
-  const dev24 = r24[11]&&r24[0] ? (r24[11]-r24[0])/r24[0]*100 : null;
-  const dev25 = r25[11]&&r25[0] ? (r25[11]-r25[0])/r25[0]*100 : null;
-  const r26arr = r26.map((v,m)=>S.dirtyRates.has('tc:'+m)?S.dirtyRates.get('tc:'+m):(v||0));
-  const last26 = r26arr.filter(v=>v>0).at(-1)||0;
-  const dev26ytd = last26&&r25[11] ? (last26-r25[11])/r25[11]*100 : null;
-  tcRows += `<tr class="row-tot-ind">
-    <td>Var. anual</td>
-    <td>${r24[11]?fmtTC(r24[11]):'-'}</td><td class="${(dev24||0)>0?'vneg':'vpos'}">${dev24!==null?(dev24>=0?'+':'')+dev24.toFixed(1)+'%':'—'}</td>
-    <td>${r25[11]?fmtTC(r25[11]):'-'}</td><td class="${(dev25||0)>0?'vneg':'vpos'}">${dev25!==null?(dev25>=0?'+':'')+dev25.toFixed(1)+'%':'—'}</td>
-    <td class="td-ppto26">${last26?fmtTC(last26):'—'}</td><td class="${(dev26ytd||0)>0?'vneg':'vpos'}">${dev26ytd!==null?'YTD '+(dev26ytd>=0?'+':'')+dev26ytd.toFixed(1)+'%':'—'}</td>
-  </tr>`;
+  // Var anual row
+  let varRow = '<td>Var. anual</td>';
+  for (let yi = 0; yi < histYears.length; yi++) {
+    const arr = histRates[yi];
+    const dev = arr[11]&&arr[0] ? (arr[11]-arr[0])/arr[0]*100 : null;
+    varRow += `<td>${arr[11]?fmtTC(arr[11]):'-'}</td><td class="${(dev||0)>0?'vneg':'vpos'}">${dev!==null?(dev>=0?'+':'')+dev.toFixed(1)+'%':'—'}</td>`;
+  }
+  const lastP = rPpto.filter(v=>v>0).at(-1)||0;
+  const prevLastP = histRates.at(-1)?.[11]||0;
+  const devP = lastP&&prevLastP ? (lastP-prevLastP)/prevLastP*100 : null;
+  varRow += `<td class="td-ppto26">${lastP?fmtTC(lastP):'—'}</td><td class="${(devP||0)>0?'vneg':'vpos'}">${devP!==null?'YTD '+(devP>=0?'+':'')+devP.toFixed(1)+'%':'—'}</td>`;
+  tcRows += `<tr class="row-tot-ind">${varRow}</tr>`;
   document.getElementById('tc-body-pp').innerHTML = tcRows;
 
-  // ── IPC table ────────────────────────────────────────────────────
-  let ipcRows = '', acum25=1, acum26=1;
-  let anual24=1, anual25=1;
-  i24.forEach(v=>{ if(v) anual24*=(1+v/100); });
-  i25.forEach(v=>{ if(v) anual25*=(1+v/100); });
+  // Update labels
+  const thEl = document.getElementById('ind-th-tc26');
+  if (thEl) thEl.textContent = `${pptYear} Ppto ✏`;
+  const lblEl = document.getElementById('ind-ppto-lbl');
+  if (lblEl) lblEl.textContent = `Ppto ${pptYear} editable ✏`;
+
+  // ── IPC table ─────────────────────────────────────────────────────
+  const lastHistYear = histYears.at(-1);
+  document.querySelector('#ipc-body-pp').closest('table').querySelector('thead tr').innerHTML =
+    '<th>Mes</th>' +
+    histYears.map(y => `<th>${y} %</th>`).join('') +
+    `<th class="th-ppto26">${pptYear} Est % ✏</th>` +
+    `<th>Acum. ${lastHistYear}</th><th>Acum. ${pptYear}</th>`;
+
+  let ipcRows = '';
+  const acumHist = histYears.map(() => 1);
+  let acumPpto = 1;
   for (let m = 0; m < 12; m++) {
-    const v24=i24[m]||0, v25=i25[m]||0;
-    const v26 = S.dirtyRates.has('ipc:'+m) ? S.dirtyRates.get('ipc:'+m) : (i26[m]||0);
-    if (v25) acum25*=(1+v25/100);
-    if (v26) acum26*=(1+v26/100);
-    ipcRows += `<tr>
-      <td>${L('months')[m]}</td>
-      <td class="${ipcCls(v24)}">${fmtIPC(v24)}</td>
-      <td class="${ipcCls(v25)}">${fmtIPC(v25)}</td>
-      <td class="td-ppto26${v26?'':' muted'}" onclick="indStartEdit(this,'ipc',${m})" data-type="ipc" data-m="${m}">${v26?fmtIPC(v26):'—'}</td>
-      <td class="muted">${v25?((acum25-1)*100).toFixed(1)+'%':'—'}</td>
-      <td class="muted">${v26?((acum26-1)*100).toFixed(1)+'%':'—'}</td>
-    </tr>`;
+    let row = `<td>${L('months')[m]}</td>`;
+    for (let yi = 0; yi < histYears.length; yi++) {
+      const v = histIpc[yi][m]||0;
+      if (v) acumHist[yi] *= (1+v/100);
+      row += `<td class="${ipcCls(v)}">${fmtIPC(v)}</td>`;
+    }
+    const vP = iPpto[m];
+    if (vP) acumPpto *= (1+vP/100);
+    row += `<td class="td-ppto26${vP?'':' muted'}" onclick="indStartEdit(this,'ipc',${m})" data-type="ipc" data-m="${m}">${vP?fmtIPC(vP):'—'}</td>`;
+    const lastAcum = acumHist[histYears.length-1];
+    row += `<td class="muted">${lastAcum>1?((lastAcum-1)*100).toFixed(1)+'%':'—'}</td>`;
+    row += `<td class="muted">${vP?((acumPpto-1)*100).toFixed(1)+'%':'—'}</td>`;
+    ipcRows += `<tr>${row}</tr>`;
   }
-  ipcRows += `<tr class="row-tot-ind">
-    <td>Anual</td>
-    <td class="vneg">${anual24>1?((anual24-1)*100).toFixed(1)+'%':'—'}</td>
-    <td class="vneg">${anual25>1?((anual25-1)*100).toFixed(1)+'%':'—'}</td>
-    <td colspan="3" class="muted" style="text-align:left;font-style:italic">En curso</td>
-  </tr>`;
+  // Anual row
+  let ipcAnual = '<td>Anual</td>';
+  for (let yi = 0; yi < histYears.length; yi++) {
+    let anual = 1;
+    histIpc[yi].forEach(v => { if(v) anual *= (1+v/100); });
+    ipcAnual += `<td class="vneg">${anual>1?((anual-1)*100).toFixed(1)+'%':'—'}</td>`;
+  }
+  ipcAnual += `<td colspan="3" class="muted" style="text-align:left;font-style:italic">En curso</td>`;
+  ipcRows += `<tr class="row-tot-ind">${ipcAnual}</tr>`;
   document.getElementById('ipc-body-pp').innerHTML = ipcRows;
 }
 
