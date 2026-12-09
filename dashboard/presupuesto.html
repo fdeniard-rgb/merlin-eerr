@@ -189,6 +189,16 @@ tr.row-grand.grand-ing td,tr.row-grand.grand-gas td{background:#1e3a8a;color:#ff
 tr.row-grand.grand-ing td.col-name,tr.row-grand.grand-gas td.col-name{background:#1e3a8a;border-right:2.5px solid rgba(255,255,255,.4)!important}
 tr.row-grand.grand-ing td.col-total,tr.row-grand.grand-gas td.col-total{border-left:2.5px solid rgba(255,255,255,.4)!important;background:#172f6e}
 
+/* EBITDA */
+tr.row-grand.grand-ebitda td{background:#1e3a5f;color:#e0eaff;font-size:13px;font-weight:800;border-top:2px solid #3b82f6;border-bottom:1.5px solid #60a5fa;border-right:1px solid rgba(96,165,250,.3)}
+tr.row-grand.grand-ebitda td.col-name{background:#1e3a5f!important;border-right:2px solid rgba(96,165,250,.4)!important;padding-left:18px}
+tr.row-grand.grand-ebitda td.col-total{border-left:2px solid rgba(96,165,250,.4)!important}
+tr.row-grand.grand-ebitda-pct td{background:#eff6ff;color:#2563eb;font-size:11.5px;font-weight:600;border-bottom:1px solid #bfdbfe;border-right:1px solid #dbeafe;font-style:italic}
+tr.row-grand.grand-ebitda-pct td.col-name{background:#eff6ff!important;border-right:2px solid #bfdbfe!important;padding-left:28px}
+/* OTROS INGRESOS Y EGRESOS */
+tr.row-grand.grand-otros td{background:#1e293b;color:#94a3b8;font-size:12px;font-weight:800;border-top:2px solid #334155;border-bottom:1px solid #475569;border-right:1px solid rgba(71,85,105,.4)}
+tr.row-grand.grand-otros td.col-name{background:#1e293b!important;border-right:2px solid rgba(71,85,105,.5)!important;padding-left:18px}
+tr.row-grand.grand-otros td.col-total{border-left:2px solid rgba(71,85,105,.5)!important}
 /* RESULTADO NETO */
 tr.row-grand.grand-res td{background:#f0fdf4;font-size:15px;font-weight:800;border-top:3px solid #1e3a8a;border-bottom:1.5px solid #86efac;border-right:1px solid #a7d9b8;color:#1e293b}
 .c-pos{color:#15803d!important}.c-neg{color:#dc2626!important}
@@ -1188,6 +1198,8 @@ const LANGS = {
     kpi_ing:'INGRESOS PPTO', kpi_gas:'GASTOS PPTO', kpi_net:'RESULTADO NETO PPTO', kpi_real:'RESULTADO REAL',
     row_ing:'▸ INGRESOS', row_gas:'▸ GASTOS OPERATIVOS',
     total_ing:'TOTAL INGRESOS', total_gas:'TOTAL GASTOS', resultado:'RESULTADO NETO', margen:'Margen operativo',
+    row_ebitda:'EBITDA (Ing. Operativos – Gastos Operac.)', row_ebitda_pct:'% EBITDA / Ing. Operativos',
+    row_otros:'OTROS INGRESOS Y EGRESOS (Financieros + Impuestos)',
     sec_00_1:'Ingresos Operativos', sec_00_2:'Otros Ingresos / Resultados',
     sec_01:'Implementación', sec_02:'I&D', sec_03:'Administración',
     sec_04:'Comercialización', sec_05:'Financieros', sec_07:'Impuestos',
@@ -1222,6 +1234,8 @@ const LANGS = {
     kpi_ing:'BUDGET REVENUE', kpi_gas:'BUDGET EXPENSES', kpi_net:'BUDGET NET INCOME', kpi_real:'ACTUAL NET INCOME',
     row_ing:'▸ REVENUE', row_gas:'▸ OPERATING EXPENSES',
     total_ing:'TOTAL REVENUE', total_gas:'TOTAL EXPENSES', resultado:'NET INCOME', margen:'Operating margin',
+    row_ebitda:'EBITDA (Operating Revenue – Operating Expenses)', row_ebitda_pct:'% EBITDA / Operating Revenue',
+    row_otros:'OTHER INCOME & EXPENSES (Financial + Taxes)',
     sec_00_1:'Operating Revenue', sec_00_2:'Other Income / Results',
     sec_01:'Implementation', sec_02:'R&D', sec_03:'Administration',
     sec_04:'Sales & Marketing', sec_05:'Financial', sec_07:'Taxes',
@@ -1513,8 +1527,9 @@ function renderGrid() {
     </tr>`;
   }
 
-  const incSecs = S.data.sections.filter(s=>s.type==='income');
-  const expSecs = S.data.sections.filter(s=>s.type==='expense');
+  const incSecs    = S.data.sections.filter(s=>s.type==='income');
+  const opExpSecs  = S.data.sections.filter(s=>s.type==='expense' && !OTROS_CODES.has(s.code));
+  const otrosSecs  = S.data.sections.filter(s=>s.type==='expense' &&  OTROS_CODES.has(s.code));
 
   // ncols: 1 (name) + months*(1 or 2) + total*(1 or 2)
   const ncols = 1 + (isDual() ? (S.periodMonths.length + 1) * 2 : S.periodMonths.length + 1);
@@ -1525,13 +1540,33 @@ function renderGrid() {
   ).join('');
 
   let html = '';
-  // Ingresos: group header (already shows total) → sections → accounts
+  // INGRESOS
   html += buildSectionGroup(incSecs, false);
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
-  // Gastos: group header (already shows total) → sections → accounts
-  html += buildSectionGroup(expSecs, true);
+  // GASTOS OPERATIVOS (operational only — excluding financieros/impuestos)
+  html += buildSectionGroup(opExpSecs, true);
   html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
-  // Resultado = Ingresos - Gastos
+  // EBITDA row
+  html += `<tr class="row-grand grand-ebitda" id="row-grand-ebitda">
+    <td class="col-name">${L('row_ebitda')}</td>
+    ${grandCells('eb')}
+    ${isDual()
+      ? `<td class="cell-ars c-tot" id="eb-tot-a">—</td><td class="cell-usd-s c-tot" id="eb-tot-u">—</td>`
+      : `<td class="col-total" id="eb-tot">—</td>`}
+  </tr>
+  <tr class="row-grand grand-ebitda-pct">
+    <td class="col-name">${L('row_ebitda_pct')}</td>
+    ${S.periodMonths.map(m=>isDual()?`<td id="ep-m${m}" colspan="2">—</td>`:`<td id="ep-m${m}">—</td>`).join('')}
+    ${isDual()
+      ? `<td class="cell-ars c-tot" id="ep-tot" colspan="2" style="text-align:right;padding:10px 14px">—</td>`
+      : `<td class="col-total" id="ep-tot">—</td>`}
+  </tr>`;
+  // OTROS INGRESOS Y EGRESOS
+  if (otrosSecs.length) {
+    html += buildSectionGroup(otrosSecs, true, 'otros', L('row_otros'));
+    html += `<tr class="row-sep"><td colspan="${ncols}"></td></tr>`;
+  }
+  // RESULTADO NETO = EBITDA + Otros
   html += `<tr class="row-grand grand-res" id="row-grand-res">
     <td class="col-name">${L('resultado')}</td>
     ${grandCells('gr')}
@@ -1556,10 +1591,11 @@ function renderGrid() {
   if (S.view==='charts') buildPPCharts();
 }
 
-function buildSectionGroup(secs, isGas) {
-  const grp     = isGas ? 'gas' : 'ing';
+function buildSectionGroup(secs, isGas, grpOverride=null, labelOverride=null) {
+  const grp     = grpOverride || (isGas ? 'gas' : 'ing');
   const grpId   = `rg-${grp}`;
-  const baseLabel = isGas ? L('row_gas').replace('▸ ','') : L('row_ing').replace('▸ ','');
+  const baseLabel = labelOverride || (isGas ? L('row_gas').replace('▸ ','') : L('row_ing').replace('▸ ',''));
+  const grpCss  = grp === 'otros' ? 'row-group grand-otros' : 'row-group';
   // Compute group totals for header row (only for active period months)
   const grpB = new Array(12).fill(0);
   for (const sec of secs) for (const a of sec.accounts) for (const m of S.periodMonths) grpB[m]+=getBgt(a.code,m);
@@ -1582,7 +1618,7 @@ function buildSectionGroup(secs, isGas) {
     return `<td class="col-total">${tot?fmt(tot):'—'}</td>`;
   };
 
-  let h = `<tr class="row-group" id="${grpId}" onclick="toggleGrp('${grp}')">
+  let h = `<tr class="${grpCss}" id="${grpId}" onclick="toggleGrp('${grp}')">
     <td class="col-name" data-label="${baseLabel}">▶ ${baseLabel}</td>
     ${S.periodMonths.map(m=>dsMth(grpB,m)).join('')}
     ${dsTot(grpB, grpId)}
@@ -1650,38 +1686,67 @@ function buildSectionGroup(secs, isGas) {
 
 function updateGrandTotals() {
   if (!S.data) return;
-  const ingA=new Array(12).fill(0), gasA=new Array(12).fill(0);
+  const ingA=new Array(12).fill(0), opGasA=new Array(12).fill(0), otrosA=new Array(12).fill(0);
   for (const sec of S.data.sections)
     for (const a of sec.accounts)
       for (const m of S.periodMonths) {
         const v=getBgt(a.code,m);
-        if(sec.type==='income') ingA[m]+=v; else gasA[m]+=v;
+        if(sec.type==='income') ingA[m]+=v;
+        else if(OTROS_CODES.has(sec.code)) otrosA[m]+=v;
+        else opGasA[m]+=v;
       }
-  const resA=ingA.map((v,m)=>v-gasA[m]);
-  const ingT=ingA.reduce((x,v)=>x+v,0);
-  const gasT=gasA.reduce((x,v)=>x+v,0);
-  const resT=ingT-gasT;
-  const marT=ingT>0?resT/ingT*100:0;
+  const ebitdaA = ingA.map((v,m)=>v-opGasA[m]);
+  const gasA    = opGasA.map((v,m)=>v+otrosA[m]);
+  const resA    = ingA.map((v,m)=>v-gasA[m]);
+  const ingT    = ingA.reduce((x,v)=>x+v,0);
+  const opGasT  = opGasA.reduce((x,v)=>x+v,0);
+  const otrosT  = otrosA.reduce((x,v)=>x+v,0);
+  const gasT    = opGasT+otrosT;
+  const ebitdaT = ingT-opGasT;
+  const resT    = ingT-gasT;
+  const marT    = ingT>0?resT/ingT*100:0;
 
   for(const m of S.periodMonths){
     if(isDual()){
-      // Dual split: only write RESULTADO cells (INGRESOS/GASTOS totals live in the group header rows)
+      // EBITDA cells
+      const ea=document.getElementById(`eb-m${m}a`);
+      if(ea){ea.textContent=ebitdaA[m]?`$ ${fmtN(ebitdaA[m]*tc(m))}`:'—';ea.className='cell-ars'+(ebitdaA[m]>=0?' c-pos':' c-neg');}
+      const eu=document.getElementById(`eb-m${m}u`);
+      if(eu){eu.textContent=ebitdaA[m]?`USD ${fmtN(ebitdaA[m])}`:'—';eu.className='cell-usd-s'+(ebitdaA[m]>=0?' c-pos':' c-neg');}
+      // RESULTADO cells
       const re=document.getElementById(`gr-m${m}a`);
       if(re){re.textContent=resA[m]?`$ ${fmtN(resA[m]*tc(m))}`:'—';re.className='cell-ars'+(resA[m]>=0?' c-pos':' c-neg');}
       const reu=document.getElementById(`gr-m${m}u`);
       if(reu){reu.textContent=resA[m]?`USD ${fmtN(resA[m])}`:'—';reu.className='cell-usd-s'+(resA[m]>=0?' c-pos':' c-neg');}
     } else {
+      // EBITDA
+      const eb=document.getElementById(`eb-m${m}`);
+      if(eb){eb.textContent=fmt(toDisp(ebitdaA[m],m));eb.className=ebitdaA[m]>=0?'c-pos':'c-neg';}
+      // RESULTADO
       const re=document.getElementById(`gr-m${m}`);
       if(re){re.textContent=fmt(toDisp(resA[m],m));re.className=resA[m]>=0?'c-pos':'c-neg';}
     }
+    // % EBITDA / Ingresos
+    const ep=document.getElementById(`ep-m${m}`);
+    if(ep){const p=ingA[m]>0?ebitdaA[m]/ingA[m]*100:null;ep.textContent=p!==null?pct(p):'—';ep.style.color=p!==null?(p>=0?'#2563eb':'#dc2626'):'#94a3b8';}
+    // Margen total
     const me=document.getElementById(`gm-m${m}`);
     if(me){const p=ingA[m]>0?resA[m]/ingA[m]*100:null;me.textContent=p!==null?pct(p):'—';me.style.color=p!==null?(p>=0?'#16a34a':'#dc2626'):'#94a3b8';}
   }
-  // Totals column — only RESULTADO (group header rows handle INGRESOS/GASTOS col-total)
-  const ingTDisp=S.periodMonths.reduce((x,m)=>x+toDisp(ingA[m],m),0);
-  const gasTDisp=S.periodMonths.reduce((x,m)=>x+toDisp(gasA[m],m),0);
-  const resTDisp=ingTDisp-gasTDisp;
+  // Totals column
+  const ingTDisp   = S.periodMonths.reduce((x,m)=>x+toDisp(ingA[m],m),0);
+  const opGasTDisp = S.periodMonths.reduce((x,m)=>x+toDisp(opGasA[m],m),0);
+  const otrosTDisp = S.periodMonths.reduce((x,m)=>x+toDisp(otrosA[m],m),0);
+  const gasTDisp   = opGasTDisp+otrosTDisp;
+  const ebitdaTDisp= ingTDisp-opGasTDisp;
+  const resTDisp   = ingTDisp-gasTDisp;
   if(isDual()){
+    const ebitdaTUsd=S.periodMonths.reduce((x,m)=>x+ebitdaA[m],0);
+    const ebitdaTA=S.periodMonths.reduce((x,m)=>x+ebitdaA[m]*tc(m),0);
+    const ea=document.getElementById('eb-tot-a');
+    if(ea){ea.textContent=ebitdaTA?`$ ${fmtN(ebitdaTA)}`:'—';ea.className='cell-ars c-tot'+(ebitdaTDisp>=0?' c-pos':' c-neg');}
+    const eu=document.getElementById('eb-tot-u');
+    if(eu){eu.textContent=ebitdaTUsd?`USD ${fmtN(ebitdaTUsd)}`:'—';eu.className='cell-usd-s c-tot'+(ebitdaTDisp>=0?' c-pos':' c-neg');}
     const resTUsd=S.periodMonths.reduce((x,m)=>x+resA[m],0);
     const resTA=S.periodMonths.reduce((x,m)=>x+resA[m]*tc(m),0);
     const ra=document.getElementById('gr-tot-a');
@@ -1689,9 +1754,14 @@ function updateGrandTotals() {
     const ru=document.getElementById('gr-tot-u');
     if(ru){ru.textContent=resTUsd?`USD ${fmtN(resTUsd)}`:'—';ru.className='cell-usd-s c-tot'+(resTDisp>=0?' c-pos':' c-neg');}
   } else {
+    const eb=document.getElementById('eb-tot');
+    if(eb){eb.textContent=fmt(ebitdaTDisp);eb.className=ebitdaTDisp>=0?'c-pos':'c-neg';}
     const re=document.getElementById('gr-tot');
     if(re){re.textContent=fmt(resTDisp);re.className=resTDisp>=0?'c-pos':'c-neg';}
   }
+  // % EBITDA total
+  const ep=document.getElementById('ep-tot');
+  if(ep){const p=ingTDisp>0?ebitdaTDisp/ingTDisp*100:null;ep.textContent=p!==null?pct(p):'—';ep.style.color=p!==null?(p>=0?'#2563eb':'#dc2626'):'#94a3b8';}
   const me=document.getElementById('gm-tot');
   if(me){me.textContent=pct(marT);me.style.color=marT>=0?'#16a34a':'#dc2626';}
   // Update group header rows
@@ -1720,7 +1790,7 @@ function updateGrandTotals() {
       if(t) t.textContent=totDisp?fmt(totDisp):'—';
     }
   };
-  updGrp('rg-ing',ingA,ingTDisp); updGrp('rg-gas',gasA,gasTDisp);
+  updGrp('rg-ing',ingA,ingTDisp); updGrp('rg-gas',opGasA,opGasTDisp); updGrp('rg-otros',otrosA,otrosTDisp);
   // Section headers & account totals
   updateSecHeaders();
   updateKPIs();
@@ -1870,6 +1940,7 @@ function handleKey(e,code,mi){
 
 // ─── Section collapse ─────────────────────────────────────────────────────────
 const collapsed = new Set();
+const OTROS_CODES = new Set(['05','07','p05','p07','e05','e07']);
 const collapsedGroups = new Set();
 function toggleSec(sid) {
   if (collapsed.has(sid)) collapsed.delete(sid); else collapsed.add(sid);
@@ -1891,7 +1962,7 @@ function updateGrpArrow(grp) {
 function applyCollapsed() { syncRowVisibility(); }
 
 function syncRowVisibility() {
-  ['ing','gas'].forEach(grp => {
+  ['ing','gas','otros'].forEach(grp => {
     document.querySelectorAll(`tr.row-sec[data-grp="${grp}"]`).forEach(r => {
       const grpHidden = collapsedGroups.has(grp);
       const fltHidden = _fltActive.size > 0 && !_fltActive.has(r.dataset.secCode);
@@ -1908,6 +1979,7 @@ function syncRowVisibility() {
 function collapseAll() {
   collapsedGroups.add('ing');
   collapsedGroups.add('gas');
+  collapsedGroups.add('otros');
   document.querySelectorAll('tr.row-sec').forEach(r => collapsed.add(r.id));
   applyCollapsed();
 }
@@ -1941,7 +2013,7 @@ function calcIngresosByEBITDA(){
   if(isNaN(ebitdaPct)||ebitdaPct<=0){showToast('⚠ EBITDA % inválido'); return;}
 
   const incSecs = S.data.sections.filter(s=>s.type==='income');
-  const expSecs = S.data.sections.filter(s=>s.type==='expense');
+  const expSecs = S.data.sections.filter(s=>s.type==='expense' && !OTROS_CODES.has(s.code));
   if(!incSecs.length||!expSecs.length){showToast('⚠ Sin secciones de ingreso/gasto'); return;}
 
   // Build income account list with their real-month reference for distribution
