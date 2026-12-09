@@ -632,11 +632,11 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <a class="sb-item" href="/merlin-eerr/dataroom" data-module="dataroom">🔒 Data Room</a>
     <div class="sb-divider" data-module-div="Inversores"></div>
     <div class="sb-sec" data-module-sec="Auditoría">Auditoría P&amp;L <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
-    <div class="audit-search-wrap">
+    <div class="audit-search-wrap" style="display:none">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="audit-search" placeholder="Buscar cuenta o código..." oninput="buildAuditList(this.value)">
     </div>
-    <div class="audit-actions">
+<div class="audit-actions">
       <button id="audit-clear-btn" class="btn-audit-clear" onclick="clearAudit()" style="display:none">✕ Limpiar</button>
       <span id="audit-res-count"></span>
     </div>
