@@ -390,15 +390,53 @@ def _prefill_cons_map(con):
 
 
 def _load_config():
+    """Load app config from DB (primary) with fallback to config.json for migration."""
+    try:
+        con = db.connect()
+        rows = con.execute('SELECT key, value FROM app_config').fetchall()
+        if rows:
+            cfg = {}
+            for r in rows:
+                try:
+                    cfg[r['key']] = json.loads(r['value'])
+                except Exception:
+                    cfg[r['key']] = r['value']
+            return cfg
+    except Exception as e:
+        print(f'[config] load from DB failed: {e}')
+    # Fallback: JSON file
     p = Path(__file__).parent.parent / 'datos' / 'config.json'
     if p.exists():
-        try: return json.load(open(p))
-        except Exception: pass
+        try:
+            cfg = json.load(open(p))
+            if cfg:
+                _save_config(cfg)
+                print(f'[config] migrated config.json to DB ({len(cfg)} keys)')
+            return cfg
+        except Exception:
+            pass
     return {}
 
 def _save_config(cfg):
+    """Persist app config to DB and keep config.json in sync for local dev."""
+    try:
+        con = db.connect()
+        for k, v in cfg.items():
+            con.execute(
+                'INSERT OR REPLACE INTO app_config(key, value, updated_at) VALUES(?,?,strftime(\'%Y-%m-%dT%H:%M:%S\',\'now\'))',
+                (k, json.dumps(v, ensure_ascii=False))
+            )
+        con.commit()
+    except Exception as e:
+        print(f'[config] save to DB failed: {e}')
+    # Also keep JSON file for local dev
     p = Path(__file__).parent.parent / 'datos' / 'config.json'
-    with open(p, 'w') as f: json.dump(cfg, f, indent=2)
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, 'w') as f:
+            json.dump(cfg, f, indent=2)
+    except Exception:
+        pass
 
 def _check_ollama(base_url='http://localhost:11434'):
     import urllib.request

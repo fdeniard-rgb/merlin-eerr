@@ -26,13 +26,20 @@ def _get_fernet() -> Fernet:
 
 
 def _load_or_generate_fernet_key() -> bytes:
+    # 1. Env var (Cloud Run Secret Manager / env var FERNET_KEY)
+    env_key = os.environ.get('FERNET_KEY', '').strip()
+    if env_key:
+        return env_key.encode() if isinstance(env_key, str) else env_key
+    # 2. Local file
     _BASE.mkdir(parents=True, exist_ok=True)
     if KEY_FILE.exists():
         return KEY_FILE.read_bytes().strip()
+    # 3. Generate and persist locally (dev only — not reachable in Cloud Run without env var)
     key = Fernet.generate_key()
     KEY_FILE.write_bytes(key)
     _chmod(KEY_FILE, 0o600)
     print(f'[Crypto] Fernet key generada: {KEY_FILE}')
+    print('[Crypto] ADVERTENCIA: configurar FERNET_KEY como env var en Cloud Run')
     return key
 
 
