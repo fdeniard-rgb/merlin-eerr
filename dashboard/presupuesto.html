@@ -858,6 +858,11 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
           <option value="9" selected>Oct</option><option value="10">Nov</option><option value="11">Dic</option>
         </select>
       </div>
+      <div class="tb-grp">
+        <button class="tb-btn tb-btn-outline" onclick="calcIngresosByEBITDA()" title="Calcula los ingresos necesarios para alcanzar el EBITDA objetivo sobre los gastos del presupuesto">🎯 Ingresos EBITDA</button>
+        <input id="ebitda-target-inp" type="number" value="25" step="1" min="1" max="300" title="EBITDA objetivo como % sobre los gastos operativos" style="width:46px">
+        <span class="tb-lbl" style="white-space:nowrap">% s/gastos</span>
+      </div>
     </div>
     <!-- Budget grid -->
     <div id="grid-top-scroll"><div id="grid-top-scroll-inner"></div></div>
@@ -1928,6 +1933,47 @@ function copyFromReal(){
   renderGrid();
   const skMsg = skipped ? ` (${skipped} cuentas sin dato en ${MONTH_NAMES[refM]})` : '';
   showToast(`📋 ${count} valores copiados desde ${MONTH_NAMES[refM]} ${S.realYear} × ${f.toFixed(2)}${skMsg}`);
+}
+
+function calcIngresosByEBITDA(){
+  if(!S.data){showToast('⚠ Sin datos cargados'); return;}
+  const ebitdaPct = parseFloat(document.getElementById('ebitda-target-inp').value)/100;
+  if(isNaN(ebitdaPct)||ebitdaPct<=0){showToast('⚠ EBITDA % inválido'); return;}
+
+  const incSecs = S.data.sections.filter(s=>s.type==='income');
+  const expSecs = S.data.sections.filter(s=>s.type==='expense');
+  if(!incSecs.length||!expSecs.length){showToast('⚠ Sin secciones de ingreso/gasto'); return;}
+
+  // Build income account list with their real-month reference for distribution
+  const refM = parseInt(document.getElementById('ref-month-sel').value);
+  const incAccounts = incSecs.flatMap(s=>s.accounts.map(a=>({code:a.code, real:a.real||[]})));
+
+  let count=0, months=0;
+  for(let m=0;m<12;m++){
+    // Sum gastos from dirty overrides first, then from saved budget
+    let totalGastos=0;
+    for(const sec of expSecs)
+      for(const a of sec.accounts){
+        const k=`${a.code}:${m+1}`;
+        totalGastos += S.dirty.has(k) ? S.dirty.get(k) : (a.budget[m]||0);
+      }
+    if(totalGastos===0) continue;
+    months++;
+
+    const ingresoNecesario = totalGastos*(1+ebitdaPct);
+
+    // Distribution ratio from reference month real values; fallback to equal split
+    let totalRefReal = incAccounts.reduce((s,a)=>s+(a.real[refM]||0),0);
+    for(const a of incAccounts){
+      const pct = totalRefReal>0 ? (a.real[refM]||0)/totalRefReal : 1/incAccounts.length;
+      S.dirty.set(`${a.code}:${m+1}`, Math.round(ingresoNecesario*pct));
+      count++;
+    }
+  }
+
+  updateDirtyBadge(); renderGrid();
+  if(months===0){showToast('⚠ Sin gastos cargados — usá primero Copiar Real'); return;}
+  showToast(`🎯 Ingresos calculados para EBITDA ${(ebitdaPct*100).toFixed(0)}% s/gastos (${months} meses)`);
 }
 
 // ─── Dirty badge ──────────────────────────────────────────────────────────────
