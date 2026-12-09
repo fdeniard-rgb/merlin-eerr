@@ -2752,17 +2752,50 @@ def _cct_scrape_soesgype():
 
 
 def _load_transform_rules():
+    """Load ETL rules from DB (primary) with fallback to JSON file for migration."""
+    try:
+        con = db.connect()
+        rows = con.execute(
+            'SELECT rule_json FROM transform_rules ORDER BY sort_order, id'
+        ).fetchall()
+        if rows:
+            return [json.loads(r[0]) for r in rows]
+    except Exception as e:
+        print(f'[ETL] load from DB failed: {e}')
+    # Fallback: JSON file (legacy / local dev)
     if TRANSFORM_RULES_PATH.exists():
         try:
             with open(TRANSFORM_RULES_PATH, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                rules = json.load(f)
+            # Auto-migrate to DB
+            if rules:
+                _save_transform_rules(rules)
+                print(f'[ETL] migrated {len(rules)} rules from JSON to DB')
+            return rules
         except Exception:
             pass
     return []
 
 def _save_transform_rules(rules):
-    with open(TRANSFORM_RULES_PATH, 'w', encoding='utf-8') as f:
-        json.dump(rules, f, ensure_ascii=False, indent=2)
+    """Persist ETL rules to DB and keep JSON file in sync for local dev."""
+    try:
+        con = db.connect()
+        con.execute('DELETE FROM transform_rules')
+        for i, rule in enumerate(rules):
+            con.execute(
+                'INSERT OR REPLACE INTO transform_rules(id, rule_json, sort_order) VALUES(?,?,?)',
+                (rule.get('id', f'rule-{i}'), json.dumps(rule, ensure_ascii=False), i)
+            )
+        con.commit()
+    except Exception as e:
+        print(f'[ETL] save to DB failed: {e}')
+    # Also keep the JSON file updated for local dev
+    try:
+        TRANSFORM_RULES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(TRANSFORM_RULES_PATH, 'w', encoding='utf-8') as f:
+            json.dump(rules, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 
 def _fetch_macro_err(e):
     m = str(e)

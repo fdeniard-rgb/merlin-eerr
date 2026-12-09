@@ -348,6 +348,33 @@ CREATE TABLE IF NOT EXISTS merlin_sales (
 CREATE INDEX IF NOT EXISTS idx_merlin_sales_period ON merlin_sales(year, month);
 CREATE INDEX IF NOT EXISTS idx_merlin_sales_client  ON merlin_sales(client_id);
 
+-- ── Accrued revenue (Ventas devengadas) ───────────────────────────────────────
+-- One row per (invoice × recognized_month).  A 12-month license → 12 rows.
+
+CREATE TABLE IF NOT EXISTS merlin_devengo (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_number       TEXT    NOT NULL,
+    invoice_date         TEXT    NOT NULL DEFAULT '',
+    entity               TEXT    NOT NULL DEFAULT 'AR',
+    client_id            INTEGER REFERENCES merlin_clients(id),
+    client_name_raw      TEXT    NOT NULL DEFAULT '',
+    description          TEXT    NOT NULL DEFAULT '',
+    currency             TEXT    NOT NULL DEFAULT 'ARS',
+    amount_invoice       REAL    NOT NULL DEFAULT 0,
+    period_from          TEXT    NOT NULL DEFAULT '',
+    period_to            TEXT    NOT NULL DEFAULT '',
+    period_months        INTEGER NOT NULL DEFAULT 1,
+    year                 INTEGER NOT NULL,
+    month                INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    amount_monthly_local REAL    NOT NULL DEFAULT 0,
+    amount_usd           REAL    NOT NULL DEFAULT 0,
+    source_file          TEXT    NOT NULL DEFAULT '',
+    created_at           TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    UNIQUE(invoice_number, year, month)
+);
+CREATE INDEX IF NOT EXISTS idx_devengo_period  ON merlin_devengo(year, month);
+CREATE INDEX IF NOT EXISTS idx_devengo_client  ON merlin_devengo(client_id);
+
 -- ── Consolidated P&L groups ───────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS cons_groups (
@@ -454,6 +481,13 @@ SELECT
     SUM(amount_usd)   AS total_usd
 FROM v_pl_monthly
 GROUP BY country, year, month, acct_type;
+
+CREATE TABLE IF NOT EXISTS transform_rules (
+    id           TEXT PRIMARY KEY,          -- e.g. 'rule-espba001'
+    rule_json    TEXT NOT NULL,             -- full rule serialized as JSON
+    sort_order   INTEGER NOT NULL DEFAULT 0,
+    updated_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
 """
 
 # ── Section master data ────────────────────────────────────────────────────────
@@ -486,8 +520,13 @@ SECTIONS = {
 # ── Connection ─────────────────────────────────────────────────────────────────
 
 def connect():
-    """Return a WAL-mode connection with foreign keys enabled."""
-    con = sqlite3.connect(DB_PATH, timeout=15)
+    """Return a WAL-mode connection with foreign keys enabled.
+    isolation_level=None = SQLite autocommit; explicit con.commit() calls
+    throughout server.py remain harmless no-ops. This prevents Python 3.12+
+    implicit-transaction bugs where PRAGMA journal_mode=WAL starts an
+    uncommitted DDL transaction that blocks concurrent writes."""
+    con = sqlite3.connect(DB_PATH, timeout=30, isolation_level=None,
+                          check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.execute('PRAGMA journal_mode=WAL')
     con.execute('PRAGMA foreign_keys=ON')
@@ -498,6 +537,18 @@ def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = connect()
     con.executescript(SCHEMA)
+
+    # Migrations: add columns that may not exist in older DB versions
+    for _sql in [
+        "ALTER TABLE merlin_sales ADD COLUMN period_from TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE merlin_sales ADD COLUMN period_to   TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE merlin_sales ADD COLUMN client_name TEXT NOT NULL DEFAULT ''",
+    ]:
+        try:
+            con.execute(_sql)
+            con.commit()
+        except Exception:
+            pass  # column already exists
 
     # Countries
     con.executemany(
