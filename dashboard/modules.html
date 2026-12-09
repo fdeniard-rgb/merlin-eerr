@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulos — Merlin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f6f9;color:#1a1a2e;min-height:100vh}
+.top-bar{background:#1a1a2e;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.top-bar a{color:rgba(255,255,255,.55);text-decoration:none;font-size:13px}
+.top-bar a:hover{color:#fff}
+.top-bar .sep{color:rgba(255,255,255,.25)}
+h1{font-size:18px;font-weight:700}
+.page{max-width:780px;margin:36px auto;padding:0 20px 60px}
+.page-title{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:6px}
+.page-sub{font-size:13px;color:#666;margin-bottom:28px}
+.group{margin-bottom:28px}
+.group-name{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:10px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.module-row{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #f0f0f0;gap:14px;transition:background .15s}
+.module-row:last-child{border-bottom:none}
+.module-row:hover{background:#fafafa}
+.mod-icon{width:36px;height:36px;border-radius:8px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.mod-info{flex:1;min-width:0}
+.mod-label{font-size:14px;font-weight:600;color:#1a1a2e}
+.mod-id{font-size:11px;color:#9ca3af;margin-top:1px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;background:#d1d5db;border-radius:12px;cursor:pointer;transition:.2s}
+.slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+input:checked+.slider{background:#4f46e5}
+input:checked+.slider::before{transform:translateX(20px)}
+.actions{margin-top:24px;display:flex;gap:12px;align-items:center}
+.btn-save{background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-save:hover{background:#4338ca}
+.btn-save:disabled{background:#a5b4fc;cursor:not-allowed}
+.status-msg{font-size:13px;color:#16a34a;display:none}
+.status-msg.err{color:#dc2626}
+footer{text-align:center;font-size:11px;color:#9ca3af;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="/merlin-eerr/eerr">← Merlin</a>
+  <span class="sep">/</span>
+  <span>Módulos</span>
+</div>
+
+<div class="page">
+  <div class="page-title">🧩 Gestión de Módulos</div>
+  <div class="page-sub">Activá o desactivá los módulos visibles en el panel lateral.</div>
+  <div id="modules-container"></div>
+  <div class="actions">
+    <button class="btn-save" id="btn-save" onclick="saveModules()">Guardar cambios</button>
+    <span class="status-msg" id="status-msg"></span>
+  </div>
+  <footer>Desarrollado por Fernando Deniard | Merlin Data Quality © 2026</footer>
+</div>
+
+<script>
+const GROUPS=['Módulos','Holding','Inversores','Auditoría'];
+let _modules=[];
+
+function renderModules(modules){
+  _modules=modules;
+  const container=document.getElementById('modules-container');
+  const byGroup={};
+  modules.forEach(m=>{byGroup[m.group]=[...(byGroup[m.group]||[]),m];});
+  container.innerHTML=GROUPS.filter(g=>byGroup[g]).map(g=>`
+    <div class="group">
+      <div class="group-name">${g}</div>
+      <div class="card">
+        ${byGroup[g].map(m=>`
+          <div class="module-row">
+            <div class="mod-icon">${m.icon}</div>
+            <div class="mod-info">
+              <div class="mod-label">${m.label}</div>
+              <div class="mod-id">${m.id}</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="mod-${m.id}" ${m.enabled?'checked':''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveModules(){
+  const btn=document.getElementById('btn-save');
+  const msg=document.getElementById('status-msg');
+  btn.disabled=true;
+  msg.style.display='none';
+  const payload={};
+  _modules.forEach(m=>{
+    payload[m.id]=document.getElementById('mod-'+m.id)?.checked?1:0;
+  });
+  fetch('/api/modules/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json())
+    .then(d=>{
+      btn.disabled=false;
+      msg.className='status-msg';
+      msg.textContent=d.ok?'✓ Cambios guardados':'Error: '+(d.error||'desconocido');
+      if(!d.ok) msg.classList.add('err');
+      msg.style.display='';
+      setTimeout(()=>msg.style.display='none',3000);
+    })
+    .catch(e=>{
+      btn.disabled=false;
+      msg.className='status-msg err';
+      msg.textContent='Error de red';
+      msg.style.display='';
+    });
+}
+
+fetch('/api/modules').then(r=>r.json()).then(d=>{
+  if(d&&d.modules) renderModules(d.modules);
+}).catch(()=>{
+  document.getElementById('modules-container').textContent='Error cargando módulos.';
+});
+</script>
+</body>
+</html>

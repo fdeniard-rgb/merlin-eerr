@@ -612,26 +612,26 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <img src="/datos/Logo Merlin Data Quality.png" onerror="this.style.display='none'" style="width:30px;height:30px;object-fit:contain;border-radius:4px;flex-shrink:0">
       <div><div class="sb-brand-name">merlin</div><div class="sb-tagline">data quality</div></div>
     </div>
-    <div class="sb-sec">Módulos</div>
-    <a class="sb-item sb-active" href="/merlin-eerr/eerr">📊 Estado de Resultados</a>
-    <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
-    <a class="sb-item" href="/merlin-eerr/salarios">💰 Gestión del Talento</a>
-    <a class="sb-item" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
-    <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
-    <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA &amp; Valorización</a>
-    <div class="sb-divider"></div>
-    <div class="sb-sec">Holding</div>
-    <div class="sb-item" onclick="goTab('consolidado26')" style="cursor:pointer">🌐 2026 — Consolidado</div>
-    <div class="sb-item" onclick="goTab('consolidado25')" style="cursor:pointer">🌐 2025 — Consolidado</div>
-    <div class="sb-item" onclick="goTab('resumen-hist-ar')" style="cursor:pointer">📊 P&amp;L Histórico</div>
-    <div class="sb-item" onclick="goTab('ppto2026')" style="cursor:pointer">📋 Presupuesto 2026</div>
-    <div class="sb-item" onclick="goTab('etl-rules')" style="cursor:pointer">⚙ Reglas ETL</div>
-    <div class="sb-divider"></div>
-    <div class="sb-sec">Inversores</div>
-    <a class="sb-item" href="/merlin-eerr/teaser">📑 Investment Teaser</a>
-    <a class="sb-item" href="/merlin-eerr/dataroom">🔒 Data Room</a>
-    <div class="sb-divider"></div>
-    <div class="sb-sec">Auditoría P&amp;L <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
+    <div class="sb-sec" data-module-sec="Módulos">Módulos</div>
+    <a class="sb-item sb-active" href="/merlin-eerr/eerr" data-module="eerr">📊 Estado de Resultados</a>
+    <a class="sb-item" href="/merlin-eerr/presupuesto" data-module="presupuesto">📋 Presupuesto</a>
+    <a class="sb-item" href="/merlin-eerr/salarios" data-module="salarios">💰 Gestión del Talento</a>
+    <a class="sb-item" href="/merlin-eerr/ventas-merlin" data-module="ventas">📈 Ventas Merlin</a>
+    <a class="sb-item" href="/merlin-eerr/latam-market" data-module="latam">🌎 Mercado LATAM</a>
+    <a class="sb-item" href="/merlin-eerr/valuation" data-module="valuation">💼 EBITDA &amp; Valorización</a>
+    <div class="sb-divider" data-module-div="Módulos"></div>
+    <div class="sb-sec" data-module-sec="Holding">Holding</div>
+    <div class="sb-item" onclick="goTab('consolidado26')" style="cursor:pointer" data-module="consolidado26">🌐 2026 — Consolidado</div>
+    <div class="sb-item" onclick="goTab('consolidado25')" style="cursor:pointer" data-module="consolidado25">🌐 2025 — Consolidado</div>
+    <div class="sb-item" onclick="goTab('resumen-hist-ar')" style="cursor:pointer" data-module="hist">📊 P&amp;L Histórico</div>
+    <div class="sb-item" onclick="goTab('ppto2026')" style="cursor:pointer" data-module="ppto2026">📋 Presupuesto 2026</div>
+    <div class="sb-item" onclick="goTab('etl-rules')" style="cursor:pointer" data-module="etl">⚙ Reglas ETL</div>
+    <div class="sb-divider" data-module-div="Holding"></div>
+    <div class="sb-sec" data-module-sec="Inversores">Inversores</div>
+    <a class="sb-item" href="/merlin-eerr/teaser" data-module="teaser">📑 Investment Teaser</a>
+    <a class="sb-item" href="/merlin-eerr/dataroom" data-module="dataroom">🔒 Data Room</a>
+    <div class="sb-divider" data-module-div="Inversores"></div>
+    <div class="sb-sec" data-module-sec="Auditoría">Auditoría P&amp;L <span id="audit-badge" class="audit-badge" style="display:none">0</span></div>
     <div class="audit-search-wrap">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="audit-search" placeholder="Buscar cuenta o código..." oninput="buildAuditList(this.value)">
@@ -644,6 +644,7 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <div class="sb-divider"></div>
     <div class="sb-sec">Configuración</div>
     <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
+    <a class="sb-item" href="/merlin-eerr/modules" id="sb-modules-link" style="display:none">🧩 Módulos</a>
     <div class="sb-spacer"></div>
     <div class="sb-footer">Merlin Data Quality © 2026</div>
     <div class="sb-user" id="sb-user"></div>
@@ -5650,6 +5651,40 @@ window.addEventListener('DOMContentLoaded',()=>{
     const el=document.getElementById('sb-user');
     if(el) el.innerHTML=`<div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff">${ini}</div><div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div><a href="/logout" style="font-size:10px;color:rgba(255,255,255,.45);text-decoration:none">Salir</a></div>`;
     if(u.role==='superadmin'||u.role==='admin'){const al=document.getElementById('sb-admin-link');if(al)al.style.display='';}
+    if(u.role==='superadmin'||u.role==='admin'){const ml=document.getElementById('sb-modules-link');if(ml)ml.style.display='';}
+  }).catch(()=>{});
+
+  // Apply module visibility from DB config
+  fetch('/api/modules').then(r=>r.json()).then(d=>{
+    if(!d||!d.modules) return;
+    d.modules.forEach(m=>{
+      if(!m.enabled){
+        document.querySelectorAll(`[data-module="${m.id}"]`).forEach(el=>el.style.display='none');
+      }
+    });
+    // Hide section headers/dividers if all their modules are hidden
+    ['Módulos','Holding','Inversores','Auditoría'].forEach(sec=>{
+      const items=document.querySelectorAll(`[data-module-sec="${sec}"] ~ [data-module]`);
+      let allHidden=true;
+      document.querySelectorAll(`[data-module]`).forEach(el=>{
+        const secEl=el.previousElementSibling;
+        // Check if this item belongs to this section by proximity
+      });
+      const secEl=document.querySelector(`[data-module-sec="${sec}"]`);
+      const divEl=document.querySelector(`[data-module-div="${sec}"]`);
+      if(!secEl) return;
+      // Collect siblings between this sec header and next sec header/divider
+      let node=secEl.nextElementSibling;
+      let hasVisible=false;
+      while(node&&!node.hasAttribute('data-module-sec')&&!node.hasAttribute('data-module-div')){
+        if(node.hasAttribute('data-module')&&node.style.display!=='none') hasVisible=true;
+        node=node.nextElementSibling;
+      }
+      if(!hasVisible){
+        secEl.style.display='none';
+        if(divEl) divEl.style.display='none';
+      }
+    });
   }).catch(()=>{});
 
   initDynYears(); setLang(curLang);

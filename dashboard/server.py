@@ -2856,6 +2856,47 @@ def _save_transform_rules(rules):
     except Exception:
         pass
 
+_ALL_MODULES = [
+    {'id': 'eerr',         'label': 'Estado de Resultados', 'group': 'Módulos',      'icon': '📊'},
+    {'id': 'presupuesto',  'label': 'Presupuesto',           'group': 'Módulos',      'icon': '📋'},
+    {'id': 'salarios',     'label': 'Gestión del Talento',   'group': 'Módulos',      'icon': '💰'},
+    {'id': 'ventas',       'label': 'Ventas Merlin',         'group': 'Módulos',      'icon': '📈'},
+    {'id': 'latam',        'label': 'Mercado LATAM',         'group': 'Módulos',      'icon': '🌎'},
+    {'id': 'valuation',    'label': 'EBITDA & Valorización', 'group': 'Módulos',      'icon': '💼'},
+    {'id': 'consolidado26','label': '2026 — Consolidado',    'group': 'Holding',      'icon': '🌐'},
+    {'id': 'consolidado25','label': '2025 — Consolidado',    'group': 'Holding',      'icon': '🌐'},
+    {'id': 'hist',         'label': 'P&L Histórico',         'group': 'Holding',      'icon': '📊'},
+    {'id': 'ppto2026',     'label': 'Presupuesto 2026',      'group': 'Holding',      'icon': '📋'},
+    {'id': 'etl',          'label': 'Reglas ETL',            'group': 'Holding',      'icon': '⚙'},
+    {'id': 'teaser',       'label': 'Investment Teaser',     'group': 'Inversores',   'icon': '📑'},
+    {'id': 'dataroom',     'label': 'Data Room',             'group': 'Inversores',   'icon': '🔒'},
+    {'id': 'audit',        'label': 'Auditoría P&L',         'group': 'Auditoría',    'icon': '🔍'},
+]
+
+def _load_modules_config():
+    """Return list of modules with enabled status from app_config DB."""
+    try:
+        con = db.connect()
+        row = con.execute("SELECT value FROM app_config WHERE key='modules_config'").fetchone()
+        if row:
+            saved = json.loads(row['value'])
+            return [{**m, 'enabled': saved.get(m['id'], True)} for m in _ALL_MODULES]
+    except Exception as e:
+        print(f'[modules] load failed: {e}')
+    return [{**m, 'enabled': True} for m in _ALL_MODULES]
+
+def _save_modules_config(enabled_map):
+    """Persist {module_id: bool} map to app_config DB."""
+    try:
+        con = db.connect()
+        con.execute(
+            "INSERT OR REPLACE INTO app_config(key, value, updated_at) VALUES('modules_config',?,strftime('%Y-%m-%dT%H:%M:%S','now'))",
+            (json.dumps(enabled_map, ensure_ascii=False),)
+        )
+        con.commit()
+    except Exception as e:
+        print(f'[modules] save failed: {e}')
+
 def _fetch_macro_err(e):
     m = str(e)
     if 'getaddrinfo' in m or 'Errno 11001' in m or 'Name or service' in m or 'socket' in m.lower():
@@ -5097,6 +5138,9 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == '/api/transform-rules':
             self._json({'rules': _load_transform_rules()})
             return True
+        elif self.path == '/api/modules':
+            self._json({'modules': _load_modules_config()})
+            return True
         elif self.path == '/api/config':
             self._json(check_ai_status())
         elif self.path == '/api/ai/warmup':
@@ -5199,6 +5243,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('teaser.html')
         elif self.path == '/merlin-eerr/investment-teaser':
             self._html('teaser_general.html')
+        elif self.path == '/merlin-eerr/modules':
+            self._html('modules.html')
         elif self.path == '/merlin-eerr/audit-eerr':
             self._html('audit_eerr.html')
         elif self.path == '/merlin-eerr/audit-ventas-2026':
@@ -6367,6 +6413,13 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({'ok': True}); return
 
             # ── Transform Rules ETL ───────────────────────────────────────
+            if self.path == '/api/modules/save':
+                if not self._require_auth('admin'): return
+                enabled_map = {m['id']: bool(body.get(m['id'], True)) for m in _ALL_MODULES}
+                _save_modules_config(enabled_map)
+                self._json({'ok': True})
+                return
+
             if self.path == '/api/transform-rules/save':
                 if not self._require_auth('admin'): return
                 import uuid as _uuid, datetime as _dt
