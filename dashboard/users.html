@@ -236,6 +236,7 @@ tbody tr:hover td{background:#fafbff}
     <div class="tab" id="tab-sec" onclick="switchTab('sec')">🔒 Seguridad</div>
     <div class="tab" id="tab-etl" onclick="switchTab('etl')">⚙ Reglas ETL</div>
     <div class="tab" id="tab-backup" onclick="switchTab('backup')">🗄️ Backup</div>
+    <div class="tab" id="tab-modules" onclick="switchTab('modules')">🧩 Módulos</div>
   </div>
 
   <div id="content">
@@ -649,6 +650,24 @@ tbody tr:hover td{background:#fafbff}
       </div>
     </div>
 
+    <!-- Modules tab -->
+    <div class="tab-panel" id="panel-modules" style="padding:24px;max-width:900px">
+      <div style="margin-bottom:16px">
+        <div class="card-title">🧩 Gestión de Módulos</div>
+        <div class="card-subtitle">Definí qué roles y usuarios pueden ver cada módulo en el panel lateral.</div>
+      </div>
+      <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#4f46e5"></div>superadmin — ve todo siempre</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#0891b2"></div>admin — según configuración</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#059669"></div>user — según configuración</div>
+      </div>
+      <div id="mod-container"></div>
+      <div style="margin-top:22px;display:flex;gap:12px;align-items:center">
+        <button id="mod-btn-save" onclick="saveModulesTab()" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Guardar cambios</button>
+        <span id="mod-status" style="font-size:13px;display:none"></span>
+      </div>
+    </div>
+
     <!-- Permissions tab -->
     <div class="tab-panel" id="panel-perms">
       <div class="card">
@@ -908,7 +927,7 @@ function switchTab(tab) {
   const title  = document.getElementById('toolbar-title');
   const titles = {ind:'📊 Indicadores Macroeconómicos', users:'👥 Gestión de Usuarios',
     perms:'🔐 Roles y Permisos', audit:'📋 Auditoría', sec:'🔒 Seguridad', etl:'⚙ Reglas de Transformación ETL',
-    backup:'🗄️ Backup de Base de Datos'};
+    backup:'🗄️ Backup de Base de Datos', modules:'🧩 Gestión de Módulos'};
   title.textContent = titles[tab] || L('toolbar_'+tab) || '';
   addBtn.style.display = tab === 'users' ? '' : 'none';
   if (tab === 'audit') loadAudit();
@@ -916,6 +935,7 @@ function switchTab(tab) {
   if (tab === 'ind') buildAdminIndicadores();
   if (tab === 'etl') loadAdminEtlRules();
   if (tab === 'backup') loadBackupList();
+  if (tab === 'modules') loadModulesTab();
 }
 
 // ── Users tab ──────────────────────────────────────────────────────────────────
@@ -2237,6 +2257,103 @@ async function fetchMacroOnline(){
     status.style.color='#dc2626';
   } finally {
     fetchBtn.textContent='🌐 Traer online'; fetchBtn.disabled=false;
+  }
+}
+
+// ── Modules tab ────────────────────────────────────────────────────────────────
+let _modData = [], _modUsers = [], _modLoaded = false;
+const MOD_GROUPS = ['Módulos','Holding','Inversores','Auditoría'];
+const MOD_ROLE_LABELS = {superadmin:'👑 superadmin', admin:'🔧 admin', user:'👤 user'};
+
+async function loadModulesTab() {
+  if (_modLoaded) return;
+  const [md, ud] = await Promise.all([
+    fetch('/api/modules').then(r=>r.json()),
+    fetch('/api/users').then(r=>r.json()).catch(()=>[])
+  ]);
+  _modData = md.modules || [];
+  _modUsers = Array.isArray(ud) ? ud : [];
+  _modLoaded = true;
+  renderModulesTab();
+}
+
+function renderModulesTab() {
+  const container = document.getElementById('mod-container');
+  const byGroup = {};
+  _modData.forEach(m => { byGroup[m.group] = [...(byGroup[m.group]||[]), m]; });
+  container.innerHTML = MOD_GROUPS.filter(g=>byGroup[g]).map(g=>`
+    <div style="margin-bottom:24px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px">${g}</div>
+      <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden">
+        ${byGroup[g].map(m=>{
+          const allowedRoles = m.roles||['superadmin','admin','user'];
+          const allowedUsers = m.users||[];
+          const roleChips = ['superadmin','admin','user'].map(r=>{
+            const checked = allowedRoles.includes(r);
+            const locked = r==='superadmin';
+            return `<label style="display:flex;align-items:center;gap:4px;background:${checked?'#eef2ff':'#f3f4f6'};border:1px solid ${checked?'#818cf8':'#e5e7eb'};border-radius:6px;padding:4px 8px;cursor:${locked?'default':'pointer'};opacity:${locked?.6:1}" title="${locked?'superadmin siempre tiene acceso':''}">
+              <input type="checkbox" data-mod="${m.id}" data-role="${r}" ${checked?'checked':''} ${locked?'disabled':''} onchange="onModRoleChange(this)" style="display:none">
+              <span style="font-size:11px;font-weight:600;color:${checked?'#4f46e5':'#6b7280'}">${MOD_ROLE_LABELS[r]}</span>
+            </label>`;
+          }).join('');
+          const userOptions = _modUsers.filter(u=>u.role!=='superadmin').map(u=>{
+            const sel = allowedUsers.includes(u.id);
+            return `<option value="${u.id}" ${sel?'selected':''}>${u.name||u.email} (${u.role})</option>`;
+          }).join('');
+          return `<div style="display:grid;grid-template-columns:36px 1fr auto auto;align-items:start;padding:14px 18px;border-bottom:1px solid #f0f0f0;gap:12px">
+            <div style="width:36px;height:36px;border-radius:8px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;margin-top:2px">${m.icon}</div>
+            <div><div style="font-size:14px;font-weight:600;color:#1a1a2e">${m.label}</div><div style="font-size:11px;color:#9ca3af;margin-top:1px">${m.id}</div></div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:160px">
+              <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Roles</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${roleChips}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:200px">
+              <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Usuarios extra</div>
+              <select id="modusers-${m.id}" multiple style="font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:3px;background:#fafafa;min-height:52px;max-height:72px;width:100%;color:#374151">${userOptions}</select>
+              <div style="font-size:10px;color:#9ca3af;margin-top:2px">Ctrl+click para varios</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function onModRoleChange(el) {
+  const lbl = el.closest('label');
+  lbl.style.background = el.checked ? '#eef2ff' : '#f3f4f6';
+  lbl.style.borderColor = el.checked ? '#818cf8' : '#e5e7eb';
+  lbl.querySelector('span').style.color = el.checked ? '#4f46e5' : '#6b7280';
+}
+
+async function saveModulesTab() {
+  const btn = document.getElementById('mod-btn-save');
+  const msg = document.getElementById('mod-status');
+  btn.disabled = true; msg.style.display = 'none';
+  const payload = {};
+  _modData.forEach(m=>{
+    const roles = ['superadmin'];
+    document.querySelectorAll(`input[data-mod="${m.id}"][data-role]:not([disabled])`).forEach(cb=>{
+      if(cb.checked) roles.push(cb.dataset.role);
+    });
+    const sel = document.getElementById('modusers-'+m.id);
+    const users = sel ? [...sel.selectedOptions].map(o=>parseInt(o.value)) : [];
+    payload[m.id] = {roles, users};
+  });
+  try {
+    const r = await fetch('/api/modules/save', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const d = await r.json();
+    btn.disabled = false;
+    msg.style.color = d.ok ? '#16a34a' : '#dc2626';
+    msg.textContent = d.ok ? '✓ Cambios guardados' : 'Error: '+(d.error||'desconocido');
+    msg.style.display = '';
+    setTimeout(()=>msg.style.display='none', 3000);
+    if(d.ok) _modLoaded = false;
+  } catch(e) {
+    btn.disabled = false;
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Error de red';
+    msg.style.display = '';
   }
 }
 </script>

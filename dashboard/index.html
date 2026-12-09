@@ -644,7 +644,6 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
     <div class="sb-divider"></div>
     <div class="sb-sec">Configuración</div>
     <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
-    <a class="sb-item" href="/merlin-eerr/modules" id="sb-modules-link" style="display:none">🧩 Módulos</a>
     <div class="sb-spacer"></div>
     <div class="sb-footer">Merlin Data Quality © 2026</div>
     <div class="sb-user" id="sb-user"></div>
@@ -5651,7 +5650,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     const el=document.getElementById('sb-user');
     if(el) el.innerHTML=`<div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:#fff">${ini}</div><div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div><a href="/logout" style="font-size:10px;color:rgba(255,255,255,.45);text-decoration:none">Salir</a></div>`;
     if(u.role==='superadmin'||u.role==='admin'){const al=document.getElementById('sb-admin-link');if(al)al.style.display='';}
-    if(u.role==='superadmin'||u.role==='admin'){const ml=document.getElementById('sb-modules-link');if(ml)ml.style.display='';}
   }).catch(()=>{});
 
   // Apply module visibility from DB config
