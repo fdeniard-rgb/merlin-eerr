@@ -260,7 +260,7 @@ function renderGreeting(me) {
 function renderModules(me) {
   const perms = me.permissions || {};
   const cards = [];
-  if (perms.pl_ar?.view || perms.pl_mx?.view || perms.pl_us?.view || perms.pl_holding?.view || me.role === 'superadmin') {
+  if (_modEnabled('eerr')) {
     const tags = [];
     if (perms.pl_ar?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1d4ed8">🇦🇷 Argentina</span>');
     if (perms.pl_mx?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">🇲🇽 México</span>');
@@ -273,7 +273,7 @@ function renderModules(me) {
         <div class="module-card-tags">${tags.join('')}</div>
         <div class="module-card-arrow">→</div></a>`);
   }
-  if (perms.budget_ar?.view || perms.budget_mx?.view || perms.budget_us?.view || me.role === 'superadmin') {
+  if (_modEnabled('presupuesto')) {
     const tags = [];
     if (perms.budget_ar?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1d4ed8">🇦🇷 Argentina</span>');
     if (perms.budget_mx?.view || me.role==='superadmin') tags.push('<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">🇲🇽 México</span>');
@@ -286,7 +286,7 @@ function renderModules(me) {
         <div class="module-card-tags">${tags.join('')}${canEdit ? `<span class="tag" style="--tag-bg:#dcfce7;--tag-color:#15803d">${L('tag_edit')}</span>` : ''}</div>
         <div class="module-card-arrow" style="background:#059669">→</div></a>`);
   }
-  if (perms.talent?.view !== false || me.role === 'superadmin') {
+  if (_modEnabled('salarios')) {
     const canEdit = perms.talent?.edit || me.role === 'superadmin';
     cards.push(`<a class="module-card" href="/merlin-eerr/salarios" style="--card-color:#7c3aed">
         <span class="module-card-icon">🌟</span>
@@ -299,7 +299,7 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
   }
-  if (perms.ventas?.view !== false || me.role === 'superadmin') {
+  if (_modEnabled('ventas')) {
     cards.push(`<a class="module-card" href="/merlin-eerr/ventas-merlin" style="--card-color:#4f46e5">
         <span class="module-card-icon">📈</span>
         <div class="module-card-title">${L('mod_merlin_sales_title')}</div>
@@ -310,7 +310,7 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#4f46e5">→</div></a>`);
   }
-  if (perms.latam?.view !== false || me.role === 'superadmin') {
+  if (_modEnabled('latam')) {
     cards.push(`<a class="module-card" href="/merlin-eerr/latam-market" style="--card-color:#0891b2">
         <span class="module-card-icon">🌎</span>
         <div class="module-card-title">${L('mod_latam_title')}</div>
@@ -321,7 +321,7 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#0891b2">→</div></a>`);
   }
-  if (perms.valuation?.view !== false || me.role === 'superadmin') {
+  if (_modEnabled('valuation')) {
     cards.push(`<a class="module-card" href="/merlin-eerr/valuation" style="--card-color:#b45309">
         <span class="module-card-icon">💼</span>
         <div class="module-card-title">${L('mod_val_title')}</div>
@@ -354,7 +354,7 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
   }
-  if (perms.cons_map?.view !== false || perms.admin_db?.view !== false || me.role === 'superadmin') {
+  if (me.role === 'admin' || me.role === 'superadmin') {
     cards.push(`<a class="module-card" href="/merlin-eerr/admin" style="--card-color:#dc2626">
         <span class="module-card-icon">⚙️</span>
         <div class="module-card-title">${L('mod_admin_title')}</div>
