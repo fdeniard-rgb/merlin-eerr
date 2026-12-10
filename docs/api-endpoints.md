@@ -34,6 +34,10 @@ Todos los endpoints requieren sesión autenticada salvo los de autenticación. E
 | GET | `/merlin-eerr/salarios` | User | `salary.html` — Salarios |
 | GET | `/merlin-eerr/us-ventas` | User | `us_ventas.html` — Ventas USA |
 | GET | `/merlin-eerr/ventas-merlin` | User | `ventas_merlin.html` — Ventas Merlin (analytics multi-cliente) |
+| GET | `/merlin-eerr/devengo` | User | `devengo_merlin.html` — Ventas Devengadas |
+| GET | `/merlin-eerr/latam-market` | User | `latam_market.html` — LATAM Market Intelligence |
+| GET | `/merlin-eerr/teaser` | Admin | `teaser_general.html` — Investment Teaser |
+| GET | `/merlin-eerr/valuation` | Admin | `valuation.html` — Calculadora de valoración |
 | GET | `/merlin-eerr/admin` | User | `users.html` — Administración |
 
 ---
@@ -382,6 +386,65 @@ data: {"token": "ingresos "}
 data: {"token": "de Argentina..."}
 data: {"done": true}
 ```
+
+---
+
+## P&L — Upload de PDFs vía UI
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| POST | `/api/eerr/upload-bp` | Admin | Sube un PDF de Balance de Prueba mensual. Body: `multipart/form-data` con `file`, `country`, `year`, `month` |
+| POST | `/api/eerr/upload-mayores` | Admin | Sube un PDF de Libro Mayor mensual. Body: `multipart/form-data` con `file`, `country`, `year`, `month` |
+
+**Comportamiento de upload BP**:  
+Parsea el PDF, borra solo filas con `source_file LIKE 'upload_%' OR 'mayores_%'` para ese país/año/mes (preserva el bulk histórico `arg2024`, `arg2025`, etc.), inserta nuevas filas con `source_file = 'upload_YYYY_MM'`.
+
+**Comportamiento de upload Mayores**:  
+Parsea el PDF de Mayores, actualiza la cuenta `4.1.1/01/01` con `source_file = 'mayores_YYYY_MM'`. Aplica ETL de redistribución de Honorarios I&D (ESPBA SA).
+
+---
+
+## P&L — Orden y reclasificación de cuentas
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| GET | `/api/pl-order` | User | Retorna el orden/sección de cuentas personalizado. `{"pl_order": {...}}` |
+| POST | `/api/pl-order/save` | User | Guarda el orden. Body: `{"pl_order": {"arg2026": {"4.1.2/01/00": {"sec": "03", "pos": 1000000000}}}}` |
+
+La estructura `pl_order` permite reclasificar cualquier cuenta a otra sección (ej: mover Utilidad Venta Bienes de `Otros Ingresos` a `Administración`). Se persiste en `datos/config.json`.
+
+---
+
+## Ventas Devengadas
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| GET | `/merlin-eerr/devengo` | User | Sirve `devengo_merlin.html` |
+| GET | `/api/devengo` | User | Analytics de devengo del año. Query: `?year=2026` |
+| POST | `/api/devengo/upload` | Admin | Sube PDF(s) de facturas y ejecuta sync idempotente en `merlin_devengo` |
+
+---
+
+## LATAM Market Intelligence
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| GET | `/merlin-eerr/latam-market` | User | Sirve `latam_market.html` |
+| GET | `/api/latam/market` | User | Datos de oportunidad de mercado. Query: `?country=ar` |
+| GET | `/api/latam/competitors` | User | Datos de competidores. Query: `?country=ar` |
+| GET | `/api/latam/partners` | User | Datos de partners. Query: `?country=ar` |
+| POST | `/api/latam/market/save` | Admin | Crea/actualiza oportunidad de mercado |
+| POST | `/api/latam/competitors/save` | Admin | Crea/actualiza competidor |
+| POST | `/api/latam/partners/save` | Admin | Crea/actualiza partner |
+
+---
+
+## Investment Teaser / Valuation
+
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| GET | `/merlin-eerr/teaser` | Admin | Sirve `teaser_general.html` |
+| GET | `/merlin-eerr/valuation` | Admin | Sirve `valuation.html` |
 
 ---
 

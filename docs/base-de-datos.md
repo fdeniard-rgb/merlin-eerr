@@ -4,8 +4,8 @@
 **Archivo**: `datos/merlin.db`  
 **Modo**: WAL (Write-Ahead Logging) — `PRAGMA journal_mode=WAL`  
 **Foreign keys**: habilitadas — `PRAGMA foreign_keys=ON`  
-**Tablas**: 24 + 2 vistas  
-**Actualizado**: 2026-06-09
+**Tablas**: 27 + 2 vistas  
+**Actualizado**: 2026-11-19
 
 ---
 
@@ -486,6 +486,90 @@ CREATE TABLE us_license_sales (
     updated_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
 );
 CREATE INDEX idx_us_sales_period ON us_license_sales(year, month);
+```
+
+---
+
+### 23. `merlin_devengo` — Ingresos devengados por período
+
+```sql
+CREATE TABLE merlin_devengo (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_number       TEXT    NOT NULL,
+    invoice_date         TEXT,
+    entity               TEXT    NOT NULL DEFAULT 'AR',
+    client_id            INTEGER REFERENCES merlin_clients(id),
+    client_name_raw      TEXT,
+    description          TEXT,
+    currency             TEXT    NOT NULL DEFAULT 'ARS',
+    amount_invoice       REAL    NOT NULL DEFAULT 0,
+    period_from          TEXT,
+    period_to            TEXT,
+    period_months        INTEGER NOT NULL DEFAULT 1,
+    year                 INTEGER NOT NULL,
+    month                INTEGER NOT NULL,
+    amount_monthly_local REAL    NOT NULL DEFAULT 0,
+    amount_monthly_usd   REAL    NOT NULL DEFAULT 0,
+    source_file          TEXT,
+    loaded_at            TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    UNIQUE(invoice_number, year, month)
+);
+```
+
+Origen: parsing de PDFs de facturas en `datos/AR/INVOICES/` y `datos/EEUU/INVOICES/`.  
+Cada factura genera una fila por mes del período de servicio: `amount_monthly_local = amount_invoice / period_months`.
+
+---
+
+### 24. `market_intelligence` — Oportunidad de mercado LATAM
+
+```sql
+CREATE TABLE market_intelligence (
+    id                        INTEGER PRIMARY KEY AUTOINCREMENT,
+    country                   TEXT NOT NULL,
+    current_population        INTEGER,
+    industry_vertical         TEXT,
+    company_count_in_vertical INTEGER,
+    estimated_data_density_score TEXT CHECK(estimated_data_density_score IN ('LOW','MEDIUM','HIGH','CRITICAL')),
+    market_cagr_next_5_years  REAL,
+    data_sources_json         TEXT,  -- JSON
+    updated_at                TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+```
+
+---
+
+### 25. `competitor_intelligence` — Competidores por mercado
+
+```sql
+CREATE TABLE competitor_intelligence (
+    id                        INTEGER PRIMARY KEY AUTOINCREMENT,
+    country                   TEXT NOT NULL,
+    competitor_name           TEXT NOT NULL,
+    website_url               TEXT,
+    core_services             TEXT,  -- CSV: 'Normalization,Validation,KYC'
+    key_executives_json       TEXT,  -- JSON [{name, title, linkedin}]
+    local_clients_and_cases_json TEXT,
+    updated_at                TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+```
+
+---
+
+### 26. `partner_scouting` — Partners potenciales LATAM
+
+```sql
+CREATE TABLE partner_scouting (
+    id                           INTEGER PRIMARY KEY AUTOINCREMENT,
+    country                      TEXT NOT NULL,
+    partner_name                 TEXT NOT NULL,
+    website_url                  TEXT,
+    represented_brands           TEXT,
+    target_segments_served       TEXT,
+    key_alliance_contact_json    TEXT,  -- JSON {name, title, linkedin}
+    partnership_value_proposition TEXT,
+    updated_at                   TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
 ```
 
 ---

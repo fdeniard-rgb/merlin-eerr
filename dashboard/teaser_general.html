@@ -37,6 +37,9 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .btn-primary:hover{background:#eff6ff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .btn-secondary{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
 .btn-secondary:hover{background:rgba(255,255,255,.25)}
+.lang-switch{display:flex;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:2px}
+.lang-btn{border:none;background:none;color:rgba(255,255,255,.65);font-family:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:7px;cursor:pointer;transition:all .15s}
+.lang-btn.active{background:#fff;color:#1e3a8a}
 .tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:0 28px;display:flex;gap:0;flex-shrink:0;overflow-x:auto}
 .tab-btn{padding:13px 18px;font-size:12.5px;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;white-space:nowrap;transition:color .12s}
 .tab-btn:hover{color:#2563eb}
@@ -102,21 +105,24 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 
 /* ─── PRINT / PDF ─── */
 @media print{
-  @page{size:A4;margin:0}
+  /* Page size/margin + running header-footer (logo, doc title, CONFIDENCIAL, page N of M)
+     are injected as a dynamic <style id="print-page-style"> by updatePrintPageStyle() —
+     see <script> — so the footer text can follow the active language (LANG). */
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{display:block;overflow:visible;height:auto;background:#fff;font-size:11px}
   #sidebar,#sb-user,.tab-bar,.ph-actions,.conf-banner,.sb-logout,#sb-admin-link{display:none!important}
   #main{overflow:visible;height:auto;display:block}
   .page-header{display:none}
-  /* All tabs visible for print */
-  .tab-content{display:flex!important;padding:12mm 14mm;flex-direction:column;gap:12px;page-break-before:always}
+  /* All tabs visible for print. No side/top padding needed — @page margin already
+     reserves consistent space on every physical page, including continuation pages. */
+  .tab-content{display:flex!important;padding:2mm 0 0;flex-direction:column;gap:12px;page-break-before:always}
   #tab-empresa{page-break-before:avoid}
   .print-section-hdr{display:block;padding:0 0 10px 0;margin-bottom:4px;border-bottom:2px solid #2563eb}
   .print-section-hdr-num{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#2563eb;margin-bottom:3px}
   .print-section-hdr-title{font-size:17px;font-weight:900;color:#0f172a}
   /* Cover & TOC */
   #print-cover{display:flex!important;page-break-after:always}
-  #print-toc{display:block!important;page-break-after:always;padding:14mm 18mm}
+  #print-toc{display:block!important;page-break-after:always;padding:2mm 0 0}
   /* Chart: swap canvas for img */
   .chart-wrap canvas{display:none}
   #chart-rev-img{display:block!important}
@@ -129,6 +135,15 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   /* No interactive elements */
   a[href]{color:inherit;text-decoration:none}
   .why-card a,.btn-action{display:none!important}
+  /* Don't split a block across a page break — move it whole to the next page instead.
+     Covers every top-level block in a tab (hero banners, grids, cta-banner, cards)
+     plus the individual cards inside grids, in case a whole grid has to break. */
+  .tab-content>*,
+  .card-wrap,.geo-card,.kpi-card,.product-card,.why-card,.moat-item,.rank-row,.cta-banner,
+  .why-grid>.why-card,.product-grid>.product-card,.geo-grid>.geo-card{
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .card-head{break-after:avoid;page-break-after:avoid}
 }
 </style>
 </head>
@@ -162,20 +177,24 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <div class="page-header">
     <div class="ph-left">
       <div class="ph-title">📊 Investment Teaser — Merlin Data Quality</div>
-      <div class="ph-sub">Presentación para inversores y socios estratégicos · Confidencial · Developed by Fernando Deniard</div>
+      <div class="ph-sub" data-i18n="header.sub">Presentación para inversores y socios estratégicos · Confidencial · Developed by Fernando Deniard</div>
     </div>
     <div class="ph-actions">
-      <button class="btn-action btn-primary" id="btn-pdf" onclick="exportPDF()">📄 Exportar PDF</button>
-      <a class="btn-action btn-secondary" href="/merlin-eerr/data-room-verto">🔒 Data Room</a>
+      <div class="lang-switch" id="lang-switch">
+        <button class="lang-btn active" id="lang-btn-es" onclick="setLang('es')">🇪🇸 ES</button>
+        <button class="lang-btn" id="lang-btn-en" onclick="setLang('en')">🇺🇸 EN</button>
+      </div>
+      <button class="btn-action btn-primary" id="btn-pdf" onclick="exportPDF()" data-i18n="header.btn.pdf">📄 Exportar PDF</button>
+      <a class="btn-action btn-secondary" href="/merlin-eerr/data-room-verto" data-i18n="header.btn.dataroom">🔒 Data Room</a>
     </div>
   </div>
 
   <div class="tab-bar">
-    <button class="tab-btn active" onclick="setTab('empresa')">🏢 La Empresa</button>
-    <button class="tab-btn" onclick="setTab('producto')">⚙️ Producto</button>
+    <button class="tab-btn active" onclick="setTab('empresa')" data-i18n="tabbar.empresa">🏢 La Empresa</button>
+    <button class="tab-btn" onclick="setTab('producto')" data-i18n="tabbar.producto">⚙️ Producto</button>
     <button class="tab-btn" onclick="setTab('financials')">📈 Financials</button>
-    <button class="tab-btn" onclick="setTab('mercado')">🌎 Mercado</button>
-    <button class="tab-btn" onclick="setTab('propuesta')">💡 Por qué Merlin</button>
+    <button class="tab-btn" onclick="setTab('mercado')" data-i18n="tabbar.mercado">🌎 Mercado</button>
+    <button class="tab-btn" onclick="setTab('propuesta')" data-i18n="tabbar.propuesta">💡 Por qué Merlin</button>
   </div>
 
   <!-- ═══ PRINT ONLY: PORTADA ═══ -->
@@ -186,24 +205,24 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;opacity:.5;margin-bottom:14px">MERLIN DATA QUALITY</div>
       <div style="font-size:48px;font-weight:900;line-height:1.05;letter-spacing:-1px;margin-bottom:10px">Investment<br>Teaser</div>
       <div style="width:60px;height:4px;background:linear-gradient(90deg,#60a5fa,#a78bfa);border-radius:2px;margin-bottom:20px"></div>
-      <div style="font-size:14px;opacity:.7;line-height:1.7;max-width:380px">Plataforma B2B SaaS líder en Data Quality, KYC/AML y Segmentación para LATAM. Presentación para inversores y socios estratégicos.</div>
+      <div style="font-size:14px;opacity:.7;line-height:1.7;max-width:380px" data-i18n="cover.subtitle">Plataforma B2B SaaS con 26 años de liderazgo en Data Quality, KYC/AML y Segmentación en LATAM, con operaciones propias en Argentina y México. Presentación para inversores y socios estratégicos.</div>
       <div style="margin-top:32px;display:flex;gap:32px">
-        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Fecha</div><div style="font-size:15px;font-weight:700" id="pc-date"></div></div>
-        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Presencia</div><div style="font-size:15px;font-weight:700">AR · MX · US</div></div>
-        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">Modelo</div><div style="font-size:15px;font-weight:700">SaaS + PAYG</div></div>
+        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px" data-i18n="cover.lbl.date">Fecha</div><div style="font-size:15px;font-weight:700" id="pc-date"></div></div>
+        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px" data-i18n="cover.lbl.presence">Presencia</div><div style="font-size:15px;font-weight:700">AR · MX · US</div></div>
+        <div><div style="font-size:10px;opacity:.45;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px" data-i18n="cover.lbl.model">Modelo</div><div style="font-size:15px;font-weight:700">SaaS + PAYG</div></div>
       </div>
     </div>
     <div style="padding:10mm 22mm;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;align-items:center;position:relative">
       <div style="font-size:10px;opacity:.4">Developed by Fernando Deniard · fdeniard@merlindataquality.com</div>
-      <div style="font-size:10px;font-weight:700;background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.4);padding:3px 10px;border-radius:4px;letter-spacing:.5px">⚠ CONFIDENCIAL</div>
+      <div style="font-size:10px;font-weight:700;background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.4);padding:3px 10px;border-radius:4px;letter-spacing:.5px" data-i18n="cover.confidential">⚠ CONFIDENCIAL</div>
     </div>
   </div>
 
   <!-- ═══ PRINT ONLY: ÍNDICE ═══ -->
   <div id="print-toc" style="display:none;min-height:100vh">
     <div style="padding-top:6mm">
-      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:#2563eb;margin-bottom:8px">CONTENIDO</div>
-      <div style="font-size:28px;font-weight:900;color:#0f172a;margin-bottom:4px">Índice</div>
+      <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:#2563eb;margin-bottom:8px" data-i18n="toc.eyebrow">CONTENIDO</div>
+      <div style="font-size:28px;font-weight:900;color:#0f172a;margin-bottom:4px" data-i18n="toc.title">Índice</div>
       <div style="width:48px;height:3px;background:#2563eb;border-radius:2px;margin-bottom:28px"></div>
     </div>
     <div style="display:flex;flex-direction:column;gap:0">
@@ -211,8 +230,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="display:flex;align-items:baseline;gap:0;padding:14px 0;border-bottom:1px solid #f1f5f9">
         <div style="width:44px;height:44px;border-radius:10px;background:#1e3a8a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;margin-right:16px">01</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px">La Empresa</div>
-          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5">Elevator Pitch · El Problema &amp; La Solución · Presencia Geográfica · Management Team</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px" data-i18n="toc.1.title">La Empresa</div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5" data-i18n="toc.1.desc">Elevator Pitch · El Problema &amp; La Solución · Presencia Geográfica · Management Team</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:16px">
           <div style="width:80px;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0,#cbd5e1 4px,transparent 4px,transparent 8px)"></div>
@@ -222,8 +241,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="display:flex;align-items:baseline;gap:0;padding:14px 0;border-bottom:1px solid #f1f5f9">
         <div style="width:44px;height:44px;border-radius:10px;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;margin-right:16px">02</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px">El Producto</div>
-          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5">Plataforma Merlin DQ · Módulos: Data Quality, KYC/AML, Segmentación · Verticales Target</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px" data-i18n="toc.2.title">El Producto</div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5" data-i18n="toc.2.desc">Plataforma Merlin DQ · Módulos: Data Quality, KYC/AML, Segmentación · Verticales Target</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:16px">
           <div style="width:80px;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0,#cbd5e1 4px,transparent 4px,transparent 8px)"></div>
@@ -233,8 +252,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="display:flex;align-items:baseline;gap:0;padding:14px 0;border-bottom:1px solid #f1f5f9">
         <div style="width:44px;height:44px;border-radius:10px;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;margin-right:16px">03</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px">Desempeño Financiero</div>
-          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5">KPIs Clave 2025 · Revenue &amp; EBITDA 2022–2025 · Mix de Revenue · P&amp;L Resumen · Base de Clientes (anonimizada)</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px" data-i18n="toc.3.title">Desempeño Financiero</div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5" data-i18n="toc.3.desc">KPIs Clave 2025 · Revenue &amp; EBITDA 2022–2025 · Mix de Revenue · P&amp;L Resumen · Base de Clientes (anonimizada)</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:16px">
           <div style="width:80px;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0,#cbd5e1 4px,transparent 4px,transparent 8px)"></div>
@@ -244,8 +263,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="display:flex;align-items:baseline;gap:0;padding:14px 0;border-bottom:1px solid #f1f5f9">
         <div style="width:44px;height:44px;border-radius:10px;background:#d97706;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;margin-right:16px">04</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px">Mercado LATAM</div>
-          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5">Oportunidad de mercado · TAM / SAM / SOM · CAGR 2024–2029 · Posicionamiento competitivo</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px" data-i18n="toc.4.title">Mercado LATAM</div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5" data-i18n="toc.4.desc">Oportunidad de mercado · TAM / SAM / SOM · CAGR 2024–2029 · Posicionamiento competitivo</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:16px">
           <div style="width:80px;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0,#cbd5e1 4px,transparent 4px,transparent 8px)"></div>
@@ -255,8 +274,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div style="display:flex;align-items:baseline;gap:0;padding:14px 0;border-bottom:1px solid #f1f5f9">
         <div style="width:44px;height:44px;border-radius:10px;background:#0891b2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;margin-right:16px">05</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px">Por qué Invertir en Merlin</div>
-          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5">6 Diferenciadores clave · Uso de los fondos · Próximos pasos</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:3px" data-i18n="toc.5.title">Por qué Invertir en Merlin</div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.5" data-i18n="toc.5.desc">6 Diferenciadores clave · Uso de los fondos · Próximos pasos</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:16px">
           <div style="width:80px;height:1px;background:repeating-linear-gradient(90deg,#cbd5e1 0,#cbd5e1 4px,transparent 4px,transparent 8px)"></div>
@@ -264,7 +283,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
         </div>
       </div>
     </div>
-    <div style="margin-top:auto;padding-top:20mm;font-size:9.5px;color:#94a3b8;border-top:1px solid #f1f5f9;margin-top:28px">
+    <div style="margin-top:auto;padding-top:20mm;font-size:9.5px;color:#94a3b8;border-top:1px solid #f1f5f9;margin-top:28px" data-i18n="toc.footer">
       Este documento ha sido preparado por Merlin Data Quality exclusivamente para uso confidencial. Toda la información contenida es de carácter privado y está destinada únicamente al destinatario designado.
     </div>
   </div>
@@ -274,22 +293,22 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <div class="print-section-hdr"><div class="print-section-hdr-num">Sección 01</div><div class="print-section-hdr-title">La Empresa</div></div>
     <div class="conf-banner">
       <span>⚠️</span>
-      <span><strong>Confidencial.</strong> Este documento contiene información financiera y estratégica de Merlin Data Quality. Su distribución está restringida a destinatarios autorizados.</span>
+      <span data-i18n="empresa.conf"><strong>Confidencial.</strong> Este documento contiene información financiera y estratégica de Merlin Data Quality. Su distribución está restringida a destinatarios autorizados.</span>
     </div>
 
     <!-- Hero pitch -->
     <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border-radius:16px;padding:28px 32px;color:#fff">
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.6;margin-bottom:12px">ELEVATOR PITCH</div>
-      <div style="font-size:19px;font-weight:800;line-height:1.45;max-width:780px;margin-bottom:18px">
-        Merlin Data Quality es la plataforma B2B SaaS líder en Argentina para la <strong style="color:#93c5fd">validación, normalización, enriquecimiento y deduplicación de datos de clientes</strong>, con soluciones de KYC/AML y segmentación para los sectores de mayor volumen de datos: Banca, Fintech, Seguros, Salud, Retail y Telco.
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.6;margin-bottom:12px" data-i18n="empresa.pitch.eyebrow">ELEVATOR PITCH</div>
+      <div style="font-size:19px;font-weight:800;line-height:1.45;max-width:780px;margin-bottom:18px" data-i18n="empresa.pitch.text">
+        Merlin Data Quality es la plataforma B2B SaaS con 26 años de liderazgo en LATAM para la <strong style="color:#93c5fd">validación, normalización, enriquecimiento y deduplicación de datos de clientes</strong>, con operaciones propias en Argentina y México y soluciones de KYC/AML y segmentación para los sectores de mayor volumen de datos: Banca, Fintech, Seguros, Salud, Retail y Telco.
       </div>
       <div style="display:flex;gap:28px;flex-wrap:wrap">
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">Fundada</div><div style="font-size:16px;font-weight:800">2015</div></div>
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">Modelo</div><div style="font-size:16px;font-weight:800">SaaS + PAYG</div></div>
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">Presencia</div><div style="font-size:16px;font-weight:800">AR · MX · US</div></div>
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">Clientes</div><div style="font-size:16px;font-weight:800" id="hero-clients">75</div></div>
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">Revenue 2025</div><div style="font-size:16px;font-weight:800" id="hero-rev">~$3.2M USD</div></div>
-        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px">EBITDA 2025</div><div style="font-size:16px;font-weight:800" id="hero-ebitda">~$953K USD</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.founded">Fundada</div><div style="font-size:16px;font-weight:800">2000</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.model">Modelo</div><div style="font-size:16px;font-weight:800">SaaS + PAYG</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.presence">Presencia</div><div style="font-size:16px;font-weight:800">AR · MX · US</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.clients">Clientes</div><div style="font-size:16px;font-weight:800" id="hero-clients">80</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.revenue">Revenue 2025</div><div style="font-size:16px;font-weight:800" id="hero-rev">~$3.2M USD</div></div>
+        <div><div style="font-size:10px;opacity:.55;text-transform:uppercase;letter-spacing:.7px" data-i18n="empresa.pitch.lbl.ebitda">EBITDA 2025</div><div style="font-size:16px;font-weight:800" id="hero-ebitda">~$953K USD</div></div>
       </div>
     </div>
 
@@ -297,41 +316,41 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
       <div class="card-wrap">
         <div class="card-head">
-          <div class="card-head-title">😤 El Problema</div>
-          <div class="card-head-sub">Por qué las empresas B2C necesitan Merlin</div>
+          <div class="card-head-title" data-i18n="empresa.problem.head">😤 El Problema</div>
+          <div class="card-head-sub" data-i18n="empresa.problem.sub">Por qué las empresas B2C necesitan Merlin</div>
         </div>
         <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">📉</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Datos sucios = decisiones equivocadas</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Hasta el 30% de los registros de clientes en empresas B2C tienen errores, duplicados o están incompletos, afectando campañas, scoring crediticio y compliance.</div></div>
+            <div data-i18n="empresa.problem.1"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Datos sucios = decisiones equivocadas</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Hasta el 30% de los registros de clientes en empresas B2C tienen errores, duplicados o están incompletos, afectando campañas, scoring crediticio y compliance.</div></div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">🔐</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">KYC/AML manual = riesgo regulatorio</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Los procesos de onboarding digital requieren validación en tiempo real contra listas OFAC, PEP y locales. Sin automatización, el costo de cumplimiento escala linealmente con los clientes.</div></div>
+            <div data-i18n="empresa.problem.2"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">KYC/AML manual = riesgo regulatorio</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Los procesos de onboarding digital requieren validación en tiempo real contra listas OFAC, PEP y locales. Sin automatización, el costo de cumplimiento escala linealmente con los clientes.</div></div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">🌐</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Soluciones globales no entienden LATAM</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Los proveedores globales (Experian, LexisNexis) no tienen la profundidad de datos locales para AR, MX, CO, CL y los mercados emergentes de la región.</div></div>
+            <div data-i18n="empresa.problem.3"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Soluciones globales no entienden LATAM</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Los proveedores globales (Experian, LexisNexis) no tienen la profundidad de datos locales para AR, MX, CO, CL y los mercados emergentes de la región.</div></div>
           </div>
         </div>
       </div>
       <div class="card-wrap">
         <div class="card-head" style="background:#065f46">
-          <div class="card-head-title">✅ La Solución Merlin</div>
-          <div class="card-head-sub">Plataforma cloud-native con API + portal self-service</div>
+          <div class="card-head-title" data-i18n="empresa.solution.head">✅ La Solución Merlin</div>
+          <div class="card-head-sub" data-i18n="empresa.solution.sub">Plataforma cloud-native con API + portal self-service</div>
         </div>
         <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px">
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">⚡</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">API REST en tiempo real + batch</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Integración en minutos vía API o carga masiva. Respuesta en &lt;200ms para validación en onboarding digital. Sin infraestructura propia del cliente.</div></div>
+            <div data-i18n="empresa.solution.1"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">API REST en tiempo real + batch</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Integración en minutos vía API o carga masiva. Respuesta en &lt;200ms para validación en onboarding digital. Sin infraestructura propia del cliente.</div></div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">🗺️</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Datos de referencia 100% LATAM</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Fuentes locales: RENAPER (AR), RENAPO (MX), registros fiscales, listas PEP/OFAC localizadas. Cobertura que los globales no pueden replicar.</div></div>
+            <div data-i18n="empresa.solution.2"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Datos de referencia 100% LATAM</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Fuentes locales: RENAPER (AR), RENAPO (MX), registros fiscales, listas PEP/OFAC localizadas. Cobertura que los globales no pueden replicar.</div></div>
           </div>
           <div style="display:flex;gap:12px;align-items:flex-start">
             <span style="font-size:18px;flex-shrink:0">📊</span>
-            <div><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Portal analytics + dashboards incluidos</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">El cliente ve en tiempo real la calidad de su base, los resultados de validación y las métricas de enriquecimiento. Sin costo adicional de BI.</div></div>
+            <div data-i18n="empresa.solution.3"><div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Portal analytics + dashboards incluidos</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">El cliente ve en tiempo real la calidad de su base, los resultados de validación y las métricas de enriquecimiento. Sin costo adicional de BI.</div></div>
           </div>
         </div>
       </div>
@@ -340,23 +359,23 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <!-- Geografía -->
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">🌎 Presencia Geográfica — 3 Entidades Operativas</div>
-        <div class="card-head-sub">Holding Merlin DQ · Expansión LATAM en curso</div>
+        <div class="card-head-title" data-i18n="empresa.geo.head">🌎 Presencia Geográfica — Líder LATAM con Operaciones Propias en AR y MX</div>
+        <div class="card-head-sub" data-i18n="empresa.geo.sub">Holding Merlin DQ · Expansión LATAM en curso</div>
       </div>
       <div class="geo-grid" style="padding:18px">
         <div class="geo-card">
-          <div class="geo-head" style="background:#1e3a8a">🇦🇷 Argentina — Ases Consulting S.A.</div>
+          <div class="geo-head" style="background:#1e3a8a" data-i18n="empresa.geo.ar.head">🇦🇷 Argentina — Ases Consulting S.A.</div>
           <div class="geo-body">
-            <div style="font-weight:700;color:#1e293b;margin-bottom:6px">Mercado principal · 10+ años de operación</div>
-            <div><b>Revenue 2025:</b> <span id="geo-ar-rev">~$3.2M USD</span></div>
-            <div><b>Clientes activos:</b> <span id="geo-ar-clients">75</span></div>
-            <div><b>Verticales:</b> Banca, Fintech, Seguros, Salud, Retail</div>
-            <div><b>Regulación:</b> BCRA · UIF · AFIP compliance</div>
+            <div style="font-weight:700;color:#1e293b;margin-bottom:6px" data-i18n="empresa.geo.ar.line1">Mercado principal · 26 años de operación</div>
+            <div><b data-i18n="empresa.geo.lbl.revenue">Revenue 2025:</b> <span id="geo-ar-rev">~$3.2M USD</span></div>
+            <div><b data-i18n="empresa.geo.lbl.clients">Clientes activos:</b> <span id="geo-ar-clients">80</span></div>
+            <div><b data-i18n="empresa.geo.lbl.verticals">Verticales:</b> Banca, Fintech, Seguros, Salud, Retail</div>
+            <div><b data-i18n="empresa.geo.lbl.reg">Regulación:</b> BCRA · UIF · AFIP compliance</div>
           </div>
         </div>
         <div class="geo-card">
-          <div class="geo-head" style="background:#166534">🇲🇽 México — DQ México SAPI de CV</div>
-          <div class="geo-body">
+          <div class="geo-head" style="background:#166534" data-i18n="empresa.geo.mx.head">🇲🇽 México — DQ México SAPI de CV</div>
+          <div class="geo-body" data-i18n="empresa.geo.mx.body">
             <div style="font-weight:700;color:#1e293b;margin-bottom:6px">Expansión 2023 · Crecimiento acelerado</div>
             <div><b>Revenue 2025:</b> ~$68K USD</div>
             <div><b>Modelo:</b> Early traction, clientes fintech</div>
@@ -365,8 +384,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
           </div>
         </div>
         <div class="geo-card">
-          <div class="geo-head" style="background:#854d0e">🇺🇸 EE.UU. — Data Quality USA LLC</div>
-          <div class="geo-body">
+          <div class="geo-head" style="background:#854d0e" data-i18n="empresa.geo.us.head">🇺🇸 EE.UU. — Data Quality USA LLC</div>
+          <div class="geo-body" data-i18n="empresa.geo.us.body">
             <div style="font-weight:700;color:#1e293b;margin-bottom:6px">Plataforma de exportación · Ingresos USD directos</div>
             <div><b>Revenue 2025:</b> ~$96K USD</div>
             <div><b>Modelo:</b> Licencias SaaS exportación</div>
@@ -380,8 +399,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <!-- Management -->
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">👥 Management Team</div>
-        <div class="card-head-sub">Equipo fundador con trayectoria en Data & Technology</div>
+        <div class="card-head-title" data-i18n="empresa.mgmt.head">👥 Management Team</div>
+        <div class="card-head-sub" data-i18n="empresa.mgmt.sub">Equipo fundador con trayectoria en Data & Technology</div>
       </div>
       <div style="padding:18px 20px;display:flex;gap:20px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 18px">
@@ -389,7 +408,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
             <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#2563eb);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0">F</div>
             <div><div style="font-weight:800;font-size:14px">Fernando Deniard</div><div style="font-size:11px;color:#2563eb;font-weight:700">CEO & Founder</div></div>
           </div>
-          <div style="font-size:11.5px;color:#475569;line-height:1.6">Fundador de Merlin DQ en 2015. Más de 15 años en tecnología de datos e inteligencia de negocios. Responsable de la visión de producto, arquitectura de soluciones y relaciones con clientes enterprise. Lideró el crecimiento desde 0 a 75 clientes en 3 países.</div>
+          <div style="font-size:11.5px;color:#475569;line-height:1.6" data-i18n="empresa.mgmt.bio">Fundador de Merlin DQ en el año 2000, con 26 años de trayectoria en tecnología de datos e inteligencia de negocios. Responsable de la visión de producto, arquitectura de soluciones y relaciones con clientes enterprise. Lideró el crecimiento hasta los 80 clientes recurrentes en 3 países.</div>
           <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
             <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700">Data Strategy</span>
             <span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700">B2B Sales</span>
@@ -397,14 +416,14 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
           </div>
         </div>
         <div style="flex:1;min-width:240px;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 18px;background:#f8fafc">
-          <div style="font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Equipo Técnico & Operativo</div>
-          <div style="font-size:12px;color:#475569;line-height:1.8">
+          <div style="font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px" data-i18n="empresa.mgmt.team.head">Equipo Técnico & Operativo</div>
+          <div style="font-size:12px;color:#475569;line-height:1.8" data-i18n="empresa.mgmt.team.list">
             <div>• <b>Product & Engineering:</b> 6 ingenieros de software especializados en Data Quality & APIs</div>
             <div>• <b>Data Science:</b> Equipo de modelos de matching, deduplicación y scoring</div>
             <div>• <b>Customer Success:</b> Gestión de onboarding e implementaciones enterprise</div>
             <div>• <b>Comercial:</b> Equipo de ventas B2B con foco en verticales regulados</div>
           </div>
-          <div style="margin-top:12px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px">Headcount total 2025: ~20 colaboradores (AR + MX)</div>
+          <div style="margin-top:12px;font-size:11px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:10px" data-i18n="empresa.mgmt.headcount">Headcount total 2025: ~20 colaboradores (AR + MX)</div>
         </div>
       </div>
     </div>
@@ -415,22 +434,22 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <div class="print-section-hdr"><div class="print-section-hdr-num">Sección 02</div><div class="print-section-hdr-title">El Producto</div></div>
     <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);border-radius:14px;padding:22px 28px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.55;margin-bottom:8px">PLATAFORMA MERLIN DQ</div>
-        <div style="font-size:17px;font-weight:800;line-height:1.4">Tres módulos, un ecosistema integrado de calidad de datos</div>
-        <div style="font-size:12px;opacity:.65;margin-top:6px">Cloud-native · API REST + Portal web · On-premise disponible · Multi-país LATAM</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.55;margin-bottom:8px" data-i18n="producto.eyebrow">PLATAFORMA MERLIN DQ</div>
+        <div style="font-size:17px;font-weight:800;line-height:1.4" data-i18n="producto.title">Tres módulos, un ecosistema integrado de calidad de datos</div>
+        <div style="font-size:12px;opacity:.65;margin-top:6px" data-i18n="producto.subtitle">Cloud-native · API REST + Portal web · On-premise disponible · Multi-país LATAM</div>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
         <div style="text-align:center;padding:10px 16px;background:rgba(255,255,255,.1);border-radius:10px">
           <div style="font-size:22px;font-weight:900">&lt;200ms</div>
-          <div style="font-size:10px;opacity:.6;margin-top:2px">API response</div>
+          <div style="font-size:10px;opacity:.6;margin-top:2px" data-i18n="producto.stat.api">API response</div>
         </div>
         <div style="text-align:center;padding:10px 16px;background:rgba(255,255,255,.1);border-radius:10px">
           <div style="font-size:22px;font-weight:900">99.8%</div>
-          <div style="font-size:10px;opacity:.6;margin-top:2px">Uptime SLA (cumplido)</div>
+          <div style="font-size:10px;opacity:.6;margin-top:2px" data-i18n="producto.stat.uptime">Uptime SLA (cumplido)</div>
         </div>
         <div style="text-align:center;padding:10px 16px;background:rgba(255,255,255,.1);border-radius:10px">
           <div style="font-size:22px;font-weight:900">AWS</div>
-          <div style="font-size:10px;opacity:.6;margin-top:2px">Infraestructura</div>
+          <div style="font-size:10px;opacity:.6;margin-top:2px" data-i18n="producto.stat.infra">Infraestructura</div>
         </div>
       </div>
     </div>
@@ -439,22 +458,22 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       <div class="product-card" style="--pc:linear-gradient(90deg,#2563eb,#60a5fa)">
         <div class="product-icon">🔍</div>
         <div class="product-name">Data Quality</div>
-        <div class="product-desc">Limpieza, normalización, validación y enriquecimiento de datos de personas físicas y jurídicas. Motor de matching probabilístico + determinístico para deduplicación masiva.</div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6">
+        <div class="product-desc" data-i18n="producto.card1.desc">Limpieza, normalización, validación y enriquecimiento de datos de personas físicas y jurídicas. Motor de matching probabilístico + determinístico para deduplicación masiva.</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6" data-i18n="producto.card1.usecases">
           <b>Casos de uso:</b> Saneamiento de base de clientes, onboarding KYC, enriquecimiento de CRM, calidad de datos para BI/Analytics.
         </div>
         <div class="product-tags">
-          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af">Normalización</span>
-          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af">Validación</span>
-          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af">Enriquecimiento</span>
-          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af">Deduplicación</span>
+          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af" data-i18n="producto.tag.normalization">Normalización</span>
+          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af" data-i18n="producto.tag.validation">Validación</span>
+          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af" data-i18n="producto.tag.enrichment">Enriquecimiento</span>
+          <span class="ptag" style="--ptbg:#dbeafe;--ptc:#1e40af" data-i18n="producto.tag.dedup">Deduplicación</span>
         </div>
       </div>
       <div class="product-card" style="--pc:linear-gradient(90deg,#7c3aed,#a78bfa)">
         <div class="product-icon">🔐</div>
         <div class="product-name">KYC / AML</div>
-        <div class="product-desc">Compliance automatizado para onboarding digital. Screening contra listas OFAC, ONU, PEP locales y listas negras regulatorias. Motor de rules engine configurable por cliente.</div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6">
+        <div class="product-desc" data-i18n="producto.card2.desc">Compliance automatizado para onboarding digital. Screening contra listas OFAC, ONU, PEP locales y listas negras regulatorias. Motor de rules engine configurable por cliente.</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6" data-i18n="producto.card2.usecases">
           <b>Casos de uso:</b> Onboarding fintech, compliance bancario (BCRA/UIF), apertura digital de cuentas, due diligence de contrapartes.
         </div>
         <div class="product-tags">
@@ -466,13 +485,13 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
       </div>
       <div class="product-card" style="--pc:linear-gradient(90deg,#059669,#34d399)">
         <div class="product-icon">🎯</div>
-        <div class="product-name">Segmentación</div>
-        <div class="product-desc">Clasificación y scoring de personas físicas para campañas de marketing, riesgo crediticio y propensión al consumo. Modelos de ML entrenados con datos del mercado local.</div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6">
+        <div class="product-name" data-i18n="producto.card3.name">Segmentación</div>
+        <div class="product-desc" data-i18n="producto.card3.desc">Clasificación y scoring de personas físicas para campañas de marketing, riesgo crediticio y propensión al consumo. Modelos de ML entrenados con datos del mercado local.</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:10px;line-height:1.6" data-i18n="producto.card3.usecases">
           <b>Casos de uso:</b> Segmentación para campañas de adquisición, scoring pre-crediticio, propensión a productos financieros, perfilado de clientes.
         </div>
         <div class="product-tags">
-          <span class="ptag" style="--ptbg:#dcfce7;--ptc:#15803d">Segmentación</span>
+          <span class="ptag" style="--ptbg:#dcfce7;--ptc:#15803d" data-i18n="producto.tag.segmentation">Segmentación</span>
           <span class="ptag" style="--ptbg:#dcfce7;--ptc:#15803d">Prospecting</span>
           <span class="ptag" style="--ptbg:#dcfce7;--ptc:#15803d">Scoring ML</span>
         </div>
@@ -482,29 +501,29 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <!-- Verticales target -->
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">🏭 Verticales Target — Alta Densidad de Datos</div>
-        <div class="card-head-sub">Clientes con mayor volumen de operaciones y mayor necesidad de calidad de datos</div>
+        <div class="card-head-title" data-i18n="producto.verticals.head">🏭 Verticales Target — Alta Densidad de Datos</div>
+        <div class="card-head-sub" data-i18n="producto.verticals.sub">Clientes con mayor volumen de operaciones y mayor necesidad de calidad de datos</div>
       </div>
       <div style="padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
         <div style="text-align:center;padding:14px;border:1.5px solid #dbeafe;border-radius:10px;background:#f0f7ff">
           <div style="font-size:24px;margin-bottom:6px">🏦</div>
-          <div style="font-weight:800;font-size:12px;color:#1e3a8a">Banca</div>
+          <div style="font-weight:800;font-size:12px;color:#1e3a8a" data-i18n="producto.vert.banca.name">Banca</div>
           <div style="font-size:10.5px;color:#64748b;margin-top:4px">KYC · AML · Data Quality</div>
         </div>
         <div style="text-align:center;padding:14px;border:1.5px solid #ede9fe;border-radius:10px;background:#f5f3ff">
           <div style="font-size:24px;margin-bottom:6px">💳</div>
           <div style="font-weight:800;font-size:12px;color:#6d28d9">Fintech</div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:4px">Onboarding · Compliance</div>
+          <div style="font-size:10.5px;color:#64748b;margin-top:4px" data-i18n="producto.vert.fintech.sub">Onboarding · Compliance</div>
         </div>
         <div style="text-align:center;padding:14px;border:1.5px solid #dcfce7;border-radius:10px;background:#f0fdf4">
           <div style="font-size:24px;margin-bottom:6px">🏥</div>
-          <div style="font-weight:800;font-size:12px;color:#15803d">Salud</div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:4px">Datos de pacientes · Matching</div>
+          <div style="font-weight:800;font-size:12px;color:#15803d" data-i18n="producto.vert.salud.name">Salud</div>
+          <div style="font-size:10.5px;color:#64748b;margin-top:4px" data-i18n="producto.vert.salud.sub">Datos de pacientes · Matching</div>
         </div>
         <div style="text-align:center;padding:14px;border:1.5px solid #fef3c7;border-radius:10px;background:#fffbeb">
           <div style="font-size:24px;margin-bottom:6px">🛒</div>
-          <div style="font-weight:800;font-size:12px;color:#b45309">Retail & Telco</div>
-          <div style="font-size:10.5px;color:#64748b;margin-top:4px">Segmentación · Loyalty</div>
+          <div style="font-weight:800;font-size:12px;color:#b45309" data-i18n="producto.vert.retail.name">Retail & Telco</div>
+          <div style="font-size:10.5px;color:#64748b;margin-top:4px" data-i18n="producto.vert.retail.sub">Segmentación · Loyalty</div>
         </div>
       </div>
     </div>
@@ -517,23 +536,23 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
       <div class="card-wrap">
         <div class="card-head">
-          <div class="card-head-title">Revenue & EBITDA 2022–2025 (AR · USD)</div>
-          <div class="card-head-sub">Consolidado Argentina · excluyendo MX y US que están en early stage</div>
+          <div class="card-head-title" data-i18n="fin.chart.head">Revenue & EBITDA 2022–2025 (AR · USD)</div>
+          <div class="card-head-sub" data-i18n="fin.chart.sub">Consolidado Argentina · excluyendo MX y US que están en early stage</div>
         </div>
         <div class="chart-wrap"><canvas id="chart-rev"></canvas><img id="chart-rev-img" alt="Revenue & EBITDA chart"></div>
       </div>
       <div class="card-wrap">
         <div class="card-head">
-          <div class="card-head-title">Modelo de Revenue — Mix 2025</div>
-          <div class="card-head-sub">Licencias recurrentes (SaaS) · PAYG · Servicios</div>
+          <div class="card-head-title" data-i18n="fin.mix.head">Modelo de Revenue — Mix 2025</div>
+          <div class="card-head-sub" data-i18n="fin.mix.sub">Licencias recurrentes (SaaS) · PAYG · Servicios</div>
         </div>
         <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px" id="rev-mix"></div>
       </div>
     </div>
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">P&L Resumen 2022–2025 (Argentina · USD)</div>
-        <div class="card-head-sub">Solo métricas clave · Para detalle completo ver Data Room</div>
+        <div class="card-head-title" data-i18n="fin.pl.head">P&L Resumen 2022–2025 (Argentina · USD)</div>
+        <div class="card-head-sub" data-i18n="fin.pl.sub">Solo métricas clave · Para detalle completo ver Data Room</div>
       </div>
       <div style="overflow-x:auto" id="pl-summary-wrap"><div class="loading">Cargando…</div></div>
     </div>
@@ -543,15 +562,15 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
       <div class="card-wrap">
         <div class="card-head">
-          <div class="card-head-title">👥 Top 10 Clientes por Revenue 2025</div>
-          <div class="card-head-sub">Anonimizado · nombres disponibles en Data Room bajo NDA</div>
+          <div class="card-head-title" data-i18n="fin.ranking.head">👥 Top 10 Clientes por Revenue 2025</div>
+          <div class="card-head-sub" data-i18n="fin.ranking.sub">Anonimizado · nombres disponibles en Data Room bajo NDA</div>
         </div>
         <div id="cli-ranking" style="padding:8px 0"></div>
       </div>
       <div class="card-wrap">
         <div class="card-head">
-          <div class="card-head-title">🏭 Revenue por Vertical 2025</div>
-          <div class="card-head-sub">Distribución entre las verticales target de Merlin</div>
+          <div class="card-head-title" data-i18n="fin.industry.head">🏭 Revenue por Vertical 2025</div>
+          <div class="card-head-sub" data-i18n="fin.industry.sub">Distribución entre las verticales target de Merlin</div>
         </div>
         <div id="cli-industry" style="padding:16px 20px;display:flex;flex-direction:column;gap:9px"></div>
       </div>
@@ -562,33 +581,33 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <div class="tab-content" id="tab-mercado">
   <div class="print-section-hdr"><div class="print-section-hdr-num">Sección 04</div><div class="print-section-hdr-title">Mercado LATAM</div></div>
     <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);border-radius:14px;padding:22px 28px;color:#fff">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.55;margin-bottom:8px">OPORTUNIDAD DE MERCADO</div>
-      <div style="font-size:17px;font-weight:800;margin-bottom:8px">Data Quality en LATAM — Mercado sub-penetrado de alto crecimiento</div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:.55;margin-bottom:8px" data-i18n="mkt.eyebrow">OPORTUNIDAD DE MERCADO</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:8px" data-i18n="mkt.title">Data Quality en LATAM — Mercado sub-penetrado de alto crecimiento</div>
       <div style="font-size:12px;opacity:.65" id="mkt-banner-sub">CAGR proyectado 5 años: <strong style="color:#93c5fd">…</strong> · Cargando…</div>
     </div>
     <div class="kpi-row kpi-row-3" id="mkt-kpis"><div class="loading">Cargando datos de mercado…</div></div>
     <div class="card-wrap" id="mkt-countries-wrap" style="display:none">
       <div class="card-head">
-        <div class="card-head-title">🌎 TAM por País — 9 mercados LATAM mapeados</div>
-        <div class="card-head-sub">Modelo bottom-up: empresas por vertical × ticket promedio · Fuente: Merlin Market Intelligence</div>
+        <div class="card-head-title" data-i18n="mkt.countries.head">🌎 TAM por País — 9 mercados LATAM mapeados</div>
+        <div class="card-head-sub" data-i18n="mkt.countries.sub">Modelo bottom-up: empresas por vertical × ticket promedio · Fuente: Merlin Market Intelligence</div>
       </div>
       <div style="padding:14px 18px" id="mkt-countries"></div>
     </div>
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">🎯 Posicionamiento Competitivo</div>
-        <div class="card-head-sub">Merlin vs. alternativas disponibles en LATAM</div>
+        <div class="card-head-title" data-i18n="mkt.comp.head">🎯 Posicionamiento Competitivo</div>
+        <div class="card-head-sub" data-i18n="mkt.comp.sub">Merlin vs. alternativas disponibles en LATAM</div>
       </div>
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:12px">
           <thead><tr style="background:#1e3a5f;color:#f1f5f9">
-            <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Criterio</th>
+            <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px" data-i18n="mkt.tbl.criteria">Criterio</th>
             <th style="padding:10px 14px;text-align:center;background:#064e3b;color:#6ee7b7">Merlin DQ</th>
             <th style="padding:10px 14px;text-align:center">Experian / LexisNexis</th>
-            <th style="padding:10px 14px;text-align:center">Soluciones locales</th>
+            <th style="padding:10px 14px;text-align:center" data-i18n="mkt.tbl.local">Soluciones locales</th>
             <th style="padding:10px 14px;text-align:center">In-house</th>
           </tr></thead>
-          <tbody>
+          <tbody data-i18n="mkt.tbl.body">
             <tr style="border-bottom:1px solid #f3f4f6">
               <td style="padding:9px 14px;font-weight:600">Datos locales LATAM</td>
               <td style="padding:9px 14px;text-align:center">✅ Profundo</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Limitado</td>
@@ -626,64 +645,64 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
     <div class="why-grid">
       <div class="why-card" style="--wfrom:#1e3a8a;--wto:#2563eb">
         <div class="why-num">01</div>
-        <div class="why-title">10 años de ventaja data</div>
-        <div class="why-text">Una década de ingesta, limpieza y cruce de fuentes de datos locales que no pueden replicarse. Merlin tiene el corpus de datos de referencia más completo del mercado AR.</div>
+        <div class="why-title" data-i18n="why.1.title">26 años de ventaja data</div>
+        <div class="why-text" data-i18n="why.1.text">26 años de ingesta, limpieza y cruce de fuentes de datos locales que no pueden replicarse. Merlin tiene el corpus de datos de referencia más completo del mercado AR.</div>
       </div>
       <div class="why-card" style="--wfrom:#7c3aed;--wto:#6d28d9">
         <div class="why-num">02</div>
-        <div class="why-title">Revenue recurrente 100% (2025)</div>
-        <div class="why-text">El revenue 2025 proviene íntegramente de licencias SaaS recurrentes (cloud + mensual). Predictibilidad de ingresos total, base de contratos que renuevan sobre clientes enterprise regulados.</div>
+        <div class="why-title" data-i18n="why.2.title">Revenue recurrente 100% (2025)</div>
+        <div class="why-text" data-i18n="why.2.text">El revenue 2025 proviene íntegramente de licencias SaaS recurrentes (cloud + mensual). Predictibilidad de ingresos total, base de contratos que renuevan sobre clientes enterprise regulados.</div>
       </div>
       <div class="why-card" style="--wfrom:#059669;--wto:#047857">
         <div class="why-num">03</div>
-        <div class="why-title">LATAM como ventaja</div>
-        <div class="why-text">Los globales no invierten en la profundidad de datos locales de LATAM. Merlin opera con fuentes que los competidores internacionales no pueden replicar: RENAPER, RENAPO, registros fiscales locales.</div>
+        <div class="why-title" data-i18n="why.3.title">LATAM como ventaja</div>
+        <div class="why-text" data-i18n="why.3.text">Los globales no invierten en la profundidad de datos locales de LATAM. Merlin opera con fuentes que los competidores internacionales no pueden replicar: RENAPER, RENAPO, registros fiscales locales.</div>
       </div>
       <div class="why-card" style="--wfrom:#b45309;--wto:#d97706">
         <div class="why-num">04</div>
-        <div class="why-title">Churn 1.4% anual</div>
-        <div class="why-text">Una vez integrado vía API, el costo de cambio para el cliente es alto. Los clientes bancarios y fintech que integran Merlin en su flujo de onboarding no migran: churn rate de 1.4% anual sobre una base de 75 clientes, 100% recurrentes.</div>
+        <div class="why-title" data-i18n="why.4.title">Churn 1.4% anual</div>
+        <div class="why-text" data-i18n="why.4.text">Una vez integrado vía API, el costo de cambio para el cliente es alto. Los clientes bancarios y fintech que integran Merlin en su flujo de onboarding no migran: churn rate de 1.4% anual sobre una base de 80 clientes recurrentes, con renovación anual y mensual de licencias.</div>
       </div>
       <div class="why-card" style="--wfrom:#0891b2;--wto:#0e7490">
         <div class="why-num">05</div>
-        <div class="why-title">Regulación como catalizador</div>
-        <div class="why-text">BCRA, UIF, CNBV y las nuevas leyes de protección de datos (LGPD Brasil, Ley 1581 Colombia) obligan a las empresas a invertir en calidad y compliance de datos. El mercado crece por mandato regulatorio.</div>
+        <div class="why-title" data-i18n="why.5.title">Regulación como catalizador</div>
+        <div class="why-text" data-i18n="why.5.text">BCRA, UIF, CNBV y las nuevas leyes de protección de datos (LGPD Brasil, Ley 1581 Colombia) obligan a las empresas a invertir en calidad y compliance de datos. El mercado crece por mandato regulatorio.</div>
       </div>
       <div class="why-card" style="--wfrom:#be185d;--wto:#9d174d">
         <div class="why-num">06</div>
-        <div class="why-title">Expansión LATAM lista</div>
-        <div class="why-text">Plataforma cloud-native ya operando en 3 países. El playbook de AR es replicable en MX, CO, CL y PE sin desarrollo de producto adicional. La inversión acelera el go-to-market, no el producto.</div>
+        <div class="why-title" data-i18n="why.6.title">Expansión LATAM lista</div>
+        <div class="why-text" data-i18n="why.6.text">Plataforma cloud-native ya operando en 3 países. El playbook de AR es replicable en MX, CO, CL y PE sin desarrollo de producto adicional. La inversión acelera el go-to-market, no el producto.</div>
       </div>
     </div>
     <div class="card-wrap">
       <div class="card-head">
-        <div class="card-head-title">💰 Uso de los Fondos</div>
-        <div class="card-head-sub">Expansión LATAM 2026–2028 · Estrategia de crecimiento acelerado</div>
+        <div class="card-head-title" data-i18n="why.funds.head">💰 Uso de los Fondos</div>
+        <div class="card-head-sub" data-i18n="why.funds.sub">Expansión LATAM 2026–2028 · Estrategia de crecimiento acelerado</div>
       </div>
       <div style="padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
         <div style="border:1.5px solid #dbeafe;border-radius:10px;padding:14px">
           <div style="font-size:22px;font-weight:900;color:#2563eb;margin-bottom:6px">45%</div>
-          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px">Go-to-Market LATAM</div>
-          <div style="font-size:11.5px;color:#64748b;line-height:1.5">Equipos comerciales en MX, CO y CL. Partnerships con Big4, integradores y distribuidores locales de datos.</div>
+          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px" data-i18n="why.funds.1.title">Go-to-Market LATAM</div>
+          <div style="font-size:11.5px;color:#64748b;line-height:1.5" data-i18n="why.funds.1.text">Equipos comerciales en MX, CO y CL. Partnerships con Big4, integradores y distribuidores locales de datos.</div>
         </div>
         <div style="border:1.5px solid #ede9fe;border-radius:10px;padding:14px">
           <div style="font-size:22px;font-weight:900;color:#7c3aed;margin-bottom:6px">35%</div>
-          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px">Producto & Data</div>
-          <div style="font-size:11.5px;color:#64748b;line-height:1.5">Expansión de fuentes de datos locales por país, mejoras de plataforma, módulo de GenAI para data quality automatizada.</div>
+          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px" data-i18n="why.funds.2.title">Producto & Data</div>
+          <div style="font-size:11.5px;color:#64748b;line-height:1.5" data-i18n="why.funds.2.text">Expansión de fuentes de datos locales por país, mejoras de plataforma, módulo de GenAI para data quality automatizada.</div>
         </div>
         <div style="border:1.5px solid #dcfce7;border-radius:10px;padding:14px">
           <div style="font-size:22px;font-weight:900;color:#059669;margin-bottom:6px">20%</div>
-          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px">Infraestructura & Ops</div>
-          <div style="font-size:11.5px;color:#64748b;line-height:1.5">Redundancia AWS multi-región, certificaciones ISO 27001 y SOC2, legal entities en nuevos países.</div>
+          <div style="font-size:12.5px;font-weight:700;color:#1e293b;margin-bottom:4px" data-i18n="why.funds.3.title">Infraestructura & Ops</div>
+          <div style="font-size:11.5px;color:#64748b;line-height:1.5" data-i18n="why.funds.3.text">Redundancia AWS multi-región, certificaciones ISO 27001 y SOC2, legal entities en nuevos países.</div>
         </div>
       </div>
     </div>
-    <div style="background:#1e3a5f;border-radius:12px;padding:18px 22px;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div class="cta-banner" style="background:#1e3a5f;border-radius:12px;padding:18px 22px;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.5;margin-bottom:6px">PRÓXIMO PASO</div>
-        <div style="font-size:14.5px;font-weight:800">Para acceder al paquete completo de due diligence, P&L detallado, cap table y presupuesto 2026</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.5;margin-bottom:6px" data-i18n="why.cta.eyebrow">PRÓXIMO PASO</div>
+        <div style="font-size:14.5px;font-weight:800" data-i18n="why.cta.text">Para acceder al paquete completo de due diligence, P&L detallado, cap table y presupuesto 2026</div>
       </div>
-      <a href="/merlin-eerr/data-room-verto" style="display:flex;align-items:center;gap:8px;padding:10px 20px;background:#2563eb;color:#fff;border-radius:10px;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;transition:all .15s" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">
+      <a href="/merlin-eerr/data-room-verto" style="display:flex;align-items:center;gap:8px;padding:10px 20px;background:#2563eb;color:#fff;border-radius:10px;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;transition:all .15s" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'" data-i18n="why.cta.btn">
         🔒 Acceder al Data Room
       </a>
     </div>
@@ -699,6 +718,171 @@ const fP=v=>{if(v===null||v===undefined)return'—';const c=v<0?'#dc2626':v<15?'
 const cgr=(v0,vN,n)=>{if(!v0||v0<=0)return'—';const r=(Math.pow(Math.abs(vN)/Math.abs(v0),1/n)-1)*100;return`<span style="color:${r>=0?'#16a34a':'#dc2626'};font-weight:700">${r>=0?'+':''}${r.toFixed(1)}%</span>`;};
 
 let _chartRev=null;
+let LANG=(()=>{try{return localStorage.getItem('teaser_lang')||'es';}catch(e){return'es';}})();
+
+// English translations for static content, keyed by [data-i18n] attribute. Spanish is the
+// source of truth already in the HTML — it's cached into el.dataset.esHtml on first render.
+const EN={
+'cover.subtitle':`B2B SaaS platform with 26 years of leadership in Data Quality, KYC/AML and Segmentation in LATAM, with owned operations in Argentina and Mexico. Presentation for investors and strategic partners.`,
+'cover.lbl.date':`Date`,'cover.lbl.presence':`Presence`,'cover.lbl.model':`Model`,
+'cover.confidential':`⚠ CONFIDENTIAL`,
+'toc.eyebrow':`CONTENTS`,'toc.title':`Table of Contents`,
+'toc.1.title':`The Company`,'toc.1.desc':`Elevator Pitch · The Problem &amp; The Solution · Geographic Footprint · Management Team`,
+'toc.2.title':`The Product`,'toc.2.desc':`Merlin DQ Platform · Modules: Data Quality, KYC/AML, Segmentation · Target Verticals`,
+'toc.3.title':`Financial Performance`,'toc.3.desc':`Key KPIs 2025 · Revenue &amp; EBITDA 2022–2025 · Revenue Mix · P&amp;L Summary · Client Base (anonymized)`,
+'toc.4.title':`LATAM Market`,'toc.4.desc':`Market opportunity · TAM / SAM / SOM · CAGR 2024–2029 · Competitive positioning`,
+'toc.5.title':`Why Invest in Merlin`,'toc.5.desc':`6 Key differentiators · Use of funds · Next steps`,
+'toc.footer':`This document has been prepared by Merlin Data Quality exclusively for confidential use. All information contained herein is private in nature and intended solely for the designated recipient.`,
+'header.sub':`Presentation for investors and strategic partners · Confidential · Developed by Fernando Deniard`,
+'header.btn.pdf':`📄 Export PDF`,'header.btn.dataroom':`🔒 Data Room`,
+'tabbar.empresa':`🏢 Company`,'tabbar.producto':`⚙️ Product`,'tabbar.mercado':`🌎 Market`,'tabbar.propuesta':`💡 Why Merlin`,
+'empresa.conf':`<strong>Confidential.</strong> This document contains financial and strategic information about Merlin Data Quality. Its distribution is restricted to authorized recipients.`,
+'empresa.pitch.text':`Merlin Data Quality is the B2B SaaS platform with 26 years of leadership in LATAM for <strong style="color:#93c5fd">customer data validation, normalization, enrichment and deduplication</strong>, with owned operations in Argentina and Mexico and KYC/AML and segmentation solutions for the highest data-volume sectors: Banking, Fintech, Insurance, Health, Retail and Telecom.`,
+'empresa.pitch.lbl.founded':`Founded`,'empresa.pitch.lbl.model':`Model`,'empresa.pitch.lbl.presence':`Presence`,'empresa.pitch.lbl.clients':`Clients`,
+'empresa.problem.head':`😤 The Problem`,'empresa.problem.sub':`Why B2C companies need Merlin`,
+'empresa.problem.1':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Dirty data = wrong decisions</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Up to 30% of customer records at B2C companies contain errors, duplicates or are incomplete, impacting campaigns, credit scoring and compliance.</div>`,
+'empresa.problem.2':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Manual KYC/AML = regulatory risk</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Digital onboarding processes require real-time screening against OFAC, PEP and local watchlists. Without automation, compliance cost scales linearly with the client base.</div>`,
+'empresa.problem.3':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Global solutions don't understand LATAM</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Global providers (Experian, LexisNexis) lack the local data depth for AR, MX, CO, CL and the region's emerging markets.</div>`,
+'empresa.solution.head':`✅ The Merlin Solution`,'empresa.solution.sub':`Cloud-native platform with API + self-service portal`,
+'empresa.solution.1':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Real-time REST API + batch</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Integration in minutes via API or bulk upload. &lt;200ms response for digital onboarding validation. No infrastructure required on the client side.</div>`,
+'empresa.solution.2':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">100% LATAM reference data</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Local sources: RENAPER (AR), RENAPO (MX), tax registries, localized PEP/OFAC lists. Coverage that global players cannot replicate.</div>`,
+'empresa.solution.3':`<div style="font-weight:700;font-size:12.5px;margin-bottom:3px">Analytics portal + dashboards included</div><div style="font-size:11.5px;color:#64748b;line-height:1.5">Clients see their data quality, validation results and enrichment metrics in real time — at no extra BI cost.</div>`,
+'empresa.geo.head':`🌎 Geographic Footprint — LATAM Leader with Owned Operations in AR and MX`,
+'empresa.geo.sub':`Merlin DQ Holding · LATAM expansion underway`,
+'empresa.geo.ar.line1':`Core market · 26 years of operation`,
+'empresa.geo.lbl.clients':`Active clients:`,'empresa.geo.lbl.verticals':`Verticals:`,'empresa.geo.lbl.reg':`Regulation:`,
+'empresa.geo.mx.body':`<div style="font-weight:700;color:#1e293b;margin-bottom:6px">2023 expansion · Accelerating growth</div><div><b>Revenue 2025:</b> ~$68K USD</div><div><b>Model:</b> Early traction, fintech clients</div><div><b>Verticals:</b> Fintech · Retail · Telecom</div><div><b>Regulation:</b> CNBV · Fintech Law</div>`,
+'empresa.geo.us.body':`<div style="font-weight:700;color:#1e293b;margin-bottom:6px">Export platform · Direct USD income</div><div><b>Revenue 2025:</b> ~$96K USD</div><div><b>Model:</b> SaaS export licenses</div><div><b>Verticals:</b> LATAM clients · billed in USD</div><div><b>Regulation:</b> Delaware LLC</div>`,
+'empresa.mgmt.sub':`Founding team with a track record in Data &amp; Technology`,
+'empresa.mgmt.bio':`Founded Merlin DQ in the year 2000, with 26 years of experience in data technology and business intelligence. Responsible for product vision, solution architecture and enterprise client relationships. Led growth to 80 recurring clients across 3 countries.`,
+'empresa.mgmt.team.head':`Technical &amp; Operations Team`,
+'empresa.mgmt.team.list':`<div>• <b>Product & Engineering:</b> 6 software engineers specialized in Data Quality &amp; APIs</div><div>• <b>Data Science:</b> Matching, deduplication and scoring model team</div><div>• <b>Customer Success:</b> Onboarding and enterprise implementation management</div><div>• <b>Sales:</b> B2B sales team focused on regulated verticals</div>`,
+'empresa.mgmt.headcount':`Total headcount 2025: ~20 team members (AR + MX)`,
+'producto.eyebrow':`MERLIN DQ PLATFORM`,'producto.title':`Three modules, one integrated data quality ecosystem`,
+'producto.subtitle':`Cloud-native · REST API + Web portal · On-premise available · Multi-country LATAM`,
+'producto.stat.uptime':`Uptime SLA (met)`,'producto.stat.infra':`Infrastructure`,
+'producto.card1.desc':`Cleansing, normalization, validation and enrichment of individual and corporate data. Probabilistic + deterministic matching engine for large-scale deduplication.`,
+'producto.card1.usecases':`<b>Use cases:</b> Customer database cleanup, KYC onboarding, CRM enrichment, data quality for BI/Analytics.`,
+'producto.tag.normalization':`Normalization`,'producto.tag.validation':`Validation`,'producto.tag.enrichment':`Enrichment`,'producto.tag.dedup':`Deduplication`,
+'producto.card2.desc':`Automated compliance for digital onboarding. Screening against OFAC, UN, local PEP lists and regulatory blacklists. Client-configurable rules engine.`,
+'producto.card2.usecases':`<b>Use cases:</b> Fintech onboarding, banking compliance (BCRA/UIF), digital account opening, counterparty due diligence.`,
+'producto.card3.name':`Segmentation`,
+'producto.card3.desc':`Classification and scoring of individuals for marketing campaigns, credit risk and consumption propensity. ML models trained on local market data.`,
+'producto.card3.usecases':`<b>Use cases:</b> Acquisition campaign segmentation, pre-credit scoring, financial product propensity, customer profiling.`,
+'producto.tag.segmentation':`Segmentation`,
+'producto.verticals.head':`🏭 Target Verticals — High Data Density`,
+'producto.verticals.sub':`Clients with the highest transaction volume and the greatest need for data quality`,
+'producto.vert.banca.name':`Banking`,'producto.vert.salud.name':`Health`,'producto.vert.salud.sub':`Patient data · Matching`,
+'producto.vert.retail.sub':`Segmentation · Loyalty`,
+'fin.chart.sub':`Argentina consolidated · excluding MX and US, which remain early-stage`,
+'fin.mix.head':`Revenue Model — 2025 Mix`,'fin.mix.sub':`Recurring licenses (SaaS) · PAYG · Services`,
+'fin.pl.head':`P&amp;L Summary 2022–2025 (Argentina · USD)`,'fin.pl.sub':`Key metrics only · See Data Room for full detail`,
+'fin.ranking.head':`👥 Top 10 Clients by 2025 Revenue`,'fin.ranking.sub':`Anonymized · names available in the Data Room under NDA`,
+'fin.industry.head':`🏭 2025 Revenue by Vertical`,'fin.industry.sub':`Distribution across Merlin's target verticals`,
+'mkt.eyebrow':`MARKET OPPORTUNITY`,'mkt.title':`Data Quality in LATAM — An Under-Penetrated, High-Growth Market`,
+'mkt.countries.head':`🌎 TAM by Country — 9 LATAM Markets Mapped`,
+'mkt.countries.sub':`Bottom-up model: companies per vertical × average ticket · Source: Merlin Market Intelligence`,
+'mkt.comp.head':`🎯 Competitive Positioning`,'mkt.comp.sub':`Merlin vs. available alternatives in LATAM`,
+'mkt.tbl.criteria':`Criteria`,'mkt.tbl.local':`Local solutions`,
+'mkt.tbl.body':`
+  <tr style="border-bottom:1px solid #f3f4f6">
+    <td style="padding:9px 14px;font-weight:600">LATAM local data</td>
+    <td style="padding:9px 14px;text-align:center">✅ Deep</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Limited</td>
+    <td style="padding:9px 14px;text-align:center">⚠️ 1 country</td><td style="padding:9px 14px;text-align:center;color:#dc2626">❌</td>
+  </tr>
+  <tr style="border-bottom:1px solid #f3f4f6;background:#fafafa">
+    <td style="padding:9px 14px;font-weight:600">Fast API integration</td>
+    <td style="padding:9px 14px;text-align:center">✅ &lt;1 day</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Weeks</td>
+    <td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Varies</td><td style="padding:9px 14px;text-align:center;color:#dc2626">❌ Months</td>
+  </tr>
+  <tr style="border-bottom:1px solid #f3f4f6">
+    <td style="padding:9px 14px;font-weight:600">KYC + DQ + Segmentation</td>
+    <td style="padding:9px 14px;text-align:center">✅ All-in-one</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Partial</td>
+    <td style="padding:9px 14px;text-align:center;color:#dc2626">❌ Siloed</td><td style="padding:9px 14px;text-align:center;color:#dc2626">❌</td>
+  </tr>
+  <tr style="border-bottom:1px solid #f3f4f6;background:#fafafa">
+    <td style="padding:9px 14px;font-weight:600">Competitive pricing</td>
+    <td style="padding:9px 14px;text-align:center">✅ PAYG + SaaS</td><td style="padding:9px 14px;text-align:center;color:#dc2626">❌ Enterprise</td>
+    <td style="padding:9px 14px;text-align:center">✅ Flexible</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ High CAPEX</td>
+  </tr>
+  <tr>
+    <td style="padding:9px 14px;font-weight:600">Spanish-language support</td>
+    <td style="padding:9px 14px;text-align:center">✅ Native</td><td style="padding:9px 14px;text-align:center;color:#94a3b8">⚠️ Limited</td>
+    <td style="padding:9px 14px;text-align:center">✅</td><td style="padding:9px 14px;text-align:center">✅</td>
+  </tr>`,
+'why.1.title':`26 Years of Data Advantage`,
+'why.1.text':`26 years of ingesting, cleaning and cross-referencing local data sources that cannot be replicated. Merlin holds the most complete reference data corpus in the AR market.`,
+'why.2.title':`100% Recurring Revenue (2025)`,
+'why.2.text':`2025 revenue comes entirely from recurring SaaS licenses (cloud + monthly). Full revenue predictability, built on a renewing contract base of regulated enterprise clients.`,
+'why.3.title':`LATAM as an Advantage`,
+'why.3.text':`Global players don't invest in LATAM's local data depth. Merlin operates with sources international competitors cannot replicate: RENAPER, RENAPO, local tax registries.`,
+'why.4.title':`1.4% Annual Churn`,
+'why.4.text':`Once integrated via API, switching costs are high. Banking and fintech clients that embed Merlin in their onboarding flow don't churn: a 1.4% annual churn rate across a base of 80 recurring clients, with annual and monthly license renewals.`,
+'why.5.title':`Regulation as a Catalyst`,
+'why.5.text':`BCRA, UIF, CNBV and new data protection laws (LGPD Brazil, Law 1581 Colombia) require companies to invest in data quality and compliance. The market grows by regulatory mandate.`,
+'why.6.title':`LATAM Expansion Ready`,
+'why.6.text':`Cloud-native platform already operating in 3 countries. The AR playbook is replicable in MX, CO, CL and PE with no additional product development. The investment accelerates go-to-market, not the product.`,
+'why.funds.head':`💰 Use of Funds`,'why.funds.sub':`LATAM Expansion 2026–2028 · Accelerated growth strategy`,
+'why.funds.1.text':`Sales teams in MX, CO and CL. Partnerships with the Big4, systems integrators and local data distributors.`,
+'why.funds.2.text':`Expansion of local data sources per country, platform enhancements, and a GenAI module for automated data quality.`,
+'why.funds.3.title':`Infrastructure & Ops`,
+'why.funds.3.text':`Multi-region AWS redundancy, ISO 27001 and SOC2 certifications, legal entities in new countries.`,
+'why.cta.eyebrow':`NEXT STEP`,'why.cta.text':`To access the full due diligence package, detailed P&amp;L, cap table and 2026 budget`,
+'why.cta.btn':`🔒 Access the Data Room`,
+};
+
+// Dynamic (JS-rendered) content labels — used by renderFinancials()/renderMercado().
+const INDUSTRY_LABELS={
+  es:{banking:'Banca',insurance:'Seguros',telecom:'Telecomunicaciones',health:'Salud',retail:'Retail',fintech:'Fintech',it:'Tecnología',automotive:'Automotriz',media:'Media',servicios:'Servicios',other:'Otros'},
+  en:{banking:'Banking',insurance:'Insurance',telecom:'Telecom',health:'Health',retail:'Retail',fintech:'Fintech',it:'IT',automotive:'Automotive',media:'Media',servicios:'Services',other:'Other'}
+};
+const PROD_LABELS={
+  es:{license_cloud:'Licencia Cloud (SaaS)',license_payg:'Pay-As-You-Go',license_monthly:'Licencia Mensual (SaaS)',services:'Servicios / Implementación'},
+  en:{license_cloud:'Cloud License (SaaS)',license_payg:'Pay-As-You-Go',license_monthly:'Monthly License (SaaS)',services:'Services / Implementation'}
+};
+const T={
+  es:{tam:'TAM — 9 países LATAM',companiesMapped:'empresas mapeadas · Proyección 2031:',sam:'SAM — Foco actual',ofTam:'del TAM · principales verticales alta densidad de datos',som:'SOM — Objetivo Año 1',somSub:'5% del SAM con expansión LATAM acelerada',cagrProjected:'CAGR proyectado 5 años:',anual:'anual',bottomUp:'Modelo bottom-up sobre',countriesSrc:'países LATAM · Fuente: Merlin Market Intelligence',co:'co.',comp:'comp.',errorMkt:'Error cargando datos de mercado',revenueLbl:'Revenue 2025 (AR)',cagr2225:'CAGR 22–25:',ebitdaLbl:'EBITDA 2025',margin:'Margen:',arrLbl:'ARR 2025 (AR)',mrr:'MRR:',recurringLbl:'% Revenue Recurrente',activeClientsSub:'80 clientes activos',chartRevenue:'Revenue',chartEbitda:'EBITDA',chartMargin:'Margen EBITDA %',plAccount:'Cuenta',plCagr:'CAGR',plTotalIncome:'TOTAL INGRESOS',plEbitda:'EBITDA',plMarginPct:'Margen EBITDA %',noProduct:'Sin datos de producto',ofRevenue:'del revenue',cliActiveClients:'Clientes Activos 2025',avgTicket:'Ticket promedio:',churnSub:'Churn 1.4%/año',concTop5:'Concentración Top 5',top1Client:'Top 1 cliente:',vertLeader:'Vertical Líder',ofRevenue2025:'del revenue 2025',cloudSaas:'Licencias cloud SaaS',client:'Cliente',noClients:'Sin datos de clientes',noIndustry:'Sin datos por vertical',errorFin:'Error cargando datos'},
+  en:{tam:'TAM — 9 LATAM countries',companiesMapped:'companies mapped · 2031 projection:',sam:'SAM — Current focus',ofTam:'of TAM · top high-data-density verticals',som:'SOM — Year 1 Target',somSub:'5% of SAM with accelerated LATAM expansion',cagrProjected:'5-year projected CAGR:',anual:'per year',bottomUp:'Bottom-up model across',countriesSrc:'LATAM countries · Source: Merlin Market Intelligence',co:'co.',comp:'comp.',errorMkt:'Error loading market data',revenueLbl:'Revenue 2025 (AR)',cagr2225:'CAGR 22–25:',ebitdaLbl:'EBITDA 2025',margin:'Margin:',arrLbl:'ARR 2025 (AR)',mrr:'MRR:',recurringLbl:'% Recurring Revenue',activeClientsSub:'80 active clients',chartRevenue:'Revenue',chartEbitda:'EBITDA',chartMargin:'EBITDA Margin %',plAccount:'Account',plCagr:'CAGR',plTotalIncome:'TOTAL REVENUE',plEbitda:'EBITDA',plMarginPct:'EBITDA Margin %',noProduct:'No product data',ofRevenue:'of revenue',cliActiveClients:'Active Clients 2025',avgTicket:'Average ticket:',churnSub:'Churn 1.4%/yr',concTop5:'Top 5 Concentration',top1Client:'Top 1 client:',vertLeader:'Leading Vertical',ofRevenue2025:'of 2025 revenue',cloudSaas:'Cloud SaaS licenses',client:'Client',noClients:'No client data',noIndustry:'No vertical data',errorFin:'Error loading data'}
+};
+
+function updatePrintPageStyle(){
+  const P=LANG==='en'
+    ?{brand:'merlin dq',doc:'Investment Teaser',conf:'\\26A0 \\0020 CONFIDENTIAL',pre:'Page ',mid:' of '}
+    :{brand:'merlin dq',doc:'Investment Teaser',conf:'\\26A0 \\0020 CONFIDENCIAL',pre:'Página ',mid:' de '};
+  const css=`
+@page{
+  size:A4;
+  margin:24mm 16mm 20mm 16mm;
+  @top-left{ content:"${P.brand}"; font-family:'Montserrat',Arial,sans-serif; font-size:10pt; font-weight:900; color:#1e3a8a; }
+  @top-right{ content:"${P.doc}"; font-family:'Montserrat',Arial,sans-serif; font-size:8pt; color:#94a3b8; }
+  @bottom-left{ content:"${P.conf}"; font-family:'Montserrat',Arial,sans-serif; font-size:8pt; font-weight:700; color:#b45309; }
+  @bottom-right{ content:"${P.pre}" counter(page) "${P.mid}" counter(pages); font-family:'Montserrat',Arial,sans-serif; font-size:8pt; color:#64748b; }
+}
+@page :first{ margin:0; }`;
+  let el=document.getElementById('print-page-style');
+  if(!el){ el=document.createElement('style'); el.id='print-page-style'; document.head.appendChild(el); }
+  el.textContent=css;
+}
+
+function applyStaticLang(lang){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    if(el.dataset.esHtml===undefined) el.dataset.esHtml=el.innerHTML;
+    const k=el.getAttribute('data-i18n');
+    el.innerHTML=(lang==='en'&&EN[k]!==undefined)?EN[k]:el.dataset.esHtml;
+  });
+  document.documentElement.lang=lang;
+}
+
+function setLang(lang){
+  LANG=lang;
+  try{localStorage.setItem('teaser_lang',lang);}catch(e){}
+  $('lang-btn-es').classList.toggle('active',lang==='es');
+  $('lang-btn-en').classList.toggle('active',lang==='en');
+  applyStaticLang(lang);
+  updatePrintPageStyle();
+  if($('fin-kpis')._loaded) renderFinancials();
+  if($('mkt-kpis')._loaded) renderMercado();
+}
 
 function setTab(name){
   const tabs=['empresa','producto','financials','mercado','propuesta'];
@@ -717,37 +901,44 @@ function fCompact(n){
 }
 
 const COUNTRY_FLAG={Argentina:'🇦🇷',Brazil:'🇧🇷',Chile:'🇨🇱',Colombia:'🇨🇴',Ecuador:'🇪🇨',Mexico:'🇲🇽',Paraguay:'🇵🇾',Peru:'🇵🇪',Uruguay:'🇺🇾'};
-const INDUSTRY_LABELS={banking:'Banca',insurance:'Seguros',telecom:'Telecomunicaciones',health:'Salud',retail:'Retail',fintech:'Fintech',it:'Tecnología',automotive:'Automotriz',media:'Media',servicios:'Servicios',other:'Otros'};
+
+let _dMkt=null;
+
+function renderMercado(){
+  if(!_dMkt) return;
+  const d=_dMkt, t=d.totals||{}, L=T[LANG];
+  $('mkt-banner-sub').innerHTML=`${L.cagrProjected} <strong style="color:#93c5fd">${(t.avg_cagr||0).toFixed(1)}% ${L.anual}</strong> · ${L.bottomUp} ${t.countries_count||9} ${L.countriesSrc}`;
+  $('mkt-kpis').innerHTML=[
+    {lbl:L.tam,val:fCompact(t.tam),sub:`${(t.companies||0).toLocaleString('es-AR')} ${L.companiesMapped} ${fCompact(t.projected_tam_2031)}`,kc:'#1e3a8a'},
+    {lbl:L.sam,val:fCompact(t.sam),sub:`${t.avg_sam_pct||0}% ${L.ofTam}`,kc:'#2563eb'},
+    {lbl:L.som,val:fCompact(t.som_y1),sub:L.somSub,kc:'#059669'},
+  ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  const countries=(d.countries||[]).slice().sort((a,b)=>b.tam-a.tam);
+  const maxTam=countries[0]?.tam||1;
+  $('mkt-countries').innerHTML=countries.map(c=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
+      <span style="font-size:15px;width:22px;flex-shrink:0">${COUNTRY_FLAG[c.country]||'🌎'}</span>
+      <span style="width:110px;flex-shrink:0;font-weight:700;font-size:12px;color:#1e293b">${c.country}</span>
+      <div style="flex:1;height:16px;background:#f1f5f9;border-radius:4px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#1e3a8a,#2563eb);width:${Math.max(2,Math.round(c.tam/maxTam*100))}%"></div></div>
+      <span style="width:70px;text-align:right;font-weight:800;font-size:12px;color:#1e3a8a">${fCompact(c.tam)}</span>
+      <span style="width:100px;text-align:right;font-size:10.5px;color:#94a3b8">${c.companies.toLocaleString('es-AR')} ${L.co} · ${c.competitors} ${L.comp}</span>
+    </div>`).join('');
+  $('mkt-countries-wrap').style.display='';
+}
 
 async function loadMercado(){
   const el=$('mkt-kpis');
   el._loaded=true;
   try{
     const r=await fetch('/api/latam/summary');
-    const d=await r.json();
-    const t=d.totals||{};
-    $('mkt-banner-sub').innerHTML=`CAGR proyectado 5 años: <strong style="color:#93c5fd">${(t.avg_cagr||0).toFixed(1)}% anual</strong> · Modelo bottom-up sobre ${t.countries_count||9} países LATAM · Fuente: Merlin Market Intelligence`;
-    el.innerHTML=[
-      {lbl:'TAM — 9 países LATAM',val:fCompact(t.tam),sub:`${(t.companies||0).toLocaleString('es-AR')} empresas mapeadas · Proyección 2031: ${fCompact(t.projected_tam_2031)}`,kc:'#1e3a8a'},
-      {lbl:'SAM — Foco actual',val:fCompact(t.sam),sub:`${t.avg_sam_pct||0}% del TAM · principales verticales alta densidad de datos`,kc:'#2563eb'},
-      {lbl:'SOM — Objetivo Año 1',val:fCompact(t.som_y1),sub:'5% del SAM con expansión LATAM acelerada',kc:'#059669'},
-    ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
-
-    const countries=(d.countries||[]).slice().sort((a,b)=>b.tam-a.tam);
-    const maxTam=countries[0]?.tam||1;
-    $('mkt-countries').innerHTML=countries.map(c=>`
-      <div style="display:flex;align-items:center;gap:10px;padding:7px 0">
-        <span style="font-size:15px;width:22px;flex-shrink:0">${COUNTRY_FLAG[c.country]||'🌎'}</span>
-        <span style="width:110px;flex-shrink:0;font-weight:700;font-size:12px;color:#1e293b">${c.country}</span>
-        <div style="flex:1;height:16px;background:#f1f5f9;border-radius:4px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#1e3a8a,#2563eb);width:${Math.max(2,Math.round(c.tam/maxTam*100))}%"></div></div>
-        <span style="width:70px;text-align:right;font-weight:800;font-size:12px;color:#1e3a8a">${fCompact(c.tam)}</span>
-        <span style="width:100px;text-align:right;font-size:10.5px;color:#94a3b8">${c.companies.toLocaleString('es-AR')} co. · ${c.competitors} comp.</span>
-      </div>`).join('');
-    $('mkt-countries-wrap').style.display='';
-  }catch(e){el.innerHTML=`<div class="loading">Error cargando datos de mercado</div>`;}
+    _dMkt=await r.json();
+    renderMercado();
+  }catch(e){el.innerHTML=`<div class="loading">${T[LANG].errorMkt}</div>`;}
 }
 
 async function init(){
+  setLang(LANG);
   try{
     const r=await fetch('/api/users/me');
     if(r.status===401){location.href='/login?next=/merlin-eerr/investment-teaser';return;}
@@ -778,7 +969,9 @@ async function exportPDF(){
 
   // Set cover date
   const d=new Date();
-  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const months=LANG==='en'
+    ?['January','February','March','April','May','June','July','August','September','October','November','December']
+    :['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const coverDate=$('pc-date');
   if(coverDate) coverDate.textContent=`${months[d.getMonth()]} ${d.getFullYear()}`;
 
@@ -814,6 +1007,96 @@ async function exportPDF(){
   btn.classList.remove('btn-pdf-loading');
 }
 
+let _dPL=null, _dSales=null;
+
+function renderFinancials(){
+  if(!_dPL||!_dSales) return;
+  const L=T[LANG];
+  const dPL=_dPL, dSales=_dSales;
+  const S=dPL.summary, YRS=dPL.years;
+  const N=YRS.length-1;
+  const s25=S['2025'], s22=S['2022'];
+  const k=dSales.kpis||{};
+
+  // KPIs
+  $('fin-kpis').innerHTML=[
+    {lbl:L.revenueLbl,val:`$${usd(s25.ingresos)}`,sub:`${L.cagr2225} ${cgr(s22.ingresos,s25.ingresos,3)}`,kc:'#2563eb'},
+    {lbl:L.ebitdaLbl,val:`$${usd(s25.ebitda)}`,sub:`${L.margin} ${s25.margin?.toFixed(1)}%`,kc:'#059669'},
+    {lbl:L.arrLbl,val:`$${usd(k.arr)}`,sub:`${L.mrr} $${usd(k.mrr)}`,kc:'#7c3aed'},
+    {lbl:L.recurringLbl,val:`${k.recurring_pct||0}%`,sub:L.activeClientsSub,kc:'#d97706'},
+  ].map(x=>`<div class="kpi-card" style="--kc:${x.kc}"><div class="kpi-label">${x.lbl}</div><div class="kpi-val">${x.val}</div><div class="kpi-sub">${x.sub}</div></div>`).join('');
+
+  // Revenue chart
+  const ctx=document.getElementById('chart-rev');
+  if(_chartRev)_chartRev.destroy();
+  _chartRev=new Chart(ctx,{data:{labels:YRS.map(String),datasets:[
+    {type:'bar',label:L.chartRevenue,data:YRS.map(y=>S[String(y)].ingresos),backgroundColor:'rgba(37,99,235,.75)',yAxisID:'y',borderRadius:4,order:2},
+    {type:'bar',label:L.chartEbitda,data:YRS.map(y=>S[String(y)].ebitda),backgroundColor:'rgba(5,150,105,.8)',yAxisID:'y',borderRadius:4,order:2},
+    {type:'line',label:L.chartMargin,data:YRS.map(y=>S[String(y)].margin),borderColor:'#f59e0b',yAxisID:'yp',tension:.4,pointRadius:5,pointBackgroundColor:'#f59e0b',borderWidth:2.5,fill:false,order:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{y:{ticks:{color:'#94a3b8',callback:v=>'$'+usd(v)},grid:{color:'rgba(0,0,0,.06)'}},yp:{position:'right',min:0,max:60,ticks:{color:'#f59e0b',callback:v=>v+'%'},grid:{drawOnChartArea:false}},x:{ticks:{color:'#94a3b8'},grid:{display:false}}}}});
+
+  // Revenue mix
+  const prods=dSales.by_product||[];
+  $('rev-mix').innerHTML=prods.length?prods.map(p=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6">
+      <div><div style="font-weight:700;font-size:12.5px">${PROD_LABELS[LANG][p.key]||p.key}</div><div style="font-size:11px;color:#94a3b8">${p.pct}% ${L.ofRevenue}</div></div>
+      <div style="font-size:14px;font-weight:800;color:#059669">$${usd(p.total)}</div>
+    </div>
+    <div style="height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin-bottom:4px"><div style="height:100%;background:#2563eb;width:${p.pct}%;border-radius:3px"></div></div>
+  `).join(''):`<div style="color:#94a3b8;font-size:12px">${L.noProduct}</div>`;
+
+  // P&L summary table
+  const BELOW=['05','07'];
+  const inc=dPL.sections.filter(s=>s.type==='income');
+  const opex=dPL.sections.filter(s=>s.type==='expense'&&!BELOW.includes(s.code));
+  const ingTot={},exTot={};
+  YRS.forEach(y=>{
+    ingTot[y]=inc.reduce((s,sec)=>s+(sec.totals[String(y)]||0),0);
+    exTot[y]=opex.reduce((s,sec)=>s+(sec.totals[String(y)]||0),0);
+  });
+  const TH=`<th style="padding:8px 14px;text-align:left;background:#f9fafb;color:#374151;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;min-width:180px">${L.plAccount}</th>${YRS.map(y=>`<th style="padding:8px 14px;text-align:right;background:#334155;color:#e2e8f0;font-size:10px;font-weight:700;min-width:120px">${y}</th>`).join('')}<th style="padding:8px 14px;text-align:center;background:#0f766e;color:#ccfbf1;font-size:10px;font-weight:700;min-width:70px">${L.plCagr}</th>`;
+  const row=(lbl,vals,cagr,style='')=>`<tr style="${style}"><td style="padding:7px 14px;font-weight:600">${lbl}</td>${vals.map(v=>`<td style="padding:7px 14px;text-align:right">${fM(v)}</td>`).join('')}<td style="padding:7px 14px;text-align:center">${cagr}</td></tr>`;
+  const tbl=`<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+    <thead><tr>${TH}</tr></thead><tbody>
+    ${row(L.plTotalIncome,YRS.map(y=>ingTot[y]),cgr(ingTot[YRS[0]],ingTot[YRS[N]],N),'background:#eff6ff;font-weight:800;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb;color:#1e3a5f')}
+    ${row(L.plEbitda,YRS.map(y=>S[String(y)].ebitda),cgr(S[String(YRS[0])].ebitda,S[String(YRS[N])].ebitda,N),'background:#f0fdf4;font-weight:800;border-top:3px solid #16a34a;color:#15803d')}
+    <tr style="background:#f1f5f9"><td style="padding:6px 14px;font-style:italic;font-size:11.5px;color:#475569">${L.plMarginPct}</td>${YRS.map(y=>`<td style="padding:6px 14px;text-align:right">${fP(S[String(y)].margin)}</td>`).join('')}<td></td></tr>
+    </tbody></table>`;
+  $('pl-summary-wrap').innerHTML=tbl;
+
+  // Base de clientes (anonimizada). Cantidad de clientes (80) y churn (1.4%/año) son
+  // cifras confirmadas por el owner — el KPI active_clients de analytics solo cuenta
+  // clientes con transacción en el período y subestima la base real.
+  const conc=dSales.concentration||{};
+  $('cli-kpis').innerHTML=[
+    {lbl:L.cliActiveClients,val:80,sub:`${L.avgTicket} $${usd(k.avg_ticket)} · ${L.churnSub}`,kc:'#2563eb'},
+    {lbl:L.concTop5,val:`${conc.top5_pct||0}%`,sub:`${L.top1Client} ${conc.top1_pct||0}% ${L.ofRevenue}`,kc:'#d97706'},
+    {lbl:L.vertLeader,val:INDUSTRY_LABELS[LANG][(dSales.by_industry||[])[0]?.key]||'—',sub:`${(dSales.by_industry||[])[0]?.pct||0}% ${L.ofRevenue2025}`,kc:'#059669'},
+    {lbl:L.recurringLbl,val:`${k.recurring_pct||0}%`,sub:L.cloudSaas,kc:'#7c3aed'},
+  ].map(x=>`<div class="kpi-card" style="--kc:${x.kc}"><div class="kpi-label">${x.lbl}</div><div class="kpi-val">${x.val}</div><div class="kpi-sub">${x.sub}</div></div>`).join('');
+
+  const clients=(dSales.by_client||[]).slice(0,10);
+  const maxCli=clients[0]?.total||1;
+  $('cli-ranking').innerHTML=clients.length?clients.map((c,i)=>`
+    <div class="rank-row">
+      <span class="rank-num">${i+1}</span>
+      <span style="font-weight:700;color:#1e293b">${L.client} ${i+1} <span style="font-weight:500;color:#94a3b8;font-size:10.5px">· ${INDUSTRY_LABELS[LANG][c.industry]||c.industry||'—'}</span></span>
+      <span style="font-size:11.5px;font-weight:700;color:#2563eb">$${usd(c.total)} <span style="color:#94a3b8;font-weight:400">(${c.pct||0}%)</span></span>
+    </div>
+    <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-fill" style="width:${Math.round(c.total/maxCli*100)}%"></div></div></div>
+  `).join(''):`<div style="color:#94a3b8;font-size:12px;padding:8px 18px">${L.noClients}</div>`;
+
+  const inds=(dSales.by_industry||[]).filter(x=>x.total>0);
+  const maxInd=inds[0]?.total||1;
+  $('cli-industry').innerHTML=inds.length?inds.map(x=>`
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;font-size:12px;color:#1e293b">${INDUSTRY_LABELS[LANG][x.key]||x.key}</span>
+      <span style="font-size:11.5px;font-weight:700;color:#059669">$${usd(x.total)} <span style="color:#94a3b8;font-weight:400">(${x.pct}%)</span></span>
+    </div>
+    <div style="height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#059669,#34d399);width:${Math.round(x.total/maxInd*100)}%;border-radius:3px"></div></div>
+  `).join(''):`<div style="color:#94a3b8;font-size:12px">${L.noIndustry}</div>`;
+}
+
 async function loadFinancials(){
   const el=$('fin-kpis');
   el._loaded=true;
@@ -822,92 +1105,10 @@ async function loadFinancials(){
       fetch('/api/eerr/historical-pl'),
       fetch('/api/merlin/analytics?year=2025&entity=AR')
     ]);
-    const dPL=await rPL.json();
-    const dSales=await rSales.json();
-    const S=dPL.summary, YRS=dPL.years;
-    const N=YRS.length-1;
-    const s25=S['2025'], s22=S['2022'];
-    const k=dSales.kpis||{};
-
-    // KPIs
-    el.innerHTML=[
-      {lbl:'Revenue 2025 (AR)',val:`$${usd(s25.ingresos)}`,sub:`CAGR 22–25: ${cgr(s22.ingresos,s25.ingresos,3)}`,kc:'#2563eb'},
-      {lbl:'EBITDA 2025',val:`$${usd(s25.ebitda)}`,sub:`Margen: ${s25.margin?.toFixed(1)}%`,kc:'#059669'},
-      {lbl:'ARR 2025 (AR)',val:`$${usd(k.arr)}`,sub:`MRR: $${usd(k.mrr)}`,kc:'#7c3aed'},
-      {lbl:'% Revenue Recurrente',val:`${k.recurring_pct||0}%`,sub:`75 clientes activos`,kc:'#d97706'},
-    ].map(k=>`<div class="kpi-card" style="--kc:${k.kc}"><div class="kpi-label">${k.lbl}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
-
-    // Revenue chart
-    const ctx=document.getElementById('chart-rev');
-    if(_chartRev)_chartRev.destroy();
-    _chartRev=new Chart(ctx,{data:{labels:YRS.map(String),datasets:[
-      {type:'bar',label:'Revenue',data:YRS.map(y=>S[String(y)].ingresos),backgroundColor:'rgba(37,99,235,.75)',yAxisID:'y',borderRadius:4,order:2},
-      {type:'bar',label:'EBITDA',data:YRS.map(y=>S[String(y)].ebitda),backgroundColor:'rgba(5,150,105,.8)',yAxisID:'y',borderRadius:4,order:2},
-      {type:'line',label:'Margen EBITDA %',data:YRS.map(y=>S[String(y)].margin),borderColor:'#f59e0b',yAxisID:'yp',tension:.4,pointRadius:5,pointBackgroundColor:'#f59e0b',borderWidth:2.5,fill:false,order:1}
-    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{y:{ticks:{color:'#94a3b8',callback:v=>'$'+usd(v)},grid:{color:'rgba(0,0,0,.06)'}},yp:{position:'right',min:0,max:60,ticks:{color:'#f59e0b',callback:v=>v+'%'},grid:{drawOnChartArea:false}},x:{ticks:{color:'#94a3b8'},grid:{display:false}}}}});
-
-    // Revenue mix
-    const PROD_LABELS={license_cloud:'Licencia Cloud (SaaS)',license_payg:'Pay-As-You-Go',license_monthly:'Licencia Mensual (SaaS)',services:'Servicios / Implementación'};
-    const prods=dSales.by_product||[];
-    $('rev-mix').innerHTML=prods.length?prods.map(p=>`
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6">
-        <div><div style="font-weight:700;font-size:12.5px">${PROD_LABELS[p.key]||p.key}</div><div style="font-size:11px;color:#94a3b8">${p.pct}% del revenue</div></div>
-        <div style="font-size:14px;font-weight:800;color:#059669">$${usd(p.total)}</div>
-      </div>
-      <div style="height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin-bottom:4px"><div style="height:100%;background:#2563eb;width:${p.pct}%;border-radius:3px"></div></div>
-    `).join(''):'<div style="color:#94a3b8;font-size:12px">Sin datos de producto</div>';
-
-    // P&L summary table
-    const BELOW=['05','07'];
-    const inc=dPL.sections.filter(s=>s.type==='income');
-    const opex=dPL.sections.filter(s=>s.type==='expense'&&!BELOW.includes(s.code));
-    const ingTot={},exTot={};
-    YRS.forEach(y=>{
-      ingTot[y]=inc.reduce((s,sec)=>s+(sec.totals[String(y)]||0),0);
-      exTot[y]=opex.reduce((s,sec)=>s+(sec.totals[String(y)]||0),0);
-    });
-    const TH=`<th style="padding:8px 14px;text-align:left;background:#f9fafb;color:#374151;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;min-width:180px">Cuenta</th>${YRS.map(y=>`<th style="padding:8px 14px;text-align:right;background:#334155;color:#e2e8f0;font-size:10px;font-weight:700;min-width:120px">${y}</th>`).join('')}<th style="padding:8px 14px;text-align:center;background:#0f766e;color:#ccfbf1;font-size:10px;font-weight:700;min-width:70px">CAGR</th>`;
-    const row=(lbl,vals,cagr,style='')=>`<tr style="${style}"><td style="padding:7px 14px;font-weight:600">${lbl}</td>${vals.map(v=>`<td style="padding:7px 14px;text-align:right">${fM(v)}</td>`).join('')}<td style="padding:7px 14px;text-align:center">${cagr}</td></tr>`;
-    const tbl=`<table style="width:100%;border-collapse:collapse;font-size:12.5px">
-      <thead><tr>${TH}</tr></thead><tbody>
-      ${row('TOTAL INGRESOS',YRS.map(y=>ingTot[y]),cgr(ingTot[YRS[0]],ingTot[YRS[N]],N),'background:#eff6ff;font-weight:800;border-top:2px solid #2563eb;border-bottom:2px solid #2563eb;color:#1e3a5f')}
-      ${row('EBITDA',YRS.map(y=>S[String(y)].ebitda),cgr(S[String(YRS[0])].ebitda,S[String(YRS[N])].ebitda,N),'background:#f0fdf4;font-weight:800;border-top:3px solid #16a34a;color:#15803d')}
-      <tr style="background:#f1f5f9"><td style="padding:6px 14px;font-style:italic;font-size:11.5px;color:#475569">Margen EBITDA %</td>${YRS.map(y=>`<td style="padding:6px 14px;text-align:right">${fP(S[String(y)].margin)}</td>`).join('')}<td></td></tr>
-      </tbody></table>`;
-    $('pl-summary-wrap').innerHTML=tbl;
-
-    // Base de clientes (anonimizada). Cantidad de clientes (75) y churn (1.4%/año) son
-    // cifras confirmadas por el owner — el KPI active_clients de analytics solo cuenta
-    // clientes con transacción en el período y subestima la base real.
-    const conc=dSales.concentration||{};
-    $('cli-kpis').innerHTML=[
-      {lbl:'Clientes Activos 2025',val:75,sub:`Ticket promedio: $${usd(k.avg_ticket)} · Churn 1.4%/año`,kc:'#2563eb'},
-      {lbl:'Concentración Top 5',val:`${conc.top5_pct||0}%`,sub:`Top 1 cliente: ${conc.top1_pct||0}% del revenue`,kc:'#d97706'},
-      {lbl:'Vertical Líder',val:INDUSTRY_LABELS[(dSales.by_industry||[])[0]?.key]||'—',sub:`${(dSales.by_industry||[])[0]?.pct||0}% del revenue 2025`,kc:'#059669'},
-      {lbl:'% Revenue Recurrente',val:`${k.recurring_pct||0}%`,sub:'Licencias cloud SaaS',kc:'#7c3aed'},
-    ].map(x=>`<div class="kpi-card" style="--kc:${x.kc}"><div class="kpi-label">${x.lbl}</div><div class="kpi-val">${x.val}</div><div class="kpi-sub">${x.sub}</div></div>`).join('');
-
-    const clients=(dSales.by_client||[]).slice(0,10);
-    const maxCli=clients[0]?.total||1;
-    $('cli-ranking').innerHTML=clients.length?clients.map((c,i)=>`
-      <div class="rank-row">
-        <span class="rank-num">${i+1}</span>
-        <span style="font-weight:700;color:#1e293b">Cliente ${i+1} <span style="font-weight:500;color:#94a3b8;font-size:10.5px">· ${INDUSTRY_LABELS[c.industry]||c.industry||'—'}</span></span>
-        <span style="font-size:11.5px;font-weight:700;color:#2563eb">$${usd(c.total)} <span style="color:#94a3b8;font-weight:400">(${c.pct||0}%)</span></span>
-      </div>
-      <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-fill" style="width:${Math.round(c.total/maxCli*100)}%"></div></div></div>
-    `).join(''):'<div style="color:#94a3b8;font-size:12px;padding:8px 18px">Sin datos de clientes</div>';
-
-    const inds=(dSales.by_industry||[]).filter(x=>x.total>0);
-    const maxInd=inds[0]?.total||1;
-    $('cli-industry').innerHTML=inds.length?inds.map(x=>`
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span style="font-weight:700;font-size:12px;color:#1e293b">${INDUSTRY_LABELS[x.key]||x.key}</span>
-        <span style="font-size:11.5px;font-weight:700;color:#059669">$${usd(x.total)} <span style="color:#94a3b8;font-weight:400">(${x.pct}%)</span></span>
-      </div>
-      <div style="height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden"><div style="height:100%;background:linear-gradient(90deg,#059669,#34d399);width:${Math.round(x.total/maxInd*100)}%;border-radius:3px"></div></div>
-    `).join(''):'<div style="color:#94a3b8;font-size:12px">Sin datos por vertical</div>';
-  }catch(e){el.innerHTML=`<div class="loading">Error cargando datos</div>`;}
+    _dPL=await rPL.json();
+    _dSales=await rSales.json();
+    renderFinancials();
+  }catch(e){el.innerHTML=`<div class="loading">${T[LANG].errorFin}</div>`;}
 }
 
 init();

@@ -127,6 +127,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 
 /* ── Table ── */
 .table-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.mi-filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;padding:10px 14px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px}
+.mi-filter-bar .filter-label{font-size:10.5px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 .filter-select{padding:8px 14px;border-radius:10px;border:1.5px solid #e2e8f0;font-size:13px;font-family:'Montserrat',sans-serif;font-weight:600;color:#1e293b;background:#fff;cursor:pointer;outline:none}
 .filter-select:focus{border-color:#1d4ed8}
 .search-box{flex:1;min-width:200px;padding:9px 14px;border-radius:10px;border:1.5px solid #e2e8f0;font-size:13px;font-family:'Montserrat',sans-serif;outline:none}
@@ -287,8 +289,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .btn-enrich:hover{background:linear-gradient(135deg,#6d28d9,#5b21b6)}
 .btn-enrich:disabled{opacity:.5;cursor:not-allowed}
 .enrich-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1200;display:flex;align-items:center;justify-content:center}
-.enrich-modal{background:#fff;border-radius:16px;width:560px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25)}
-.enrich-modal-hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.enrich-modal{background:#fff;border-radius:16px;width:560px;max-width:96vw;max-height:92vh;min-width:340px;min-height:200px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.25);resize:both}
+.enrich-modal-hdr{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;cursor:move;user-select:none}
 .enrich-modal-body{padding:18px 20px;overflow-y:auto;flex:1}
 .dm-card{background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:14px;margin-bottom:10px}
 .dm-name{font-size:14px;font-weight:900;color:#4c1d95}
@@ -541,6 +543,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
     <div class="ph-title" id="ph-title" data-t="headerTitle">🌎 Análisis de Mercado LATAM</div>
     <div class="ph-sub" id="ph-sub" data-t="headerSub">Expansión 2026–2031 · 9 países · Developed by Fernando Deniard</div>
     <div style="position:absolute;top:28px;right:160px;display:flex;gap:8px;align-items:center">
+      <button onclick="exportLatamXls(this)" style="padding:5px 13px;font-size:11px;font-weight:700;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap">⬇ Excel</button>
       <button onclick="window.open('/merlin-eerr/teaser','_blank')" style="padding:5px 13px;font-size:11px;font-weight:700;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap">📄 Investment Teaser</button>
       <div style="display:flex;gap:4px;align-items:center">
         <button id="lang-es" onclick="setLang('es')" style="padding:4px 10px;font-size:11px;font-weight:700;border-radius:12px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.25);color:#fff;cursor:pointer;font-family:inherit">🇦🇷 ES</button>
@@ -601,7 +604,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
       <div class="kpi-card">
         <div class="kpi-label"><span class="tip" data-tip="CAGR = Compound Annual Growth Rate.">CAGR</span> <span id="kpi-cagr-lbl" data-t="kpiCAGRLabel">Promedio</span></div>
         <div class="kpi-value" id="kpi-cagr">—</div>
-        <div class="kpi-sub" id="kpi-cagr-sub" data-t="kpiCAGRSub">Crecimiento anual del mercado DQ · 2026–2031</div>
+        <div class="kpi-sub" id="kpi-cagr-sub" data-t="kpiCAGRSub">Crecimiento anual del mercado DQ · 2027–2031</div>
       </div>
     </div>
 
@@ -952,6 +955,27 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
         </div>
       </div>
     </div>
+
+    <!-- ── Filtros de mercado ── -->
+    <div class="mi-filter-bar">
+      <span class="filter-label">Filtrar:</span>
+      <select class="filter-select" id="mi-filter-country" onchange="loadMiData()">
+        <option value="all" data-t="allCountries">🌎 Todos los países</option>
+      </select>
+      <select class="filter-select" id="mi-filter-vertical" onchange="filterMiByVertical()">
+        <option value="all">📊 Todos los verticales</option>
+        <option value="Banking">🏦 Banking</option>
+        <option value="Fintech">💳 Fintech</option>
+        <option value="Health">🏥 Health</option>
+        <option value="Insurance">🛡️ Insurance</option>
+        <option value="Insurtech">🔮 Insurtech</option>
+        <option value="Logistics">🚚 Logistics</option>
+        <option value="Retail">🛒 Retail</option>
+        <option value="Telecom">📡 Telecom</option>
+      </select>
+      <span style="font-size:10.5px;color:#94a3b8;margin-left:6px" id="mi-filter-count"></span>
+    </div>
+
     <!-- ── Bulk Ticket Update ── -->
     <div class="bulk-panel" id="bulk-ticket-panel" style="display:none">
       <div class="bulk-panel-hdr" onclick="toggleBulkPanel()">
@@ -1051,11 +1075,50 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
       </div>
     </div>
 
-    <div class="table-toolbar">
-      <select class="filter-select" id="mi-filter-country" onchange="loadMiData()">
-        <option value="all" data-t="allCountries">Todos los países</option>
-      </select>
+    <!-- ── Bulk Companies Update ── -->
+    <div class="bulk-panel" id="bulk-companies-panel" style="display:none">
+      <div class="bulk-panel-hdr" onclick="toggleBulkCompaniesPanel()">
+        <div class="bulk-panel-title">
+          🏢 Actualizar Empresas — Masivo (9 países × 8 verticales)
+          <span style="font-size:9px;background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:none">impacta TAM & SAM & Resumen</span>
+        </div>
+        <span id="bulk-companies-toggle-icon" style="font-size:12px;color:#94a3b8">▼</span>
+      </div>
+      <div class="bulk-panel-body" id="bulk-companies-panel-body" style="display:none">
+        <div style="font-size:10.5px;color:#64748b;margin-bottom:12px;line-height:1.5">
+          Editá la cantidad de empresas para cada país y vertical. Los campos en blanco no se actualizan. Todos los cambios se guardan con un solo clic.
+        </div>
+        <div id="bulk-companies-grid" style="overflow-x:auto"></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn btn-primary" onclick="applyBulkCompanies()" style="white-space:nowrap">✅ Guardar todos los cambios</button>
+          <button class="btn" onclick="resetBulkCompaniesGrid()" style="white-space:nowrap;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0">↺ Recargar valores actuales</button>
+          <span id="bulk-companies-result" style="font-size:11px;color:#16a34a;font-weight:700"></span>
+        </div>
+      </div>
     </div>
+
+    <!-- ── Bulk Ticket Grid ── -->
+    <div class="bulk-panel" id="bulk-ticket-grid-panel" style="display:none">
+      <div class="bulk-panel-hdr" onclick="toggleBulkTicketGridPanel()">
+        <div class="bulk-panel-title">
+          💰 Ticket Promedio ARR — Grilla completa (9 países × 8 verticales)
+          <span style="font-size:9px;background:#fef9c3;color:#92400e;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:none">impacta TAM & SAM</span>
+        </div>
+        <span id="bulk-ticket-grid-toggle-icon" style="font-size:12px;color:#94a3b8">▼</span>
+      </div>
+      <div class="bulk-panel-body" id="bulk-ticket-grid-panel-body" style="display:none">
+        <div style="font-size:10.5px;color:#64748b;margin-bottom:12px;line-height:1.5">
+          Ticket promedio ARR en USD por país y vertical. Los campos en blanco no se actualizan. Todos los cambios se guardan con un clic.
+        </div>
+        <div id="bulk-ticket-grid" style="overflow-x:auto"></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn btn-primary" onclick="applyBulkTicketGrid()" style="white-space:nowrap">✅ Guardar todos los cambios</button>
+          <button class="btn" onclick="resetBulkTicketGrid()" style="white-space:nowrap;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0">↺ Recargar valores actuales</button>
+          <span id="bulk-ticket-grid-result" style="font-size:11px;color:#16a34a;font-weight:700"></span>
+        </div>
+      </div>
+    </div>
+
     <div id="mi-table-wrap"><div class="loading">Cargando…</div></div>
   </div>
 
@@ -1226,14 +1289,14 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
   <div class="tab-content" id="tab-projection">
     <div class="section-header">
       <div>
-        <div class="section-title" data-t="projSectionTitle">Proyección de Ingresos 2026–2031</div>
+        <div class="section-title" data-t="projSectionTitle">Proyección de Ingresos 2027–2031</div>
         <div class="section-sub" data-t="projSectionSub">Modelo de captura creciente del SAM · CAGR de mercado aplicado por país</div>
       </div>
     </div>
     <div class="info-banner">
       <div class="info-banner-icon">📈</div>
       <div class="info-banner-text" id="proj-info-text">
-        <strong>¿Cómo se calculan estos números?</strong> Fórmula por país y año: <strong>Revenue = TAM(país) × (1 + CAGR)^año × Tasa de captura(año)</strong>. El TAM crece cada año según el CAGR del mercado de Data Quality local. La tasa de captura aumenta de 1.5% en 2026 a 6.3% en 2031, reflejando la maduración de la presencia comercial de Merlin, la expansión de la red de partners y el efecto de las referencias de clientes satisfechos.
+        <strong>¿Cómo se calculan estos números?</strong> Fórmula por país y año: <strong>Revenue = TAM(país) × (1 + CAGR)^año × Tasa de captura(año)</strong>. El TAM crece cada año según el CAGR del mercado de Data Quality local. La tasa de captura aumenta de 2.2% en 2027 a 6.3% en 2031, reflejando la maduración de la presencia comercial de Merlin, la expansión de la red de partners y el efecto de las referencias de clientes satisfechos. 2026 no se proyecta — es el último año real/cerrado.
       </div>
     </div>
 
@@ -1243,7 +1306,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
     <!-- CAPTURE RATE MODEL TABLE — dinámico -->
     <div class="section-header" style="margin-top:4px">
       <div>
-        <div class="section-title">Modelo de Tasa de Captura + Adquisición de Clientes 2026–2031</div>
+        <div class="section-title">Modelo de Tasa de Captura + Adquisición de Clientes 2027–2031</div>
         <div class="section-sub">Market share creciente · Revenue proyectado · Nuevos clientes por año · Inversión Comerc. & Marketing</div>
       </div>
     </div>
@@ -1251,7 +1314,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
 
     <div class="charts-row">
       <div class="chart-card" style="grid-column:1/-1">
-        <div class="chart-title">Revenue Proyectado Merlin LATAM 2026–2031 (USD)</div>
+        <div class="chart-title">Revenue Proyectado Merlin LATAM 2027–2031 (USD)</div>
         <div class="chart-wrap" style="height:320px"><canvas id="chart-proj"></canvas></div>
         <div class="chart-note">Gráfico apilado: cada capa representa la contribución de un país al revenue total. El crecimiento no es lineal — refleja el CAGR de cada mercado más la tasa de captura creciente. Brasil y México son los principales motores de crecimiento dado su mayor TAM base.</div>
       </div>
@@ -1263,9 +1326,9 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
         <div class="chart-note">Distribución del revenue total proyectado para 2031 entre los 9 países. Refleja tanto el tamaño del TAM como el CAGR local de cada mercado — países con alto CAGR ganan participación relativa a lo largo de 5 años.</div>
       </div>
       <div class="chart-card">
-        <div class="chart-title">TAM 2026 vs TAM Proyectado 2031</div>
+        <div class="chart-title">TAM 2027 vs TAM Proyectado 2031</div>
         <div class="chart-wrap"><canvas id="chart-tam-growth"></canvas></div>
-        <div class="chart-note">Comparación del TAM base 2026 (azul claro) vs. el TAM proyectado en 2031 (azul oscuro) luego de aplicar el CAGR local compuesto durante 5 años. Visualiza el crecimiento del mercado disponible — el "piso" sobre el que opera Merlin se agranda año a año.</div>
+        <div class="chart-note">Comparación del TAM base 2027 (azul claro) vs. el TAM proyectado en 2031 (azul oscuro) luego de aplicar el CAGR local compuesto durante 4 años. Visualiza el crecimiento del mercado disponible — el "piso" sobre el que opera Merlin se agranda año a año.</div>
       </div>
     </div>
     <!-- EXPANSION PLAN — dinámico -->
@@ -1446,7 +1509,9 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
           <div class="research-params-row">
             <div class="research-param">
               <label>Período</label>
-              <select id="mi-rp-period">
+              <select id="mi-rp-period" onchange="regenResearchQuery()">
+                <option value="2025-2026" selected>2025-2026</option>
+                <option value="2026">2026</option>
                 <option value="2024-2025">2024-2025</option>
                 <option value="2025">2025</option>
                 <option value="2024">2024</option>
@@ -1455,7 +1520,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
             </div>
             <div class="research-param">
               <label>Empleados mínimos</label>
-              <select id="mi-rp-employees">
+              <select id="mi-rp-employees" onchange="regenResearchQuery()">
                 <option value="">Sin filtro</option>
                 <option value="50">+50</option>
                 <option value="100">+100</option>
@@ -1466,7 +1531,7 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
             </div>
             <div class="research-param">
               <label>Clientes B2C mínimos</label>
-              <select id="mi-rp-clients">
+              <select id="mi-rp-clients" onchange="regenResearchQuery()">
                 <option value="">Sin filtro</option>
                 <option value="1000">+1.000</option>
                 <option value="10000">+10.000</option>
@@ -1686,7 +1751,11 @@ th.sort-asc .sort-icon,th.sort-desc .sort-icon{opacity:1;color:#60a5fa}
       <div class="form-field"><label>Revenue anual (USD)</label><input type="number" id="co-f-rev" placeholder="50000000"></div>
     </div>
     <div class="form-field"><label>Notas</label><input type="text" id="co-f-notes" placeholder="comentario opcional"></div>
-    <div style="border-top:1.5px solid #e2e8f0;margin:14px 0 10px;padding-top:10px;font-size:10.5px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">👤 Decisor / Buyer Persona</div>
+    <div id="co-f-dm-list-wrap" style="display:none;border-top:1.5px solid #e2e8f0;margin:14px 0 10px;padding-top:10px">
+      <div style="font-size:10.5px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">📇 Contactos encontrados (<span id="co-f-dm-count">0</span>)</div>
+      <div id="co-f-dm-list"></div>
+    </div>
+    <div style="border-top:1.5px solid #e2e8f0;margin:14px 0 10px;padding-top:10px;font-size:10.5px;font-weight:800;color:#7c3aed;text-transform:uppercase;letter-spacing:.5px">👤 Agregar / editar contacto</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="form-field"><label>Nombre y Apellido</label><input type="text" id="co-f-dm-name" placeholder="ej. Juan Pérez"></div>
       <div class="form-field"><label>Cargo</label><input type="text" id="co-f-dm-title" placeholder="ej. Chief Data Officer"></div>
@@ -1806,15 +1875,15 @@ const CHART_COLORS = [
   '#1d4ed8','#0284c7','#0891b2','#059669','#65a30d','#d97706','#dc2626','#7c3aed','#db2777'
 ];
 const ALL_COUNTRIES = ['Argentina','Mexico','Brazil','Colombia','Chile','Peru','Ecuador','Paraguay','Uruguay'];
-// Capture rate growth model: Year 0-5 (% del TAM)
-const CAPTURE      = [0.015, 0.022, 0.031, 0.041, 0.052, 0.063];
+// Capture rate growth model: 2027-2031 (% del TAM). 2026 se excluye — es el último
+// año real/cerrado, no una proyección (ver [[project_investment_teaser_aquila]] memory).
+const CAPTURE      = [0.022, 0.031, 0.041, 0.052, 0.063];
 // Comercialización & Marketing: % del revenue por año (alta inversión inicial, luego apalancamiento)
-const SM_PCT       = [0.25, 0.28, 0.22, 0.18, 0.15, 0.13];
+const SM_PCT       = [0.28, 0.22, 0.18, 0.15, 0.13];
 // Blended avg ARR por cliente activo LATAM (Banking $127K, Fintech $79K, blended ~$90K)
 const AVG_ARPU     = 90000;
 const CHURN_RATE   = 0.10;
 const CAPTURE_DRIVERS = [
-  'Entrada al mercado. Primeros clientes piloto, ajuste propuesta de valor local.',
   'Primeras referencias. Acuerdos T1/T2 activos, pipeline 2+ países madurado.',
   'Expansión regional. Partners generando referidos inbound. Casos de éxito publicados.',
   'Posición consolidada. Cuentas enterprise multi-país. Renovaciones + upsell.',
@@ -1839,7 +1908,7 @@ const TR = {
     kpiTAMSub:'9 países · Banking · Fintech · Insurance',
     kpiSAMSub:'Con modelo comercial y partners actuales',
     kpiSOMSub:'Captura conservadora primer año',
-    kpiCAGRSub:'Crecimiento anual del mercado DQ · 2026–2031',
+    kpiCAGRSub:'Crecimiento anual del mercado DQ · 2027–2031',
     funnelTitle:'📐 Modelo de mercado: TAM → SAM → SOM — ¿Cómo se calcula cada número?',
     overviewRanking:'Ranking de Mercado por País',
     overviewRankingSub:'TAM · Empresas target · Competidores relevados · Partners identificados — ordenado por oportunidad',
@@ -1854,9 +1923,9 @@ const TR = {
     partnerSectionTitle:'Partner Scouting',
     partnerSectionSub:'Alianzas estratégicas por país — perfil ideal de partner relevado por agentes',
     allCountries:'Todos los países',
-    projSectionTitle:'Proyección de Ingresos 2026–2031',
+    projSectionTitle:'Proyección de Ingresos 2027–2031',
     projSectionSub:'Modelo de captura creciente del SAM · CAGR de mercado aplicado por país',
-    captureSectionTitle:'Modelo de Tasa de Captura 2026–2031',
+    captureSectionTitle:'Modelo de Tasa de Captura 2027–2031',
     captureSectionSub:'Crecimiento de market share basado en maduración comercial y efecto red de partners',
     valSectionTitle:'EBITDA & Valorización de Merlin — Expansión LATAM 2025–2031',
     valSectionSub:'Modelo anclado al EBITDA real 2025 · Comparables de mercado · Escenarios de exit',
@@ -1870,8 +1939,8 @@ const TR = {
     modelDetailSub:'Revenue · EBITDA · Margen · S&M · Múltiplo · Enterprise Value · Fase',
     cbSectionTitle:'Desglose de Oportunidad por País — Ticket Promedio & Revenue Proyectado',
     cbSectionSub:'TAM = entidades × ticket país · SAM = 30% del TAM · Captura anual sobre SAM',
-    cbChartTitle:'Revenue acumulado por país 2026–2031 (USD) — Captura progresiva del SAM',
-    cgSectionTitle:'Proyección de Crecimiento de Clientes 2026–2031',
+    cbChartTitle:'Revenue acumulado por país 2027–2031 (USD) — Captura progresiva del SAM',
+    cgSectionTitle:'Proyección de Crecimiento de Clientes 2027–2031',
     paramsSectionTitle:'Parámetros del Modelo — Editar Proyecciones',
     paramsSectionSub:'Todos los valores se guardan en la base de datos y son la base de los cálculos · Solo admins pueden editar',
     valioTitle:'Validación de Múltiplos — Valio Ventures Tech M&A Full Year Report 2025',
@@ -1928,7 +1997,7 @@ const TR = {
     kpiTAMSub:'9 countries · Banking · Fintech · Insurance',
     kpiSAMSub:'With current commercial model and partners',
     kpiSOMSub:'Conservative first-year capture',
-    kpiCAGRSub:'Annual DQ market growth · 2026–2031',
+    kpiCAGRSub:'Annual DQ market growth · 2027–2031',
     funnelTitle:'📐 Market model: TAM → SAM → SOM — How is each number calculated?',
     overviewRanking:'Market Ranking by Country',
     overviewRankingSub:'TAM · Target companies · Mapped competitors · Identified partners — sorted by opportunity',
@@ -1943,9 +2012,9 @@ const TR = {
     partnerSectionTitle:'Partner Scouting',
     partnerSectionSub:'Strategic alliances by country — ideal partner profile collected by agents',
     allCountries:'All countries',
-    projSectionTitle:'Revenue Projection 2026–2031',
+    projSectionTitle:'Revenue Projection 2027–2031',
     projSectionSub:'Progressive SAM capture model · Local CAGR applied by country',
-    captureSectionTitle:'Capture Rate Model 2026–2031',
+    captureSectionTitle:'Capture Rate Model 2027–2031',
     captureSectionSub:'Market share growth based on commercial maturity and partner network effect',
     valSectionTitle:'EBITDA & Valuation — LATAM Expansion 2025–2031',
     valSectionSub:'Model anchored to real 2025 EBITDA · Market comparables · Exit scenarios',
@@ -1959,8 +2028,8 @@ const TR = {
     modelDetailSub:'Revenue · EBITDA · Margin · S&M · Multiple · Enterprise Value · Phase',
     cbSectionTitle:'Country Opportunity Breakdown — Avg Ticket & Projected Revenue',
     cbSectionSub:'TAM = entities × country ticket · SAM = 30% of TAM · Annual capture on SAM',
-    cbChartTitle:'Cumulative revenue by country 2026–2031 (USD) — Progressive SAM capture',
-    cgSectionTitle:'Client Portfolio Growth Projection 2026–2031',
+    cbChartTitle:'Cumulative revenue by country 2027–2031 (USD) — Progressive SAM capture',
+    cgSectionTitle:'Client Portfolio Growth Projection 2027–2031',
     paramsSectionTitle:'Model Parameters — Edit Projections',
     paramsSectionSub:'All values stored in database and used as calculation base · Admin only',
     valioTitle:'Multiple Validation — Valio Ventures Tech M&A Full Year Report 2025',
@@ -2118,6 +2187,8 @@ async function initSession() {
       });
       const bp = $('bulk-ticket-panel'); if (bp) bp.style.display = '';
       const bsp = $('bulk-sam-panel'); if (bsp) bsp.style.display = '';
+      const bcp = $('bulk-companies-panel'); if (bcp) bcp.style.display = '';
+      const btg = $('bulk-ticket-grid-panel'); if (btg) btg.style.display = '';
     }
   } catch(e){}
 }
@@ -2668,6 +2739,25 @@ const MI_COLS = [
       const t = rows.reduce((s,r)=>s+(+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0)*((+r.sam_pct||30)/100),0);
       return t ? `<strong style="color:#fff">${usd(t)}</strong>` : '—';
     }},
+  { key:'__merlin_share__', label:'Share Merlin', width:160, sortable:true, filterable:false,
+    formatter: (_, r) => {
+      const ms = _merlinShare[r.country + '|' + r.industry_vertical];
+      if (!ms || !ms.arr_usd) return '<span style="color:#e2e8f0;font-size:11px">—</span>';
+      const sam = (+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0)*((+r.sam_pct||30)/100);
+      const pct = sam > 0 ? ((ms.arr_usd/sam)*100).toFixed(1) : null;
+      const pctStr = pct ? `<span style="font-size:10px;color:#64748b;margin-left:5px">${pct}% SAM</span>` : '';
+      const bar = pct ? `<div style="height:3px;border-radius:2px;background:#e2e8f0;margin-top:3px"><div style="height:3px;border-radius:2px;background:#16a34a;width:${Math.min(+pct*4,100)}%"></div></div>` : '';
+      return `<div style="line-height:1.3">
+        <span style="font-weight:900;color:#16a34a;font-size:12.5px">$${(ms.arr_usd/1000).toFixed(0)}K</span>${pctStr}
+        <div style="font-size:10px;color:#94a3b8">${ms.clients} cliente${ms.clients!==1?'s':''}</div>${bar}
+      </div>`;
+    },
+    sortValueFn: r => (_merlinShare[r.country+'|'+r.industry_vertical]?.arr_usd || 0),
+    totalFn: rows => {
+      const t = rows.reduce((s,r)=>s+(_merlinShare[r.country+'|'+r.industry_vertical]?.arr_usd||0),0);
+      const clients = rows.reduce((s,r)=>s+(_merlinShare[r.country+'|'+r.industry_vertical]?.clients||0),0);
+      return t > 0 ? `<strong style="color:#fff">$${(t/1000).toFixed(0)}K</strong><span style="color:#86efac;font-size:10px;margin-left:4px">${clients} cli.</span>` : '—';
+    }},
   { key:'estimated_data_density_score', label:'Densidad DQ', width:105,
     formatter: v => `<span class="badge ${DENSITY_BADGE[v]||''}">${v||'—'}</span>` },
   { key:'market_cagr_next_5_years', label:'CAGR', width:80,
@@ -2724,12 +2814,35 @@ function initGrids() {
 // ─────────────────────────────────────────────────────────────────────────────
 // MARKET INTELLIGENCE
 // ─────────────────────────────────────────────────────────────────────────────
+let _merlinShare = {}; // key: "country|vertical" → {arr_usd, clients}
+
+async function loadMerlinShare() {
+  try {
+    const r = await fetch('/api/latam/merlin-share');
+    const d = await r.json();
+    _merlinShare = {};
+    (d.data || []).forEach(row => {
+      _merlinShare[row.country + '|' + row.industry_vertical] = {arr_usd: row.arr_usd, clients: row.clients};
+    });
+  } catch(e) { _merlinShare = {}; }
+}
+
 async function loadMiData() {
   const co = $('mi-filter-country').value || 'all';
   const url = co === 'all' ? '/api/latam/market-intelligence' : `/api/latam/market-intelligence?country=${co}`;
   const r = await fetch(url);
   _miData = await r.json();
-  _miGrid.setData(_miData);
+  _applyMiFilters();
+}
+
+function filterMiByVertical() { _applyMiFilters(); }
+
+function _applyMiFilters() {
+  const vert = $('mi-filter-vertical')?.value || 'all';
+  const filtered = vert === 'all' ? _miData : _miData.filter(r => r.industry_vertical === vert);
+  _miGrid.setData(filtered);
+  const cnt = $('mi-filter-count');
+  if (cnt) cnt.textContent = filtered.length > 0 && filtered.length < _miData.length ? `${filtered.length} registros` : '';
   renderDetailTable();
   renderTamMethodology();
   renderMarketKpis();
@@ -2780,7 +2893,7 @@ function _buildResearchQuery() {
   const vertical = $('mi-f-vertical')?.value;
   if (!country || !vertical) return '';
   const ctx      = VERTICAL_CONTEXT_FE[vertical] || vertical;
-  const period   = $('mi-rp-period')?.value || '2024-2025';
+  const period   = $('mi-rp-period')?.value || '2025-2026';
   const minEmp   = $('mi-rp-employees')?.value;
   const minCli   = $('mi-rp-clients')?.value;
   let filters = [];
@@ -2826,7 +2939,7 @@ async function runMiResearch() {
   $('mi-research-results').style.display = 'none';
 
   try {
-    const period   = $('mi-rp-period')?.value || '2024-2025';
+    const period   = $('mi-rp-period')?.value || '2025-2026';
     const minEmp   = $('mi-rp-employees')?.value || null;
     const minCli   = $('mi-rp-clients')?.value || null;
     const r = await fetch('/api/latam/market-intelligence/research', {
@@ -2853,6 +2966,12 @@ async function runMiResearch() {
     renderResearchCompanies(d);
     $('mi-research-results').style.display = 'block';
     _lastMiResearch = d;
+
+    // Apply the researched count to the form field right away — don't make this
+    // depend on a separate click. Otherwise hitting the modal's main "Guardar"
+    // button re-saves whatever was in the field BEFORE the search (silently
+    // discarding the research result the user just reviewed).
+    applyMiResearchCountToForm(true);
   } catch(e) {
     toast('Error de conexión: ' + e.message, 'error');
   } finally {
@@ -2860,18 +2979,19 @@ async function runMiResearch() {
   }
 }
 
-async function useMiResearchCount() {
+function applyMiResearchCountToForm(showFlash) {
   const count = $('mi-research-count')?.textContent?.replace(/[^0-9]/g, '');
-  if (!count) return;
+  if (!count) return false;
 
-  // Set count in form input
   $('mi-f-count').value = count;
-  $('mi-f-count').style.background = '#f0f9ff';
-  $('mi-f-count').style.borderColor = '#0284c7';
-  setTimeout(() => {
-    $('mi-f-count').style.background = '';
-    $('mi-f-count').style.borderColor = '';
-  }, 1500);
+  if (showFlash) {
+    $('mi-f-count').style.background = '#f0f9ff';
+    $('mi-f-count').style.borderColor = '#0284c7';
+    setTimeout(() => {
+      $('mi-f-count').style.background = '';
+      $('mi-f-count').style.borderColor = '';
+    }, 1500);
+  }
 
   // Merge research traceability into data_sources_json
   let src = {};
@@ -2888,8 +3008,12 @@ async function useMiResearchCount() {
     };
     if ($('mi-f-sources')) $('mi-f-sources').value = JSON.stringify(src);
   }
+  return true;
+}
 
-  // Auto-save immediately
+async function useMiResearchCount() {
+  if (!applyMiResearchCountToForm(true)) return;
+  // Auto-save immediately (fast path for users who click this explicitly)
   await saveMiEntry();
 }
 
@@ -3028,7 +3152,7 @@ async function deletePs(id, name) {
 // ─────────────────────────────────────────────────────────────────────────────
 function computeProjData() {
   if (!_summary) return null;
-  const YEARS = [2026, 2027, 2028, 2029, 2030, 2031];
+  const YEARS = [2027, 2028, 2029, 2030, 2031];
   const sorted = [..._summary.countries].sort((a,b) => b.tam - a.tam);
   const projData = sorted.map(c => ({
     country: c.country, flag: FLAGS[c.country]||'🌎',
@@ -3042,7 +3166,7 @@ function computeProjData() {
 function renderCaptureTable(yearTotals) {
   const wrap = $('capture-table-wrap');
   if (!wrap || !_summary) return;
-  const YEARS = [2026, 2027, 2028, 2029, 2030, 2031];
+  const YEARS = [2027, 2028, 2029, 2030, 2031];
 
   // Build per-year client model
   let prevClients = 0;
@@ -3059,11 +3183,11 @@ function renderCaptureTable(yearTotals) {
   // Mini KPI cards
   const mini = $('proj-kpi-mini');
   if (mini) {
-    const last    = rows[5];
+    const last    = rows[4];
     const totalSM = rows.reduce((s,r) => s+r.smInv, 0);
     const payback = Math.round((AVG_ARPU * SM_PCT[0]) / AVG_ARPU * 12); // months
     mini.innerHTML = [
-      { lbl:'Revenue 2031 (pico)', val:usd(last.rev), sub:`${(CAPTURE[5]*100).toFixed(1)}% del TAM · ${(CAPTURE[5]/0.30*100).toFixed(0)}% del SAM`, color:'#1d4ed8' },
+      { lbl:'Revenue 2031 (pico)', val:usd(last.rev), sub:`${(CAPTURE[4]*100).toFixed(1)}% del TAM · ${(CAPTURE[4]/0.30*100).toFixed(0)}% del SAM`, color:'#1d4ed8' },
       { lbl:'Clientes activos 2031', val:num(last.clients), sub:`+${num(last.newCli)} nuevos en 2031 · ARPU promedio ${usd(AVG_ARPU)}`, color:'#0284c7' },
       { lbl:'Inversión Comerc. total', val:usd(totalSM), sub:'5 años · Canal LATAM · pico en 2027 (28% revenue)', color:'#7c3aed' },
       { lbl:'TAM ' + _summary.totals.countries_count + ' países', val:usd(_summary.totals.tam), sub:`SAM: ${usd(_summary.totals.sam)} · CAGR prom. ${_summary.totals.avg_cagr}%`, color:'#16a34a' },
@@ -3080,7 +3204,7 @@ function renderCaptureTable(yearTotals) {
     const t = _summary.totals;
     infoBanner.innerHTML = `<strong>¿Cómo se calculan estos números?</strong> Fórmula por país y año: <strong>Revenue = TAM(país) × (1 + CAGR)^año × Tasa de captura(año)</strong>.<br>
       TAM LATAM base: <strong style="color:#1d4ed8">${usd(t.tam)}</strong> · SAM (30%): <strong>${usd(t.sam)}</strong> · CAGR promedio ponderado: <strong>${t.avg_cagr}%</strong>.<br>
-      Tasa de captura: de <strong>1.5% del TAM</strong> (2026) a <strong>6.3%</strong> (2031). En revenue: de <strong>${usd(yearTotals[0])}</strong> (2026) a <strong>${usd(yearTotals[5])}</strong> (2031) · <strong>${num(rows[5].clients)} clientes activos</strong>.`;
+      Tasa de captura: de <strong>2.2% del TAM</strong> (2027) a <strong>6.3%</strong> (2031). En revenue: de <strong>${usd(yearTotals[0])}</strong> (2027) a <strong>${usd(yearTotals[4])}</strong> (2031) · <strong>${num(rows[4].clients)} clientes activos</strong>.`;
   }
 
   // Table
@@ -3105,7 +3229,7 @@ function renderCaptureTable(yearTotals) {
       <td class="cap-new">+${num(r.newCli)}</td>
       <td class="cap-sm">${usd(r.smInv)} <span style="font-size:9px;color:#a78bfa">(${(SM_PCT[i]*100).toFixed(0)}%)</span></td>
       <td style="font-size:10.5px;text-align:left;color:#475569">${CAPTURE_DRIVERS[i]}</td>
-      <td><span class="capture-bar" style="width:${Math.round((i+1)/6*100)}px"></span></td>
+      <td><span class="capture-bar" style="width:${Math.round((i+1)/5*100)}px"></span></td>
     </tr>`).join('')}</tbody>
   </table>`;
 }
@@ -3116,14 +3240,14 @@ function renderExpansionPlan(yearTotals) {
   const smByYear  = yearTotals.map((r,i) => r * SM_PCT[i]);
   const totalInvest = smByYear.reduce((s,v)=>s+v,0);
   const phases = [
-    { phase:'FASE 1', years:'2026–2027', title:'Construcción del Canal', color:'#3475FB',
-      rev: yearTotals[0]+yearTotals[1], sm: smByYear[0]+smByYear[1],
+    { phase:'FASE 1', years:'2027', title:'Construcción del Canal', color:'#3475FB',
+      rev: yearTotals[0], sm: smByYear[0],
       bullets:['Primeras contrataciones comerciales LATAM','Acuerdos T1 con 2–3 partners estratégicos (PwC, EY, AWS)','Piloto en AR + MX + CO — casos de éxito para portfolio','Digital Marketing: SEO + LinkedIn Ads + content LATAM','Máxima inversión S&M: 25–28% del revenue'] },
     { phase:'FASE 2', years:'2028–2029', title:'Aceleración Regional', color:'#0284c7',
-      rev: yearTotals[2]+yearTotals[3], sm: smByYear[2]+smByYear[3],
+      rev: yearTotals[1]+yearTotals[2], sm: smByYear[1]+smByYear[2],
       bullets:['Canal de partners en 6+ países operativo','Campañas verticales Banking & Fintech enterprise','Eventos y conferencias (ferias DQ/KYC LATAM)','Account-based marketing + automatización MQL scoring','S&M se reduce a 18–22%: el canal empieza a apalancarse'] },
     { phase:'FASE 3', years:'2030–2031', title:'Liderazgo de Mercado', color:'#059669',
-      rev: yearTotals[4]+yearTotals[5], sm: smByYear[4]+smByYear[5],
+      rev: yearTotals[3]+yearTotals[4], sm: smByYear[3]+smByYear[4],
       bullets:['Posicionamiento como referente regional DQ/KYC','Expansión a Retail + Telecom + Health','Upsell/cross-sell a base de clientes existentes','Programa de certificación de partners tier 2','S&M optimizado al 13–15% — margen EBITDA se expande'] },
   ];
   const INVEST_CAT = [
@@ -3135,7 +3259,7 @@ function renderExpansionPlan(yearTotals) {
   section.innerHTML = `
     <div class="section-header" style="margin-top:24px">
       <div>
-        <div class="section-title">📣 Plan de Expansión Comercial 2026–2031</div>
+        <div class="section-title">📣 Plan de Expansión Comercial 2027–2031</div>
         <div class="section-sub">La inversión prioritaria es <strong>Comercialización & Marketing</strong> — construir el canal de partners LATAM es el motor central de crecimiento</div>
       </div>
     </div>
@@ -3220,7 +3344,7 @@ function renderProjection() {
     }
   });
 
-  // Chart: TAM 2026 vs 2031
+  // Chart: TAM 2027 vs 2031 (4 años de crecimiento compuesto desde la base 2027)
   const ctx3 = $('chart-tam-growth').getContext('2d');
   if (_chartTG) _chartTG.destroy();
   _chartTG = new Chart(ctx3, {
@@ -3228,8 +3352,8 @@ function renderProjection() {
     data: {
       labels: projData.map(c => c.flag + ' ' + c.country.substring(0,3).toUpperCase()),
       datasets: [
-        { label: 'TAM 2026', data: projData.map(c => c.tam), backgroundColor: '#bfdbfe', borderRadius: 6 },
-        { label: 'TAM 2031', data: projData.map(c => Math.round(c.tam * Math.pow(1+c.cagr, 5))), backgroundColor: '#1d4ed8', borderRadius: 6 }
+        { label: 'TAM 2027', data: projData.map(c => c.tam), backgroundColor: '#bfdbfe', borderRadius: 6 },
+        { label: 'TAM 2031', data: projData.map(c => Math.round(c.tam * Math.pow(1+c.cagr, 4))), backgroundColor: '#1d4ed8', borderRadius: 6 }
       ]
     },
     options: {
@@ -3272,7 +3396,7 @@ function renderProjection() {
   initGrids();
   await initSession();
   await loadSummary();
-  await Promise.all([loadMiData(), loadCiData(), loadPsData()]);
+  await Promise.all([loadMerlinShare(), loadMiData(), loadCiData(), loadPsData()]);
   renderDetailTable();
 })();
 
@@ -3545,6 +3669,185 @@ async function applyBulkSam() {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// BULK COMPANIES — grilla 9×8 editable
+// ─────────────────────────────────────────────────────────────────────────────
+const BC_COUNTRIES = ['Argentina','Mexico','Brazil','Colombia','Chile','Peru','Ecuador','Paraguay','Uruguay'];
+const BC_VERTICALS = ['Banking','Fintech','Health','Insurance','Insurtech','Logistics','Retail','Telecom'];
+const BC_VERT_ICON = {Banking:'🏦',Fintech:'💳',Health:'🏥',Insurance:'🛡️',Insurtech:'🔮',Logistics:'🚚',Retail:'🛒',Telecom:'📡'};
+
+function toggleBulkCompaniesPanel() {
+  const body = $('bulk-companies-panel-body');
+  const icon = $('bulk-companies-toggle-icon');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  if (icon) icon.textContent = open ? '▼' : '▲';
+  if (!open) renderBulkCompaniesGrid();
+}
+
+function renderBulkCompaniesGrid() {
+  const wrap = $('bulk-companies-grid');
+  if (!wrap || !_miData.length) return;
+
+  // build lookup: country+vertical → current count
+  const lookup = {};
+  _miData.forEach(r => { lookup[r.country + '|' + r.industry_vertical] = r.company_count_in_vertical || ''; });
+
+  const thStyle = 'padding:7px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:#1e293b;white-space:nowrap;text-align:center;border:1px solid #334155';
+  const tdStyle = 'padding:4px 6px;border:1px solid #e2e8f0;background:#fff';
+
+  let html = `<table style="border-collapse:collapse;font-size:11px;min-width:700px">
+    <thead><tr>
+      <th style="${thStyle};text-align:left;min-width:110px">País</th>
+      ${BC_VERTICALS.map(v=>`<th style="${thStyle};min-width:82px">${BC_VERT_ICON[v]||''} ${v}</th>`).join('')}
+    </tr></thead>
+    <tbody>`;
+
+  BC_COUNTRIES.forEach(country => {
+    html += `<tr>
+      <td style="${tdStyle};font-weight:700;color:#1e293b;white-space:nowrap">${FLAGS[country]||'🌎'} ${country}</td>
+      ${BC_VERTICALS.map(v => {
+        const val = lookup[country+'|'+v];
+        return `<td style="${tdStyle}"><input type="number" min="0" step="1"
+          data-bc-country="${country}" data-bc-vertical="${v}"
+          value="${val}"
+          style="width:70px;border:1.5px solid #e2e8f0;border-radius:5px;padding:3px 6px;font-size:11px;font-family:inherit;text-align:right;outline:none"
+          onfocus="this.style.borderColor='#4f46e5'" onblur="this.style.borderColor='#e2e8f0'"></td>`;
+      }).join('')}
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function resetBulkCompaniesGrid() {
+  renderBulkCompaniesGrid();
+  const r = $('bulk-companies-result');
+  if (r) r.textContent = '';
+}
+
+async function applyBulkCompanies() {
+  const result = $('bulk-companies-result');
+  const inputs = document.querySelectorAll('[data-bc-country][data-bc-vertical]');
+  if (!inputs.length) { result.textContent = '⚠️ Abrí el panel primero.'; return; }
+
+  const updates = [];
+  inputs.forEach(inp => {
+    const val = inp.value.trim();
+    if (val === '' || isNaN(+val)) return;
+    updates.push({ country: inp.dataset.bcCountry, vertical: inp.dataset.bcVertical, count: +val });
+  });
+  if (!updates.length) { result.textContent = '⚠️ Sin valores para guardar.'; result.style.color='#dc2626'; return; }
+
+  if (result) { result.textContent = `Guardando ${updates.length} celdas…`; result.style.color='#64748b'; }
+  try {
+    const r = await fetch('/api/latam/market-intelligence/bulk-companies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates })
+    });
+    const d = await r.json();
+    if (d.error) { result.textContent = '❌ ' + d.error; result.style.color='#dc2626'; return; }
+    // reload data and refresh UI
+    await Promise.all([loadMiData(), refreshTAM(false)]);
+    renderBulkCompaniesGrid();
+    result.innerHTML = `✅ ${d.updated} registros actualizados · TAM recalculado
+      <button class="btn" style="font-size:10px;padding:3px 10px;margin-left:8px" onclick="setTab('overview')">Ver Resumen →</button>`;
+    result.style.color = '#16a34a';
+  } catch(e) {
+    result.textContent = '❌ Error: ' + e.message; result.style.color = '#dc2626';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BULK TICKET GRID — grilla 9×8 editable (USD)
+// ─────────────────────────────────────────────────────────────────────────────
+function toggleBulkTicketGridPanel() {
+  const body = $('bulk-ticket-grid-panel-body');
+  const icon = $('bulk-ticket-grid-toggle-icon');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : '';
+  if (icon) icon.textContent = open ? '▼' : '▲';
+  if (!open) renderBulkTicketGrid();
+}
+
+function renderBulkTicketGrid() {
+  const wrap = $('bulk-ticket-grid');
+  if (!wrap || !_miData.length) return;
+
+  const lookup = {};
+  _miData.forEach(r => { lookup[r.country + '|' + r.industry_vertical] = r.avg_ticket_usd || ''; });
+
+  const thStyle = 'padding:7px 10px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:#1e293b;white-space:nowrap;text-align:center;border:1px solid #334155';
+  const tdStyle = 'padding:4px 6px;border:1px solid #e2e8f0;background:#fff';
+
+  let html = `<table style="border-collapse:collapse;font-size:11px;min-width:700px">
+    <thead><tr>
+      <th style="${thStyle};text-align:left;min-width:110px">País</th>
+      ${BC_VERTICALS.map(v=>`<th style="${thStyle};min-width:90px">${BC_VERT_ICON[v]||''} ${v}</th>`).join('')}
+    </tr></thead>
+    <tbody>`;
+
+  BC_COUNTRIES.forEach(country => {
+    html += `<tr>
+      <td style="${tdStyle};font-weight:700;color:#1e293b;white-space:nowrap">${FLAGS[country]||'🌎'} ${country}</td>
+      ${BC_VERTICALS.map(v => {
+        const val = lookup[country+'|'+v];
+        return `<td style="${tdStyle}"><input type="number" min="0" step="1000"
+          data-btg-country="${country}" data-btg-vertical="${v}"
+          value="${val}"
+          style="width:78px;border:1.5px solid #e2e8f0;border-radius:5px;padding:3px 6px;font-size:11px;font-family:inherit;text-align:right;outline:none"
+          onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='#e2e8f0'"
+          placeholder="USD"></td>`;
+      }).join('')}
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+function resetBulkTicketGrid() {
+  renderBulkTicketGrid();
+  const r = $('bulk-ticket-grid-result');
+  if (r) r.textContent = '';
+}
+
+async function applyBulkTicketGrid() {
+  const result = $('bulk-ticket-grid-result');
+  const inputs = document.querySelectorAll('[data-btg-country][data-btg-vertical]');
+  if (!inputs.length) { result.textContent = '⚠️ Abrí el panel primero.'; return; }
+
+  const updates = [];
+  inputs.forEach(inp => {
+    const val = inp.value.trim();
+    if (val === '' || isNaN(+val) || +val <= 0) return;
+    updates.push({ country: inp.dataset.btgCountry, vertical: inp.dataset.btgVertical, ticket: +val });
+  });
+  if (!updates.length) { result.textContent = '⚠️ Sin valores para guardar.'; result.style.color='#dc2626'; return; }
+
+  if (result) { result.textContent = `Guardando ${updates.length} celdas…`; result.style.color='#64748b'; }
+  try {
+    const r = await fetch('/api/latam/market-intelligence/bulk-ticket-grid', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ updates })
+    });
+    const d = await r.json();
+    if (d.error) { result.textContent = '❌ ' + d.error; result.style.color='#dc2626'; return; }
+    await Promise.all([loadMiData(), refreshTAM(false)]);
+    renderBulkTicketGrid();
+    result.innerHTML = `✅ ${d.updated} registros actualizados · TAM recalculado
+      <button class="btn" style="font-size:10px;padding:3px 10px;margin-left:8px" onclick="setTab('overview')">Ver Resumen →</button>`;
+    result.style.color = '#16a34a';
+  } catch(e) {
+    result.textContent = '❌ Error: ' + e.message; result.style.color = '#dc2626';
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // TAM METHODOLOGY CARD — dinámico desde _miData + _summary
 // ─────────────────────────────────────────────────────────────────────────────
 const VERT_ICON = {
@@ -3677,8 +3980,14 @@ function showMiSource(id) {
   // Entity breakdown
   if (src.entity_breakdown && Object.keys(src.entity_breakdown).length) {
     const entries = Object.entries(src.entity_breakdown);
+    const breakdownSum = entries.reduce((s,[,v]) => s + (+v || 0), 0);
+    const mainCount = +row.company_count_in_vertical || 0;
+    const mismatch = breakdownSum !== mainCount;
     html += `<div class="src-kv-row">
       <div class="src-kv-label">Desglose de entidades</div>
+      ${mismatch ? `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:8px 12px;border-radius:8px;font-size:11.5px;font-weight:700;margin-bottom:8px">
+        ⚠ Inconsistente: el desglose suma ${breakdownSum}, pero el total del vertical es ${mainCount}. Revisar antes de usar este dato.
+      </div>` : ''}
       <div class="src-entity-grid">${entries.map(([k,v]) => `
         <div class="src-entity-item">
           <div class="src-entity-k">${k.replace(/_/g,' ')}</div>
@@ -3762,10 +4071,12 @@ function renderTargetCompanies() {
   }
   tbody.innerHTML = _tcData.map(c => {
     const hasDM = !!c.decision_maker_name;
+    let dmCount = 0;
+    if (c.decision_makers_json) { try { dmCount = (JSON.parse(c.decision_makers_json)||[]).length; } catch(e) {} }
     const dmHtml = hasDM
       ? `<div style="margin-top:5px;display:flex;flex-direction:column;gap:2px">
-           <div style="font-size:11px;font-weight:800;color:#1e293b">${c.decision_maker_name}</div>
-           <div style="font-size:10px;color:#7c3aed;font-weight:600">${c.decision_maker_title||''}</div>
+           <div style="font-size:11px;font-weight:800;color:#1e293b">${escHtml(c.decision_maker_name)} ${dmCount>1?`<span title="${dmCount} contactos guardados" style="font-size:9px;font-weight:800;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;padding:0 5px;border-radius:8px;margin-left:3px">+${dmCount-1}</span>`:''}</div>
+           <div style="font-size:10px;color:#7c3aed;font-weight:600">${escHtml(c.decision_maker_title)||''}</div>
            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;align-items:center">
              ${c.decision_maker_email ? `<a href="mailto:${c.decision_maker_email}" style="font-size:9.5px;color:#475569;text-decoration:none;background:#f1f5f9;border:1px solid #e2e8f0;padding:1px 7px;border-radius:4px" title="${c.decision_maker_email}">✉ ${c.decision_maker_email}</a>` : ''}
              ${c.decision_maker_linkedin ? `<a href="${c.decision_maker_linkedin.startsWith('http')?c.decision_maker_linkedin:'https://'+c.decision_maker_linkedin}" target="_blank" style="font-size:9.5px;background:#0077b5;color:#fff;font-weight:700;padding:1px 8px;border-radius:4px;text-decoration:none">in</a>` : ''}
@@ -3820,9 +4131,50 @@ function openCompanyModal(row) {
   $('co-f-dm-email').value     = row?.decision_maker_email || '';
   $('co-f-dm-linkedin').value  = row?.decision_maker_linkedin || '';
   $('co-f-dm-instagram').value = row?.decision_maker_instagram || '';
+  renderCompanyContactList(row);
   $('modal-company').classList.add('open');
 }
 function closeCompanyModal() { $('modal-company').classList.remove('open'); }
+
+function renderCompanyContactList(row) {
+  const wrap = $('co-f-dm-list-wrap');
+  const list = $('co-f-dm-list');
+  const countEl = $('co-f-dm-count');
+  let dms = [];
+  if (row?.decision_makers_json) {
+    try { dms = JSON.parse(row.decision_makers_json) || []; } catch(e) { dms = []; }
+  }
+  if (!dms.length) { wrap.style.display = 'none'; list.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  countEl.textContent = dms.length;
+  list.innerHTML = dms.map(dm => `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 10px;margin-bottom:6px">
+      <div style="min-width:0">
+        <div style="font-size:11.5px;font-weight:800;color:#4c1d95">${escHtml(dm.name)||'—'}</div>
+        <div style="font-size:10px;color:#7c3aed;font-weight:600">${escHtml(dm.title)||''}</div>
+        ${dm.email ? `<div style="font-size:9.5px;color:#64748b;margin-top:2px">${escHtml(dm.email)}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        ${dm.linkedin ? `<a href="${escHtml(dm.linkedin.startsWith('http')?dm.linkedin:'https://'+dm.linkedin)}" target="_blank" style="font-size:9px;color:#0077b5;font-weight:700;text-decoration:none">🔗</a>` : ''}
+        <button type="button" onclick="removeContactFromCompany(${JSON.stringify(String(row.id)).replace(/"/g,'&quot;')},${JSON.stringify(dm.name||'').replace(/"/g,'&quot;')})" title="Quitar contacto" style="background:none;border:none;color:#dc2626;font-size:13px;cursor:pointer;line-height:1;padding:2px">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+async function removeContactFromCompany(companyId, name) {
+  if (!confirm(`¿Quitar a "${name}" de los contactos de esta empresa?`)) return;
+  const r = await fetch('/api/latam/target-companies/remove-decision-maker', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ id: companyId, name })
+  });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  const row = _tcData.find(c => String(c.id) === String(companyId));
+  if (row) row.decision_makers_json = JSON.stringify(d.decision_makers);
+  renderCompanyContactList(row);
+  toast('Contacto eliminado');
+  loadTargetCompanies();
+}
 
 async function saveCompanyEntry() {
   const name = $('co-f-name').value.trim();
@@ -3892,6 +4244,7 @@ async function enrichCompany(id, name) {
         <span style="font-size:11px;font-weight:700;color:#64748b">${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''}</span>
         <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">Confianza: ${d.confidence||'—'}</span>
         ${srcBadge}
+        ${dms.length ? `<span style="background:#16a34a22;color:#16a34a;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px">✓ Todos guardados en la empresa</span>` : ''}
         ${d.company_linkedin ? `<a href="${d.company_linkedin}" target="_blank" style="color:#0077b5;font-size:10.5px;font-weight:800">🏢 LinkedIn empresa</a>` : ''}
         ${d.proxycurl_error ? `<span style="font-size:9px;color:#dc2626" title="${d.proxycurl_error}">⚠️ Proxycurl error</span>` : ''}
       </div>
@@ -3902,17 +4255,17 @@ async function enrichCompany(id, name) {
         <div class="dm-card">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
             <div>
-              <div class="dm-name">${dm.name||'—'}</div>
-              <div class="dm-title">${dm.title||'—'}</div>
+              <div class="dm-name">${escHtml(dm.name)||'—'}</div>
+              <div class="dm-title">${escHtml(dm.title)||'—'}</div>
             </div>
             ${liUrl ? `<a href="${liUrl}" target="_blank" style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;background:#0077b5;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:6px;text-decoration:none;white-space:nowrap">🔗 Ver perfil LinkedIn</a>` : '<span style="font-size:9px;color:#94a3b8;flex-shrink:0">Sin LinkedIn</span>'}
           </div>
           <div class="dm-links" style="margin-top:8px">
             ${igUrl    ? `<a class="dm-link" href="${igUrl}" target="_blank" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff">📷 Instagram</a>` : ''}
-            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${escHtml(dm.email)}</a>` : ''}
           </div>
-          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.5;margin-top:6px">${dm.notes}</div>` : ''}
-          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')},${JSON.stringify(String(i===0?(dms[0]?.company_id||''):''))})">💾 Guardar en empresa</button>
+          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.5;margin-top:6px">${escHtml(dm.notes)}</div>` : ''}
+          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')},${JSON.stringify(String(id)).replace(/"/g,'&quot;')})">⭐ Marcar como principal</button>
         </div>`;
       }).join('') : '<div style="color:#94a3b8;text-align:center;padding:20px">No se encontraron decisores públicamente disponibles en LinkedIn.<br>Intentá con el nombre de la empresa en LinkedIn directamente.</div>'}
       ${d.sources?.length ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:5px">${d.sources.slice(0,4).map(s=>`<a href="${s.startsWith('http')?s:'https://'+s}" target="_blank" style="font-size:9px;background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:4px;text-decoration:none">${s.replace(/^https?:\/\//,'').substring(0,50)}</a>`).join('')}</div>` : ''}
@@ -3920,7 +4273,7 @@ async function enrichCompany(id, name) {
 
     // Refresh table row
     loadTargetCompanies();
-    toast(`Decisores de ${name} cargados ✓`);
+    toast(`${dms.length} contacto${dms.length!==1?'s':''} de ${name} guardado${dms.length!==1?'s':''} ✓`);
   } catch(e) {
     if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px">Error: ${e.message}</div>`;
   } finally {
@@ -3929,6 +4282,36 @@ async function enrichCompany(id, name) {
 }
 
 function closeEnrichModal() { $('modal-enrich').style.display = 'none'; }
+
+(function initEnrichModalDrag() {
+  const modal = document.querySelector('#modal-enrich .enrich-modal');
+  const hdr = document.querySelector('#modal-enrich .enrich-modal-hdr');
+  if (!modal || !hdr) return;
+  let dragging = false, startX, startY, startLeft, startTop;
+  hdr.addEventListener('mousedown', (e) => {
+    if (e.target.closest('button')) return;
+    const rect = modal.getBoundingClientRect();
+    if (modal.style.position !== 'fixed') {
+      modal.style.position = 'fixed';
+      modal.style.margin = '0';
+      modal.style.left = rect.left + 'px';
+      modal.style.top = rect.top + 'px';
+    }
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    startLeft = parseFloat(modal.style.left);
+    startTop = parseFloat(modal.style.top);
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const newLeft = Math.max(-modal.offsetWidth + 80, Math.min(startLeft + (e.clientX - startX), window.innerWidth - 80));
+    const newTop  = Math.max(0, Math.min(startTop + (e.clientY - startY), window.innerHeight - 40));
+    modal.style.left = newLeft + 'px';
+    modal.style.top  = newTop + 'px';
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+})();
 
 async function enrichLinkedIn(id) {
   const btn = document.getElementById(`li-enrich-btn-${id}`);
@@ -4003,6 +4386,7 @@ async function enrichProxycurl(id, name) {
         <span style="font-size:11px;font-weight:700;color:#64748b">${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''}</span>
         <span style="background:${confColor}22;color:${confColor};font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:10px;text-transform:uppercase">Confianza: ${d.confidence||'—'}</span>
         <span style="background:#7c3aed22;color:#7c3aed;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px">⚡ Proxycurl</span>
+        ${dms.length ? `<span style="background:#16a34a22;color:#16a34a;font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px">✓ Todos guardados en la empresa</span>` : ''}
         ${d.company_linkedin ? `<a href="${d.company_linkedin}" target="_blank" style="color:#0077b5;font-size:10.5px;font-weight:800">🏢 LinkedIn empresa</a>` : ''}
       </div>
       ${dms.length ? dms.map((dm,i) => {
@@ -4010,25 +4394,59 @@ async function enrichProxycurl(id, name) {
         return `<div class="dm-card">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
             <div>
-              <div class="dm-name">${dm.name||'—'}</div>
-              <div class="dm-title">${dm.title||'—'}</div>
+              <div class="dm-name">${escHtml(dm.name)||'—'}</div>
+              <div class="dm-title">${escHtml(dm.title)||'—'}</div>
             </div>
             ${liUrl ? `<a href="${liUrl}" target="_blank" style="flex-shrink:0;display:inline-flex;align-items:center;gap:4px;background:#0077b5;color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:6px;text-decoration:none;white-space:nowrap">🔗 Ver perfil</a>` : '<span style="font-size:9px;color:#94a3b8;flex-shrink:0">Sin LinkedIn</span>'}
           </div>
           <div class="dm-links" style="margin-top:8px">
-            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${dm.email}">${dm.email}</a>` : ''}
+            ${dm.email ? `<a class="dm-link dm-link-email" href="mailto:${escHtml(dm.email)}">${escHtml(dm.email)}</a>` : ''}
           </div>
-          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;margin-top:6px">${dm.notes}</div>` : ''}
-          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')}, '')">💾 Guardar en empresa</button>
+          ${dm.notes ? `<div style="font-size:10.5px;color:#475569;margin-top:6px">${escHtml(dm.notes)}</div>` : ''}
+          <button class="btn btn-primary" style="margin-top:8px;font-size:10px;padding:4px 12px" onclick="saveDMToCompany(${JSON.stringify(dm).replace(/"/g,'&quot;')},${JSON.stringify(String(id)).replace(/"/g,'&quot;')})">⭐ Marcar como principal</button>
         </div>`;
       }).join('') : `<div style="text-align:center;color:#94a3b8;padding:30px;font-size:13px">No se encontraron decisores en Proxycurl para esta empresa.</div>`}`;
     await loadTargetCompanies();
-    if (dms.length) toast(`${dms.length} decisor${dms.length!==1?'es':''} encontrado${dms.length!==1?'s':''} via Proxycurl ✓`);
+    if (dms.length) toast(`${dms.length} contacto${dms.length!==1?'s':''} guardado${dms.length!==1?'s':''} via Proxycurl ✓`);
   } catch(e) {
     if (body) body.innerHTML = `<div style="color:#dc2626;padding:20px">Error: ${e.message}</div>`;
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'PC'; }
   }
+}
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function saveDMToCompany(dm, companyId) {
+  const id = companyId || '';
+  if (!id) { toast('No se pudo determinar la empresa', 'error'); return; }
+  const row = _tcData.find(c => String(c.id) === String(id));
+  if (!row) { toast('Empresa no encontrada', 'error'); return; }
+  const payload = {
+    id: row.id,
+    country: row.country,
+    vertical: row.vertical,
+    company_name: row.company_name,
+    website: row.website || '',
+    linkedin_url: row.linkedin_url || '',
+    employees_estimate: row.employees_estimate || null,
+    clients_estimate: row.clients_estimate || null,
+    annual_revenue_usd: row.annual_revenue_usd || null,
+    notes: row.notes || '',
+    source: row.source || 'manual',
+    decision_maker_name: dm.name || null,
+    decision_maker_title: dm.title || null,
+    decision_maker_email: dm.email || null,
+    decision_maker_linkedin: dm.linkedin || null,
+    decision_maker_instagram: dm.instagram || null,
+  };
+  const r = await fetch('/api/latam/target-companies/save', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast(`${dm.name || 'Decisor'} guardado en ${row.company_name} ✓`);
+  await loadTargetCompanies();
 }
 
 function saveDMAsPersona(dm) {
@@ -4549,6 +4967,124 @@ async function toggleIcpActive(id, active) {
   const row = _icpData.find(r => r.id === id);
   if (row) row.active = active ? 1 : 0;
   renderIcpRoles();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXPORT TO EXCEL — multi-sheet: Proyección, Captura, Mercado, Competidores, Partners
+// ─────────────────────────────────────────────────────────────────────────────
+async function exportLatamXls(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Generando…'; }
+  try {
+    if (!window.XLSX) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+      });
+    }
+    const wb = XLSX.utils.book_new();
+    const today = new Date().toISOString().slice(0, 10);
+
+    // ── Hoja 1: Proyección 5 Años por País ──────────────────────────────────
+    const pd = computeProjData();
+    if (pd) {
+      const { YEARS, projData, yearTotals } = pd;
+      const projRows = [
+        ['País', 'CAGR (%)', 'TAM Base (USD)', ...YEARS.map(y => `Revenue ${y} (USD)`), 'Total 5Y (USD)']
+      ];
+      projData.forEach(c => {
+        const total5 = c.revenues.reduce((s, v) => s + v, 0);
+        projRows.push([c.country, (c.cagr * 100).toFixed(2), c.tam, ...c.revenues, total5]);
+      });
+      const totRow = ['TOTAL LATAM', '', ''];
+      yearTotals.forEach(v => totRow.push(v));
+      totRow.push(yearTotals.reduce((s, v) => s + v, 0));
+      projRows.push(totRow);
+      const ws1 = XLSX.utils.aoa_to_sheet(projRows);
+      ws1['!cols'] = [{wch:16},{wch:10},{wch:16},...YEARS.map(()=>({wch:16})),{wch:16}];
+      XLSX.utils.book_append_sheet(wb, ws1, 'Proyección 5 Años');
+    }
+
+    // ── Hoja 2: Modelo de Captura + Clientes ────────────────────────────────
+    if (pd) {
+      const { YEARS, yearTotals } = pd;
+      let prevClients = 0;
+      const capRows = [
+        ['Año', 'Captura % TAM', '% del SAM', 'Revenue Proyectado (USD)', 'Clientes Activos', 'Nuevos Clientes', 'Inv. Comerc. & Mktg (USD)', 'Inv. % del Revenue']
+      ];
+      YEARS.forEach((yr, i) => {
+        const rev     = yearTotals[i];
+        const samPct  = (CAPTURE[i] / 0.30 * 100).toFixed(1);
+        const clients = Math.round(rev / AVG_ARPU);
+        const newCli  = Math.max(0, clients - Math.round(prevClients * (1 - CHURN_RATE)));
+        const smInv   = Math.round(rev * SM_PCT[i]);
+        prevClients   = clients;
+        capRows.push([yr, (CAPTURE[i] * 100).toFixed(1) + '%', samPct + '%', rev, clients, newCli, smInv, (SM_PCT[i] * 100).toFixed(0) + '%']);
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(capRows);
+      ws2['!cols'] = [{wch:8},{wch:14},{wch:12},{wch:22},{wch:16},{wch:16},{wch:22},{wch:16}];
+      XLSX.utils.book_append_sheet(wb, ws2, 'Modelo Captura');
+    }
+
+    // ── Hoja 3: Market Intelligence (9 países × verticales) ─────────────────
+    if (_miData.length) {
+      const miRows = [
+        ['País', 'Vertical', 'Empresas', 'Ticket Prom. USD', 'TAM Vertical (USD)', 'SAM % ', 'SAM (USD)', 'Densidad DQ', 'CAGR (%)', 'Actualizado']
+      ];
+      _miData.forEach(r => {
+        const tam = (+r.company_count_in_vertical || 0) * (+r.avg_ticket_usd || 0);
+        const sam = tam * ((+r.sam_pct || 30) / 100);
+        miRows.push([
+          r.country, r.industry_vertical,
+          +r.company_count_in_vertical || 0,
+          +r.avg_ticket_usd || '',
+          tam || '',
+          ((+r.sam_pct || 30) + '%'),
+          sam || '',
+          r.estimated_data_density_score || '',
+          +r.market_cagr_next_5_years || '',
+          (r.updated_at || '').slice(0, 10)
+        ]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(miRows);
+      ws3['!cols'] = [{wch:14},{wch:14},{wch:10},{wch:14},{wch:18},{wch:8},{wch:16},{wch:12},{wch:8},{wch:12}];
+      XLSX.utils.book_append_sheet(wb, ws3, 'Market Intelligence');
+    }
+
+    // ── Hoja 4: Competidores ─────────────────────────────────────────────────
+    if (_ciData.length) {
+      const ciRows = [['País', 'Competidor', 'Servicios', 'Website']];
+      _ciData.forEach(r => {
+        ciRows.push([r.country, r.competitor_name, r.core_services || '', r.website_url || '']);
+      });
+      const ws4 = XLSX.utils.aoa_to_sheet(ciRows);
+      ws4['!cols'] = [{wch:14},{wch:30},{wch:50},{wch:35}];
+      XLSX.utils.book_append_sheet(wb, ws4, 'Competidores');
+    }
+
+    // ── Hoja 5: Partners ─────────────────────────────────────────────────────
+    if (_psData.length) {
+      const psRows = [['País', 'Partner', 'Marcas Representadas', 'Website', 'Segmentos Objetivo', 'Propuesta de Valor']];
+      _psData.forEach(r => {
+        psRows.push([
+          r.country, r.partner_name,
+          r.represented_brands || '',
+          r.website_url || '',
+          r.target_segments_served || '',
+          r.partnership_value_proposition || ''
+        ]);
+      });
+      const ws5 = XLSX.utils.aoa_to_sheet(psRows);
+      ws5['!cols'] = [{wch:14},{wch:30},{wch:28},{wch:32},{wch:28},{wch:40}];
+      XLSX.utils.book_append_sheet(wb, ws5, 'Partners');
+    }
+
+    XLSX.writeFile(wb, `Merlin_LATAM_MarketAnalysis_${today}.xlsx`);
+  } catch(e) {
+    alert('Error al exportar: ' + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '⬇ Excel'; }
+  }
 }
 </script>
 </body>

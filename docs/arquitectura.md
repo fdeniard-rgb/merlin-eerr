@@ -34,10 +34,15 @@ merlin-eerr/
 │   ├── data.json               # Caché compilada de datos (generada)
 │   │
 │   ├── merlin.html             # Pantalla principal (cards de módulos)
-│   ├── index.html              # Estado de Resultados (P&L)
+│   ├── index.html              # Estado de Resultados (P&L) + upload BP/Mayores
 │   ├── presupuesto.html        # Presupuesto 2026
 │   ├── salary.html             # Salarios y áreas
 │   ├── us_ventas.html          # Ventas USA (ABM manual)
+│   ├── ventas_merlin.html      # Ventas Merlin (analytics multi-cliente)
+│   ├── devengo_merlin.html     # Ventas Devengadas (devengo por período)
+│   ├── latam_market.html       # LATAM Market Intelligence
+│   ├── teaser_general.html     # Investment Teaser (M&A)
+│   ├── valuation.html          # Calculadora de valoración
 │   ├── users.html              # Administración de usuarios
 │   ├── organigrama.html        # Organigrama (redirige a salarios)
 │   ├── login.html              # Login con Google
@@ -148,19 +153,22 @@ cons_groups ──► cons_account_map
 ## Módulos del sistema
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│                     merlin.html (home)                     │
-├──────────┬──────────┬──────────┬──────────┬───────────────┤
-│  EERR    │ Presupu. │ Salarios │ US Ventas│     Admin     │
-│index.html│presupu.. │salary.   │us_ventas.│  users.html   │
-│          │html      │html      │html      │               │
-├──────────┴──────────┴──────────┴──────────┴───────────────┤
-│                    server.py (API)                         │
-├────────────────────────────────────────────────────────────┤
-│               db.py  ·  auth.py  ·  security.py           │
-├────────────────────────────────────────────────────────────┤
-│                    datos/merlin.db                         │
-└────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                        merlin.html (home)                            │
+├────────┬─────────┬─────────┬─────────┬─────────┬─────────┬──────────┤
+│  EERR  │Presupu. │Salarios │US Ventas│ Ventas  │Devengo  │  Admin   │
+│index.  │presupu. │salary.  │us_ventas│ventas_  │devengo_ │users.html│
+│html    │html     │html     │.html    │merlin.  │merlin.  │          │
+│        │         │         │         │html     │html     │          │
+├────────┴─────────┴─────────┴─────────┴─────────┴─────────┴──────────┤
+│          LATAM Market (latam_market.html) · Teaser (teaser_general)  │
+├──────────────────────────────────────────────────────────────────────┤
+│                       server.py (API + Parsers)                      │
+├──────────────────────────────────────────────────────────────────────┤
+│                  db.py  ·  auth.py  ·  security.py                   │
+├──────────────────────────────────────────────────────────────────────┤
+│                         datos/merlin.db                              │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
