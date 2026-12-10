@@ -189,6 +189,30 @@ tbody tr:hover td{background:#fafbff}
 .ind-source-sep{color:#94a3b8;font-size:10.5px}
 .ind-source-detail{font-size:10.5px;color:#64748b}
 .ind-source-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:700;background:#e0f2fe;color:#0369a1;margin-left:4px}
+/* ── Gestión de Módulos redesign ── */
+.mod-group-hdr{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #f0f0f0}
+.mod-row{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #f7f7f8;transition:background .1s}
+.mod-row:last-child{border-bottom:none}
+.mod-row:hover{background:#fafafa}
+.mod-icon-box{width:38px;height:38px;border-radius:9px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.mod-info{flex:1;min-width:0}
+.mod-info-name{font-size:13.5px;font-weight:700;color:#1a1a2e}
+.mod-info-id{font-size:10.5px;color:#9ca3af;margin-top:1px}
+.mod-roles-col{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.mod-role-locked{font-size:11px;font-weight:700;color:#818cf8;background:#eef2ff;border:1px solid #c7d2fe;border-radius:20px;padding:3px 10px;cursor:default;opacity:.8}
+.mod-toggle-wrap{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.mod-toggle-wrap input{display:none}
+.mod-toggle-track{width:36px;height:20px;border-radius:10px;background:#e5e7eb;position:relative;transition:background .15s;flex-shrink:0}
+.mod-toggle-track::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mod-toggle-wrap input:checked ~ .mod-toggle-track{background:#4f46e5}
+.mod-toggle-wrap input:checked ~ .mod-toggle-track::after{left:18px}
+.mod-toggle-label{font-size:11.5px;font-weight:600;color:#6b7280;min-width:36px}
+.mod-toggle-wrap input:checked ~ .mod-toggle-label{color:#4f46e5}
+.mod-users-col{display:flex;flex-wrap:wrap;gap:4px;max-width:260px;min-width:160px}
+.mod-user-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#f9fafb;color:#6b7280;transition:all .12s;user-select:none}
+.mod-user-pill input{display:none}
+.mod-user-pill.active{background:#ede9fe;border-color:#a78bfa;color:#5b21b6}
+.mod-users-empty{font-size:11px;color:#d1d5db;font-style:italic}
 </style>
 </head>
 <body>
@@ -628,42 +652,21 @@ tbody tr:hover td{background:#fafbff}
       </div>
     </div>
 
-    <!-- EERR migration card (inside backup panel) -->
-    <div style="padding:0 24px 24px;max-width:760px">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🔄 Migrar PDFs Históricos a Base de Datos</div>
-            <div class="card-subtitle">Parsea todos los PDFs locales (AR/MX/US 2022–2026) y carga el Estado de Resultados en la DB. Solo es necesario ejecutar esto una vez.</div>
-          </div>
-          <button class="btn" onclick="runEerrMigrate()" id="btn-migrate" style="min-width:180px;background:#6366f1;color:#fff;border-color:#6366f1">
-            🔄 Migrar PDFs Históricos
-          </button>
-        </div>
-        <div style="padding:16px 20px">
-          <div id="migrate-status" style="display:none;padding:10px 14px;border-radius:8px;font-size:13px"></div>
-          <div style="padding:12px 14px;background:#eff6ff;border-radius:8px;font-size:12px;color:#1e40af;line-height:1.6">
-            <b>ℹ Información:</b> Este proceso puede tardar 1–2 minutos porque re-parsea todos los PDFs del servidor.
-            Una vez completado, el servidor ya no necesita los PDFs para iniciar.
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Modules tab -->
-    <div class="tab-panel" id="panel-modules" style="padding:24px;max-width:900px">
-      <div style="margin-bottom:16px">
-        <div class="card-title">🧩 Gestión de Módulos</div>
-        <div class="card-subtitle">Definí qué roles y usuarios pueden ver cada módulo en el panel lateral.</div>
-      </div>
-      <div style="display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap">
-        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#4f46e5"></div>superadmin — ve todo siempre</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#0891b2"></div>admin — según configuración</div>
-        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#6b7280"><div style="width:10px;height:10px;border-radius:50%;background:#059669"></div>user — según configuración</div>
+    <div class="tab-panel" id="panel-modules" style="padding:24px;max-width:960px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap">
+        <div>
+          <div class="card-title">🧩 Gestión de Módulos</div>
+          <div class="card-subtitle">Definí qué roles y usuarios pueden ver cada módulo en el panel lateral.</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:4px">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:#6b7280;font-weight:600"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#818cf8"></span>superadmin — ve todo siempre</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:#6b7280;font-weight:600"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0891b2"></span>admin y user — configurables</div>
+        </div>
       </div>
       <div id="mod-container"></div>
-      <div style="margin-top:22px;display:flex;gap:12px;align-items:center">
-        <button id="mod-btn-save" onclick="saveModulesTab()" style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Guardar cambios</button>
+      <div style="margin-top:24px;display:flex;gap:12px;align-items:center">
+        <button id="mod-btn-save" onclick="saveModulesTab()" style="background:#4f46e5;color:#fff;border:none;border-radius:9px;padding:10px 28px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(79,70,229,.25)">💾 Guardar cambios</button>
         <span id="mod-status" style="font-size:13px;display:none"></span>
       </div>
     </div>
@@ -1990,34 +1993,6 @@ async function runBackup() {
   }
 }
 
-async function runEerrMigrate() {
-  const btn = document.getElementById('btn-migrate');
-  const status = document.getElementById('migrate-status');
-  if (!confirm('Esta operación re-parsea todos los PDFs históricos y puede tardar 1-2 minutos. ¿Continuar?')) return;
-  btn.disabled = true;
-  btn.textContent = '⏳ Migrando...';
-  status.style.display = 'none';
-  try {
-    const r = await fetch('/api/eerr/migrate', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
-    const d = await r.json();
-    if (d.ok) {
-      status.style.background = '#f0fdf4';
-      status.style.color = '#15803d';
-      status.style.border = '1px solid #bbf7d0';
-      status.textContent = `✓ Migración completada: ${d.pl_rows} filas en pl_monthly.`;
-    } else {
-      throw new Error(d.error || 'Error desconocido');
-    }
-  } catch(e) {
-    status.style.background = '#fef2f2';
-    status.style.color = '#dc2626';
-    status.style.border = '1px solid #fecaca';
-    status.textContent = `✗ Error: ${e.message}`;
-  } finally {
-    status.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = '🔄 Migrar PDFs Históricos';
-  }
 }
 </script>
 
@@ -2282,35 +2257,40 @@ function renderModulesTab() {
   const byGroup = {};
   _modData.forEach(m => { byGroup[m.group] = [...(byGroup[m.group]||[]), m]; });
   container.innerHTML = MOD_GROUPS.filter(g=>byGroup[g]).map(g=>`
-    <div style="margin-bottom:24px">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px">${g}</div>
-      <div style="background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden">
+    <div style="margin-bottom:28px">
+      <div class="mod-group-hdr">${g}</div>
+      <div style="background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);overflow:hidden">
         ${byGroup[g].map(m=>{
           const allowedRoles = m.roles||['superadmin','admin','user'];
           const allowedUsers = m.users||[];
-          const roleChips = ['superadmin','admin','user'].map(r=>{
+          const toggles = ['admin','user'].map(r=>{
             const checked = allowedRoles.includes(r);
-            const locked = r==='superadmin';
-            return `<label style="display:flex;align-items:center;gap:4px;background:${checked?'#eef2ff':'#f3f4f6'};border:1px solid ${checked?'#818cf8':'#e5e7eb'};border-radius:6px;padding:4px 8px;cursor:${locked?'default':'pointer'};opacity:${locked?.6:1}" title="${locked?'superadmin siempre tiene acceso':''}">
-              <input type="checkbox" data-mod="${m.id}" data-role="${r}" ${checked?'checked':''} ${locked?'disabled':''} onchange="onModRoleChange(this)" style="display:none">
-              <span style="font-size:11px;font-weight:600;color:${checked?'#4f46e5':'#6b7280'}">${MOD_ROLE_LABELS[r]}</span>
+            return `<label class="mod-toggle-wrap" title="Habilitar acceso para rol ${r}">
+              <input type="checkbox" data-mod="${m.id}" data-role="${r}" ${checked?'checked':''} onchange="onModRoleChange(this)">
+              <span class="mod-toggle-track"></span>
+              <span class="mod-toggle-label">${r}</span>
             </label>`;
           }).join('');
-          const userOptions = _modUsers.filter(u=>u.role!=='superadmin').map(u=>{
+          const userPills = _modUsers.filter(u=>u.role!=='superadmin').map(u=>{
             const sel = allowedUsers.includes(u.id);
-            return `<option value="${u.id}" ${sel?'selected':''}>${u.name||u.email} (${u.role})</option>`;
+            const shortName = (u.name||u.email||'').split(' ')[0];
+            return `<label class="mod-user-pill ${sel?'active':''}" title="${u.name||u.email} (${u.role})">
+              <input type="checkbox" class="mod-user-cb" data-mod="${m.id}" data-uid="${u.id}" ${sel?'checked':''} onchange="onModUserChange(this)">
+              ${shortName}
+            </label>`;
           }).join('');
-          return `<div style="display:grid;grid-template-columns:36px 1fr auto auto;align-items:start;padding:14px 18px;border-bottom:1px solid #f0f0f0;gap:12px">
-            <div style="width:36px;height:36px;border-radius:8px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;margin-top:2px">${m.icon}</div>
-            <div><div style="font-size:14px;font-weight:600;color:#1a1a2e">${m.label}</div><div style="font-size:11px;color:#9ca3af;margin-top:1px">${m.id}</div></div>
-            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:160px">
-              <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Roles</div>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${roleChips}</div>
+          return `<div class="mod-row">
+            <div class="mod-icon-box">${m.icon}</div>
+            <div class="mod-info">
+              <div class="mod-info-name">${m.label}</div>
+              <div class="mod-info-id">${m.id}</div>
             </div>
-            <div style="display:flex;flex-direction:column;gap:4px;min-width:200px">
-              <div style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Usuarios extra</div>
-              <select id="modusers-${m.id}" multiple style="font-size:12px;border:1px solid #e5e7eb;border-radius:6px;padding:3px;background:#fafafa;min-height:52px;max-height:72px;width:100%;color:#374151">${userOptions}</select>
-              <div style="font-size:10px;color:#9ca3af;margin-top:2px">Ctrl+click para varios</div>
+            <div class="mod-roles-col">
+              <span class="mod-role-locked" title="superadmin siempre tiene acceso">superadmin ✓</span>
+              ${toggles}
+            </div>
+            <div class="mod-users-col">
+              ${userPills || '<span class="mod-users-empty">sin usuarios extra</span>'}
             </div>
           </div>`;
         }).join('')}
@@ -2321,9 +2301,14 @@ function renderModulesTab() {
 
 function onModRoleChange(el) {
   const lbl = el.closest('label');
-  lbl.style.background = el.checked ? '#eef2ff' : '#f3f4f6';
-  lbl.style.borderColor = el.checked ? '#818cf8' : '#e5e7eb';
-  lbl.querySelector('span').style.color = el.checked ? '#4f46e5' : '#6b7280';
+  const lbl2 = lbl.querySelector('.mod-toggle-label');
+  if(lbl2) lbl2.style.color = el.checked ? '#4f46e5' : '#6b7280';
+}
+
+function onModUserChange(el) {
+  const pill = el.closest('label');
+  if(el.checked) pill.classList.add('active');
+  else pill.classList.remove('active');
 }
 
 async function saveModulesTab() {
@@ -2333,11 +2318,13 @@ async function saveModulesTab() {
   const payload = {};
   _modData.forEach(m=>{
     const roles = ['superadmin'];
-    document.querySelectorAll(`input[data-mod="${m.id}"][data-role]:not([disabled])`).forEach(cb=>{
+    document.querySelectorAll(`input[data-mod="${m.id}"][data-role]`).forEach(cb=>{
       if(cb.checked) roles.push(cb.dataset.role);
     });
-    const sel = document.getElementById('modusers-'+m.id);
-    const users = sel ? [...sel.selectedOptions].map(o=>parseInt(o.value)) : [];
+    const users = [];
+    document.querySelectorAll(`input.mod-user-cb[data-mod="${m.id}"]`).forEach(cb=>{
+      if(cb.checked) users.push(parseInt(cb.dataset.uid));
+    });
     payload[m.id] = {roles, users};
   });
   try {
