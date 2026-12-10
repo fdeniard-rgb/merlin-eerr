@@ -6657,7 +6657,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Users management (superadmin only) ────────────────────────
             if self.path in ('/api/users/role', '/api/users/toggle', '/api/users/add',
-                             '/api/users/update', '/api/users/delete', '/api/permissions/save'):
+                             '/api/users/update', '/api/users/delete', '/api/permissions/save',
+                             '/api/users/impersonate'):
                 self._handle_users_post(body); return
 
             # ── US License Sales ABM ──────────────────────────────────────
