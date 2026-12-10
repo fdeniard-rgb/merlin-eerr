@@ -636,11 +636,11 @@ select{font-family:'Montserrat';font-size:13px;font-weight:700;padding:4px 8px;b
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="audit-search" placeholder="Buscar cuenta o código..." oninput="buildAuditList(this.value)">
     </div>
-<div class="audit-actions">
+<div class="audit-actions" data-module="audit">
       <button id="audit-clear-btn" class="btn-audit-clear" onclick="clearAudit()" style="display:none">✕ Limpiar</button>
       <span id="audit-res-count"></span>
     </div>
-    <div id="audit-list" class="audit-list-wrap"></div>
+    <div id="audit-list" class="audit-list-wrap" data-module="audit"></div>
     <div class="sb-divider"></div>
     <div class="sb-sec">Configuración</div>
     <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
@@ -5662,16 +5662,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     });
     // Hide section headers/dividers if all their modules are hidden
     ['Módulos','Holding','Inversores','Auditoría'].forEach(sec=>{
-      const items=document.querySelectorAll(`[data-module-sec="${sec}"] ~ [data-module]`);
-      let allHidden=true;
-      document.querySelectorAll(`[data-module]`).forEach(el=>{
-        const secEl=el.previousElementSibling;
-        // Check if this item belongs to this section by proximity
-      });
       const secEl=document.querySelector(`[data-module-sec="${sec}"]`);
       const divEl=document.querySelector(`[data-module-div="${sec}"]`);
       if(!secEl) return;
-      // Collect siblings between this sec header and next sec header/divider
       let node=secEl.nextElementSibling;
       let hasVisible=false;
       while(node&&!node.hasAttribute('data-module-sec')&&!node.hasAttribute('data-module-div')){
