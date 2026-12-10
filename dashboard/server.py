@@ -3701,7 +3701,7 @@ def build_data_from_db():
 
     # IPC
     ipc={}
-    for yr in ['2022','2023','2024','2025','2026']:
+    for yr in ['2022','2023','2024','2025','2026','2027']:
         arr=list(_IPC_C.get(yr,[0.0]*12))
         for r in con.execute('SELECT month,rate_pct FROM ipc_monthly WHERE year=? ORDER BY month',(int(yr),)).fetchall():
             arr[int(r['month'])-1]=float(r['rate_pct'])
@@ -3718,12 +3718,30 @@ def build_data_from_db():
         return res
 
     r26=_ar26_rates()
+
+    # Build TC rates dict reading from DB for all years (with constants as fallback)
+    def _ar_rates_from_db(year, fallback):
+        arr = list(fallback)
+        for r in con.execute(
+            "SELECT month,rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD' AND year=? ORDER BY month",
+            (year,)
+        ).fetchall():
+            arr[int(r['month'])-1] = float(r['rate'])
+        return arr
+
+    rates_dict = {}
+    for _y, _fb in [(2022, RATES_2022), (2023, RATES_2023), (2024, RATES_2024), (2025, RATES_2025),
+                    (2026, [RATE_2026_FALLBACK]*12), (2027, [0.0]*12)]:
+        rates_dict[str(_y)] = _ar_rates_from_db(_y, _fb)
+    # 2026 uses _ar26_rates() which merges RATES_2026_ACTUAL with DB values
+    rates_dict['2026'] = r26
+
     rp_ar=_rp('AR')
     rp_mx=_rp('MX')
     con.close()
     return clean_json({
         'ppto_2026':ppto2026,
-        'rates':    {'2022':RATES_2022,'2023':RATES_2023,'2024':RATES_2024,'2025':RATES_2025,'2026':r26},
+        'rates':    rates_dict,
         'rates_mxn':{'2025':RATES_MXN_USD_2025,'2026':RATES_MXN_USD_2026},
         'ipc':ipc,'rp_ar':rp_ar,'rp_mx':rp_mx,'insights':[], **data,
     })
@@ -5947,6 +5965,40 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'years': YEARS, 'sections': sections, 'summary': summary})
             return True
 
+        # ── TC / IPC history ──────────────────────────────────────────────────
+        elif p == '/api/rates/history':
+            sess = self._require_auth('user')
+            if not sess: return True
+            _IPC_DEFAULTS = {'2022': IPC_2022, '2023': IPC_2023, '2024': IPC_2024, '2025': IPC_2025, '2026': IPC_2026}
+            _TC_DEFAULTS  = {2022: RATES_2022, 2023: RATES_2023, 2024: RATES_2024, 2025: RATES_2025}
+            con = db.connect()
+            rates_out = {}
+            ipc_out   = {}
+            for _yr in range(2022, 2028):
+                # TC: start from constant fallback then overlay DB values
+                _fb = list(_TC_DEFAULTS.get(_yr, [RATE_2026_FALLBACK] * 12))
+                for _r in con.execute(
+                    "SELECT month,rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD' AND year=? ORDER BY month",
+                    (_yr,)
+                ).fetchall():
+                    _mi = int(_r['month']) - 1
+                    if 0 <= _mi < 12:
+                        _fb[_mi] = float(_r['rate'])
+                rates_out[str(_yr)] = _fb
+                # IPC: start from constant fallback then overlay DB values
+                _ipc_fb = list(_IPC_DEFAULTS.get(str(_yr), [0.0] * 12))
+                for _r in con.execute(
+                    'SELECT month,rate_pct FROM ipc_monthly WHERE year=? ORDER BY month',
+                    (_yr,)
+                ).fetchall():
+                    _mi = int(_r['month']) - 1
+                    if 0 <= _mi < 12:
+                        _ipc_fb[_mi] = float(_r['rate_pct'])
+                ipc_out[str(_yr)] = _ipc_fb
+            con.close()
+            self._json({'rates': rates_out, 'ipc': ipc_out})
+            return True
+
         # ── EBITDA & Valuation model ──────────────────────────────────────────
         elif p == '/api/latam/ebitda-valuation':
             sess = self._require_auth('user')
@@ -7556,6 +7608,13 @@ class Handler(SimpleHTTPRequestHandler):
                                      old_val=old['rate'] if old else None, new_val=value)
                     saved += 1
                 con.commit(); con.close()
+                # Rebuild data.json so historical TC/IPC tab reflects DB state
+                try:
+                    d2 = build_data_from_db()
+                    with open(DATA_JSON, 'w', encoding='utf-8') as _f:
+                        json.dump(d2, _f, ensure_ascii=False, indent=2)
+                except Exception as _rbex:
+                    print(f'[rates/save] data.json rebuild error: {_rbex}')
                 self._json({'ok': True, 'saved': saved}); return
 
             # ── Mapa de cuentas consolidado ───────────────────────────────

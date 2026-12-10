@@ -269,6 +269,10 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 .ind-table td.td-ppto26:hover{background:#dbeafe}
 .ind-table td.td-ppto26.editing{padding:0;background:#eff6ff}
 .ind-table td.td-ppto26 input{width:100%;border:none;background:transparent;padding:5px 10px;font-size:12px;font-weight:700;color:#1d4ed8;font-family:'Montserrat',sans-serif;outline:2px solid #3b82f6;outline-offset:-2px;text-align:right}
+.ind-table td.td-hist-edit{cursor:pointer}
+.ind-table td.td-hist-edit:hover{background:#f0fdf4;outline:1px dashed #22c55e;outline-offset:-2px}
+.ind-table td.td-hist-edit.editing{padding:0;background:#f0fdf4}
+.ind-table td.td-hist-edit input{width:100%;border:none;background:transparent;padding:5px 10px;font-size:12px;font-weight:700;color:#15803d;font-family:'Montserrat',sans-serif;outline:2px solid #22c55e;outline-offset:-2px;text-align:right}
 .ind-footer{font-size:10px;color:#9ca3af;margin-top:6px;font-style:italic}
 .ind-save-bar{margin-top:16px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;display:none;align-items:center;gap:12px;max-width:1100px}
 .ind-dirty-badge{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
@@ -2312,9 +2316,14 @@ function toggleConsCountry(c) {
 
 // ─── Indicadores (TC / IPC) ───────────────────────────────────────────────────
 let _indBaseData = null;
+let dirtyRatesHist = new Map(); // key: 'TYPE:YEAR:M', e.g. 'tc:2024:3'
 
 async function loadIndBase() {
   if (_indBaseData) return _indBaseData;
+  try {
+    const r = await fetch('/api/rates/history?t='+Date.now());
+    if (r.ok) { _indBaseData = await r.json(); return _indBaseData; }
+  } catch(e) { /* fallback to data.json */ }
   try {
     const r = await fetch('/dashboard/data.json?t='+Date.now());
     _indBaseData = await r.json();
@@ -2352,16 +2361,18 @@ async function renderIndicadores() {
   // Dynamic thead
   document.querySelector('#tc-body-pp').closest('table').querySelector('thead tr').innerHTML =
     '<th>Mes</th>' +
-    histYears.map(y => `<th>${y}</th><th>Var%</th>`).join('') +
+    histYears.map(y => `<th>${y} ✏</th><th>Var%</th>`).join('') +
     `<th class="th-ppto26" id="ind-th-tc26">${pptYear} Ppto ✏</th><th>Var%</th>`;
 
   let tcRows = '';
   for (let m = 0; m < 12; m++) {
     let row = `<td>${L('months')[m]}</td>`;
     for (let yi = 0; yi < histYears.length; yi++) {
-      const v = histRates[yi][m]||0;
-      const prev = m>0 ? (histRates[yi][m-1]||0) : (yi>0 ? (histRates[yi-1][11]||0) : 0);
-      row += `<td>${fmtTC(v)}</td>${fmtVar(v, prev)}`;
+      const hk = `tc:${histYears[yi]}:${m}`;
+      const v = dirtyRatesHist.has(hk) ? dirtyRatesHist.get(hk) : (histRates[yi][m]||0);
+      const prev = m>0 ? (dirtyRatesHist.has(`tc:${histYears[yi]}:${m-1}`) ? dirtyRatesHist.get(`tc:${histYears[yi]}:${m-1}`) : (histRates[yi][m-1]||0)) : (yi>0 ? (histRates[yi-1][11]||0) : 0);
+      const dirtyCls = dirtyRatesHist.has(hk) ? ' td-ppto26' : '';
+      row += `<td class="td-hist-edit${dirtyCls}" onclick="indStartEditHist(this,'tc',${histYears[yi]},${m})" data-type="tc" data-year="${histYears[yi]}" data-m="${m}">${fmtTC(v)}</td>${fmtVar(v, prev)}`;
     }
     const vP = rPpto[m];
     const prevP = m>0 ? rPpto[m-1] : (histRates.at(-1)?.[11]||0);
@@ -2372,7 +2383,7 @@ async function renderIndicadores() {
   // Var anual row
   let varRow = '<td>Var. anual</td>';
   for (let yi = 0; yi < histYears.length; yi++) {
-    const arr = histRates[yi];
+    const arr = histRates[yi].map((v,m) => dirtyRatesHist.has(`tc:${histYears[yi]}:${m}`) ? dirtyRatesHist.get(`tc:${histYears[yi]}:${m}`) : (v||0));
     const dev = arr[11]&&arr[0] ? (arr[11]-arr[0])/arr[0]*100 : null;
     varRow += `<td>${arr[11]?fmtTC(arr[11]):'-'}</td><td class="${(dev||0)>0?'vneg':'vpos'}">${dev!==null?(dev>=0?'+':'')+dev.toFixed(1)+'%':'—'}</td>`;
   }
@@ -2393,7 +2404,7 @@ async function renderIndicadores() {
   const lastHistYear = histYears.at(-1);
   document.querySelector('#ipc-body-pp').closest('table').querySelector('thead tr').innerHTML =
     '<th>Mes</th>' +
-    histYears.map(y => `<th>${y} %</th>`).join('') +
+    histYears.map(y => `<th>${y} % ✏</th>`).join('') +
     `<th class="th-ppto26">${pptYear} Est % ✏</th>` +
     `<th>Acum. ${lastHistYear}</th><th>Acum. ${pptYear}</th>`;
 
@@ -2403,9 +2414,11 @@ async function renderIndicadores() {
   for (let m = 0; m < 12; m++) {
     let row = `<td>${L('months')[m]}</td>`;
     for (let yi = 0; yi < histYears.length; yi++) {
-      const v = histIpc[yi][m]||0;
+      const hk = `ipc:${histYears[yi]}:${m}`;
+      const v = dirtyRatesHist.has(hk) ? dirtyRatesHist.get(hk) : (histIpc[yi][m]||0);
       if (v) acumHist[yi] *= (1+v/100);
-      row += `<td class="${ipcCls(v)}">${fmtIPC(v)}</td>`;
+      const dirtyCls = dirtyRatesHist.has(hk) ? ' td-ppto26' : '';
+      row += `<td class="${ipcCls(v)}${dirtyCls} td-hist-edit" onclick="indStartEditHist(this,'ipc',${histYears[yi]},${m})" data-type="ipc" data-year="${histYears[yi]}" data-m="${m}">${fmtIPC(v)}</td>`;
     }
     const vP = iPpto[m];
     if (vP) acumPpto *= (1+vP/100);
@@ -2419,7 +2432,10 @@ async function renderIndicadores() {
   let ipcAnual = '<td>Anual</td>';
   for (let yi = 0; yi < histYears.length; yi++) {
     let anual = 1;
-    histIpc[yi].forEach(v => { if(v) anual *= (1+v/100); });
+    histIpc[yi].forEach((v,m) => {
+      const hv = dirtyRatesHist.has(`ipc:${histYears[yi]}:${m}`) ? dirtyRatesHist.get(`ipc:${histYears[yi]}:${m}`) : (v||0);
+      if (hv) anual *= (1+hv/100);
+    });
     ipcAnual += `<td class="vneg">${anual>1?((anual-1)*100).toFixed(1)+'%':'—'}</td>`;
   }
   ipcAnual += `<td colspan="3" class="muted" style="text-align:left;font-style:italic">En curso</td>`;
@@ -2428,7 +2444,10 @@ async function renderIndicadores() {
 }
 
 let indActiveEdit = null;
+let indActiveEditHist = null;
+
 function indStartEdit(td, type, m) {
+  if (indActiveEditHist) indCommitHist();
   if (indActiveEdit) indCommit();
   const curVal = S.dirtyRates.has(type+':'+m) ? S.dirtyRates.get(type+':'+m)
     : (type==='tc' ? (S.data.rates_budget||[])[m] : (S.data.ipc_budget||[])[m]);
@@ -2443,7 +2462,7 @@ function indStartEdit(td, type, m) {
 function indKey(e, type, m) {
   if (e.key==='Enter'||e.key==='Tab') {
     e.preventDefault(); indCommit();
-    if (m<11) setTimeout(()=>{ const nx=document.querySelector(`[data-type="${type}"][data-m="${m+1}"]`); if(nx) nx.click(); }, 30);
+    if (m<11) setTimeout(()=>{ const nx=document.querySelector(`[data-type="${type}"]:not([data-year])[data-m="${m+1}"]`); if(nx) nx.click(); }, 30);
   }
   if (e.key==='Escape') { indActiveEdit=null; renderIndicadores(); }
 }
@@ -2462,8 +2481,48 @@ function indCommit() {
   indUpdateDirty();
   renderIndicadores();
 }
+
+function indStartEditHist(td, type, year, m) {
+  if (indActiveEdit) indCommit();
+  if (indActiveEditHist) indCommitHist();
+  const hk = `${type}:${year}:${m}`;
+  const base = loadIndBase._cache;
+  const curVal = dirtyRatesHist.has(hk) ? dirtyRatesHist.get(hk) : 0;
+  td.classList.add('editing');
+  const disp = curVal > 0 ? (type==='tc' ? Math.round(curVal) : curVal) : '';
+  td.innerHTML = `<input type="number" step="${type==='tc'?1:0.1}" value="${disp}"
+    placeholder="${type==='tc'?'1000':'2.5'}"
+    onkeydown="indKeyHist(event,'${type}',${year},${m})" onblur="indCommitHist()" autocomplete="off">`;
+  const inp = td.querySelector('input'); inp.focus(); inp.select();
+  indActiveEditHist = {td, type, year, m};
+}
+function indKeyHist(e, type, year, m) {
+  if (e.key==='Enter'||e.key==='Tab') {
+    e.preventDefault(); indCommitHist();
+    if (m<11) setTimeout(()=>{
+      const nx = document.querySelector(`[data-type="${type}"][data-year="${year}"][data-m="${m+1}"]`);
+      if (nx) indStartEditHist(nx, type, year, m+1);
+    }, 30);
+  }
+  if (e.key==='Escape') { indActiveEditHist=null; renderIndicadores(); }
+}
+function indCommitHist() {
+  if (!indActiveEditHist) return;
+  const {td, type, year, m} = indActiveEditHist; indActiveEditHist = null;
+  const inp = td.querySelector('input');
+  if (!inp) return;
+  const val = parseFloat(inp.value);
+  td.classList.remove('editing');
+  const hk = `${type}:${year}:${m}`;
+  if (!isNaN(val) && val > 0) dirtyRatesHist.set(hk, val);
+  else dirtyRatesHist.delete(hk);
+  indUpdateDirty();
+  renderIndicadores();
+}
+
 function indUpdateDirty() {
-  document.getElementById('ind-save-bar').style.display = S.dirtyRates.size > 0 ? 'flex' : 'none';
+  const hasDirty = S.dirtyRates.size > 0 || dirtyRatesHist.size > 0;
+  document.getElementById('ind-save-bar').style.display = hasDirty ? 'flex' : 'none';
 }
 function goIndicadores() {
   if (S.country !== 'AR') { setCountry('AR'); S.view='indicadores'; return; }
@@ -2474,7 +2533,10 @@ function goTCABM() {
   setView('tc-abm');
 }
 async function saveRates() {
-  if (S.dirtyRates.size === 0) return;
+  if (S.dirtyRates.size === 0 && dirtyRatesHist.size === 0) return;
+  const saves = [];
+
+  // ── Save ppto-year rates (TC ABM + IPC ppto) ──────────────────────
   const tcItems=[], ipcItems=[];
   for (const [k, val] of S.dirtyRates) {
     const [type, mStr] = k.split(':');
@@ -2482,18 +2544,33 @@ async function saveRates() {
     if (type==='tc')  tcItems.push({month, value:val});
     else              ipcItems.push({month, value:val});
   }
-  const saves = [];
   if (tcItems.length)  saves.push(fetch('/api/rates/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'tc', country:S.country, year:S.budgetYear, items:tcItems})}));
   if (ipcItems.length) saves.push(fetch('/api/rates/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'ipc',country:S.country, year:S.budgetYear, items:ipcItems})}));
+
+  // ── Save historical rates (grouped by year) ───────────────────────
+  const histByYear = new Map(); // year -> {tc:[], ipc:[]}
+  for (const [k, val] of dirtyRatesHist) {
+    const [type, yearStr, mStr] = k.split(':');
+    if (!histByYear.has(yearStr)) histByYear.set(yearStr, {tc:[], ipc:[]});
+    histByYear.get(yearStr)[type].push({month: parseInt(mStr)+1, value: val});
+  }
+  for (const [yearStr, {tc, ipc}] of histByYear) {
+    const yr = parseInt(yearStr);
+    if (tc.length)  saves.push(fetch('/api/rates/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'tc', country:S.country, year:yr, items:tc})}));
+    if (ipc.length) saves.push(fetch('/api/rates/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'ipc',country:S.country, year:yr, items:ipc})}));
+  }
+
   try {
     await Promise.all(saves);
-    // Commit to S.data
+    // Commit ppto to S.data
     for (const {month, value} of tcItems)  { if(S.data?.rates_budget) S.data.rates_budget[month-1]=value; }
     for (const {month, value} of ipcItems) { if(S.data?.ipc_budget)   S.data.ipc_budget[month-1]=value; }
     S.dirtyRates.clear();
+    dirtyRatesHist.clear();
+    _indBaseData = null; // force reload from updated DB
     indUpdateDirty();
-    renderIndicadores();
-    showToast('✅ Tasas guardadas');
+    await renderIndicadores();
+    showToast('✅ Tasas guardadas en DB');
   } catch(e) { showToast('❌ Error: '+e.message); }
 }
 
