@@ -2911,6 +2911,16 @@ def _load_modules_config(user_role=None, user_id=None):
         result.append({**m, 'enabled': enabled, 'roles': allowed_roles, 'users': allowed_users})
     return result
 
+def _module_allowed(module_id: str, user_role: str, user_id) -> bool:
+    """Return True if the given user/role may access this module."""
+    if user_role == 'superadmin':
+        return True
+    mods = _load_modules_config(user_role=user_role, user_id=user_id)
+    for m in mods:
+        if m['id'] == module_id:
+            return m.get('enabled', False)
+    return False
+
 def _save_modules_config(config_map):
     """Persist {module_id: {roles, users}} map to app_config DB."""
     try:
@@ -5280,25 +5290,53 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == '/merlin-eerr/eerr':
             self._html('index.html')
         elif self.path == '/merlin-eerr/presupuesto':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('presupuesto', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
             self._html('presupuesto.html')
         elif self.path == '/merlin-eerr/admin':
             self._html('users.html')
         elif self.path == '/merlin-eerr/salarios':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('salarios', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
             self._html('salary.html')
         elif self.path == '/merlin-eerr/us-ventas':
             self._html('us_ventas.html')
         elif self.path == '/merlin-eerr/ventas-merlin':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('ventas', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
             self._html('ventas_merlin.html')
         elif self.path == '/merlin-eerr/devengo':
             self._html('devengo_merlin.html')
         elif self.path == '/merlin-eerr/latam-market':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('latam', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
             self._html('latam_market.html')
         elif self.path == '/merlin-eerr/valuation':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('valuation', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
             self._html('valuation.html')
-        elif self.path == '/merlin-eerr/teaser':
-            self._html('teaser.html')
-        elif self.path == '/merlin-eerr/investment-teaser':
-            self._html('teaser_general.html')
+        elif self.path in ('/merlin-eerr/teaser', '/merlin-eerr/investment-teaser'):
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('teaser', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('teaser_general.html' if self.path == '/merlin-eerr/investment-teaser' else 'teaser.html')
+        elif self.path == '/merlin-eerr/data-room-verto':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('dataroom', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('teaser_verto.html')
         elif self.path == '/merlin-eerr/modules':
             self._html('modules.html')
         elif self.path == '/merlin-eerr/audit-eerr':
@@ -5307,8 +5345,6 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('audit_ventas_2026.html')
         elif self.path == '/merlin-eerr/audit-ventas-historico':
             self._html('audit_ventas_historico.html')
-        elif self.path == '/merlin-eerr/data-room-verto':
-            self._html('teaser_verto.html')
         elif self.path == '/docs/Merlin_Verto_Information_Package_2026.pdf':
             pdf_path = BASE.parent / 'docs' / 'Merlin_Verto_Information_Package_2026.pdf'
             try:
