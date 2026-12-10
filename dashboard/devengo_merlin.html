@@ -244,6 +244,7 @@ table.abm-tbl th.yr-col:first-of-type{border-left:2px solid #c4b5fd}
               <th onclick="abmSort('invoice_date')"   style="cursor:pointer;min-width:90px">Fecha <span id="abms-invoice_date"></span></th>
               <th onclick="abmSort('invoice_number')" style="cursor:pointer;min-width:130px">N° Factura <span id="abms-invoice_number"></span></th>
               <th onclick="abmSort('client_name')"    style="cursor:pointer;min-width:160px">Cliente <span id="abms-client_name"></span></th>
+              <th onclick="abmSort('_antig')"         style="cursor:pointer;min-width:75px" class="td-c">Antigüedad <span id="abms-_antig"></span></th>
               <th onclick="abmSort('period_from')"    style="cursor:pointer;min-width:85px" class="td-c">Desde <span id="abms-period_from"></span></th>
               <th onclick="abmSort('period_to')"      style="cursor:pointer;min-width:85px" class="td-c">Hasta <span id="abms-period_to"></span></th>
               <th onclick="abmSort('period_months')"  style="cursor:pointer;min-width:50px" class="td-c">Meses <span id="abms-period_months"></span></th>
@@ -268,6 +269,7 @@ table.abm-tbl th.yr-col:first-of-type{border-left:2px solid #c4b5fd}
               </select></td>
               <td><input id="abm-q-inv"    class="abm-flt-inp" placeholder="🔍 Nro…"     oninput="filterAbm()"></td>
               <td><input id="abm-q-client" class="abm-flt-inp" placeholder="🔍 Cliente…" oninput="filterAbm()"></td>
+              <td></td>
               <td></td><td></td><td></td><td></td><td></td>
               <td><select id="abm-tipo" class="abm-flt-sel" onchange="filterAbm()">
                 <option value="">Todos</option>
@@ -281,7 +283,7 @@ table.abm-tbl th.yr-col:first-of-type{border-left:2px solid #c4b5fd}
               <td class="abm-col-usd"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
             </tr>
           </thead>
-          <tbody id="abm-tbody"><tr><td colspan="17" class="no-data">Cargando…</td></tr></tbody>
+          <tbody id="abm-tbody"><tr><td colspan="18" class="no-data">Cargando…</td></tr></tbody>
           <tfoot id="abm-tfoot"></tfoot>
         </table>
       </div>
@@ -443,6 +445,7 @@ function setDevCurrency(cur){
 
 // ── Sync ──────────────────────────────────────────────────────────────────────
 async function syncDevengo(){
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
   const btn=$('btn-sync'); btn.disabled=true;
   try{
     btn.innerHTML='<span class="spin">↻</span> Leyendo facturas PDF…';
@@ -459,6 +462,7 @@ async function syncDevengo(){
 
 // ── Upload facturas PDF ───────────────────────────────────────────────────────
 async function uploadFacturas(input){
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
   const files=[...input.files];
   if(!files.length) return;
   input.value=''; // reset for re-use
@@ -630,6 +634,7 @@ function renderDevengo(d){
 
 // ── Reset + re-sync ───────────────────────────────────────────────────────────
 async function resetAndSync(){
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
   if(!confirm('⚠️ Esto borrará TODAS las facturas AR y las recargará desde los PDFs en disco.\n\n¿Continuar?')) return;
   const btn=$('btn-reset-sync'); btn.disabled=true;
   btn.innerHTML='<span class="spin">⟳</span> Borrando…';
@@ -738,7 +743,7 @@ function exportToExcel(){
 
   // Encabezados
   const headers = [
-    'Fecha','N° Factura','Cliente','Desde','Hasta','Meses',
+    'Fecha','N° Factura','Cliente','Antigüedad (años)','Desde','Hasta','Meses',
     `Total ${cur}`,`Cuota ${cur}`,'Tipo',
     ...ABM_YEARS.map(y => `Dev. ${y} (${cur})`),
     'Total Devengado'
@@ -770,10 +775,15 @@ function exportToExcel(){
     });
     const totalDev = yrVals.reduce((s,v)=>s+v, 0);
 
+    const antigXl = r.fecha_alta
+      ? Math.round((Date.now() - new Date(r.fecha_alta+'T00:00:00').getTime()) / (365.25*24*3600*1000))
+      : '';
+
     data.push([
       r.invoice_date   ? r.invoice_date.slice(0,10) : '',
       r.invoice_number || '',
       r.client_name    || '',
+      antigXl,
       (r.period_from||'').slice(0,7),
       (r.period_to  ||'').slice(0,7),
       months,
@@ -803,7 +813,7 @@ function exportToExcel(){
 
   // Anchos de columna sugeridos
   ws['!cols'] = [
-    {wch:12},{wch:24},{wch:32},{wch:10},{wch:10},{wch:7},
+    {wch:12},{wch:24},{wch:32},{wch:14},{wch:10},{wch:10},{wch:7},
     {wch:14},{wch:14},{wch:14},{wch:14},
     ...ABM_YEARS.map(()=>({wch:16})),
     {wch:18}
@@ -834,7 +844,7 @@ function abmSort(col){
 
 async function loadAbm(){
   if(_abmData){ renderAbm(); return; }
-  $('abm-tbody').innerHTML='<tr><td colspan="17" class="no-data">Cargando…</td></tr>';
+  $('abm-tbody').innerHTML='<tr><td colspan="18" class="no-data">Cargando…</td></tr>';
   try{
     const r = await fetch('/api/merlin/sales/abm');
     if(!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -843,7 +853,7 @@ async function loadAbm(){
     renderAbm();
     initColResize();
   }catch(e){
-    $('abm-tbody').innerHTML=`<tr><td colspan="17" class="no-data" style="color:#ef4444">Error: ${e.message}</td></tr>`;
+    $('abm-tbody').innerHTML=`<tr><td colspan="18" class="no-data" style="color:#ef4444">Error: ${e.message}</td></tr>`;
   }
 }
 
@@ -935,7 +945,7 @@ function renderAbm(){
     : `${total} factura${total!==1?'s':''}`;
 
   if(!page.length){
-    $('abm-tbody').innerHTML='<tr><td colspan="17" class="no-data">Sin resultados</td></tr>';
+    $('abm-tbody').innerHTML='<tr><td colspan="18" class="no-data">Sin resultados</td></tr>';
     $('abm-paginator').innerHTML=''; $('abm-tfoot').innerHTML=''; return;
   }
 
@@ -985,6 +995,10 @@ function renderAbm(){
     const globalIdx = start + pi;
     const fecha = r.invoice_date ? r.invoice_date.slice(0,10).split('-').reverse().join('/') : '—';
     const clientDisp = r.client_name || extractClient(r.invoice_number) || '—';
+    const antig = r.fecha_alta
+      ? Math.round((Date.now() - new Date(r.fecha_alta+'T00:00:00').getTime()) / (365.25*24*3600*1000))
+      : null;
+    r._antig = antig;
     const desde = r.period_from ? r.period_from.slice(0,7).replace('-','/') : '—';
     const hasta = r.period_to   ? r.period_to.slice(0,7).replace('-','/')   : '—';
     const pt  = ptLabel[r.product_type] || r.product_type || '—';
@@ -1014,6 +1028,7 @@ function renderAbm(){
       <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${fecha}</td>
       <td style="font-family:monospace;font-size:11px;color:#4f46e5;font-weight:700;white-space:nowrap" title="${r.invoice_number||''}">${code}</td>
       <td style="font-size:11px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600" title="${r.client_name||''}">${clientDisp}</td>
+      <td class="td-c" style="font-size:11px;white-space:nowrap">${antig!=null?`<span style="background:#f0fdf4;color:#16a34a;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">${antig}</span>`:'<span style="color:#cbd5e1">—</span>'}</td>
       <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${desde}</td>
       <td class="td-c" style="font-size:11px;white-space:nowrap;color:#475569">${hasta}</td>
       <td class="td-c" style="font-size:11px">${r.period_months||'—'}</td>
@@ -1039,7 +1054,7 @@ function renderAbm(){
   const tYear = {}; ABM_YEARS.forEach(yr=>{tYear[yr]=0;});
   page.forEach(r=>{ const m=_yearValueMap(r); ABM_YEARS.forEach(yr=>{tYear[yr]+=(m[yr]||0);}); });
   $('abm-tfoot').innerHTML=`<tr style="background:#f8fafc;font-weight:700;border-top:2px solid #e2e8f0;font-size:11px">
-    <td colspan="6" style="padding:8px 14px;color:#475569">TOTAL — ${page.length} de ${total} facturas mostradas</td>
+    <td colspan="7" style="padding:8px 14px;color:#475569">TOTAL — ${page.length} de ${total} facturas mostradas</td>
     <td class="td-r" style="padding:8px 10px;color:#334155">${isARS ? fmtARSn(tTotal) : fmtUSDn(tTotal)}</td>
     <td></td>
     <td style="padding:8px 10px"></td>
@@ -1331,6 +1346,12 @@ async function init(){
     <div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div>
     <button class="sb-logout" onclick="logout()">Salir</button>`;
   if(_isAdmin) $('sb-admin-link').style.display='';
+  // Write actions only for admin/superadmin
+  if(!_isAdmin){
+    ['btn-reset-sync','btn-upload-inv','btn-sync'].forEach(id=>{
+      const el=$( id); if(el) el.style.display='none';
+    });
+  }
   buildYearBtns();
   await loadDevengo();
   loadAbm();

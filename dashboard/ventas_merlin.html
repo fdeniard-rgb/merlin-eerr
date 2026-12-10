@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -30,6 +30,9 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .sb-urole{font-size:9px;opacity:.55;text-transform:uppercase;letter-spacing:.5px}
 .sb-logout{font-size:10px;opacity:.5;cursor:pointer;padding:2px 6px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;color:#fff}
 .sb-logout:hover{opacity:.9;background:rgba(255,255,255,.1)}
+.sb-sub{display:flex;align-items:center;gap:7px;padding:7px 16px 7px 34px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.55);cursor:pointer;border-left:3px solid transparent;text-decoration:none;transition:color .15s,background .15s}
+.sb-sub:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.sb-sub.active{color:#a5b4fc;border-left-color:#6366f1;background:rgba(255,255,255,.08)}
 #main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
 .page-hdr{background:linear-gradient(135deg,#312e81 0%,#4f46e5 100%);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .page-title{color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
@@ -38,6 +41,8 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
 .year-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:5px 14px;border-radius:6px;cursor:pointer}
 .year-btn.active{background:#fff;color:#4f46e5}
 .btn-new{background:#10b981;color:#fff;border:none;font-family:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer}
+.btn-cnt{background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;font-family:inherit;font-size:12px;font-weight:800;padding:2px 10px;border-radius:20px;cursor:pointer;transition:background .15s}
+.btn-cnt:hover{background:#dbeafe;border-color:#93c5fd}
 .btn-new:hover{background:#059669}
 .btn-pdf{background:#fff;color:#4f46e5;border:1.5px solid #4f46e5;font-family:inherit;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}
 .btn-pdf:hover{background:#ede9fe}
@@ -146,7 +151,7 @@ table.htbl td.hm-has{color:#fff;border-radius:4px}
 table.htbl td.hm-empty{color:#e2e8f0;background:#fafafa}
 table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;background:#fff;white-space:nowrap;min-width:160px}
 /* Recurrence */
-.rec-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.rec-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
 .rec-metric{background:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:center}
 .rec-val{font-size:26px;font-weight:900;color:#4f46e5}
 .rec-lbl{font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
@@ -192,6 +197,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
   <a class="sb-item" href="/merlin-eerr/presupuesto">📋 Presupuesto</a>
   <a class="sb-item" href="/merlin-eerr/salarios">💰 Salarios</a>
   <a class="sb-item active" href="/merlin-eerr/ventas-merlin">📈 Ventas Merlin</a>
+  <a class="sb-sub" id="sb-vtas-reales" onclick="setTab('ventas');return false" href="#">↳ Vtas Reales</a>
+  <a class="sb-sub" id="sb-vtas-dev" href="/merlin-eerr/devengo">↳ Vtas Devengadas</a>
   <a class="sb-item" href="/merlin-eerr/latam-market">🌎 Mercado LATAM</a>
   <a class="sb-item" href="/merlin-eerr/valuation">💼 EBITDA & Valorización</a>
   <div class="sb-divider"></div>
@@ -207,7 +214,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     <div class="page-title">📈 Ventas Merlin<span class="badge">Licencias &amp; Servicios</span></div>
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
-      <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas">↻ Actualizar</button>
+      <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas" style="display:none">↻ Actualizar</button>
       <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
       <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
     </div>
@@ -219,7 +226,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     <button class="tab-btn" onclick="setTab('recurrencia')">🔄 Recurrencia</button>
     <button class="tab-btn" onclick="setTab('ventas')">📋 Ventas</button>
     <button class="tab-btn" onclick="setTab('industrias')">🏭 Industrias</button>
-    <button class="tab-btn" onclick="setTab('eeuu')">🇺🇸 EE.UU.</button>
+<button class="tab-btn" onclick="setTab('eeuu')">🇺🇸 EE.UU.</button>
     <button class="tab-btn" onclick="setTab('mx')">🇲🇽 México</button>
   </div>
 
@@ -249,6 +256,111 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
 
   <!-- TAB CLIENTES -->
   <div class="tab-content" id="tab-clientes">
+
+    <!-- ABM Maestro de Clientes -->
+    <div class="card" id="card-clients-abm">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Maestro de Clientes</div>
+          <div class="card-sub">Alta, baja y modificación · <span id="abm-cl-count"></span></div>
+        </div>
+        <button class="btn-refresh" id="btn-nuevo-cliente-abm" onclick="openClientModal()" style="background:#4f46e5;color:#fff;border-color:#4f46e5;display:none">+ Nuevo cliente</button>
+      </div>
+      <div class="filter-bar" style="flex-wrap:wrap;gap:8px 12px;padding:10px 20px">
+        <input id="abm-cl-search" class="f-input" placeholder="Buscar nombre..." oninput="filterClientsAbm()" style="width:200px">
+        <select id="abm-cl-ind" class="f-select" onchange="filterClientsAbm()">
+          <option value="">Todas las industrias</option>
+          <option value="banking">Banca</option>
+          <option value="insurance">Seguros</option>
+          <option value="retail">Retail</option>
+          <option value="health">Salud</option>
+          <option value="telecom">Telecom</option>
+          <option value="fintech">Fintech</option>
+          <option value="logistics">Logística</option>
+          <option value="media">Medios</option>
+          <option value="other">Otro</option>
+        </select>
+        <select id="abm-cl-seg" class="f-select" onchange="filterClientsAbm()">
+          <option value="">Todos los segmentos</option>
+          <option>Enterprise</option>
+          <option>Mid-Market</option>
+          <option>SMB</option>
+        </select>
+        <select id="abm-cl-activo" class="f-select" onchange="filterClientsAbm()" style="width:110px">
+          <option value="">Todos</option>
+          <option value="1">Activos</option>
+          <option value="0">Inactivos</option>
+        </select>
+        <span class="clear-f" onclick="clearClientsAbmFilter()">✕ Limpiar</span>
+      </div>
+      <div style="max-height:560px;overflow-y:auto">
+        <table class="dtbl" id="abm-cl-tbl" style="min-width:980px">
+          <thead id="abm-cl-thead" style="position:sticky;top:0;z-index:2;background:#f8fafc">
+            <tr>
+              <th data-sort="name" style="min-width:220px">Nombre</th>
+              <th data-sort="country_code" style="width:50px">País</th>
+              <th data-sort="industry" style="width:110px">Industria</th>
+              <th data-sort="segment" style="width:110px">Segmento</th>
+              <th data-sort="fecha_alta" style="width:110px">Fecha Alta</th>
+              <th data-sort="years" class="td-r" style="width:90px">Antigüedad</th>
+              <th data-sort="total_usd" class="td-r" style="width:110px">Total USD</th>
+              <th data-sort="is_active" style="width:70px">Estado</th>
+              <th style="width:80px"></th>
+            </tr>
+          </thead>
+          <tbody id="abm-cl-tbody">
+            <tr><td colspan="9" class="no-data">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Clientes por año -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">Clientes únicos por año</div>
+          <div class="card-sub">Cantidad de clientes distintos con al menos una venta, nuevos altas y bajas por período</div>
+        </div>
+        <button class="btn-refresh" id="btn-cpy-refresh" onclick="loadClientsPerYear()" style="font-size:11px;padding:4px 10px">↻ Actualizar</button>
+      </div>
+      <div id="cpy-wrap" style="padding:16px 20px 20px;overflow-x:auto">
+        <div id="cpy-loading" style="color:#94a3b8;font-size:13px;padding:12px">Cargando…</div>
+        <table id="cpy-table" class="dtbl" style="display:none;min-width:520px">
+          <thead>
+            <tr>
+              <th style="min-width:70px">Año</th>
+              <th class="td-r">Clientes únicos</th>
+              <th class="td-r" style="color:#10b981">Altas</th>
+              <th class="td-r" style="color:#ef4444">Bajas</th>
+              <th class="td-r">Neto</th>
+              <th style="min-width:200px">Distribución</th>
+            </tr>
+          </thead>
+          <tbody id="cpy-tbody"></tbody>
+        </table>
+        <!-- Drill-down panel -->
+        <div id="cpy-detail" style="display:none;margin-top:16px;border-top:2px solid #e2e8f0;padding-top:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span id="cpy-detail-title" style="font-size:13px;font-weight:800;color:#1e293b"></span>
+            <button onclick="closeCpyDetail()" style="background:none;border:none;cursor:pointer;font-size:18px;color:#94a3b8;line-height:1">✕</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="dtbl" style="min-width:460px">
+              <thead id="cpy-detail-thead"><tr>
+                <th style="width:30px">#</th>
+                <th>Cliente</th>
+                <th class="td-r">Importe ARS</th>
+                <th class="td-r">Importe USD</th>
+                <th class="td-r">% del año</th>
+              </tr></thead>
+              <tbody id="cpy-detail-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hdr">
         <div>
@@ -309,17 +421,71 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
       <div class="card"><div class="card-hdr"><div><div class="card-title">Evolución MRR</div><div class="card-sub">Monthly Recurring Revenue — USD</div></div></div><div class="chart-wrap"><canvas id="chart-mrr"></canvas></div></div>
       <div class="card"><div class="card-hdr"><div><div class="card-title">Clientes nuevos / retenidos / perdidos</div><div class="card-sub">Movimiento mensual de clientes</div></div></div><div class="chart-wrap"><canvas id="chart-churn"></canvas></div></div>
     </div>
-    <div class="card">
-      <div class="card-hdr"><div class="card-title">Análisis de recurrencia por cliente</div></div>
-      <div class="tbl-wrap">
-        <table class="dtbl">
-          <thead><tr>
-            <th>Cliente</th><th>Industria</th>
-            <th class="td-c">Meses activo</th><th class="td-c">% año</th>
-            <th class="td-c">Racha</th><th class="td-c">Tipo</th>
-            <th class="td-r">Total USD</th><th class="td-r">MRR est.</th><th>Actividad</th>
-          </tr></thead>
-          <tbody id="rec-tbody"><tr><td colspan="9" class="no-data">Cargando…</td></tr></tbody>
+    <div class="card"><div class="card-hdr"><div><div class="card-title">NRR mensual (MoM)</div><div class="card-sub">Retención de ingresos de clientes existentes — expansión, contracción y churn por mes</div></div></div><div class="chart-wrap"><canvas id="chart-nrr"></canvas></div></div>
+
+    <!-- ARR Ranking 5 años -->
+    <div class="card" id="card-arr-ranking">
+      <div class="card-hdr" style="flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="card-title">Ranking ARR — Evolución 2022–2026</div>
+          <div class="card-sub">Ingresos anuales por cliente · ARR proyectado · % participación año × año · <span id="arr-mode-label" style="font-weight:700;color:#4f46e5">Ventas Reales</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap">
+          <!-- Mode toggle -->
+          <div style="display:flex;border-radius:7px;overflow:hidden;border:1.5px solid #e2e8f0;flex-shrink:0">
+            <button id="arr-mode-reales"  onclick="loadArrRanking('reales')"  style="padding:4px 10px;border:none;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;background:#4f46e5;color:#fff;transition:all .15s">Reales</button>
+            <button id="arr-mode-devengo" onclick="loadArrRanking('devengo')" style="padding:4px 10px;border:none;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#475569;transition:all .15s">Devengadas</button>
+          </div>
+          <select id="arr-sort-yr" onchange="renderArrRanking()" style="padding:4px 8px;border:1.5px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:11px;color:#334155;background:#fff;outline:none">
+            <option value="grand_total">Ordenar: Total histórico</option>
+            <option value="2026">Ordenar: 2026</option>
+            <option value="2025">Ordenar: 2025</option>
+            <option value="2024">Ordenar: 2024</option>
+            <option value="2023">Ordenar: 2023</option>
+            <option value="2022">Ordenar: 2022</option>
+            <option value="arr">Ordenar: ARR</option>
+          </select>
+          <label style="font-size:11px;color:#64748b;display:flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="checkbox" id="arr-only-active" onchange="renderArrRanking()" style="margin:0"> Solo activos 2026
+          </label>
+          <button onclick="exportArrXls()" style="padding:4px 10px;background:#4f46e5;color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer">↓ Excel</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;max-height:600px;overflow-y:auto" id="arr-tbl-wrap">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px" id="arr-tbl">
+          <thead id="arr-thead">
+            <tr style="background:#f8fafc;position:sticky;top:0;z-index:2">
+              <th style="padding:9px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;border-bottom:2px solid #c4b5fd;white-space:nowrap;min-width:220px">Cliente</th>
+              <th style="padding:9px 8px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;border-bottom:2px solid #c4b5fd;white-space:nowrap">Industria</th>
+              <th style="padding:9px 8px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#059669;border-bottom:2px solid #c4b5fd;white-space:nowrap">Antigüedad</th>
+              <th colspan="2" style="padding:9px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#4f46e5;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap;background:#faf9ff">2022</th>
+              <th colspan="2" style="padding:9px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#0369a1;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap;background:#f0f9ff">2023</th>
+              <th colspan="2" style="padding:9px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#059669;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap;background:#f0fdf4">2024</th>
+              <th colspan="2" style="padding:9px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#d97706;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap;background:#fffbeb">2025</th>
+              <th colspan="2" style="padding:9px 12px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#7c3aed;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap;background:#faf5ff">2026 YTD</th>
+              <th style="padding:9px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#dc2626;border-bottom:2px solid #c4b5fd;border-left:3px solid #fca5a5;white-space:nowrap;background:#fff5f5">ARR est.</th>
+              <th style="padding:9px 12px;text-align:right;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#475569;border-bottom:2px solid #c4b5fd;border-left:2px solid #e2e8f0;white-space:nowrap">Total hist.</th>
+              <th style="padding:9px 8px;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#94a3b8;border-bottom:2px solid #c4b5fd;white-space:nowrap">YoY</th>
+            </tr>
+            <tr style="background:#f1f5f9;position:sticky;top:38px;z-index:1" id="arr-subhead">
+              <td style="padding:3px 12px;font-size:9px;color:#94a3b8;border-bottom:1px solid #e2e8f0" colspan="3"></td>
+              <td style="padding:3px 8px;font-size:9px;font-weight:700;color:#4f46e5;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 6px;font-size:9px;font-weight:700;color:#4f46e5;text-align:center">%</td>
+              <td style="padding:3px 8px;font-size:9px;font-weight:700;color:#0369a1;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 6px;font-size:9px;font-weight:700;color:#0369a1;text-align:center">%</td>
+              <td style="padding:3px 8px;font-size:9px;font-weight:700;color:#059669;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 6px;font-size:9px;font-weight:700;color:#059669;text-align:center">%</td>
+              <td style="padding:3px 8px;font-size:9px;font-weight:700;color:#d97706;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 6px;font-size:9px;font-weight:700;color:#d97706;text-align:center">%</td>
+              <td style="padding:3px 8px;font-size:9px;font-weight:700;color:#7c3aed;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 6px;font-size:9px;font-weight:700;color:#7c3aed;text-align:center">%</td>
+              <td style="padding:3px 12px;font-size:9px;font-weight:700;color:#dc2626;text-align:right;border-left:3px solid #fca5a5">USD/año</td>
+              <td style="padding:3px 12px;font-size:9px;font-weight:700;color:#475569;text-align:right;border-left:2px solid #e2e8f0">USD</td>
+              <td style="padding:3px 8px;font-size:9px;color:#94a3b8;text-align:center">vs 2025</td>
+            </tr>
+          </thead>
+          <tbody id="arr-tbody"><tr><td colspan="15" style="padding:28px;text-align:center;color:#94a3b8">Cargando…</td></tr></tbody>
+          <tfoot id="arr-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -373,6 +539,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
         </table>
       </div>
     </div>
+
   </div>
 
   <!-- TAB INDUSTRIAS -->
@@ -401,11 +568,14 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
               <th class="sth" onclick="setIndSort('code')">Código<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="td-c">Color<div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="sth td-c" onclick="setIndSort('client_count')">Clientes<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-c" onclick="setIndSort('_sam')" title="SAM LATAM: mercado accesible por vertical (9 países)">SAM LATAM<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
+              <th class="sth td-c" onclick="setIndSort('_merlin_arr')" title="ARR Merlin en ese vertical (últimos 12 meses) vs SAM">Share Merlin<span class="sort-ic"></span><div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="td-c">Estado<div class="rh" onmousedown="startResize(event,this)"></div></th>
               <th class="td-c" style="width:80px">Acciones</th>
             </tr>
           </thead>
-          <tbody id="ind-tbody"><tr><td colspan="7" class="no-data">Cargando…</td></tr></tbody>
+          <tbody id="ind-tbody"><tr><td colspan="9" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot id="ind-tfoot"></tfoot>
         </table>
       </div>
     </div>
@@ -562,10 +732,13 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     <div class="form-row"><label>Industria</label>
       <select id="mc-industry"></select>
     </div>
-    <div class="form-row"><label>Notas</label><textarea id="mc-notes" rows="2" placeholder="Observaciones opcionales…"></textarea></div>
-    <div class="form-row"><label>Estado</label>
-      <select id="mc-active"><option value="1">Activo</option><option value="0">Inactivo</option></select>
+    <div class="form-grid">
+      <div class="form-row"><label>Fecha de alta</label><input type="date" id="mc-fecha-alta"></div>
+      <div class="form-row"><label>Estado</label>
+        <select id="mc-active"><option value="1">Activo</option><option value="0">Inactivo</option></select>
+      </div>
     </div>
+    <div class="form-row"><label>Notas</label><textarea id="mc-notes" rows="2" placeholder="Observaciones opcionales…"></textarea></div>
     <div class="modal-actions">
       <button class="btn-del-modal" id="mc-del-btn" onclick="deleteClientFromModal()" style="display:none">Eliminar</button>
       <button class="btn-cancel" onclick="closeClientModal()">Cancelar</button>
@@ -643,6 +816,9 @@ const ENT_COLOR = {AR:'#10b981',MX:'#ef4444',US:'#3b82f6'};
 const PALETTE   = ['#4f46e5','#0369a1','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#65a30d','#ea580c','#db2777'];
 
 let _year=2026, _data=null, _sales=[], _clients=[], _isAdmin=false, _filteredClients=[];
+let _allClients=[];
+let _arrMode='reales';        // 'reales' | 'devengo'
+let _arrDataCache={reales:null, devengo:null};
 let _displayCurrency='USD'; // 'USD' or 'LOCAL'
 const LOCAL_CURRENCY={AR:'ARS',MX:'MXN',US:'USD'};
 const _MY_YEARS=[2022,2023,2024,2025,2026];
@@ -652,6 +828,7 @@ let _charts={};
 let _cSort = {col:'total', dir:-1};
 let _vSort = {col:'month', dir:1};
 let _mySort={key:'tot',dir:-1}; // multi-year grid sort state
+let _abmSort={key:'total_usd',dir:-1}; // maestro de clientes sort state
 
 const $=id=>document.getElementById(id);
 const usd=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
@@ -678,6 +855,205 @@ function setCurrency(cur){
   applyVentasFilter();
 }
 
+// ── ARR Ranking ──────────────────────────────────────────────────────────────
+let _arrData = null;
+
+async function loadArrRanking(mode){
+  if(mode) _arrMode = mode;
+  // Update toggle UI
+  ['reales','devengo'].forEach(m=>{
+    const btn=$('arr-mode-'+m);
+    if(btn){ btn.style.background=_arrMode===m?'#4f46e5':'#e2e8f0'; btn.style.color=_arrMode===m?'#fff':'#475569'; }
+  });
+  if(_arrDataCache[_arrMode]){ _arrData=_arrDataCache[_arrMode]; renderArrRanking(); return; }
+  $('arr-tbody').innerHTML = '<tr><td colspan="15" style="padding:28px;text-align:center;color:#94a3b8">Cargando…</td></tr>';
+  try{
+    const r = await fetch(`/api/merlin/arr-ranking?mode=${_arrMode}`);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    _arrDataCache[_arrMode] = d;
+    _arrData = d;
+    renderArrRanking();
+  }catch(e){
+    $('arr-tbody').innerHTML = `<tr><td colspan="15" style="padding:28px;text-align:center;color:#ef4444">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function renderArrRanking(){
+  if(!_arrData) return;
+  const lbl=$('arr-mode-label');
+  if(lbl) lbl.textContent=_arrMode==='devengo'?'Ventas Devengadas':'Ventas Reales';
+  const YEARS = _arrData.years || [2022,2023,2024,2025,2026];
+  const YT    = _arrData.year_totals || {};
+  const YR_COLORS = {2022:'#4f46e5',2023:'#0369a1',2024:'#059669',2025:'#d97706',2026:'#7c3aed'};
+  const YR_BG     = {2022:'#faf9ff',2023:'#f0f9ff',2024:'#f0fdf4',2025:'#fffbeb',2026:'#faf5ff'};
+
+  const sortKey   = ($('arr-sort-yr')||{value:'grand_total'}).value || 'grand_total';
+  const onlyActive = ($('arr-only-active')||{checked:false}).checked;
+
+  let clients = [...(_arrData.clients || [])];
+  if(onlyActive) clients = clients.filter(c => (c.by_year?.['2026']||0) > 0);
+
+  // Sort
+  clients.sort((a,b) => {
+    if(sortKey === 'grand_total') return b.grand_total - a.grand_total;
+    if(sortKey === 'arr') return b.arr - a.arr;
+    return (b.by_year?.[sortKey]||0) - (a.by_year?.[sortKey]||0);
+  });
+
+  const fU = v => v > 0 ? '$'+Math.round(v).toLocaleString('en-US') : '—';
+  const fP = v => v > 0 ? v.toFixed(1)+'%' : '—';
+
+  // Delta % cell
+  function deltaCls(curr, prev){
+    if(!curr || !prev) return '';
+    const d = (curr - prev) / prev * 100;
+    if(d > 5)  return 'color:#10b981;font-weight:700';
+    if(d < -5) return 'color:#ef4444;font-weight:700';
+    return 'color:#94a3b8';
+  }
+
+  // YoY 2025→2026 badge
+  function yoyBadge(c){
+    const v26 = c.by_year?.['2026']||0;
+    const v25 = c.by_year?.['2025']||0;
+    if(!v25 && !v26) return '<span style="color:#cbd5e1;font-size:10px">—</span>';
+    if(!v25 && v26)  return '<span style="background:#d1fae5;color:#065f46;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:8px">NUEVO</span>';
+    if(v25 && !v26)  return '<span style="background:#fee2e2;color:#991b1b;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:8px">CHURN</span>';
+    const d = (v26 / 9 * 12 - v25) / v25 * 100;
+    const bg = d > 0 ? '#d1fae5' : '#fee2e2';
+    const cl = d > 0 ? '#065f46' : '#991b1b';
+    const sym = d > 0 ? '▲' : '▼';
+    return `<span style="background:${bg};color:${cl};font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:8px">${sym} ${Math.abs(d).toFixed(0)}%</span>`;
+  }
+
+  // Industry badge
+  const IND_BG = {Banca:'#dbeafe',Seguros:'#fef9c3',Retail:'#fce7f3',Salud:'#dcfce7',Telecom:'#ede9fe',Fintech:'#ffedd5',Logística:'#f1f5f9'};
+  const IND_CL = {Banca:'#1d4ed8',Seguros:'#a16207',Retail:'#9d174d',Salud:'#15803d',Telecom:'#7c3aed',Fintech:'#c2410c',Logística:'#475569'};
+  function indBadge(ind){
+    const bg = IND_BG[ind]||'#f1f5f9', cl = IND_CL[ind]||'#475569';
+    return `<span style="background:${bg};color:${cl};font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:9px;white-space:nowrap">${ind||'—'}</span>`;
+  }
+
+  // Mini sparkline bar (ARS % of max across all years for this client)
+  function sparkBar(c){
+    const vals = YEARS.map(y => c.by_year?.[String(y)]||0);
+    const mx = Math.max(...vals, 1);
+    return `<div style="display:flex;align-items:flex-end;gap:2px;height:20px">`
+      + YEARS.map((y,i)=>{
+          const h = Math.round((vals[i]/mx)*18);
+          const clr = YR_COLORS[y];
+          return `<div style="width:8px;height:${h}px;background:${clr};border-radius:2px 2px 0 0;opacity:${vals[i]>0?1:.15}" title="${y}: ${fU(vals[i])}"></div>`;
+        }).join('')
+      + '</div>';
+  }
+
+  $('arr-tbody').innerHTML = clients.map((c, idx) => {
+    const rank = idx + 1;
+    const rankBg = rank===1?'#fef3c7':rank===2?'#f1f5f9':rank===3?'#fff7ed':'transparent';
+    const rankClr = rank<=3 ? '#1e293b' : '#94a3b8';
+
+    const cells = YEARS.map((y,i) => {
+      const usd  = c.by_year?.[String(y)]||0;
+      const pct  = c.pct_by_year?.[String(y)]||0;
+      const prev = i > 0 ? (c.by_year?.[String(YEARS[i-1])]||0) : null;
+      const dSty = prev!=null ? deltaCls(usd, prev) : '';
+      const borderLeft = i===0 ? 'border-left:2px solid #e2e8f0;' : 'border-left:2px solid #e2e8f0;';
+      const bg = usd > 0 ? YR_BG[y] : '#fff';
+      return `<td style="padding:7px 8px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;${borderLeft}background:${bg};${dSty}">${fU(usd)}</td>
+              <td style="padding:7px 5px;text-align:center;font-size:9.5px;color:${usd>0?'#94a3b8':'#e2e8f0'};background:${bg}">${fP(pct)}</td>`;
+    }).join('');
+
+    return `<tr style="border-bottom:1px solid #f1f5f9;background:${rankBg}" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='${rankBg}'">
+      <td style="padding:8px 12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:11px;font-weight:800;color:${rankClr};min-width:18px">${rank}</span>
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:#1e293b;white-space:nowrap">${c.client_name}</div>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:2px">${sparkBar(c)}</div>
+          </div>
+        </div>
+      </td>
+      <td style="padding:7px 8px">${indBadge(c.industry)}</td>
+      <td style="padding:7px 8px;text-align:center;white-space:nowrap">${(()=>{
+        if(!c.fecha_alta) return '<span style="color:#cbd5e1;font-size:10px">—</span>';
+        const a=Math.round((Date.now()-new Date(c.fecha_alta+'T00:00:00').getTime())/(365.25*24*3600*1000));
+        return `<span style="background:#f0fdf4;color:#16a34a;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">${a}</span>`;
+      })()}</td>
+      ${cells}
+      <td style="padding:7px 12px;text-align:right;font-size:12px;font-weight:800;color:#dc2626;border-left:3px solid #fca5a5;background:#fff5f5;white-space:nowrap">${c.arr>0 ? '$'+Math.round(c.arr).toLocaleString('en-US') : '—'}</td>
+      <td style="padding:7px 12px;text-align:right;font-size:11.5px;font-weight:700;color:#475569;border-left:2px solid #e2e8f0;white-space:nowrap">$${Math.round(c.grand_total).toLocaleString('en-US')}</td>
+      <td style="padding:7px 8px;text-align:center">${yoyBadge(c)}</td>
+    </tr>`;
+  }).join('');
+
+  // Footer totals
+  const totCells = YEARS.map((y,i) => {
+    const t = YT[String(y)]||0;
+    const bl = 'border-left:2px solid #e2e8f0;';
+    return `<td style="padding:8px 8px;text-align:right;font-size:11px;font-weight:800;color:#1e293b;${bl};background:${YR_BG[y]||'#fff'};border-top:2px solid #c4b5fd">${fU(t)}</td>
+            <td style="padding:8px 5px;text-align:center;font-size:9.5px;color:#64748b;background:${YR_BG[y]||'#fff'};border-top:2px solid #c4b5fd">100%</td>`;
+  }).join('');
+
+  const totGrand = clients.reduce((s,c)=>s+c.grand_total,0);
+  const totARR   = clients.reduce((s,c)=>s+c.arr,0);
+
+  $('arr-tfoot').innerHTML = `<tr>
+    <td colspan="3" style="padding:10px 12px;font-size:11px;font-weight:800;color:#475569;border-top:2px solid #c4b5fd">TOTAL — ${clients.length} clientes</td>
+    ${totCells}
+    <td style="padding:8px 12px;text-align:right;font-size:12px;font-weight:800;color:#dc2626;border-left:3px solid #fca5a5;background:#fff5f5;border-top:2px solid #c4b5fd">$${Math.round(totARR).toLocaleString('en-US')}</td>
+    <td style="padding:8px 12px;text-align:right;font-size:12px;font-weight:800;color:#1e293b;border-left:2px solid #e2e8f0;border-top:2px solid #c4b5fd">$${Math.round(totGrand).toLocaleString('en-US')}</td>
+    <td style="border-top:2px solid #c4b5fd"></td>
+  </tr>`;
+}
+
+async function exportArrXls(){
+  if(!_arrData) return;
+  if(!window.XLSX){
+    await new Promise((res,rej)=>{
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload=res; s.onerror=rej; document.head.appendChild(s);
+    });
+  }
+  const YEARS = _arrData.years || [2022,2023,2024,2025,2026];
+  const YT    = _arrData.year_totals || {};
+  const hdrs  = ['#','Cliente','Industria','Antigüedad (años)'];
+  YEARS.forEach(y=>{ hdrs.push(`${y} USD`, `${y} %`); });
+  hdrs.push('ARR est. USD','Total histórico USD','YoY vs 2025');
+
+  const rows = [hdrs];
+  _arrData.clients.forEach((c,i)=>{
+    const antigXl = c.fecha_alta
+      ? Math.round((Date.now()-new Date(c.fecha_alta+'T00:00:00').getTime())/(365.25*24*3600*1000))
+      : '';
+    const row = [i+1, c.client_name, c.industry, antigXl];
+    YEARS.forEach(y=>{
+      row.push(Math.round(c.by_year?.[String(y)]||0));
+      row.push((c.pct_by_year?.[String(y)]||0)/100);
+    });
+    const v26=c.by_year?.['2026']||0, v25=c.by_year?.['2025']||0;
+    const yoy = v25>0 ? ((v26/9*12-v25)/v25) : null;
+    row.push(Math.round(c.arr||0), Math.round(c.grand_total||0), yoy);
+    rows.push(row);
+  });
+
+  // Totals row
+  const totRow = ['','TOTAL','',''];
+  YEARS.forEach(y=>{ totRow.push(Math.round(YT[String(y)]||0), 1); });
+  totRow.push(Math.round(_arrData.arr_total||0), Math.round(_arrData.clients.reduce((s,c)=>s+c.grand_total,0)), null);
+  rows.push(totRow);
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  // Format % columns
+  const pctFmt = '0.0%';
+  YEARS.forEach((_,i)=>{ const col = String.fromCharCode(68+i*2); if(ws[col+'1']) ws[col+'1'].z=pctFmt; });
+  ws['!cols'] = [{wch:4},{wch:35},{wch:12},{wch:14},...YEARS.flatMap(()=>[{wch:14},{wch:7}]),{wch:14},{wch:16},{wch:10}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'ARR Ranking 2022-2026');
+  XLSX.writeFile(wb, 'ARR_Ranking_Merlin_2022-2026.xlsx');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 async function init(){
   try{
@@ -692,13 +1068,16 @@ async function init(){
       $('sb-admin-link').style.display='';
       $('btn-new').style.display='';
       $('btn-client').style.display='';
+      $('btn-refresh').style.display='';
+      $('btn-nuevo-cliente-abm').style.display='';
     }
   }catch(e){console.error(e);}
 
   const cy=new Date().getFullYear();
   const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
-  $('year-btns').innerHTML=years.map(y=>
-    `<button class="year-btn${y===_year?' active':''}" onclick="setYear(${y})">${y}</button>`).join('');
+  $('year-btns').innerHTML=
+    `<button class="year-btn${_year==='all'?' active':''}" data-year="all" onclick="setYear('all')" style="letter-spacing:.3px">Todos</button>`+
+    years.map(y=>`<button class="year-btn${y===_year?' active':''}" data-year="${y}" onclick="setYear(${y})">${y}</button>`).join('');
   $('ms-year').innerHTML=years.map(y=>`<option value="${y}"${y===_year?' selected':''}>${y}</option>`).join('');
 
   // Init sort indicators
@@ -707,6 +1086,7 @@ async function init(){
   updateCurrToggle();
 
   await Promise.all([loadAnalytics(),loadSales(),loadIndustries(),loadMultiYearData()]);
+  loadArrRanking(); // pre-fetch so Recurrencia tab renders instantly
 }
 
 function renderSidebar(me){
@@ -718,23 +1098,35 @@ function renderSidebar(me){
 }
 
 async function setYear(y){
-  _year=y;
-  document.querySelectorAll('.year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
-  $('ms-year').value=y;
-  await Promise.all([loadAnalytics(),loadSales()]);
+  _year = y==='all' ? 'all' : +y;
+  _devData=null;
+  document.querySelectorAll('.year-btn').forEach(b=>b.classList.toggle('active', b.dataset.year===String(_year)));
+  if(_year==='all'){
+    await loadAnalyticsAllYears();
+  } else {
+    $('ms-year').value=_year;
+    await Promise.all([loadAnalytics(),loadSales()]);
+  }
 }
 
 function setTab(name){
   const names=['resumen','clientes','recurrencia','ventas','industrias','eeuu','mx'];
   document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+name));
-  if(name==='recurrencia'&&_data) renderRecurrence(_data);
+  const sbReal=$('sb-vtas-reales');
+  if(sbReal) sbReal.classList.toggle('active', name==='ventas');
+  if(name==='recurrencia'){
+    if(_data) renderRecurrence(_data);
+    loadArrRanking();
+  }
+  if(name==='clientes'){ loadClientsPerYear(); loadClientsAbm(); }
   if(name==='industrias') loadIndustries();
   if(name==='eeuu') usInitTab();
   if(name==='mx') mxInitTab();
 }
 
 // ─── Load ─────────────────────────────────────────────────────────────────────
+function reloadAnalytics(){ return _year==='all' ? loadAnalyticsAllYears() : loadAnalytics(); }
 async function loadAnalytics(){
   const ent=$('f-entity-filter')?.value||'';
   const qs=ent?`&entity=${ent}`:'';
@@ -744,14 +1136,119 @@ async function loadAnalytics(){
   populateClientSelects();
   renderAll(_data);
 }
+async function loadAnalyticsAllYears(){
+  const ent=$('f-entity-filter')?.value||'';
+  const qs=ent?`&entity=${ent}`:'';
+  const cy=new Date().getFullYear();
+  const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
+  $('kpi-row').innerHTML='<div style="color:#94a3b8;padding:12px">Cargando todos los años…</div>';
+  const results=await Promise.all(years.map(y=>fetch(`/api/merlin/analytics?year=${y}${qs}`).then(r=>r.json())));
+  const dataMap={};
+  years.forEach((y,i)=>dataMap[y]=results[i]);
+  _data=results[results.length-1]; // last year for client selects
+  _clients=_data.clients_list||[];
+  populateClientSelects();
+  renderAllYears(dataMap,years);
+}
+
+function renderAllYears(dataMap,years){
+  // ── KPIs ────────────────────────────────────────────────────────────────────
+  let totalUSD=0, totalSales=0, bestYear=years[0], bestVal=0, maxClients=0;
+  years.forEach(y=>{
+    const k=dataMap[y].kpis||{};
+    totalUSD  +=(k.total_ytd||0);
+    totalSales+=(k.total_sales||0);
+    if((k.total_ytd||0)>bestVal){bestVal=k.total_ytd||0;bestYear=y;}
+    if((k.active_clients||0)>maxClients) maxClients=k.active_clients||0;
+  });
+  const first=dataMap[years[0]].kpis?.total_ytd||0;
+  const last =dataMap[years[years.length-1]].kpis?.total_ytd||0;
+  const cagr = first>0 ? (Math.pow(last/first,1/(years.length-1))-1)*100 : 0;
+  $('kpi-row').innerHTML=`
+    <div class="kpi-card" style="--kc:#4f46e5"><div class="kpi-label">Total histórico</div><div class="kpi-val">$${usd(totalUSD)}<small>USD</small></div><div class="kpi-sub">${totalSales} facturas — ${years[0]}–${years[years.length-1]}</div></div>
+    <div class="kpi-card" style="--kc:#0369a1"><div class="kpi-label">Clientes pico</div><div class="kpi-val">${maxClients}<small>clientes</small></div><div class="kpi-sub">Máximo en un año</div></div>
+    <div class="kpi-card" style="--kc:#059669"><div class="kpi-label">Mejor año</div><div class="kpi-val">${bestYear}<small>→ $${usd(bestVal)}</small></div><div class="kpi-sub">USD total facturado</div></div>
+    <div class="kpi-card" style="--kc:#f59e0b"><div class="kpi-label">CAGR ${years[0]}–${years[years.length-1]}</div><div class="kpi-val">${cagr>=0?'▲':'▼'}${Math.abs(cagr).toFixed(1)}%<small>/año</small></div><div class="kpi-sub">Tasa de crecimiento compuesta</div></div>`;
+
+  // ── Evolución anual chart ───────────────────────────────────────────────────
+  const totals=years.map(y=>dataMap[y].kpis?.total_ytd||0);
+  const growths=years.map((y,i)=>{
+    if(i===0) return null;
+    const prev=totals[i-1]; const cur=totals[i];
+    return prev>0 ? +((cur/prev-1)*100).toFixed(1) : null;
+  });
+  if(_charts.trend) _charts.trend.destroy();
+  _charts.trend=new Chart($('chart-trend').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:years.map(String),
+      datasets:[
+        {label:'Ingresos USD',data:totals,backgroundColor:years.map(y=>y===bestYear?'rgba(79,70,229,.9)':'rgba(79,70,229,.45)'),borderRadius:6,order:2,yAxisID:'y'},
+        {label:'Crecimiento YoY %',data:growths,type:'line',borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.12)',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#f59e0b',fill:true,tension:.3,order:1,yAxisID:'y1',spanGaps:true}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:14,padding:10}},
+        tooltip:{callbacks:{
+          label:ctx=>ctx.datasetIndex===0?` $${usd(ctx.raw)} USD`:ctx.raw!=null?` ${ctx.raw>0?'+':''}${ctx.raw}% vs año ant.`:''
+        }},
+        datalabels:{display:false}
+      },
+      scales:{
+        y:{ticks:{callback:v=>'$'+usd(v)},grid:{color:'#f1f5f9'},title:{display:true,text:'USD',font:{size:10}}},
+        y1:{position:'right',ticks:{callback:v=>v!=null?`${v>0?'+':''}${v}%`:''},grid:{display:false},title:{display:true,text:'%YoY',font:{size:10}},min:-50,max:200}
+      }
+    }
+  });
+  // Update chart subtitle
+  const sub=document.querySelector('#tab-resumen .card-sub');
+  if(sub) sub.textContent='Evolución anual — USD facturado + crecimiento YoY';
+  const title=document.querySelector('#tab-resumen .card-title');
+  if(title) title.textContent='Evolución de ingresos — todos los años';
+
+  // ── Client ranking agregado ─────────────────────────────────────────────────
+  const clientMap={};
+  years.forEach(y=>{
+    (dataMap[y].by_client||[]).forEach(c=>{
+      const name=c.client_name||c.name||'—';
+      if(!clientMap[name]) clientMap[name]={name,total:0};
+      clientMap[name].total+=(c.total||0);
+    });
+  });
+  const ranked=Object.values(clientMap).sort((a,b)=>b.total-a.total).slice(0,15);
+  const grandTotal=ranked.reduce((s,c)=>s+c.total,0);
+  const maxRankVal=ranked[0]?.total||1;
+  const GRAD=['linear-gradient(90deg,#4f46e5,#7c3aed)','linear-gradient(90deg,#0369a1,#0891b2)','linear-gradient(90deg,#059669,#10b981)','linear-gradient(90deg,#d97706,#f59e0b)','linear-gradient(90deg,#dc2626,#f87171)'];
+  const lbl=$('ranking-year-lbl'); if(lbl) lbl.textContent='Histórico todos los años';
+  $('client-ranking').innerHTML=ranked.map((c,i)=>{
+    const pct=grandTotal>0?((c.total/grandTotal)*100).toFixed(1):0;
+    const barW=Math.round(c.total/maxRankVal*100);
+    const grad=GRAD[i%GRAD.length];
+    return `<div class="rank-row" style="cursor:default">
+      <span class="rank-num">${i+1}</span>
+      <span style="display:flex;align-items:center;gap:6px;overflow:hidden">
+        <span style="flex:1;font-size:12px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</span>
+      </span>
+      <span style="font-size:12px;font-weight:700;color:#1e293b;white-space:nowrap">$${usd(c.total)}</span>
+      <div style="width:80px;height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden"><div style="width:${barW}%;height:100%;background:${grad};border-radius:3px"></div></div>
+      <span style="font-size:11px;font-weight:700;color:#6366f1;width:36px;text-align:right">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  // Hide alert box in all-years mode
+  $('alert-box').innerHTML='';
+}
+
 function onEntityFilterChange(){
   _displayCurrency='USD';
   document.querySelectorAll('.curr-btn').forEach(b=>b.classList.toggle('active',b.id==='curr-usd'));
   updateCurrToggle();
   applyVentasFilter();
-  loadAnalytics();
+  if(_year==='all') loadAnalyticsAllYears(); else loadAnalytics();
 }
 async function loadSales(){
+  if(_year==='all') return; // sales detail is per-year only
   const r=await fetch(`/api/merlin/sales?year=${_year}`);
   const d=await r.json();
   _sales=d.sales||[];
@@ -790,6 +1287,11 @@ function renderKPIs(k){
 }
 
 function renderTrendChart(d){
+  // Restore single-year titles
+  const title=document.querySelector('#tab-resumen .card-title');
+  const sub=document.querySelector('#tab-resumen .card-sub');
+  if(title) title.textContent='Ingresos mensuales';
+  if(sub)   sub.textContent='Real vs año anterior — USD';
   if(_charts.trend)_charts.trend.destroy();
   _charts.trend=new Chart($('chart-trend').getContext('2d'),{type:'bar',data:{labels:MONTHS_S,datasets:[
     {label:'Año actual',data:d.monthly.map(m=>m.total),backgroundColor:'rgba(79,70,229,.75)',borderRadius:4,order:1},
@@ -899,6 +1401,242 @@ function clearClientFilter(){
   applyClientFilter();
 }
 
+// ── Clientes por año ──────────────────────────────────────────────────────────
+let _cpyData = null;
+async function loadClientsPerYear(){
+  if(_cpyData){ renderClientsPerYear(_cpyData); return; }
+  $('cpy-loading').style.display=''; $('cpy-table').style.display='none';
+  try{
+    const r = await fetch('/api/merlin/clients-per-year');
+    _cpyData = (await r.json()).by_year || [];
+    renderClientsPerYear(_cpyData);
+  }catch(e){ $('cpy-loading').textContent='Error al cargar'; }
+}
+
+const MONTHS_ES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const _salesCache = {};  // year → sales array
+
+async function _getSalesForYear(year){
+  if(_salesCache[year]) return _salesCache[year];
+  const r = await fetch(`/api/merlin/sales?year=${year}`);
+  const d = await r.json();
+  _salesCache[year] = d.sales || [];
+  return _salesCache[year];
+}
+
+let _cpyOpenVoucher = null; // "year-clientId"
+
+async function toggleClientVouchers(year, clientId, clientName){
+  const key = `${year}-${clientId}`;
+  const existingRow = document.getElementById(`cpy-voucher-${key}`);
+
+  // Close if already open
+  if(existingRow){ existingRow.remove(); _cpyOpenVoucher=null; return; }
+  // Close any other open one
+  if(_cpyOpenVoucher){
+    const old = document.getElementById(`cpy-voucher-${_cpyOpenVoucher}`);
+    if(old) old.remove();
+  }
+  _cpyOpenVoucher = key;
+
+  // Find the client row to insert after
+  const clientRow = document.getElementById(`cpy-client-${key}`);
+  if(!clientRow) return;
+
+  // Insert placeholder row
+  const ph = document.createElement('tr');
+  ph.id = `cpy-voucher-${key}`;
+  ph.innerHTML = `<td colspan="5" style="padding:0"><div style="background:#f8fafc;border-left:3px solid #4f46e5;padding:10px 16px;font-size:11px;color:#94a3b8">Cargando comprobantes…</div></td>`;
+  clientRow.after(ph);
+
+  try{
+    const sales = await _getSalesForYear(year);
+    const inv = sales.filter(s => String(s.client_id) === String(clientId))
+                     .sort((a,b)=> a.month - b.month || (a.invoice_date||'').localeCompare(b.invoice_date||''));
+
+    if(!inv.length){
+      ph.innerHTML=`<td colspan="5"><div style="background:#f8fafc;border-left:3px solid #cbd5e1;padding:8px 16px;font-size:11px;color:#94a3b8;font-style:italic">Sin comprobantes encontrados</div></td>`;
+      return;
+    }
+
+    const totARS = inv.reduce((s,i)=>s+(i.amount_local||0),0);
+    const totUSD = inv.reduce((s,i)=>s+(i.amount_usd||0),0);
+
+    const rows = inv.map((s,idx)=>{
+      const fecha = s.invoice_date ? s.invoice_date.slice(0,10).split('-').reverse().join('/') : MONTHS_ES[(s.month||1)-1];
+      const arsStr = s.amount_local>0 ? '$'+Math.round(s.amount_local).toLocaleString('es-AR') : '—';
+      const usdStr = s.amount_usd>0   ? '$'+(s.amount_usd).toLocaleString('en-US',{maximumFractionDigits:0}) : '—';
+      const recTag = s.is_recurring ? `<span style="background:#d1fae5;color:#065f46;font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px">REC</span>` : '';
+      return `<tr style="background:${idx%2?'#fafafa':'#fff'}">
+        <td style="padding:5px 10px;font-size:10px;color:#94a3b8">${idx+1}</td>
+        <td style="padding:5px 10px;font-family:monospace;font-size:10.5px;color:#4f46e5;white-space:nowrap">${s.invoice_number||'—'}</td>
+        <td style="padding:5px 10px;font-size:10.5px;white-space:nowrap;color:#475569">${fecha}</td>
+        <td style="padding:5px 10px;font-size:10.5px;color:#64748b;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.description||''}">${s.description||'—'}${recTag}</td>
+        <td style="padding:5px 10px;font-size:10.5px;text-align:right;color:#475569;white-space:nowrap">${arsStr}</td>
+        <td style="padding:5px 10px;font-size:11px;text-align:right;font-weight:700;color:#4f46e5;white-space:nowrap">${usdStr}</td>
+      </tr>`;
+    }).join('');
+
+    ph.innerHTML = `<td colspan="5" style="padding:0">
+      <div style="background:#f8fafc;border-left:3px solid #4f46e5;padding:8px 0 0">
+        <div style="padding:0 12px 6px;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:11px;font-weight:700;color:#4f46e5">${inv.length} comprobante${inv.length!==1?'s':''} — ${clientName}</span>
+          <span style="font-size:11px;color:#64748b">Total: <strong style="color:#475569">$${Math.round(totARS).toLocaleString('es-AR')}</strong> · <strong style="color:#4f46e5">$${Math.round(totUSD).toLocaleString('en-US',{maximumFractionDigits:0})}</strong> USD</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-family:inherit">
+            <thead><tr style="background:#ede9fe">
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:left;width:28px">#</th>
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:left">N° Comprobante</th>
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:left">Fecha</th>
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:left">Descripción</th>
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:right">ARS</th>
+              <th style="padding:5px 10px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6d28d9;text-align:right">USD</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+            <tfoot><tr style="background:#ede9fe">
+              <td colspan="4" style="padding:5px 10px;font-size:11px;font-weight:700;color:#4f46e5">TOTAL</td>
+              <td style="padding:5px 10px;text-align:right;font-weight:700;font-size:11px;color:#475569">$${Math.round(totARS).toLocaleString('es-AR')}</td>
+              <td style="padding:5px 10px;text-align:right;font-weight:700;font-size:11px;color:#4f46e5">$${Math.round(totUSD).toLocaleString('en-US',{maximumFractionDigits:0})}</td>
+            </tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </td>`;
+  }catch(e){
+    ph.innerHTML=`<td colspan="5"><div style="padding:8px 16px;color:#ef4444;font-size:11px">Error al cargar comprobantes</div></td>`;
+  }
+}
+
+function _cpyClientTable(list, _unused, year){
+  if(!list||!list.length) return '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:12px">Sin datos</td></tr>';
+  return list.map((c,i)=>{
+    const key = `${year}-${c.client_id}`;
+    return `<tr id="cpy-client-${key}" style="cursor:pointer" onclick="toggleClientVouchers(${year},${JSON.stringify(String(c.client_id))},${JSON.stringify(c.client_name)})" title="Click para ver comprobantes">
+      <td style="color:#94a3b8;font-size:11px">${i+1}</td>
+      <td><span style="font-weight:700;color:#1e293b">${c.client_name}</span> <span style="font-size:10px;color:#a5b4fc">▶</span></td>
+      <td class="td-r" style="font-size:11px;color:#475569">${c.total_ars>0?'$'+Math.round(c.total_ars).toLocaleString('es-AR'):'—'}</td>
+      <td class="td-r" style="font-weight:700;color:#4f46e5">$${(c.total_usd||0).toLocaleString('en-US',{maximumFractionDigits:0})}</td>
+      <td class="td-r"><span style="background:#ede9fe;color:#4f46e5;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px">${c.pct||0}%</span></td>
+    </tr>`;
+  }).join('');
+}
+let _cpyActiveKey = null; // "year-all" | "year-new" | "year-lost"
+
+function renderClientsPerYear(rows){
+  $('cpy-loading').style.display='none';
+  const tbl=$('cpy-table'); tbl.style.display='';
+  const maxC = Math.max(...rows.map(r=>r.client_count), 1);
+  $('cpy-tbody').innerHTML = rows.map((r,i)=>{
+    const prev  = i>0 ? rows[i-1].client_count : null;
+    const delta = prev !== null ? r.client_count - prev : null;
+    const barW  = Math.round(r.client_count/maxC*100);
+    const deltaHtml = delta===null ? '<td class="td-r" style="color:#cbd5e1">—</td>'
+      : delta>0
+        ? `<td class="td-r" style="color:#10b981;font-weight:700">+${delta}</td>`
+        : delta<0
+          ? `<td class="td-r" style="color:#ef4444;font-weight:700">${delta}</td>`
+          : `<td class="td-r" style="color:#94a3b8">0</td>`;
+    const clickStyle = 'cursor:pointer;text-decoration:underline dotted;padding:3px 7px;border-radius:5px;display:inline-block';
+    return `<tr id="cpy-row-${r.year}">
+      <td style="font-weight:800;font-size:15px;color:#4f46e5">${r.year}</td>
+      <td class="td-r">
+        <span onclick="showCpyDetail(${r.year},'all')" style="${clickStyle};font-weight:800;font-size:15px;color:#4f46e5" title="Ver todos los clientes">
+          ${r.client_count} <span style="font-size:11px">👁</span>
+        </span>
+      </td>
+      <td class="td-r">
+        ${r.new_clients>0
+          ? `<span onclick="showCpyDetail(${r.year},'new')" style="${clickStyle};color:#10b981;font-weight:700" title="Ver clientes nuevos">+${r.new_clients} 👁</span>`
+          : '<span style="color:#cbd5e1">—</span>'}
+      </td>
+      <td class="td-r">
+        ${r.lost_clients>0
+          ? `<span onclick="showCpyDetail(${r.year},'lost')" style="${clickStyle};color:#ef4444;font-weight:700" title="Ver clientes perdidos">-${r.lost_clients} 👁</span>`
+          : '<span style="color:#cbd5e1">—</span>'}
+      </td>
+      ${deltaHtml}
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;background:#f1f5f9;border-radius:4px;height:10px;overflow:hidden">
+            <div style="height:100%;width:${barW}%;background:#4f46e5;border-radius:4px;transition:width .4s"></div>
+          </div>
+          <span style="font-size:10px;color:#94a3b8;white-space:nowrap;min-width:28px">${barW}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function showCpyDetail(year, mode){
+  const key = `${year}-${mode}`;
+  if(_cpyActiveKey===key){ closeCpyDetail(); return; }
+  _cpyActiveKey = key;
+
+  // Highlight row
+  document.querySelectorAll('[id^="cpy-row-"]').forEach(tr=>tr.style.background='');
+  const row=$(`cpy-row-${year}`); if(row) row.style.background='#f0f0ff';
+
+  const row_data = (_cpyData||[]).find(r=>r.year===year);
+  if(!row_data){ closeCpyDetail(); return; }
+
+  let list, title, accentColor;
+  if(mode==='new'){
+    list = row_data.new_list || [];
+    title = `✨ Clientes nuevos en ${year} — ${list.length} alta${list.length!==1?'s':''}`;
+    accentColor = '#10b981';
+  } else if(mode==='lost'){
+    list = row_data.lost_list || [];
+    title = `👋 Clientes perdidos en ${year} — ${list.length} baja${list.length!==1?'s':''}`;
+    accentColor = '#ef4444';
+  } else {
+    // all clients: build from analytics cache or use new+lost approximation
+    // For "all" mode fetch full analytics to get complete by_client list
+    showCpyDetailAll(year, row_data);
+    return;
+  }
+
+  $('cpy-detail-title').textContent = title;
+  $('cpy-detail-title').style.color = accentColor;
+
+  const thead = mode==='lost'
+    ? `<tr><th style="width:30px">#</th><th>Cliente</th><th class="td-r">Último ARS</th><th class="td-r">Último USD</th><th class="td-r">% año anterior</th></tr>`
+    : `<tr><th style="width:30px">#</th><th>Cliente</th><th class="td-r">ARS ${year}</th><th class="td-r">USD ${year}</th><th class="td-r">% del año</th></tr>`;
+  $('cpy-detail-thead').innerHTML = thead;
+  $('cpy-detail-tbody').innerHTML = _cpyClientTable(list, null, mode==='lost' ? year-1 : year);
+
+  const panel=$('cpy-detail');
+  panel.style.display='';
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function showCpyDetailAll(year, row_data){
+  $('cpy-detail-title').textContent=`Todos los clientes — ${year}`;
+  $('cpy-detail-title').style.color='#4f46e5';
+  $('cpy-detail-thead').innerHTML=`<tr><th style="width:30px">#</th><th>Cliente</th><th class="td-r">ARS ${year}</th><th class="td-r">USD ${year}</th><th class="td-r">% del año</th></tr>`;
+  $('cpy-detail-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;padding:16px;color:#94a3b8">Cargando…</td></tr>';
+  const panel=$('cpy-detail'); panel.style.display='';
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  try{
+    const r=await fetch(`/api/merlin/analytics?year=${year}`);
+    const d=await r.json();
+    const clients=(d.by_client||[]).map(c=>({
+      client_name:c.client_name, total_usd:c.total, total_ars:c.total_ars||0, pct:c.pct, sales_count:c.sales_count
+    }));
+    $('cpy-detail-title').textContent=`Todos los clientes ${year} — ${clients.length}`;
+    $('cpy-detail-tbody').innerHTML=_cpyClientTable(clients, null, year);
+  }catch(e){
+    $('cpy-detail-tbody').innerHTML='<tr><td colspan="5" style="text-align:center;color:#ef4444">Error al cargar</td></tr>';
+  }
+}
+
+function closeCpyDetail(){
+  _cpyActiveKey=null; _cpyOpenVoucher=null;
+  $('cpy-detail').style.display='none';
+  document.querySelectorAll('[id^="cpy-row-"]').forEach(tr=>tr.style.background='');
+}
+
 function renderClientTable(list){
   $('client-count').textContent=`${list.length} cliente${list.length!==1?'s':''}`;
   $('client-count2').textContent=`${list.length} resultado${list.length!==1?'s':''}`;
@@ -975,11 +1713,15 @@ function _renderHeatmapCore(clients, hm, monthly){
 // ─── Recurrence ───────────────────────────────────────────────────────────────
 function renderRecurrenceKPIs(d){
   const k=d.kpis;
+  const nrrVal = k.annual_nrr!=null
+    ? `<span style="color:${k.annual_nrr>=100?'#10b981':k.annual_nrr>=80?'#f59e0b':'#ef4444'}">${k.annual_nrr}%</span>`
+    : '<span style="color:#94a3b8">—</span>';
   $('rec-kpis').innerHTML=`
     <div class="rec-metric"><div class="rec-val">${k.retention_rate}%</div><div class="rec-lbl">Tasa de retención</div></div>
     <div class="rec-metric"><div class="rec-val">${k.recurring_pct}%</div><div class="rec-lbl">% Ingresos recurrentes</div></div>
     <div class="rec-metric"><div class="rec-val">$${usd(k.mrr)}</div><div class="rec-lbl">MRR (último mes)</div></div>
-    <div class="rec-metric"><div class="rec-val">$${usd(k.arr)}</div><div class="rec-lbl">ARR estimado</div></div>`;
+    <div class="rec-metric"><div class="rec-val">$${usd(k.arr)}</div><div class="rec-lbl">ARR estimado</div></div>
+    <div class="rec-metric" title="Ingresos recurrentes YTD de clientes del año anterior / ingresos recurrentes del año anterior"><div class="rec-val">${nrrVal}</div><div class="rec-lbl">NRR vs año ant.</div></div>`;
 }
 function renderRecurrence(d){
   renderRecurrenceKPIs(d);
@@ -995,9 +1737,39 @@ function renderRecurrence(d){
     {label:'Retenidos',data:rec.map(r=>r.retained),backgroundColor:'#10b981',borderRadius:4,stack:'s'},
     {label:'Perdidos',data:rec.map(r=>-r.churned),backgroundColor:'#ef4444',borderRadius:4,stack:'s'}
   ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12}}},scales:{y:{ticks:{callback:v=>Math.abs(v)},grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+  if(_charts.nrr)_charts.nrr.destroy();
+  const nrrD=d.nrr_monthly||[];
+  _charts.nrr=new Chart($('chart-nrr').getContext('2d'),{type:'bar',data:{
+    labels:nrrD.map(r=>MONTHS_S[r.month-1]),
+    datasets:[
+      {label:'Expansión',data:nrrD.map(r=>r.expansion),backgroundColor:'#10b981',borderRadius:3,stack:'s',order:2},
+      {label:'Contracción',data:nrrD.map(r=>-r.contraction),backgroundColor:'#f59e0b',borderRadius:3,stack:'s',order:2},
+      {label:'Churn',data:nrrD.map(r=>-r.churn),backgroundColor:'#ef4444',borderRadius:3,stack:'s',order:2},
+      {label:'NRR %',data:nrrD.map(r=>r.nrr_pct),type:'line',borderColor:'#4f46e5',backgroundColor:'transparent',
+       borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#4f46e5',tension:.3,yAxisID:'y2',order:1},
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{font:{family:'Montserrat',size:11},boxWidth:12}},
+      tooltip:{callbacks:{label:ctx=>{
+        if(ctx.dataset.label==='NRR %') return ` NRR: ${ctx.raw}%`;
+        return ` ${ctx.dataset.label}: $${Math.abs(ctx.raw).toLocaleString('en-US',{maximumFractionDigits:0})}`;
+      }}}},
+    scales:{
+      y:{ticks:{callback:v=>`$${Math.abs(v/1000).toFixed(0)}k`},grid:{color:'#f1f5f9'},stacked:true,title:{display:true,text:'USD',font:{size:10}}},
+      y2:{position:'right',ticks:{callback:v=>`${v}%`},grid:{display:false},
+          suggestedMin:60,suggestedMax:140,title:{display:true,text:'NRR %',font:{size:10}}},
+      x:{grid:{display:false}}
+    }
+  }});
+  updateSortTH('rec-thead',_recSort.col,_recSort.dir);
   const tbody=$('rec-tbody');
   if(!d.by_client.length){tbody.innerHTML='<tr><td colspan="9" class="no-data">Sin datos</td></tr>';return;}
-  tbody.innerHTML=d.by_client.map(c=>{
+  const recClients=[...d.by_client].sort((a,b)=>{
+    const va=a[_recSort.col], vb=b[_recSort.col];
+    if(typeof va==='string') return _recSort.dir*va.localeCompare(vb||'');
+    return _recSort.dir*((va||0)-(vb||0));
+  });
+  tbody.innerHTML=recClients.map(c=>{
     const pct=Math.round(c.months_active/12*100);
     const hm=d.heatmap[String(c.client_id)]||{};
     let streak=0;for(let m=c.last_month;m>=1;m--){if(hm[String(m)])streak++;else break;}
@@ -1005,6 +1777,14 @@ function renderRecurrence(d){
     let dots='';for(let m=1;m<=12;m++){dots+=hm[String(m)]?`<span style="display:inline-block;width:16px;height:16px;border-radius:3px;background:#4f46e5;margin:1px" title="${MONTHS[m-1]}: $${usd(hm[String(m)])}"></span>`:`<span style="display:inline-block;width:16px;height:16px;border-radius:3px;background:#e2e8f0;margin:1px"></span>`;}
     return `<tr><td><strong>${c.client_name}</strong></td><td><span class="tag-ind" style="background:${IND_COLOR[c.industry]||'#94a3b8'}22;color:${IND_COLOR[c.industry]||'#94a3b8'}">${IND_LABEL[c.industry]||c.industry}</span></td><td class="td-c">${c.months_active}</td><td class="td-c"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#4f46e5;border-radius:3px"></div></div><span style="font-weight:700;font-size:11px">${pct}%</span></div></td><td class="td-c">${streak}m</td><td class="td-c">${tipo}</td><td class="td-r">$${usd(c.total)}</td><td class="td-r">$${usd(c.avg_ticket)}</td><td>${dots}</td></tr>`;
   }).join('');
+}
+
+// ─── Recurrencia table sort ───────────────────────────────────────────────────
+let _recSort={col:'total',dir:-1};
+function setRecSort(col){
+  if(_recSort.col===col) _recSort.dir*=-1; else{_recSort.col=col;_recSort.dir=col==='client_name'||col==='industry'?1:-1;}
+  updateSortTH('rec-thead',col,_recSort.dir);
+  if(_data) renderRecurrence(_data);
 }
 
 // ─── Ventas table: sort + filter ──────────────────────────────────────────────
@@ -1046,7 +1826,7 @@ function clearVentasFilter(){
   document.querySelectorAll('.curr-btn').forEach(b=>b.classList.toggle('active',b.id==='curr-usd'));
   updateCurrToggle();
   applyVentasFilter();
-  loadAnalytics();
+  reloadAnalytics();
 }
 
 function renderVentasTable(rows){
@@ -1178,7 +1958,7 @@ async function saveSale(){
   if(!d.ok){showToast('Error al guardar');return;}
   closeSaleModal();
   showToast(payload.id?'Venta actualizada':'Venta guardada');
-  await Promise.all([loadAnalytics(),loadSales()]);
+  await Promise.all([reloadAnalytics(),loadSales()]);
 }
 async function deleteSale(id,silent=false){
   if(!silent&&!confirm('Eliminar esta venta?')) return;
@@ -1186,18 +1966,19 @@ async function deleteSale(id,silent=false){
   const d=await r.json();
   if(!d.ok){showToast('Error al eliminar');return;}
   showToast('Venta eliminada');
-  await Promise.all([loadAnalytics(),loadSales()]);
+  await Promise.all([reloadAnalytics(),loadSales()]);
 }
 
 // ─── Client modal ─────────────────────────────────────────────────────────────
 function openClientModal(clientId){
-  const c=clientId?_clients.find(x=>x.id===clientId):null;
+  const c=clientId?(_allClients.find(x=>x.id===clientId)||_clients.find(x=>x.id===clientId)):null;
   $('mc-title').textContent=c?'Editar cliente':'Nuevo cliente';
   $('mc-id').value=c?.id||'';
   $('mc-name').value=c?.name||'';
   $('mc-country').value=c?.country_code||'';
-  $('mc-industry').value=c?.industry||'other';
+  $('mc-industry').value=c?.industry||'';
   $('mc-segment').value=c?.segment||'Enterprise';
+  $('mc-fecha-alta').value=c?.fecha_alta||'';
   $('mc-notes').value=c?.notes||'';
   $('mc-active').value=String(c?.is_active??1);
   $('mc-del-btn').style.display=c?'':'none';
@@ -1215,15 +1996,60 @@ async function deleteClientFromModal(){
   closeClientModal();
 }
 async function deleteClientDirect(id,name){
-  if(!confirm(`Eliminar "${name}"? Se perderán todas las ventas asociadas.`)) return;
-  await deleteClientById(id);
+  // 1. Check associated records
+  let ns=0, nd=0;
+  try{
+    const chk=await fetch(`/api/merlin/clients/sales-count?id=${id}`);
+    const cnt=await chk.json();
+    ns=cnt.sales||0; nd=cnt.devengo||0;
+  }catch(e){ /* silent */ }
+
+  let deleteSales = false;
+
+  if(ns>0||nd>0){
+    // First ask: delete client + all sales?
+    const withSales = confirm(
+      `"${name}" tiene facturas asociadas:\n` +
+      `  • ${ns} fila${ns!==1?'s':''} en Ventas\n` +
+      `  • ${nd} fila${nd!==1?'s':''} en Ventas Devengadas\n\n` +
+      `¿Eliminar TAMBIÉN todas las ventas y devengos?\n` +
+      `  [Aceptar] → Borrar cliente + ventas\n` +
+      `  [Cancelar] → Siguiente opción…`
+    );
+    if(withSales){
+      deleteSales = true;
+      if(!confirm(`Confirmación final: se eliminarán ${ns+nd} registros de ventas de "${name}". ¿Continuar?`)) return;
+    } else {
+      // Second option: delete client only
+      if(!confirm(`¿Eliminar SOLO el cliente "${name}" y dejar sus ventas sin cliente asignado?`)) return;
+    }
+  } else {
+    if(!confirm(`¿Eliminar el cliente "${name}"?`)) return;
+  }
+
+  await deleteClientById(id, deleteSales);
 }
-async function deleteClientById(id){
-  const r=await fetch('/api/merlin/clients/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
-  const d=await r.json();
-  if(!d.ok){showToast('Error al eliminar cliente');return;}
-  showToast('Cliente eliminado');
-  await Promise.all([loadAnalytics(),loadSales()]);
+
+async function deleteClientById(id, deleteSales=false){
+  try{
+    const r=await fetch('/api/merlin/clients/delete',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id, delete_sales: deleteSales})
+    });
+    const d=await r.json();
+    if(!d.ok){ showToast('Error al eliminar cliente','error'); return; }
+    showToast(deleteSales?'Cliente y ventas eliminados':'Cliente eliminado');
+    // Refresh grid immediately; don't block on analytics
+    _allClients=_allClients.filter(c=>c.id!==id);
+    renderClientsAbm();
+    // Background refresh
+    loadClientsAbm();
+    reloadAnalytics().catch(()=>{});
+    if(deleteSales) loadDevengo && loadDevengo().catch(()=>{});
+  }catch(e){
+    showToast('Error al eliminar cliente','error');
+  }
 }
 async function saveClient(){
   const payload={
@@ -1232,6 +2058,7 @@ async function saveClient(){
     country_code:$('mc-country').value.trim().toUpperCase(),
     industry:$('mc-industry').value,
     segment:$('mc-segment').value,
+    fecha_alta:$('mc-fecha-alta').value||null,
     notes:$('mc-notes').value.trim(),
     is_active:+$('mc-active').value,
   };
@@ -1241,13 +2068,145 @@ async function saveClient(){
   if(!d.ok&&!d.id){showToast('Error al guardar cliente');return;}
   closeClientModal();
   showToast(payload.id?'Cliente actualizado':'Cliente creado');
-  await loadAnalytics();
+  await Promise.all([reloadAnalytics(), loadClientsAbm()]);
 }
 
 function showToast(msg){
   const t=$('toast');t.textContent=msg;t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2800);
 }
+
+// ─── ABM Maestro de Clientes ──────────────────────────────────────────────────
+const COUNTRY_FLAG={'AR':'🇦🇷','MX':'🇲🇽','BR':'🇧🇷','CL':'🇨🇱','CO':'🇨🇴','PE':'🇵🇪','UY':'🇺🇾','PY':'🇵🇾','EC':'🇪🇨','US':'🇺🇸','':''};
+
+async function loadClientsAbm(){
+  try{
+    const r=await fetch('/api/merlin/clients');
+    const d=await r.json();
+    _allClients=d.clients||[];
+    renderClientsAbm();
+  }catch(e){console.error('loadClientsAbm',e);}
+}
+
+function filterClientsAbm(){ renderClientsAbm(); }
+
+function clearClientsAbmFilter(){
+  $('abm-cl-search').value='';
+  $('abm-cl-ind').value='';
+  $('abm-cl-seg').value='';
+  $('abm-cl-activo').value='';
+  renderClientsAbm();
+}
+
+function _sortAbmRows(rows){
+  const {key,dir}=_abmSort;
+  return [...rows].sort((a,b)=>{
+    let v=0;
+    if(key==='name')         v=(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base'});
+    else if(key==='country_code') v=(a.country_code||'').localeCompare(b.country_code||'',undefined,{sensitivity:'base'});
+    else if(key==='industry') v=(a.industry||'').localeCompare(b.industry||'',undefined,{sensitivity:'base'});
+    else if(key==='segment') v=(a.segment||'').localeCompare(b.segment||'',undefined,{sensitivity:'base'});
+    else if(key==='fecha_alta') v=(a.fecha_alta||'').localeCompare(b.fecha_alta||'');
+    else if(key==='years')   v=(a.years??-1)-(b.years??-1);
+    else if(key==='total_usd') v=(a.total_usd||0)-(b.total_usd||0);
+    else if(key==='is_active') v=(a.is_active||0)-(b.is_active||0);
+    return v*dir;
+  });
+}
+
+function renderClientsAbm(){
+  const search=($('abm-cl-search')?.value||'').toLowerCase();
+  const ind=$('abm-cl-ind')?.value||'';
+  const seg=$('abm-cl-seg')?.value||'';
+  const activo=$('abm-cl-activo')?.value;
+  const filtered=_allClients.filter(c=>{
+    if(search && !(c.name||'').toLowerCase().includes(search)) return false;
+    if(ind && c.industry!==ind) return false;
+    if(seg && c.segment!==seg) return false;
+    if(activo!==undefined && activo!=='' && String(c.is_active)!==activo) return false;
+    return true;
+  });
+  const list=_sortAbmRows(filtered);
+  const tbody=$('abm-cl-tbody');
+  if(!tbody) return;
+  if(!list.length){tbody.innerHTML='<tr><td colspan="9" class="no-data">Sin resultados</td></tr>'; $('abm-cl-count').textContent=''; return;}
+  $('abm-cl-count').textContent=`${list.length} cliente${list.length!==1?'s':''}`;
+  // Update sort indicators on headers
+  const thead=$('abm-cl-thead');
+  if(thead) thead.querySelectorAll('th[data-sort]').forEach(th=>{
+    th.classList.remove('asc','desc','sth');
+    th.classList.add('sth');
+    if(th.dataset.sort===_abmSort.key) th.classList.add(_abmSort.dir===-1?'desc':'asc');
+  });
+  tbody.innerHTML=list.map(c=>{
+    const flag=COUNTRY_FLAG[c.country_code||'']||c.country_code||'—';
+    const indHtml=`<span class="tag-ind" style="background:${IND_COLOR[c.industry]||'#94a3b8'}22;color:${IND_COLOR[c.industry]||'#94a3b8'}">${IND_LABEL[c.industry]||c.industry||'—'}</span>`;
+    const fa=c.fecha_alta?c.fecha_alta.slice(0,10):'—';
+    const aniosBadge=c.years!=null?`<span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:${c.years>=5?'#dcfce7':c.years>=2?'#e0f2fe':'#fef3c7'};color:${c.years>=5?'#15803d':c.years>=2?'#0369a1':'#92400e'}">${c.years}</span>`:'<span style="color:#94a3b8;font-size:12px">—</span>';
+    const estadoBadge=c.is_active?'<span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:#dcfce7;color:#15803d">Activo</span>':'<span style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;background:#fef2f2;color:#dc2626">Inactivo</span>';
+    const totalUsd=c.total_usd>0?`$${usd(c.total_usd)}`:'<span style="color:#94a3b8">—</span>';
+    return `<tr>
+      <td style="font-weight:600;font-size:13px">${c.name||'—'}</td>
+      <td style="font-size:15px;text-align:center" title="${c.country_code||''}">${flag}</td>
+      <td>${indHtml}</td>
+      <td style="font-size:12px;color:#475569">${c.segment||'—'}</td>
+      <td style="font-size:12px;color:#475569">${fa}</td>
+      <td class="td-r">${aniosBadge}</td>
+      <td class="td-r" style="font-size:13px;font-weight:600">${totalUsd}</td>
+      <td>${estadoBadge}</td>
+      <td style="white-space:nowrap">
+        <button class="action-btn btn-e" onclick="openClientModal(${c.id})" title="Editar">✏</button>
+        <button class="action-btn btn-d" onclick="deleteClientDirect(${c.id},'${(c.name||'').replace(/'/g,"\\'")}')" title="Eliminar">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+  setTimeout(()=>{ initAbmSort(); initAbmColResize(); }, 0);
+}
+
+function initAbmSort(){
+  const tbl=document.getElementById('abm-cl-tbl');
+  if(!tbl) return;
+  tbl.querySelectorAll('th[data-sort]').forEach(th=>{
+    // Add sort icon span if not already present
+    if(!th.querySelector('.sort-ic')){
+      const ic=document.createElement('span');
+      ic.className='sort-ic';
+      ic.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%)';
+      th.appendChild(ic);
+    }
+    const fresh=th.cloneNode(true);
+    th.parentNode.replaceChild(fresh,th);
+    fresh.addEventListener('click',()=>{
+      const k=fresh.dataset.sort;
+      if(_abmSort.key===k) _abmSort.dir*=-1;
+      else{ _abmSort.key=k; _abmSort.dir=(k==='name'||k==='country_code'||k==='industry'||k==='segment'||k==='fecha_alta')?1:-1; }
+      renderClientsAbm();
+    });
+  });
+}
+
+function initAbmColResize(){
+  const tbl=document.getElementById('abm-cl-tbl');
+  if(!tbl) return;
+  tbl.querySelectorAll('thead th').forEach(th=>{
+    th.querySelectorAll('.rh').forEach(h=>h.remove());
+    const rh=document.createElement('div');
+    rh.className='rh';
+    rh.title='Arrastrar para redimensionar';
+    th.appendChild(rh);
+    let sx,sw;
+    rh.addEventListener('mousedown',e=>{
+      e.stopPropagation(); e.preventDefault();
+      sx=e.clientX; sw=th.offsetWidth;
+      rh.classList.add('resizing');
+      const mm=e2=>{ const w=Math.max(40,sw+(e2.clientX-sx)); th.style.width=w+'px'; th.style.minWidth=w+'px'; };
+      const mu=()=>{ rh.classList.remove('resizing'); document.removeEventListener('mousemove',mm); document.removeEventListener('mouseup',mu); };
+      document.addEventListener('mousemove',mm);
+      document.addEventListener('mouseup',mu);
+    });
+  });
+}
+
 // ─── Multi-year data & grid ───────────────────────────────────────────────────
 async function loadMultiYearData(){
   const ent=$('f-entity-filter')?.value||'';
@@ -1551,16 +2510,57 @@ $('modal-us').addEventListener('click',e=>{if(e.target===e.currentTarget)closeUs
 // ─── Industries ───────────────────────────────────────────────────────────────
 let _industries=[], _indSort={col:'name_es',dir:1};
 
+const _IND_TO_VERT = {
+  banking:'Banking', fintech:'Fintech', health:'Health', insurance:'Insurance',
+  insurtech:'Insurtech', logistics:'Logistics', retail:'Retail', telecom:'Telecom',
+  servicios:'Servicios', industria:'Industria', gobierno:'Gobierno', it:'IT'
+};
+
 async function loadIndustries(){
-  const [ri,rc]=await Promise.all([fetch('/api/merlin/industries'),fetch('/api/merlin/clients')]);
-  const [di,dc]=await Promise.all([ri.json(),rc.json()]);
+  const [ri,rc,rmi,rms]=await Promise.all([
+    fetch('/api/merlin/industries'),
+    fetch('/api/merlin/clients'),
+    fetch('/api/latam/market-intelligence'),
+    fetch('/api/latam/merlin-share')
+  ]);
+  const [di,dc,dmi,dms]=await Promise.all([ri.json(),rc.json(),rmi.json(),rms.json()]);
+
   const cc={};
   (dc.clients||[]).forEach(c=>{cc[c.industry]=(cc[c.industry]||0)+1;});
-  _industries=(di.industries||[]).map(i=>({...i,client_count:cc[i.code]||0}));
+
+  // SAM per vertical summed across all countries
+  const samByVert={};
+  (dmi||[]).forEach(r=>{
+    const sam=(+r.company_count_in_vertical||0)*(+r.avg_ticket_usd||0)*((+r.sam_pct||30)/100);
+    samByVert[r.industry_vertical]=(samByVert[r.industry_vertical]||0)+sam;
+  });
+
+  // Merlin ARR per vertical (last 12m, all countries)
+  const msVert={};
+  (dms.data||[]).forEach(r=>{
+    if(!msVert[r.industry_vertical]) msVert[r.industry_vertical]={arr:0,clients:0};
+    msVert[r.industry_vertical].arr+=r.arr_usd;
+    msVert[r.industry_vertical].clients+=r.clients;
+  });
+
+  _industries=(di.industries||[]).map(i=>{
+    const vert=_IND_TO_VERT[i.code]||'';
+    return {...i, client_count:cc[i.code]||0, _vert:vert,
+      _sam:samByVert[vert]||0,
+      _merlin_arr:msVert[vert]?.arr||0, _merlin_clients:msVert[vert]?.clients||0};
+  });
   _industries.forEach(i=>{IND_LABEL[i.code]=i.name_es; IND_COLOR[i.code]=i.color;});
   if(_isAdmin) $('ind-add-btn').style.display='';
   applyIndustryFilter();
   populateIndustrySelects();
+}
+
+function showIndustryClients(code){
+  setTab('clientes');
+  setTimeout(()=>{
+    const cf=$('cf-industry');
+    if(cf){cf.value=code; applyClientFilter();}
+  },80);
 }
 
 function populateIndustrySelects(){
@@ -1614,19 +2614,69 @@ function clearIndustryFilter(){
   applyIndustryFilter();
 }
 
+function _fmtK(v){
+  if(!v) return '<span style="color:#cbd5e1">—</span>';
+  if(v>=1e6) return `<strong>$${(v/1e6).toFixed(1)}M</strong>`;
+  if(v>=1e3) return `<strong>$${(v/1e3).toFixed(0)}K</strong>`;
+  return `<strong>$${Math.round(v)}</strong>`;
+}
+
 function renderIndTable(rows){
   const tb=$('ind-tbody');
-  if(!rows.length){tb.innerHTML=`<tr><td colspan="7" class="no-data">Sin resultados</td></tr>`;return;}
-  tb.innerHTML=rows.map(i=>`
-    <tr>
+  const tf=$('ind-tfoot');
+  if(!rows.length){
+    tb.innerHTML=`<tr><td colspan="9" class="no-data">Sin resultados</td></tr>`;
+    if(tf) tf.innerHTML='';
+    return;
+  }
+  tb.innerHTML=rows.map(i=>{
+    const clientCell = i.client_count>0
+      ? `<button class="btn-cnt" onclick="showIndustryClients('${i.code}')" title="Ver ${i.client_count} clientes de ${i.name_es}">${i.client_count}</button>`
+      : `<span style="color:#94a3b8">0</span>`;
+    const samCell = _fmtK(i._sam);
+    let merlinCell;
+    if(i._merlin_arr>0){
+      const pct = i._sam>0 ? ((i._merlin_arr/i._sam)*100).toFixed(1) : null;
+      const barW = pct ? Math.min(+pct*5, 100) : 0;
+      merlinCell = `<div style="line-height:1.3;min-width:110px">
+        <span style="font-weight:800;color:#16a34a">${_fmtK(i._merlin_arr)}</span>
+        ${pct?`<span style="font-size:10px;color:#64748b;margin-left:5px">${pct}% SAM</span>`:''}
+        <div style="font-size:10px;color:#94a3b8;margin-top:1px">${i._merlin_clients} cliente${i._merlin_clients!==1?'s':''}</div>
+        ${barW?`<div style="height:3px;border-radius:2px;background:#e2e8f0;margin-top:2px"><div style="height:3px;border-radius:2px;background:#16a34a;width:${barW}%"></div></div>`:''}
+      </div>`;
+    } else {
+      merlinCell='<span style="color:#cbd5e1;font-size:12px">—</span>';
+    }
+    return `<tr>
       <td><span style="font-weight:600">${i.name_es}</span></td>
       <td>${i.name_en||'—'}</td>
       <td><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:11px">${i.code}</code></td>
       <td class="td-c"><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${i.color};border:2px solid rgba(0,0,0,.12);vertical-align:middle" title="${i.color}"></span></td>
-      <td class="td-c">${i.client_count}</td>
+      <td class="td-c">${clientCell}</td>
+      <td class="td-c">${samCell}</td>
+      <td class="td-c">${merlinCell}</td>
       <td class="td-c"><span style="font-size:11px;padding:2px 8px;border-radius:9px;background:${i.is_active?'#dcfce7':'#f1f5f9'};color:${i.is_active?'#166534':'#64748b'}">${i.is_active?'Activa':'Inactiva'}</span></td>
       <td class="td-c">${_isAdmin?`<button class="btn-edit" onclick="openIndustryModal(${i.id})">Editar</button>`:'—'}</td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
+
+  // Totals footer
+  const totCli=rows.reduce((s,i)=>s+i.client_count,0);
+  const totSam=rows.reduce((s,i)=>s+i._sam,0);
+  const totArr=rows.reduce((s,i)=>s+i._merlin_arr,0);
+  const totMsCli=rows.reduce((s,i)=>s+i._merlin_clients,0);
+  const totPct=totSam>0?((totArr/totSam)*100).toFixed(1):null;
+  if(tf) tf.innerHTML=`<tr style="background:#f0f9ff;font-weight:700;font-size:13px">
+    <td colspan="4" style="padding:10px 12px;border-top:2px solid #1d4ed8;color:#1e293b;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px">TOTAL</td>
+    <td class="td-c" style="padding:10px;border-top:2px solid #1d4ed8;color:#1e293b;font-size:15px">${totCli}</td>
+    <td class="td-c" style="padding:10px;border-top:2px solid #1d4ed8;color:#1e293b">${_fmtK(totSam)}</td>
+    <td class="td-c" style="padding:10px;border-top:2px solid #1d4ed8;color:#1e293b">
+      <span style="color:#15803d">${_fmtK(totArr)}</span>
+      ${totPct?`<span style="font-size:11px;color:#374151;font-weight:700;margin-left:5px">${totPct}% SAM</span>`:''}
+      ${totMsCli>0?`<div style="font-size:11px;color:#374151;font-weight:600;margin-top:2px">${totMsCli} clientes</div>`:''}
+    </td>
+    <td colspan="2" style="padding:10px;border-top:2px solid #1d4ed8"></td>
+  </tr>`;
 }
 
 function openIndustryModal(id){
@@ -1882,22 +2932,46 @@ function mxRenderAll(){
   }).join('');
 }
 
-async function refreshData(){
+async function syncSalesFromPDFs(){
   const btn=$('btn-refresh');
   btn.disabled=true;
-  btn.innerHTML='<span class="spin">↻</span> Actualizando…';
   try{
-    const r=await fetch('/refresh',{method:'GET'});
-    if(!r.ok) throw new Error(r.status);
-    _mxEerrData=null; // forzar recarga del tab MX
-    await Promise.all([loadAnalytics(),loadSales()]);
-    showToast('Datos actualizados');
+    // 1. Sincronizar ventas AR desde PDFs de facturas
+    btn.innerHTML='<span class="spin">↻</span> Leyendo facturas PDF…';
+    const sr=await fetch('/api/merlin/sales/sync-pdf');
+    const sd=await sr.json();
+    const newRows = sd.inserted||0;
+    if(sd.errors&&sd.errors.length){
+      console.warn('[sync-pdf] Errores:', sd.errors);
+    }
+
+    // 2. Sincronizar devengo desde los mismos PDFs
+    btn.innerHTML='<span class="spin">↻</span> Calculando devengo…';
+    const dr=await fetch('/api/merlin/devengo/sync');
+    const dd=await dr.json();
+
+    // 3. Reconstruir data.json (P&L + MX)
+    btn.innerHTML='<span class="spin">↻</span> Reconstruyendo datos…';
+    await fetch('/refresh');
+
+    // 4. Recargar ventas + devengo en pantalla
+    _mxEerrData=null; _devData=null;
+    const analyticsLoad = _year==='all' ? loadAnalyticsAllYears() : loadAnalytics();
+    await Promise.all([analyticsLoad, loadSales(), loadDevengo()]);
+
+    showToast(`${newRows} facturas sincronizadas | devengo: ${dd.inserted||0} filas`);
   }catch(e){
-    showToast('Error al actualizar — reintentá');
+    showToast('Error al sincronizar — reintentá');
+    console.error(e);
   }finally{
     btn.disabled=false;
     btn.innerHTML='↻ Actualizar';
   }
+}
+
+async function refreshData(){
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
+  return syncSalesFromPDFs();
 }
 
 init();

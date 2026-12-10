@@ -1300,7 +1300,52 @@ const S = {
   data: null,
   dirty: new Map(),
   dirtyRates: new Map(),  // key: 'tc:month' or 'ipc:month', value: number
+  userRole: 'user',
+  _roleLoaded: false,
 };
+
+function canEdit() { return S.userRole === 'admin' || S.userRole === 'superadmin'; }
+
+function applyRoleUI() {
+  const edit = canEdit();
+  // Top-bar save button
+  const btnSave = document.getElementById('btn-save');
+  if (btnSave) btnSave.style.display = edit ? '' : 'none';
+  // Dirty badge (no hay sentido mostrarlo en solo lectura)
+  const dirtyBadge = document.getElementById('dirty-badge');
+  if (dirtyBadge && !edit) dirtyBadge.style.display = 'none';
+  // Upload Excel panel + Guardar versión button in Versiones tab
+  const uploadPanel = document.getElementById('upload-panel');
+  if (uploadPanel) uploadPanel.style.display = edit ? '' : 'none';
+  const btnSaveVer = document.querySelector('.ver-btn.ver-btn-restore[onclick*="openSaveVersionModal"]');
+  if (btnSaveVer) btnSaveVer.style.display = edit ? '' : 'none';
+  // Guardar Tasas button (ind-save-bar is dynamic, handled separately)
+  // TC ABM tab button
+  const tabTcAbm = document.getElementById('tbtn-tc-abm');
+  if (tabTcAbm) tabTcAbm.style.display = edit ? 'none' : 'none'; // always hidden by default; admin shows via setTab
+  // Detalle toolbar: copiar real, factor, ebitda groups
+  ['factor-inp','ref-month-sel','ebitda-target-inp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { const grp = el.closest('.tb-grp'); if (grp) grp.style.display = edit ? '' : 'none'; }
+  });
+  const btnCopy = document.querySelector('.tb-btn-outline[onclick*="copyFromReal"]');
+  if (btnCopy) { const grp = btnCopy.closest('.tb-grp'); if (grp) grp.style.display = edit ? '' : 'none'; }
+  const btnEbitda = document.querySelector('.tb-btn-outline[onclick*="calcIngresosByEBITDA"]');
+  if (btnEbitda) { const grp = btnEbitda.closest('.tb-grp'); if (grp) grp.style.display = edit ? '' : 'none'; }
+  // ABM TC tab visibility: show only for admins
+  if (tabTcAbm) tabTcAbm.style.display = edit ? '' : 'none';
+  // Read-only badge
+  let badge = document.getElementById('readonly-badge');
+  if (!edit) {
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'readonly-badge';
+      badge.style.cssText = 'position:fixed;top:10px;right:120px;background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;border:1px solid #fcd34d;z-index:9999;pointer-events:none';
+      badge.textContent = '👁 Solo lectura';
+      document.body.appendChild(badge);
+    }
+  } else if (badge) badge.remove();
+}
 const PERIODS = {
   anual:[0,1,2,3,4,5,6,7,8,9,10,11],
   q1:[0,1,2], q2:[3,4,5], q3:[6,7,8], q4:[9,10,11]
@@ -1990,6 +2035,7 @@ function collapseAll() {
 
 // ─── Copy from Real ───────────────────────────────────────────────────────────
 function copyFromReal(){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if(!S.data){showToast('⚠ Sin datos cargados'); return;}
   const f   = parseFloat(document.getElementById('factor-inp').value)||1.0;
   const refM = parseInt(document.getElementById('ref-month-sel').value); // 0-indexed
@@ -2012,6 +2058,7 @@ function copyFromReal(){
 }
 
 function calcIngresosByEBITDA(){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if(!S.data){showToast('⚠ Sin datos cargados'); return;}
   const ebitdaPct = parseFloat(document.getElementById('ebitda-target-inp').value)/100;
   if(isNaN(ebitdaPct)||ebitdaPct<=0){showToast('⚠ EBITDA % inválido'); return;}
@@ -2062,6 +2109,7 @@ function updateDirtyBadge(){
 
 // ─── Save ─────────────────────────────────────────────────────────────────────
 async function saveAll(){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if(S.country==='CON'){showToast('⚠ El Consolidado es de sólo lectura. Guardá desde cada país.');return;}
   if(S.dirty.size===0){showToast('✓ No hay cambios pendientes');return;}
   const btn=document.getElementById('btn-save');
@@ -2533,6 +2581,7 @@ function goTCABM() {
   setView('tc-abm');
 }
 async function saveRates() {
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if (S.dirtyRates.size === 0 && dirtyRatesHist.size === 0) return;
   const saves = [];
 
@@ -3054,6 +3103,7 @@ function tcAbmReset() {
 }
 
 async function tcAbmSave() {
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   const items = [];
   for (let m=0; m<12; m++)
     if (S.dirtyRates.has('tc:'+m)) items.push({month:m+1, value:S.dirtyRates.get('tc:'+m)});
@@ -3500,6 +3550,15 @@ function setLoad(on){
 
 async function loadData(){
   setLoad(true);
+  // Load user role once per session
+  if (!S._roleLoaded) {
+    try {
+      const me = await fetch('/api/users/me').then(r=>r.json());
+      S.userRole = me.role || 'user';
+      S._roleLoaded = true;
+    } catch(e) { S.userRole = 'user'; S._roleLoaded = true; }
+    applyRoleUI();
+  }
   S.dirty.clear(); updateDirtyBadge();
   collapsed.clear(); collapsedGroups.clear();
   // Refresh version badge; reload versions tab if active
@@ -3788,6 +3847,7 @@ function closeVersionModal(){
 }
 
 async function saveVersion(){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   const label   = document.getElementById('ver-inp-label').value.trim();
   const owner   = document.getElementById('ver-inp-owner').value.trim();
   if (!label){ document.getElementById('ver-inp-label').focus(); return; }
@@ -3843,6 +3903,7 @@ async function transitionVersion(vid, newStatus, label){
 }
 
 async function restoreVersion(vid, label, mFrom, mTo){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   const period=`${MO_SHORT[mFrom-1]}–${MO_SHORT[mTo-1]}`;
   if (!confirm(`¿Restaurar "${label}" (${period})?\n\nEsto REEMPLAZARÁ el presupuesto activo para esos meses.`)) return;
   try {
@@ -3860,6 +3921,7 @@ async function restoreVersion(vid, label, mFrom, mTo){
 }
 
 async function deleteVersion(vid, label){
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if (!confirm(`¿Eliminar la versión "${label}" del historial?\n\nEsta acción no se puede deshacer.`)) return;
   try {
     const r   = await fetch('/api/budget/version/delete',{
@@ -3893,6 +3955,7 @@ function upFileSelected(inp) {
 }
 
 async function uploadBudget() {
+  if(!canEdit()){showToast('⛔ Sin permiso de edición');return;}
   if (!_upFile) return;
   const btn  = document.getElementById('up-btn-confirm');
   const stat = document.getElementById('up-status');

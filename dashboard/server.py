@@ -5183,9 +5183,10 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'rules': _load_transform_rules()})
             return True
         elif self.path == '/api/modules':
-            sess = self._session()
-            u_role = sess.get('role') if sess else None
-            u_id   = sess.get('user_id') if sess else None
+            sess = self._require_auth('user')
+            if not sess: return True
+            u_role = sess['role']
+            u_id   = sess.get('user_id')
             self._json({'modules': _load_modules_config(user_role=u_role, user_id=u_id)})
             return True
         elif self.path == '/api/config':
@@ -5226,6 +5227,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'backups': backup.list_backups()})
             return True
         elif self.path == '/api/admin/tables':
+            if not self._require_auth('superadmin'): return True
             con = db.connect()
             rows = con.execute(
                 "SELECT name,type FROM sqlite_master WHERE type IN ('table','view')"
@@ -5237,6 +5239,7 @@ class Handler(SimpleHTTPRequestHandler):
                 out.append({'name':r['name'],'type':r['type'],'count':c})
             con.close(); self._json(out)
         elif self.path.startswith('/api/admin/schema'):
+            if not self._require_auth('superadmin'): return True
             p = parse_qs(urlparse(self.path).query)
             t = p.get('table',[''])[0]
             if t not in ADMIN_ALL:
@@ -5247,6 +5250,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._json([{'cid':c['cid'],'name':c['name'],'type':c['type'],
                          'notnull':c['notnull'],'pk':c['pk']} for c in cols])
         elif self.path.startswith('/api/admin/data'):
+            if not self._require_auth('superadmin'): return True
             p   = parse_qs(urlparse(self.path).query)
             t   = p.get('table',[''])[0]
             pg  = int(p.get('page',['0'])[0])
@@ -7316,7 +7320,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Presupuesto: guardar celdas en batch ──────────────────────
             if self.path == '/api/budget/batch':
-                sess  = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 items = body.get('items', [])
                 con   = db.connect()
                 for item in items:
@@ -7348,7 +7353,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Presupuesto: guardar versión (snapshot) ───────────────────
             if self.path == '/api/budget/version/save':
-                sess           = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 country        = body.get('country','AR').upper()
                 year           = int(body.get('year', 2026))
                 label          = body.get('label', 'Nueva versión')[:120]
@@ -7399,7 +7405,8 @@ class Handler(SimpleHTTPRequestHandler):
                     'aprobado':  ('approved_at',  'approved_by'),
                     'publicado': ('published_at', 'published_by'),
                 }
-                sess       = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 vid        = int(body.get('version_id'))
                 new_status = body.get('new_status', '').strip()
                 transition_notes = body.get('notes', '')[:500]
@@ -7434,7 +7441,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Presupuesto: restaurar versión ────────────────────────────
             if self.path == '/api/budget/version/restore':
-                sess    = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 vid     = int(body.get('version_id'))
                 con     = db.connect()
                 ver     = con.execute(
@@ -7466,7 +7474,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Presupuesto: eliminar versión ────────────────────────────
             if self.path == '/api/budget/version/delete':
-                sess = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 vid  = int(body.get('version_id'))
                 con  = db.connect()
                 ver  = con.execute('SELECT * FROM budget_versions WHERE id=?', (vid,)).fetchone()
@@ -7487,7 +7496,8 @@ class Handler(SimpleHTTPRequestHandler):
             # ── Cargar presupuesto desde Excel ───────────────────────────
             if self.path == '/api/budget/upload':
                 import base64, tempfile, os
-                sess     = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 country  = body.get('country','AR').upper()
                 year     = int(body.get('year', 2026))
                 m_from   = int(body.get('month_from', 1))
@@ -7541,7 +7551,8 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Guardar TC / IPC ─────────────────────────────────────────
             if self.path == '/api/rates/save':
-                sess    = self._session()
+                sess = self._require_auth('admin')
+                if not sess: return
                 rtype   = body.get('type', 'tc')
                 country = body.get('country', 'AR').upper()
                 year    = int(body.get('year', 2026))
@@ -8272,7 +8283,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Reset: borrar todo AR y re-sincronizar desde PDFs ────────────
             if self.path == '/api/merlin/sales/reset-and-sync':
-                sess = self._require_auth('user')
+                sess = self._require_auth('admin')
                 if not sess: return
                 con = db.connect()
                 try:
@@ -8290,7 +8301,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── ABM: borrar una factura (sales + devengo) ─────────────────────
             if self.path == '/api/merlin/sales/delete-invoice':
-                sess = self._require_auth('user')
+                sess = self._require_auth('admin')
                 if not sess: return
                 invoice_number = (body.get('invoice_number') or '').strip()
                 entity = (body.get('entity') or 'AR').upper()
@@ -8312,7 +8323,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── ABM: editar campos de una factura ─────────────────────────────
             if self.path == '/api/merlin/sales/update-invoice':
-                sess = self._require_auth('user')
+                sess = self._require_auth('admin')
                 if not sess: return
                 invoice_number = (body.get('invoice_number') or '').strip()
                 entity = (body.get('entity') or 'AR').upper()
@@ -8349,7 +8360,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Subir facturas de ventas AR y re-sincronizar devengo ─────────
             if self.path == '/api/merlin/sales/upload-invoices':
-                sess = self._require_auth('user')
+                sess = self._require_auth('admin')
                 if not sess: return
                 import base64 as _b64inv
                 year  = int(body.get('year', 2026))
@@ -8432,7 +8443,8 @@ class Handler(SimpleHTTPRequestHandler):
             tbl  = body.get('table','')
             if tbl not in ADMIN_WRITE:
                 self._json({'error':'tabla no permitida'},400); return
-            sess  = self._session()
+            sess = self._require_auth('superadmin')
+            if not sess: return
             con   = db.connect()
             valid = {c['name'] for c in con.execute(f'PRAGMA table_info("{tbl}")').fetchall()}
             if self.path == '/api/admin/insert':
