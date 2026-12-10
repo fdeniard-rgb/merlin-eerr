@@ -44,6 +44,8 @@ import backup
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
+# ── MFA: set MFA_REQUIRED=false in env to skip 2FA (testing only) ─────────────
+MFA_REQUIRED = os.environ.get('MFA_REQUIRED', 'true').lower() not in ('0', 'false', 'no')
 _DEV_SESSION = {'email': 'dev@local', 'username': 'Dev', 'role': 'superadmin',
                 'user_id': 0, 'name': 'Dev'}
 
@@ -3850,16 +3852,28 @@ class Handler(SimpleHTTPRequestHandler):
                 # Extract next destination from state (encoded as "<random>|<next>")
                 raw_state = qs.get('state', [''])[0]
                 next_dest = raw_state.split('|', 1)[1] if '|' in raw_state else ''
-                # Issue pre-auth token — MFA must be completed before full session
-                preauth_token = auth.create_preauth(user)
-                preauth_cookie = (f'{auth.PREAUTH_COOKIE}={preauth_token}; '
-                                  f'Path=/; HttpOnly; SameSite=Lax; Max-Age=600')
-                mfa_page = '/mfa/verify' if (user.get('mfa_enabled') and user.get('mfa_secret')) else '/mfa/setup'
-                dest = (mfa_page + '?next=' + next_dest) if next_dest else mfa_page
-                self.send_response(302)
-                self.send_header('Location', dest)
-                self.send_header('Set-Cookie', preauth_cookie)
-                self.end_headers()
+                if MFA_REQUIRED:
+                    # Issue pre-auth token — MFA must be completed before full session
+                    preauth_token = auth.create_preauth(user)
+                    preauth_cookie = (f'{auth.PREAUTH_COOKIE}={preauth_token}; '
+                                      f'Path=/; HttpOnly; SameSite=Lax; Max-Age=600')
+                    mfa_page = '/mfa/verify' if (user.get('mfa_enabled') and user.get('mfa_secret')) else '/mfa/setup'
+                    dest = (mfa_page + '?next=' + next_dest) if next_dest else mfa_page
+                    self.send_response(302)
+                    self.send_header('Location', dest)
+                    self.send_header('Set-Cookie', preauth_cookie)
+                    self.end_headers()
+                else:
+                    # MFA disabled — skip 2FA, create full session directly
+                    con2 = db.connect()
+                    token, _ = auth.create_session(con2, user)
+                    con2.close()
+                    dest = next_dest or '/merlin-eerr'
+                    self.send_response(302)
+                    self.send_header('Location', dest)
+                    self.send_header('Set-Cookie',
+                        f'{auth.COOKIE_NAME}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={auth.SESSION_HOURS*3600}')
+                    self.end_headers()
             except Exception as e:
                 print(f'[Auth] OAuth callback error: {e}')
                 self._redirect('/login?error=oauth')
