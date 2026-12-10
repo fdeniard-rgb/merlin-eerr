@@ -989,6 +989,9 @@ async function loadUsers() {
         ${isSelf||isSuper ? '' :
           `<button class="toggle-btn ${u.is_active?'on':'off'}" title="${u.is_active?'Desactivar':'Activar'}"
              onclick="toggleUser(${u.id},${u.is_active},this)"></button>
+           <button onclick="impersonateUser(${u.id},'${(u.name||u.email).replace(/'/g,"\\'")}')"
+             title="Ver app como este usuario (nueva pestaña)"
+             style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;color:#1d4ed8;font-weight:600">👤</button>
            <button onclick="deleteUser(${u.id},'${u.email.replace(/'/g,"\\'")}')"
              title="Eliminar usuario"
              style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;color:#dc2626;font-weight:600">🗑</button>`}
@@ -1002,6 +1005,19 @@ async function changeRole(id, role) {
     headers:{'Content-Type':'application/json'}, body:JSON.stringify({id,role})});
   if (r.ok) { showToast(L('toast_role')); loadUsers(); }
   else showToast('❌ Error al cambiar rol');
+}
+
+async function impersonateUser(id, name) {
+  if (!confirm(`¿Abrir la app como "${name}"? Se abrirá en una nueva pestaña con sus permisos.`)) return;
+  const r = await fetch('/api/users/impersonate', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({id})});
+  const d = await r.json();
+  if (d.ok && d.url) {
+    window.open(d.url, '_blank');
+    showToast(`👤 Abriendo sesión como ${name}`);
+  } else {
+    showToast('❌ ' + (d.error || 'Error al impersonar'));
+  }
 }
 
 async function toggleUser(id, isActive, btn) {

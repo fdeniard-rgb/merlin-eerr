@@ -46,6 +46,9 @@ import backup
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
 # ── MFA: set MFA_REQUIRED=false in env to skip 2FA (testing only) ─────────────
 MFA_REQUIRED = os.environ.get('MFA_REQUIRED', 'true').lower() not in ('0', 'false', 'no')
+# ── Impersonation tokens: {token: {'user': dict, 'expires': datetime}} ────────
+_imp_tokens: dict = {}
+_imp_lock = __import__('threading').Lock()
 _DEV_SESSION = {'email': 'dev@local', 'username': 'Dev', 'role': 'superadmin',
                 'user_id': 0, 'name': 'Dev'}
 
@@ -3759,7 +3762,8 @@ def build_data_from_db():
     })
 
 PUBLIC_PATHS = {'/login', '/auth/start', '/auth/callback', '/auth/status', '/logout',
-                '/mfa/setup', '/mfa/verify', '/mfa/setup/qr'}
+                '/mfa/setup', '/mfa/verify', '/mfa/setup/qr', '/api/dev/test-session',
+                '/merlin-eerr/impersonate/go'}
 
 class Handler(SimpleHTTPRequestHandler):
 
@@ -3895,6 +3899,28 @@ class Handler(SimpleHTTPRequestHandler):
             secret = auth.generate_mfa_secret()
             uri    = auth.get_totp_uri(secret, user['email'])
             self._json({'secret': secret, 'uri': uri, 'email': user['email']})
+            return True
+
+        if p == '/merlin-eerr/impersonate/go':
+            token = parse_qs(urlparse(self.path).query).get('t', [''])[0]
+            now = _dt.datetime.now()
+            with _imp_lock:
+                entry = _imp_tokens.get(token)
+                if entry and entry['expires'] > now.isoformat():
+                    target_user = entry['user']
+                    del _imp_tokens[token]
+                else:
+                    target_user = None
+            if not target_user:
+                self._redirect('/login?error=imp_expired'); return True
+            con2 = db.connect()
+            sess_token, _ = auth.create_session(con2, target_user)
+            con2.close()
+            self.send_response(302)
+            self.send_header('Location', '/merlin-eerr')
+            self.send_header('Set-Cookie',
+                f'{auth.COOKIE_NAME}={sess_token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={auth.SESSION_HOURS*3600}')
+            self.end_headers()
             return True
 
         if p == '/logout':
@@ -5036,6 +5062,35 @@ class Handler(SimpleHTTPRequestHandler):
                              table_name='users', record_key=row['email'])
                 con.commit()
                 self._json({'ok': True})
+            except Exception as e:
+                self._json({'error': str(e)}, 400)
+            finally:
+                con.close()
+            return True
+
+        if p == '/api/users/impersonate':
+            sess = self._require_auth('superadmin')
+            if not sess: return True
+            uid = body.get('id')
+            if not uid:
+                self._json({'error': 'id requerido'}, 400); return True
+            con = db.connect()
+            try:
+                row = con.execute('SELECT * FROM users WHERE id=? AND is_active=1', (uid,)).fetchone()
+                if not row:
+                    self._json({'error': 'Usuario no encontrado o inactivo'}, 404); return True
+                if row['role'] == 'superadmin':
+                    self._json({'error': 'No se puede impersonar un superadmin'}); return True
+                target_user = dict(row)
+                import secrets as _sec
+                imp_token = _sec.token_urlsafe(32)
+                expires = (_dt.datetime.now() + _dt.timedelta(minutes=5)).isoformat()
+                with _imp_lock:
+                    _imp_tokens[imp_token] = {'user': target_user, 'expires': expires}
+                db.log_audit(con, sess['email'], sess['role'], f'Impersonar usuario: {target_user["email"]}',
+                             table_name='users', record_key=target_user['email'])
+                con.commit()
+                self._json({'ok': True, 'url': f'/merlin-eerr/impersonate/go?t={imp_token}'})
             except Exception as e:
                 self._json({'error': str(e)}, 400)
             finally:
