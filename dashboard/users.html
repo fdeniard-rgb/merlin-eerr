@@ -1078,6 +1078,20 @@ async function loadPermissions() {
   renderPermMatrix();
 }
 
+function toggleAllPerms(role, act, checked) {
+  document.querySelectorAll(`.perm-check[data-role="${role}"][data-act="${act}"]`).forEach(c => { c.checked = checked; });
+  if (checked && act === 'edit') {
+    document.querySelectorAll(`.perm-check[data-role="${role}"][data-act="view"]`).forEach(c => { c.checked = true; });
+    const vm = document.getElementById(`chk-all-${role}-view`);
+    if (vm) vm.checked = true;
+  }
+  if (!checked && act === 'view') {
+    document.querySelectorAll(`.perm-check[data-role="${role}"][data-act="edit"]`).forEach(c => { c.checked = false; });
+    const em = document.getElementById(`chk-all-${role}-edit`);
+    if (em) em.checked = false;
+  }
+}
+
 function renderPermMatrix() {
   const wrap = document.getElementById('perm-matrix-wrap');
 
@@ -1090,8 +1104,10 @@ function renderPermMatrix() {
         <th class="th-role-super" colspan="2">${L('role_superadmin')}</th>
       </tr>
       <tr>
-        <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
-        <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
+        <th class="th-sub"><label style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px"><input type="checkbox" id="chk-all-user-view" style="cursor:pointer;accent-color:#1d4ed8" onchange="toggleAllPerms('user','view',this.checked)">${L('col_view')}</label></th>
+        <th class="th-sub"><label style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px"><input type="checkbox" id="chk-all-user-edit" style="cursor:pointer;accent-color:#1d4ed8" onchange="toggleAllPerms('user','edit',this.checked)">${L('col_edit')}</label></th>
+        <th class="th-sub"><label style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px"><input type="checkbox" id="chk-all-admin-view" style="cursor:pointer;accent-color:#1d4ed8" onchange="toggleAllPerms('admin','view',this.checked)">${L('col_view')}</label></th>
+        <th class="th-sub"><label style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px"><input type="checkbox" id="chk-all-admin-edit" style="cursor:pointer;accent-color:#1d4ed8" onchange="toggleAllPerms('admin','edit',this.checked)">${L('col_edit')}</label></th>
         <th class="th-sub">${L('col_view')}</th><th class="th-sub">${L('col_edit')}</th>
       </tr>
     </thead>
