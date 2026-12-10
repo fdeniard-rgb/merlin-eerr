@@ -191,18 +191,55 @@ function setLang(lang) {
 }
 
 let _me = null;
+let _enabledModules = new Set();
 
 async function init() {
   const r = await fetch('/api/users/me');
   if (r.status === 401) { location.href = '/login'; return; }
   _me = await r.json();
+  // Load module visibility for this user
+  try {
+    const mr = await fetch('/api/modules');
+    const md = await mr.json();
+    (md.modules || []).forEach(m => { if (m.enabled) _enabledModules.add(m.id); });
+  } catch(e) {}
   setLang(curLang);
   renderGreeting(_me);
   if (_me.role === 'superadmin' || _me.role === 'admin') {
     document.getElementById('sb-users-link').style.display = '';
   }
+  // Apply sidebar visibility from module config
+  _applySidebarModules();
   renderModules(_me);
   loadStats();
+}
+
+function _modEnabled(id) {
+  return _me?.role === 'superadmin' || _enabledModules.has(id);
+}
+
+function _applySidebarModules() {
+  const map = {
+    'eerr': '/merlin-eerr/eerr',
+    'presupuesto': '/merlin-eerr/presupuesto',
+    'salarios': '/merlin-eerr/salarios',
+    'ventas': '/merlin-eerr/ventas-merlin',
+    'latam': '/merlin-eerr/latam-market',
+    'valuation': '/merlin-eerr/valuation',
+    'teaser': '/merlin-eerr/investment-teaser',
+    'dataroom': '/merlin-eerr/data-room-verto',
+  };
+  document.querySelectorAll('#sidebar .sb-item[href]').forEach(el => {
+    const href = el.getAttribute('href');
+    const modId = Object.entries(map).find(([,v]) => v === href)?.[0];
+    if (modId && !_modEnabled(modId)) el.style.display = 'none';
+  });
+  // Hide Inversores section if both teaser and dataroom are hidden
+  if (!_modEnabled('teaser') && !_modEnabled('dataroom')) {
+    document.querySelectorAll('#sidebar .sb-sec, #sidebar .sb-divider').forEach(el => {
+      if (el.textContent.trim() === 'Inversores') el.style.display = 'none';
+    });
+  }
 }
 
 function renderGreeting(me) {
@@ -295,24 +332,28 @@ function renderModules(me) {
         </div>
         <div class="module-card-arrow" style="background:#b45309">→</div></a>`);
   }
-  cards.push(`<a class="module-card" href="/merlin-eerr/investment-teaser" style="--card-color:#2563eb">
-      <span class="module-card-icon">📊</span>
-      <div class="module-card-title">${L('mod_teaser_title')}</div>
-      <div class="module-card-desc">${L('mod_teaser_desc')}</div>
-      <div class="module-card-tags">
-        <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Overview · Producto · Mercado</span>
-        <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Inversores</span>
-      </div>
-      <div class="module-card-arrow" style="background:#2563eb">→</div></a>`);
-  cards.push(`<a class="module-card" href="/merlin-eerr/data-room-verto" style="--card-color:#7c3aed">
-      <span class="module-card-icon">🔒</span>
-      <div class="module-card-title">${L('mod_dataroom_title')}</div>
-      <div class="module-card-desc">${L('mod_dataroom_desc')}</div>
-      <div class="module-card-tags">
-        <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">P&L · ARR · Cap Table</span>
-        <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">🔒 Due Diligence</span>
-      </div>
-      <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
+  if (_modEnabled('teaser')) {
+    cards.push(`<a class="module-card" href="/merlin-eerr/investment-teaser" style="--card-color:#2563eb">
+        <span class="module-card-icon">📊</span>
+        <div class="module-card-title">${L('mod_teaser_title')}</div>
+        <div class="module-card-desc">${L('mod_teaser_desc')}</div>
+        <div class="module-card-tags">
+          <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Overview · Producto · Mercado</span>
+          <span class="tag" style="--tag-bg:#dbeafe;--tag-color:#1e40af">Inversores</span>
+        </div>
+        <div class="module-card-arrow" style="background:#2563eb">→</div></a>`);
+  }
+  if (_modEnabled('dataroom')) {
+    cards.push(`<a class="module-card" href="/merlin-eerr/data-room-verto" style="--card-color:#7c3aed">
+        <span class="module-card-icon">🔒</span>
+        <div class="module-card-title">${L('mod_dataroom_title')}</div>
+        <div class="module-card-desc">${L('mod_dataroom_desc')}</div>
+        <div class="module-card-tags">
+          <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">P&L · ARR · Cap Table</span>
+          <span class="tag" style="--tag-bg:#ede9fe;--tag-color:#6d28d9">🔒 Due Diligence</span>
+        </div>
+        <div class="module-card-arrow" style="background:#7c3aed">→</div></a>`);
+  }
   if (perms.cons_map?.view !== false || perms.admin_db?.view !== false || me.role === 'superadmin') {
     cards.push(`<a class="module-card" href="/merlin-eerr/admin" style="--card-color:#dc2626">
         <span class="module-card-icon">⚙️</span>
