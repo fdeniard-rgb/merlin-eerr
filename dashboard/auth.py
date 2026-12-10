@@ -237,6 +237,19 @@ def delete_session(token: str, con=None):
         con.commit()
 
 
+def invalidate_user_sessions(user_id: int, con):
+    """Purge all sessions for a user from both in-memory cache and DB.
+    Call after role change, deactivation, or deletion so changes take effect immediately.
+    """
+    rows = con.execute('SELECT token FROM sessions WHERE user_id=?', (user_id,)).fetchall()
+    tokens = [r['token'] for r in rows]
+    with _lock:
+        for t in tokens:
+            _sessions.pop(t, None)
+    con.execute('DELETE FROM sessions WHERE user_id=?', (user_id,))
+    con.commit()
+
+
 def get_permissions(role: str, con) -> dict:
     """Return {resource: {view, edit}} for a role. Superadmin gets everything."""
     if role == 'superadmin':

@@ -4915,7 +4915,9 @@ class Handler(SimpleHTTPRequestHandler):
             db.log_audit(con, sess['email'], sess['role'], 'Cambio de rol',
                          table_name='users', record_key=row['email'] if row else uid,
                          field='role', old_val=old_role, new_val=role)
-            con.commit(); con.close()
+            con.commit()
+            auth.invalidate_user_sessions(uid, con)
+            con.close()
             self._json({'ok': True})
             return True
 
@@ -4933,7 +4935,10 @@ class Handler(SimpleHTTPRequestHandler):
                          'Activar usuario' if active else 'Desactivar usuario',
                          table_name='users', record_key=row['email'] if row else uid,
                          field='is_active', old_val=row['is_active'] if row else None, new_val=active)
-            con.commit(); con.close()
+            con.commit()
+            if not active:
+                auth.invalidate_user_sessions(uid, con)
+            con.close()
             self._json({'ok': True})
             return True
 
@@ -5001,7 +5006,7 @@ class Handler(SimpleHTTPRequestHandler):
                     self._json({'error': 'No se puede eliminar un superadmin'}); return True
                 if row['email'] == sess['email']:
                     self._json({'error': 'No podés eliminarte a vos mismo'}); return True
-                con.execute('DELETE FROM sessions WHERE user_id=?', (uid,))
+                auth.invalidate_user_sessions(uid, con)
                 con.execute('DELETE FROM users WHERE id=?', (uid,))
                 db.log_audit(con, sess['email'], sess['role'], 'Eliminar usuario',
                              table_name='users', record_key=row['email'])
