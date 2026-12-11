@@ -1,5 +1,5 @@
 """Authentication — Google OAuth 2.0 + session management + role-based access + TOTP MFA."""
-import json, secrets, threading, urllib.request, urllib.parse
+import json, os, secrets, threading, urllib.request, urllib.parse
 from datetime import datetime, timedelta
 import pyotp
 import crypto
@@ -8,10 +8,12 @@ try:
     from auth_config import (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI,
                               ALLOWED_DOMAIN, SESSION_HOURS)
 except ImportError:
-    GOOGLE_CLIENT_ID = GOOGLE_CLIENT_SECRET = 'NOT_CONFIGURED'
-    GOOGLE_REDIRECT_URI  = 'https://localhost:8765/auth/callback'
-    ALLOWED_DOMAIN   = 'merlindataquality.com'
-    SESSION_HOURS    = 8
+    # auth_config.py not present (Cloud Run) — read from environment variables
+    GOOGLE_CLIENT_ID     = os.environ.get('GOOGLE_CLIENT_ID',     'NOT_CONFIGURED')
+    GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', 'NOT_CONFIGURED')
+    GOOGLE_REDIRECT_URI  = os.environ.get('GOOGLE_REDIRECT_URI',  'https://localhost:8765/auth/callback')
+    ALLOWED_DOMAIN       = os.environ.get('ALLOWED_DOMAIN',       'merlindataquality.com')
+    SESSION_HOURS        = int(os.environ.get('SESSION_HOURS',    '8'))
 
 ROLE_ORDER = {'user': 0, 'admin': 1, 'superadmin': 2}
 
