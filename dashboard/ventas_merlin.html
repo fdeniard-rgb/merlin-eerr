@@ -215,6 +215,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
       <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas" style="display:none">↻ Actualizar</button>
+      <button class="btn-client" id="btn-upload-pdfs" onclick="document.getElementById('bulk-pdf-input').click()" title="Subir múltiples PDFs de facturas" style="display:none;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)">📂 Subir PDFs</button>
+      <input type="file" id="bulk-pdf-input" accept=".pdf" multiple style="display:none" onchange="bulkUploadPdfs(this.files)">
       <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
       <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
     </div>
@@ -1069,6 +1071,7 @@ async function init(){
       $('btn-new').style.display='';
       $('btn-client').style.display='';
       $('btn-refresh').style.display='';
+      $('btn-upload-pdfs').style.display='';
       $('btn-nuevo-cliente-abm').style.display='';
     }
   }catch(e){console.error(e);}
@@ -2972,6 +2975,97 @@ async function syncSalesFromPDFs(){
 async function refreshData(){
   if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
   return syncSalesFromPDFs();
+}
+
+// ─── Bulk PDF Upload ───────────────────────────────────────────────────────────
+async function bulkUploadPdfs(files){
+  if(!files||files.length===0) return;
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
+
+  // Show progress modal
+  const modal = document.createElement('div');
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:center;justify-content:center';
+  modal.innerHTML=`<div style="background:#fff;border-radius:14px;padding:28px 32px;min-width:420px;max-width:520px;box-shadow:0 8px 40px rgba(0,0,0,.25)">
+    <div style="font-size:17px;font-weight:800;color:#1e293b;margin-bottom:4px">📂 Subir PDFs de facturas</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:18px" id="bup-status">Preparando ${files.length} archivo(s)…</div>
+    <div style="background:#f1f5f9;border-radius:8px;height:10px;overflow:hidden;margin-bottom:18px">
+      <div id="bup-bar" style="height:100%;width:0%;background:#4f46e5;transition:width .3s;border-radius:8px"></div>
+    </div>
+    <div id="bup-log" style="font-size:11px;color:#475569;max-height:160px;overflow-y:auto;line-height:1.6"></div>
+    <button id="bup-close" onclick="this.closest('div[style]').remove();document.getElementById('bulk-pdf-input').value=''"
+      style="display:none;margin-top:16px;padding:8px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">
+      Cerrar y actualizar
+    </button>
+  </div>`;
+  document.body.appendChild(modal);
+
+  const setStatus = (s) => { const el=document.getElementById('bup-status'); if(el) el.textContent=s; };
+  const setBar    = (p) => { const el=document.getElementById('bup-bar');    if(el) el.style.width=p+'%'; };
+  const addLog    = (s) => { const el=document.getElementById('bup-log');    if(el){ el.innerHTML+=s+'<br>'; el.scrollTop=el.scrollHeight; }};
+  const showClose = ()  => { const el=document.getElementById('bup-close');  if(el) el.style.display=''; };
+
+  // Group files by year detected from filename (YYYY pattern), default to current year
+  const byYear = {};
+  for(const f of files){
+    const m = f.name.match(/20\d\d/);
+    const yr = m ? parseInt(m[0]) : _year;
+    (byYear[yr]||(byYear[yr]=[])).push(f);
+  }
+
+  let totalOk=0, totalErr=0, batchNum=0;
+  const totalBatches = Object.keys(byYear).length;
+
+  for(const [yr, batch] of Object.entries(byYear)){
+    batchNum++;
+    setStatus(`Procesando año ${yr} — ${batch.length} archivo(s)…`);
+    addLog(`<strong>📅 Año ${yr}</strong> — ${batch.length} PDF(s)`);
+
+    // Convert to base64
+    const fileObjs = await Promise.all(batch.map(f => new Promise((res,rej)=>{
+      const r = new FileReader();
+      r.onload = e => res({filename: f.name, pdf_base64: e.target.result.split(',')[1]});
+      r.onerror = () => rej(new Error('Error leyendo '+f.name));
+      r.readAsDataURL(f);
+    })));
+
+    setBar(Math.round((batchNum-0.5)/totalBatches*80));
+
+    try {
+      const resp = await fetch('/api/merlin/sales/upload-invoices',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({year: parseInt(yr), files: fileObjs})
+      });
+      const data = await resp.json();
+      if(data.ok){
+        totalOk += data.sales?.inserted||0;
+        addLog(`  ✅ ${data.sales?.inserted||0} facturas cargadas, ${data.devengo?.inserted||0} devengo`);
+        if(data.sales?.errors?.length){
+          data.sales.errors.slice(0,3).forEach(e=>addLog(`  ⚠️ ${e.file||''}: ${e.reason||e.error||''}`));
+        }
+      } else {
+        totalErr += batch.length;
+        addLog(`  ❌ Error: ${data.error||'desconocido'}`);
+      }
+    } catch(e){
+      totalErr += batch.length;
+      addLog(`  ❌ Error de red: ${e.message}`);
+    }
+    setBar(Math.round(batchNum/totalBatches*90));
+  }
+
+  setBar(100);
+  setStatus(`Listo — ${totalOk} facturas importadas${totalErr?' · '+totalErr+' errores':''}`);
+  addLog(`<strong>✔ Importación completada</strong>`);
+  showClose();
+
+  // Auto-refresh data after close
+  document.getElementById('bup-close').onclick = async ()=>{
+    modal.remove();
+    document.getElementById('bulk-pdf-input').value='';
+    await Promise.all([loadAnalytics(),loadSales()]);
+    showToast(`✅ ${totalOk} facturas importadas`);
+  };
 }
 
 init();
