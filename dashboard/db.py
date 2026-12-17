@@ -676,6 +676,10 @@ def init_db():
             defaults)
         con.commit()
 
+    # Remove spurious Executive Direction division that duplicates CEO as subordinate
+    con.execute("DELETE FROM org_divisions WHERE code='ED'")
+    con.commit()
+
     # Seed org_divisions if empty
     if con.execute("SELECT COUNT(*) FROM org_divisions").fetchone()[0] == 0:
         con.executemany(
