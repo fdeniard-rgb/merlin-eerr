@@ -8499,8 +8499,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if not saved:
                     self._json({'ok': False, 'error': 'No se pudo guardar ningún archivo',
                                 'details': errors_save}); return
-                result_sales = sync_sales_from_invoices(str(AR_DIR / 'Ventas'))
-                result_dev   = sync_devengo_from_invoices(str(AR_DIR / 'Ventas'))
+                # Sync only the uploaded year folder — not entire Ventas tree
+                result_sales = sync_sales_from_invoices(str(inv_dir))
+                result_dev   = sync_devengo_from_invoices(str(inv_dir))
                 self._json({'ok': True, 'saved': len(saved), 'files': saved,
                             'sales': result_sales, 'devengo': result_dev,
                             'errors': errors_save})
