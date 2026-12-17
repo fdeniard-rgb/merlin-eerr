@@ -6900,22 +6900,40 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path == '/api/merlin/sales/backfill-tc':
                 if not self._require_auth('admin'): return
                 con = db.connect()
+                # Build invoice_number → pdf_path index from local Ventas folder
+                pdf_index: dict = {}
+                ventas_root = AR_DIR / 'Ventas'
+                if ventas_root.exists():
+                    for pdf_path in ventas_root.rglob('*.pdf'):
+                        stem = pdf_path.stem.upper()
+                        pdf_index[stem] = str(pdf_path)
                 rows = con.execute(
-                    "SELECT id, currency, amount_usd, amount_local, tc, invoice_date, year, month "
+                    "SELECT id, invoice_number, currency, amount_usd, amount_local, tc, invoice_date, year, month "
                     "FROM merlin_sales WHERE entity='AR' ORDER BY invoice_date"
                 ).fetchall()
-                updated = 0; skipped = 0; errors = []
+                updated = 0; skipped = 0; from_pdf = 0; from_bna = 0; errors = []
                 for r in rows:
                     try:
                         cur = r['currency'] or 'USD'
                         fecha = (r['invoice_date'] or '').strip()[:10]
                         if not fecha:
-                            # fallback: use year/month
                             yr = r['year'] or 2026; mo = r['month'] or 1
                             fecha = f'{yr}-{mo:02d}-15'
-                        tc = r['tc']  # already set (from PDF)?
-                        if not tc:
-                            tc = get_bna_rate_for_date(con, fecha)
+                        # Try to get TC from PDF first
+                        tc_pdf = None
+                        inv_key = (r['invoice_number'] or '').upper().replace('/', '-')
+                        pdf_path = pdf_index.get(inv_key)
+                        if pdf_path:
+                            try:
+                                parsed = parse_invoice_pdf(pdf_path)
+                                if parsed and parsed.get('tc_pdf'):
+                                    tc_pdf = parsed['tc_pdf']
+                            except Exception:
+                                pass
+                        if tc_pdf:
+                            tc = tc_pdf; from_pdf += 1
+                        else:
+                            tc = get_bna_rate_for_date(con, fecha); from_bna += 1
                         if cur == 'USD':
                             amt_usd = r['amount_usd'] or 0
                             amt_local = round(amt_usd * tc, 2)
@@ -6930,7 +6948,8 @@ class Handler(SimpleHTTPRequestHandler):
                     except Exception as e:
                         errors.append(f"id={r['id']}: {e}"); skipped += 1
                 con.commit(); con.close()
-                self._json({'ok': True, 'updated': updated, 'skipped': skipped, 'errors': errors[:10]}); return
+                self._json({'ok': True, 'updated': updated, 'from_pdf': from_pdf,
+                            'from_bna': from_bna, 'skipped': skipped, 'errors': errors[:10]}); return
 
             # ── Areas: save (create / update) ────────────────────────────
             if self.path == '/api/areas/save':

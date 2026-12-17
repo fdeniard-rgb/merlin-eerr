@@ -3034,7 +3034,7 @@ async function backfillTC(){
     const r=await fetch('/api/merlin/sales/backfill-tc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
     const d=await r.json();
     if(d.ok){
-      showToast(`✅ ${d.updated} facturas actualizadas${d.skipped?` · ${d.skipped} sin fecha`:''}`);
+      showToast(`✅ ${d.updated} actualizadas · ${d.from_pdf||0} TC del PDF · ${d.from_bna||0} TC BNA${d.skipped?` · ${d.skipped} error`:''}`, 6000);
       await Promise.all([loadAnalytics(),loadSales()]);
     } else {
       showToast('Error en backfill: '+JSON.stringify(d));
