@@ -6869,6 +6869,7 @@ class Handler(SimpleHTTPRequestHandler):
                 currency = (body.get('currency') or 'USD').strip()
                 amt_l    = float(body.get('amount_local') or 0)
                 amt_usd  = float(body.get('amount_usd') or 0)
+                tc_val   = body.get('tc'); tc_val = float(tc_val) if tc_val else None
                 inv_num  = (body.get('invoice_number') or '').strip()
                 inv_date = (body.get('invoice_date') or '').strip()
                 is_rec   = int(body.get('is_recurring', 1))
@@ -6877,13 +6878,13 @@ class Handler(SimpleHTTPRequestHandler):
                 if rid:
                     con.execute('''UPDATE merlin_sales SET year=?,month=?,invoice_date=?,entity=?,
                         client_id=?,product_type=?,description=?,currency=?,amount_local=?,
-                        amount_usd=?,invoice_number=?,is_recurring=?,updated_at=? WHERE id=?''',
-                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,inv_num,is_rec,now,rid))
+                        amount_usd=?,tc=?,invoice_number=?,is_recurring=?,updated_at=? WHERE id=?''',
+                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,tc_val,inv_num,is_rec,now,rid))
                 else:
                     con.execute('''INSERT INTO merlin_sales(year,month,invoice_date,entity,client_id,
-                        product_type,description,currency,amount_local,amount_usd,invoice_number,is_recurring,updated_at)
-                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)''',
-                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,inv_num,is_rec,now))
+                        product_type,description,currency,amount_local,amount_usd,tc,invoice_number,is_recurring,updated_at)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                        (year,month,inv_date,entity,client_id,pt,desc,currency,amt_l,amt_usd,tc_val,inv_num,is_rec,now))
                 con.commit(); con.close()
                 self._json({'ok': True}); return
 
@@ -6895,6 +6896,41 @@ class Handler(SimpleHTTPRequestHandler):
                 con.execute('DELETE FROM merlin_sales WHERE id=?', (rid,))
                 con.commit(); con.close()
                 self._json({'ok': True}); return
+
+            if self.path == '/api/merlin/sales/backfill-tc':
+                if not self._require_auth('admin'): return
+                con = db.connect()
+                rows = con.execute(
+                    "SELECT id, currency, amount_usd, amount_local, tc, invoice_date, year, month "
+                    "FROM merlin_sales WHERE entity='AR' ORDER BY invoice_date"
+                ).fetchall()
+                updated = 0; skipped = 0; errors = []
+                for r in rows:
+                    try:
+                        cur = r['currency'] or 'USD'
+                        fecha = (r['invoice_date'] or '').strip()[:10]
+                        if not fecha:
+                            # fallback: use year/month
+                            yr = r['year'] or 2026; mo = r['month'] or 1
+                            fecha = f'{yr}-{mo:02d}-15'
+                        tc = r['tc']  # already set (from PDF)?
+                        if not tc:
+                            tc = get_bna_rate_for_date(con, fecha)
+                        if cur == 'USD':
+                            amt_usd = r['amount_usd'] or 0
+                            amt_local = round(amt_usd * tc, 2)
+                        else:  # ARS
+                            amt_local = r['amount_local'] or 0
+                            amt_usd = round(amt_local / tc, 2) if tc else 0
+                        con.execute(
+                            'UPDATE merlin_sales SET tc=?, amount_usd=?, amount_local=? WHERE id=?',
+                            (tc, amt_usd, amt_local, r['id'])
+                        )
+                        updated += 1
+                    except Exception as e:
+                        errors.append(f"id={r['id']}: {e}"); skipped += 1
+                con.commit(); con.close()
+                self._json({'ok': True, 'updated': updated, 'skipped': skipped, 'errors': errors[:10]}); return
 
             # ── Areas: save (create / update) ────────────────────────────
             if self.path == '/api/areas/save':

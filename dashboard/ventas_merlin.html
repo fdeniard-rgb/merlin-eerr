@@ -217,6 +217,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
       <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas" style="display:none">↻ Actualizar</button>
       <button class="btn-client" id="btn-upload-pdfs" onclick="document.getElementById('bulk-pdf-input').click()" title="Subir múltiples PDFs de facturas" style="display:none;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)">📂 Subir PDFs</button>
       <input type="file" id="bulk-pdf-input" accept=".pdf" multiple style="display:none" onchange="bulkUploadPdfs(this.files)">
+      <button class="btn-client" id="btn-backfill-tc" onclick="backfillTC()" title="Recalcular TC histórico para todas las facturas AR" style="display:none;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)">⟳ Recalcular TC</button>
       <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
       <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
     </div>
@@ -1087,6 +1088,7 @@ async function init(){
       $('btn-client').style.display='';
       $('btn-refresh').style.display='';
       $('btn-upload-pdfs').style.display='';
+      $('btn-backfill-tc').style.display='';
       $('btn-nuevo-cliente-abm').style.display='';
     }
   }catch(e){console.error(e);}
@@ -3020,6 +3022,25 @@ async function syncSalesFromPDFs(){
 async function refreshData(){
   if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
   return syncSalesFromPDFs();
+}
+
+// ─── Backfill TC histórico ────────────────────────────────────────────────────
+async function backfillTC(){
+  if(!_isAdmin){ showToast('⛔ Sin permiso de administrador'); return; }
+  if(!confirm('¿Recalcular TC para todas las facturas AR 2026?\n\n• Las FCE USD con TC del PDF conservan ese valor.\n• El resto usa el TC BNA billete vendedor del día de la factura.\n• Se actualizan amount_usd y amount_local.')) return;
+  const btn=$('btn-backfill-tc');
+  btn.disabled=true; btn.textContent='⟳ Calculando…';
+  try{
+    const r=await fetch('/api/merlin/sales/backfill-tc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    const d=await r.json();
+    if(d.ok){
+      showToast(`✅ ${d.updated} facturas actualizadas${d.skipped?` · ${d.skipped} sin fecha`:''}`);
+      await Promise.all([loadAnalytics(),loadSales()]);
+    } else {
+      showToast('Error en backfill: '+JSON.stringify(d));
+    }
+  }catch(e){showToast('Error: '+e.message);}
+  finally{btn.disabled=false; btn.textContent='⟳ Recalcular TC';}
 }
 
 // ─── Bulk PDF Upload ───────────────────────────────────────────────────────────
