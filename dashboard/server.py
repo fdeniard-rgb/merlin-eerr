@@ -41,6 +41,7 @@ import crypto
 import auth_config
 import salary_parser
 import backup
+import gcs
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
@@ -481,13 +482,21 @@ def parse_sys_xls(year):
 
     fname = f'SyS Historico {year} Ases.xls'
     fpath = SYS_DIR / fname
+    _sys_tmp = None
     if not fpath.exists():
-        return {'error': f'Archivo no encontrado: {fname}', 'accounts': {}}
+        _gcs_key = gcs.local_to_gcs_path(str(fpath), DATOS_ROOT)
+        _sys_tmp = gcs.download_to_temp(_gcs_key)
+        if not _sys_tmp:
+            return {'error': f'Archivo no encontrado: {fname}', 'accounts': {}}
+        fpath = Path(_sys_tmp)
 
     try:
         wb = xlrd.open_workbook(str(fpath))
         sh = wb.sheet_by_index(0)
     except Exception as e:
+        if _sys_tmp:
+            try: os.unlink(_sys_tmp)
+            except: pass
         return {'error': str(e), 'accounts': {}}
 
     accounts = {}
@@ -537,6 +546,9 @@ def parse_sys_xls(year):
             'saldo': round(saldo, 2),
         }
 
+    if _sys_tmp:
+        try: os.unlink(_sys_tmp)
+        except: pass
     return {'accounts': accounts, 'year': year, 'source': fname}
 
 
@@ -709,6 +721,13 @@ AR_DIR   = PDF_DIR / 'AR'                 # datos/AR/
 SYS_DIR  = AR_DIR / 'Sumas y Saldos'     # datos/AR/Sumas y Saldos/
 MX_DIR   = PDF_DIR / 'MX'                 # datos/MX/
 EEUU_DIR = PDF_DIR / 'EEUU'               # datos/EEUU/
+DATOS_ROOT = str(PDF_DIR)                 # for GCS path mapping
+
+def _resolve_file(local_path: str) -> 'tuple[str, bool]':
+    """Return (resolved_path, is_temp). Try local first, then GCS.
+    If is_temp=True, caller must os.unlink(resolved_path) after use.
+    """
+    return gcs.resolve(str(local_path), DATOS_ROOT)
 DATA_JSON            = BASE / 'data.json'
 TRANSFORM_RULES_PATH = PDF_DIR / 'transform_rules.json'
 
@@ -791,7 +810,11 @@ def extract_pdf(path):
     import PyPDF2
     d = {'ingresos': 0.0, 'gastos': 0.0, 'res': 0.0,
          'areas': [0.0]*6, 'det': {}}
+    path, _tmp = _resolve_file(str(path))
     if not os.path.exists(path):
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
         return None
     try:
         reader = PyPDF2.PdfReader(path)
@@ -849,6 +872,10 @@ def extract_pdf(path):
     except Exception as e:
         print(f"  [WARN] Error parsing {path}: {e}")
         return None
+    finally:
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
 
 def parse_mayores_account(path, account_code, exclude_keywords=None):
     """
@@ -859,7 +886,11 @@ def parse_mayores_account(path, account_code, exclude_keywords=None):
     import PyPDF2
     if exclude_keywords is None:
         exclude_keywords = []
+    path, _tmp = _resolve_file(str(path))
     if not os.path.exists(path):
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
         return None
     try:
         reader = PyPDF2.PdfReader(path)
@@ -887,6 +918,10 @@ def parse_mayores_account(path, account_code, exclude_keywords=None):
     except Exception as e:
         print(f"  [WARN] parse_mayores_account {path}: {e}")
         return None
+    finally:
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
 
 def parse_mayores_expense_dec(path, account_code):
     """
@@ -896,7 +931,11 @@ def parse_mayores_expense_dec(path, account_code):
     Format:  HABER_total  DEBE_total  (net)  account_code  Total de la cuenta ...
     """
     import PyPDF2
+    path, _tmp = _resolve_file(str(path))
     if not os.path.exists(path):
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
         return None
     try:
         reader = PyPDF2.PdfReader(path)
@@ -912,6 +951,10 @@ def parse_mayores_expense_dec(path, account_code):
     except Exception as e:
         print(f"  [WARN] parse_mayores_expense_dec {path}: {e}")
         return None
+    finally:
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
 
 MONTHS_ES = [m.title() for m in MONTHS_LONG]
 _NUM_PAT = r'\d{1,3}(?:\.\d{3})*,\d{2}'
@@ -923,8 +966,12 @@ _ACCT_HDR_RE = re.compile(r'^\d\.\d\.\d+/\d{2}/\d{2}')
 def parse_mayores_transactions(path, account_code):
     """Return list of {date, ref, desc, amount} journal entries for account in a Mayores PDF."""
     import PyPDF2
+    path, _tmp = _resolve_file(str(path))
     if not os.path.exists(path):
         print(f"  [txns] archivo no encontrado: {path}")
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
         return []
     try:
         reader = PyPDF2.PdfReader(path)
@@ -969,13 +1016,21 @@ def parse_mayores_transactions(path, account_code):
     except Exception as e:
         print(f"  [WARN] parse_mayores_transactions {path}: {e}")
         return []
+    finally:
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
 
 def parse_mx_balanza(path):
     """Parse a Balanza de Comprobación PDF. Returns {account_code: {desc, saldo_fin}}.
     Column order confirmed: Debe | Haber | Saldo_fin | Saldo_ini."""
     import PyPDF2
     results = {}
+    path, _tmp = _resolve_file(str(path))
     if not os.path.exists(path):
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
         return results
     try:
         reader = PyPDF2.PdfReader(path)
@@ -991,6 +1046,10 @@ def parse_mx_balanza(path):
                 results[code] = {'desc': desc.strip(), 'saldo_fin': float(saldo_fin_s.replace(',', ''))}
     except Exception as e:
         print(f'  [WARN] parse_mx_balanza {path}: {e}')
+    finally:
+        if _tmp:
+            try: os.unlink(path)
+            except: pass
     return results
 
 # ── AR Sales sync from Mayores PDFs ──────────────────────────────────────────
@@ -4890,6 +4949,19 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({'by_year': result})
             return True
 
+        if p == '/api/gcs/list':
+            if not self._require_auth('admin'): return True
+            qs = parse_qs(urlparse(self.path).query)
+            prefix = (qs.get('prefix', [''])[0] or '').lstrip('/')
+            files = gcs.list_files(prefix)
+            self._json({'ok': True, 'enabled': gcs.enabled(), 'files': files, 'prefix': prefix})
+            return True
+
+        if p == '/api/gcs/status':
+            if not self._require_auth('user'): return True
+            self._json({'ok': True, 'enabled': gcs.enabled(), 'bucket': gcs.BUCKET})
+            return True
+
         if p == '/api/merlin/sales':
             sess = self._require_auth('user')
             if not sess: return True
@@ -5468,6 +5540,12 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('ventas_merlin.html')
         elif self.path == '/merlin-eerr/devengo':
             self._html('devengo_merlin.html')
+        elif self.path == '/merlin-eerr/files':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if sess.get('role') not in ('admin', 'superadmin'):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('files_manager.html')
         elif self.path == '/merlin-eerr/latam-market':
             sess = self._session()
             if not sess: self._redirect('/login'); return True
@@ -6576,6 +6654,7 @@ class Handler(SimpleHTTPRequestHandler):
                 save_path = gt_dir / save_name
                 with open(save_path, 'wb') as _f:
                     _f.write(pdf_bytes)
+                gcs.upload_file(str(save_path), f'AR/Gestion del Talento/{save_name}')
 
                 # Parse PDF
                 emps = parse_sueldos_pdf(str(save_path))
@@ -7766,6 +7845,10 @@ class Handler(SimpleHTTPRequestHandler):
                     raw = base64.b64decode(file_b64)
                     with tempfile.NamedTemporaryFile(delete=False, suffix=ext) as tf:
                         tf.write(raw); tmp_path = tf.name
+                    # Upload to GCS for future access
+                    _safe_name = filename.replace('/', '_').replace('\\', '_')
+                    gcs.upload_bytes(raw, f'{country}/Presupuesto/{_safe_name}',
+                                     content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                     # Parse using the country-specific parser
                     if country == 'AR':
                         parsed = parse_ppto_excel(tmp_path)
@@ -8313,8 +8396,10 @@ class Handler(SimpleHTTPRequestHandler):
                     if country == 'MX':
                         mm = str(month).zfill(2)
                         dest_mx = MX_DIR / f'DQMX-{mm}-{year}.pdf'
+                        dest_mx.parent.mkdir(parents=True, exist_ok=True)
                         dest_mx.write_bytes(pdf_bytes)
                         print(f'[Upload MX Balanza] guardado: {dest_mx}')
+                        gcs.upload_file(str(dest_mx), f'MX/DQMX-{mm}-{year}.pdf')
                         mx_data = build_mx_year_data(year)
                         if not mx_data:
                             self._json({'ok':False,'error':'No se pudo parsear la Balanza de Comprobación MX (formato no reconocido)'}); return
@@ -8357,6 +8442,12 @@ class Handler(SimpleHTTPRequestHandler):
                     import tempfile, os as _os
                     with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tf:
                         tf.write(pdf_bytes); tmp_path = tf.name
+                    # Also persist permanently for GCS and local access
+                    _bp_country_dir = AR_DIR if country == 'AR' else (PDF_DIR / country)
+                    _bp_country_dir.mkdir(parents=True, exist_ok=True)
+                    _bp_dest = _bp_country_dir / f'{str(month).zfill(2)}-{year}-BP.pdf'
+                    _bp_dest.write_bytes(pdf_bytes)
+                    gcs.upload_file(str(_bp_dest), f'{country}/{str(month).zfill(2)}-{year}-BP.pdf')
                     try:
                         result = extract_pdf(tmp_path)
                         if not result:
@@ -8467,8 +8558,10 @@ class Handler(SimpleHTTPRequestHandler):
                         dest = MX_DIR / f'{mm}-{year}-Mayores.pdf'
                     else:
                         self._json({'ok':False,'error':f'Mayores no soportado para {country}'}); return
+                    dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(pdf_bytes)
                     print(f'[Upload Mayores] guardado: {dest}')
+                    gcs.upload_file(str(dest), f'{country}/{mm}-{year}-Mayores.pdf')
                     # Adjust 4.1.1/01/01 income excluding "devengar" entries
                     adj = parse_mayores_account(str(dest), '4.1.1/01/01', ['devengar'])
                     n_txns = 0
@@ -8635,6 +8728,7 @@ class Handler(SimpleHTTPRequestHandler):
                         dest.write_bytes(pdf_bytes)
                         saved.append(fname)
                         print(f'[Upload Facturas] guardado: {dest}')
+                        gcs.upload_file(str(dest), f'AR/Ventas/{year}/{fname}')
                     except Exception as _fe:
                         errors_save.append({'file': fname, 'error': str(_fe)})
                 if not saved:
@@ -8646,6 +8740,55 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({'ok': True, 'saved': len(saved), 'files': saved,
                             'sales': result_sales, 'devengo': result_dev,
                             'errors': errors_save})
+                return
+
+            # ── GCS endpoints ─────────────────────────────────────────────
+            if self.path == '/api/gcs/upload':
+                if not self._require_auth('admin'): return
+                ct = self.headers.get('Content-Type', '')
+                if 'multipart/form-data' not in ct:
+                    self._json({'ok': False, 'error': 'multipart required'}, 400); return
+                import cgi as _cgi
+                form = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                                         environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':ct})
+                f = form['file'] if 'file' in form else None
+                gcs_path = (form.getvalue('path') or '').strip().lstrip('/')
+                if not f or not gcs_path:
+                    self._json({'ok': False, 'error': 'file and path required'}, 400); return
+                raw = f.file.read()
+                mime = f.type or 'application/octet-stream'
+                ok = gcs.upload_bytes(raw, gcs_path, content_type=mime)
+                self._json({'ok': ok, 'path': gcs_path, 'size': len(raw)})
+                return
+
+            if self.path == '/api/gcs/delete':
+                if not self._require_auth('admin'): return
+                gcs_path = (body.get('path') or '').strip().lstrip('/')
+                if not gcs_path:
+                    self._json({'ok': False, 'error': 'path required'}, 400); return
+                ok = gcs.delete_file(gcs_path)
+                self._json({'ok': ok, 'path': gcs_path})
+                return
+
+            if self.path == '/api/gcs/migrate-local':
+                if not self._require_auth('superadmin'): return
+                if not gcs.enabled():
+                    self._json({'ok': False, 'error': 'GCS not configured'}); return
+                uploaded, skipped, errors = 0, 0, []
+                datos_path = Path(DATOS_ROOT)
+                for fpath in datos_path.rglob('*'):
+                    if not fpath.is_file(): continue
+                    if fpath.suffix.lower() == '.db': continue
+                    if 'backups' in fpath.parts: continue
+                    try:
+                        rel = fpath.relative_to(datos_path)
+                        gcs_key = str(rel).replace('\\', '/')
+                        ok = gcs.upload_file(str(fpath), gcs_key)
+                        if ok: uploaded += 1
+                        else: skipped += 1
+                    except Exception as e:
+                        errors.append(str(e)); skipped += 1
+                self._json({'ok': True, 'uploaded': uploaded, 'skipped': skipped, 'errors': errors[:10]})
                 return
 
             # ── Backup manual ─────────────────────────────────────────────

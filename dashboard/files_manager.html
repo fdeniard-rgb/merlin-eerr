@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>☁ Gestor de Archivos — Merlin</title>
+<link rel="stylesheet" href="/static/merlin.css">
+<style>
+body{margin:0;font-family:'Inter',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.top-bar{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #1e293b}
+.top-bar h1{margin:0;font-size:1.3rem;font-weight:700;color:#f8fafc}
+.top-bar a{color:#64748b;text-decoration:none;font-size:.85rem}
+.top-bar a:hover{color:#94a3b8}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.badge-gcs{background:#0ea5e920;color:#38bdf8;border:1px solid #0ea5e940}
+.badge-local{background:#f59e0b20;color:#fbbf24;border:1px solid #f59e0b40}
+.badge-off{background:#ef444420;color:#f87171;border:1px solid #ef444440}
+.container{padding:24px;max-width:1200px;margin:0 auto}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:#3b82f6;color:#fff}.btn-primary:hover{background:#2563eb}
+.btn-danger{background:#ef4444;color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-warn{background:#f59e0b;color:#0f172a}.btn-warn:hover{background:#d97706}
+.btn-ghost{background:#1e293b;color:#94a3b8;border:1px solid #334155}.btn-ghost:hover{background:#334155;color:#e2e8f0}
+.prefix-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#1e293b;border-radius:8px;margin-bottom:16px;font-size:.82rem}
+.prefix-nav span{color:#64748b}
+.prefix-nav a{color:#38bdf8;cursor:pointer;text-decoration:none}.prefix-nav a:hover{text-decoration:underline}
+.table-wrap{background:#1e293b;border-radius:10px;overflow:hidden;border:1px solid #334155}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead th{padding:10px 14px;text-align:left;color:#64748b;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #334155;white-space:nowrap}
+tbody tr{border-bottom:1px solid #1e293b;cursor:pointer;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#0f172a}
+tbody td{padding:10px 14px;color:#cbd5e1}
+tbody td.name{color:#f8fafc;font-weight:500;max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody td.name.folder{color:#38bdf8}
+.sz{color:#94a3b8;font-size:.8rem}
+.action-btn{padding:4px 10px;border-radius:6px;font-size:.78rem;border:none;cursor:pointer;font-weight:600}
+.del-btn{background:#ef444420;color:#f87171;border:1px solid #ef444440}.del-btn:hover{background:#ef4444;color:#fff}
+.upload-zone{border:2px dashed #334155;border-radius:12px;padding:40px;text-align:center;transition:all .2s;margin-bottom:20px;background:#1e293b30}
+.upload-zone.drag-over{border-color:#3b82f6;background:#3b82f620}
+.upload-zone p{margin:8px 0;color:#94a3b8;font-size:.9rem}
+.upload-zone .icon{font-size:2.5rem;margin-bottom:8px}
+select.folder-sel{background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:8px 12px;font-size:.85rem;cursor:pointer}
+.progress-wrap{margin-top:12px;display:none}
+.progress-bar{height:6px;border-radius:3px;background:#334155;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:#3b82f6;transition:width .3s}
+.log{font-size:.78rem;color:#94a3b8;margin-top:6px;max-height:120px;overflow-y:auto;line-height:1.6}
+.log .ok{color:#4ade80}.log .err{color:#f87171}
+.empty{padding:40px;text-align:center;color:#475569}
+.migrate-section{background:#f59e0b10;border:1px solid #f59e0b30;border-radius:10px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.migrate-section p{margin:0;font-size:.85rem;color:#fbbf24;flex:1}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="/merlin-eerr">← Inicio</a>
+  <span style="color:#334155">/</span>
+  <h1>☁ Gestor de Archivos</h1>
+  <span id="gcs-badge" class="badge badge-off">Cargando...</span>
+</div>
+
+<div class="container">
+
+  <!-- Migrate local → GCS (superadmin only) -->
+  <div class="migrate-section" id="migrate-section" style="display:none">
+    <span style="font-size:1.5rem">📦</span>
+    <p>Migrá todos los archivos locales (PDFs, XLS, etc.) a GCS de una sola vez. Los archivos ya en GCS se omiten.</p>
+    <button class="btn btn-warn" onclick="migrateLocal()">⬆ Migrar archivos locales → GCS</button>
+  </div>
+
+  <!-- Upload zone -->
+  <div class="upload-zone" id="drop-zone">
+    <div class="icon">☁</div>
+    <p><strong>Arrastrá archivos aquí</strong> o hacé click para seleccionar</p>
+    <p style="font-size:.8rem">PDF, XLS, XLSX, CSV — hasta 50 MB por archivo</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <select class="folder-sel" id="folder-sel">
+        <option value="AR/Ventas/2026">AR — Ventas 2026</option>
+        <option value="AR/BP">AR — Balance de Publicación (BP)</option>
+        <option value="AR/Mayores">AR — Mayores</option>
+        <option value="AR/Gestion del Talento">AR — Sueldos</option>
+        <option value="AR/Presupuesto">AR — Presupuesto</option>
+        <option value="AR/Sumas y Saldos">AR — Sumas y Saldos</option>
+        <option value="MX/Ventas">MX — Ventas</option>
+        <option value="MX/BP">MX — BP</option>
+        <option value="MX/Mayores">MX — Mayores</option>
+        <option value="MX/Presupuesto">MX — Presupuesto</option>
+        <option value="US/Ventas">US — Ventas</option>
+        <option value="Documentos">Documentos</option>
+        <option value="Otro">Otro</option>
+      </select>
+      <input type="file" id="file-input" multiple accept=".pdf,.xls,.xlsx,.csv" style="display:none">
+      <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">📁 Seleccionar archivos</button>
+    </div>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="log" id="upload-log"></div>
+    </div>
+  </div>
+
+  <!-- File browser -->
+  <div class="toolbar">
+    <span style="color:#64748b;font-size:.85rem">Carpeta:</span>
+    <select class="folder-sel" id="prefix-sel" onchange="loadFiles()">
+      <option value="">Todo</option>
+      <option value="AR/">Argentina (AR)</option>
+      <option value="AR/Ventas/">AR — Ventas</option>
+      <option value="AR/BP/">AR — BP</option>
+      <option value="AR/Mayores/">AR — Mayores</option>
+      <option value="AR/Gestion del Talento/">AR — Sueldos</option>
+      <option value="AR/Presupuesto/">AR — Presupuesto</option>
+      <option value="AR/Sumas y Saldos/">AR — Sumas y Saldos</option>
+      <option value="MX/">México (MX)</option>
+      <option value="US/">USA (US)</option>
+      <option value="Documentos/">Documentos</option>
+    </select>
+    <input type="text" id="search-input" placeholder="Buscar..." style="background:#1e293b;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:8px 12px;font-size:.85rem;width:200px" oninput="filterFiles()">
+    <button class="btn btn-ghost" onclick="loadFiles()">↻ Actualizar</button>
+    <span id="file-count" style="color:#64748b;font-size:.82rem;margin-left:auto"></span>
+  </div>
+
+  <div class="prefix-nav" id="breadcrumb"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Nombre</th>
+        <th>Tamaño</th>
+        <th>Última modificación</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="files-tbody">
+        <tr><td colspan="4" class="empty">Cargando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let _allFiles = [], _role = '';
+
+async function init() {
+  const me = await fetch('/api/me').then(r=>r.json());
+  _role = me.role || '';
+  if (_role === 'superadmin') document.getElementById('migrate-section').style.display = 'flex';
+
+  const st = await fetch('/api/gcs/status').then(r=>r.json()).catch(()=>({enabled:false}));
+  const badge = document.getElementById('gcs-badge');
+  if (st.enabled) {
+    badge.textContent = `☁ GCS: ${st.bucket}`;
+    badge.className = 'badge badge-gcs';
+    loadFiles();
+  } else {
+    badge.textContent = '⚠ GCS desactivado (modo local)';
+    badge.className = 'badge badge-local';
+    document.getElementById('files-tbody').innerHTML = '<tr><td colspan="4" class="empty">GCS no configurado. Los archivos solo están en el servidor local.</td></tr>';
+  }
+  setupDrop();
+}
+
+async function loadFiles() {
+  const prefix = document.getElementById('prefix-sel').value;
+  document.getElementById('files-tbody').innerHTML = '<tr><td colspan="4" class="empty">Cargando...</td></tr>';
+  const data = await fetch(`/api/gcs/list?prefix=${encodeURIComponent(prefix)}`).then(r=>r.json()).catch(()=>({ok:false,files:[]}));
+  _allFiles = data.files || [];
+  renderBreadcrumb(prefix);
+  filterFiles();
+}
+
+function renderBreadcrumb(prefix) {
+  const parts = prefix.split('/').filter(Boolean);
+  let html = `<a onclick="document.getElementById('prefix-sel').value='';loadFiles()">Todo</a>`;
+  let cur = '';
+  for (const p of parts) {
+    cur += p + '/';
+    const val = cur;
+    html += ` <span>/</span> <a onclick="document.getElementById('prefix-sel').value='${val}';loadFiles()">${p}</a>`;
+  }
+  document.getElementById('breadcrumb').innerHTML = html;
+}
+
+function filterFiles() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  const rows = q ? _allFiles.filter(f=>f.name.toLowerCase().includes(q)) : _allFiles;
+  document.getElementById('file-count').textContent = `${rows.length} archivo${rows.length!==1?'s':''}`;
+  if (!rows.length) {
+    document.getElementById('files-tbody').innerHTML = '<tr><td colspan="4" class="empty">Sin archivos en esta carpeta</td></tr>';
+    return;
+  }
+  document.getElementById('files-tbody').innerHTML = rows.map(f => {
+    const name = f.name.split('/').pop();
+    const sz = formatSize(f.size);
+    const dt = f.updated ? new Date(f.updated).toLocaleString('es-AR') : '';
+    const canDel = _role === 'superadmin' || _role === 'admin';
+    return `<tr>
+      <td class="name" title="${f.name}">${name}</td>
+      <td class="sz">${sz}</td>
+      <td class="sz">${dt}</td>
+      <td>${canDel ? `<button class="action-btn del-btn" onclick="deleteFile('${f.name}',this)">🗑</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function formatSize(b) {
+  if (!b) return '—';
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+async function deleteFile(path, btn) {
+  if (!confirm(`¿Eliminar "${path.split('/').pop()}"?`)) return;
+  btn.disabled = true; btn.textContent = '...';
+  const r = await fetch('/api/gcs/delete', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path})}).then(r=>r.json());
+  if (r.ok) {
+    _allFiles = _allFiles.filter(f=>f.name !== path);
+    filterFiles();
+  } else {
+    btn.disabled = false; btn.textContent = '🗑';
+    alert('Error: ' + (r.error || 'desconocido'));
+  }
+}
+
+async function uploadFiles(files) {
+  const folder = document.getElementById('folder-sel').value;
+  const wrap = document.getElementById('progress-wrap');
+  const fill = document.getElementById('progress-fill');
+  const log = document.getElementById('upload-log');
+  wrap.style.display = 'block'; log.innerHTML = '';
+  let done = 0;
+  for (const file of files) {
+    const gcsPath = `${folder}/${file.name}`;
+    log.innerHTML += `<span>⬆ ${file.name}...</span> `;
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('path', gcsPath);
+    try {
+      const r = await fetch('/api/gcs/upload', {method:'POST', body:fd}).then(r=>r.json());
+      if (r.ok) log.innerHTML += `<span class="ok">✓</span><br>`;
+      else log.innerHTML += `<span class="err">✗ ${r.error||''}</span><br>`;
+    } catch(e) { log.innerHTML += `<span class="err">✗ ${e.message}</span><br>`; }
+    done++;
+    fill.style.width = (done/files.length*100) + '%';
+    log.scrollTop = log.scrollHeight;
+  }
+  log.innerHTML += `<strong class="ok">Listo: ${done} archivo${done!==1?'s':''} procesado${done!==1?'s':''}</strong>`;
+  setTimeout(loadFiles, 1000);
+}
+
+function setupDrop() {
+  const zone = document.getElementById('drop-zone');
+  zone.addEventListener('dragover', e=>{e.preventDefault();zone.classList.add('drag-over')});
+  zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e=>{
+    e.preventDefault(); zone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) uploadFiles([...e.dataTransfer.files]);
+  });
+  document.getElementById('file-input').addEventListener('change', e=>{
+    if (e.target.files.length) uploadFiles([...e.target.files]);
+  });
+}
+
+async function migrateLocal() {
+  if (!confirm('¿Migrar TODOS los archivos locales a GCS? Esto puede tardar varios minutos.')) return;
+  const r = await fetch('/api/gcs/migrate-local', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).then(r=>r.json());
+  alert(`Migración completa:\n✓ ${r.uploaded} subidos\n⏭ ${r.skipped} omitidos\n${r.errors?.length?'Errores: '+r.errors.join(', '):''}`);
+  loadFiles();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -92,6 +92,7 @@ body{font-family:'Montserrat',sans-serif;font-size:14px;color:#1e293b;background
   <a class="sb-item" href="/merlin-eerr/data-room-verto" style="background:linear-gradient(90deg,rgba(124,58,237,.18),transparent);border-left-color:#a78bfa">🔒 Data Room — Verto</a>
   <div class="sb-divider"></div>
   <div class="sb-sec" data-i18n="sb_admin">Configuración General</div>
+  <a class="sb-item" href="/merlin-eerr/files" id="sb-files-link" style="display:none">☁ Gestor de Archivos</a>
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-users-link" style="display:none">⚙ <span data-i18n="sb_users">Configuración General</span></a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
@@ -207,6 +208,7 @@ async function init() {
   renderGreeting(_me);
   if (_me.role === 'superadmin' || _me.role === 'admin') {
     document.getElementById('sb-users-link').style.display = '';
+    document.getElementById('sb-files-link').style.display = '';
   }
   // Apply sidebar visibility from module config
   _applySidebarModules();
