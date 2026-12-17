@@ -122,6 +122,18 @@ CREATE TABLE IF NOT EXISTS exchange_rates (
     UNIQUE(currency_from, currency_to, year, month)
 );
 
+CREATE TABLE IF NOT EXISTS exchange_rates_daily (
+    id            INTEGER PRIMARY KEY,
+    fecha         TEXT    NOT NULL,
+    currency_from TEXT    NOT NULL DEFAULT 'ARS',
+    currency_to   TEXT    NOT NULL DEFAULT 'USD',
+    rate_compra   REAL,
+    rate_venta    REAL    NOT NULL,
+    source        TEXT    NOT NULL DEFAULT 'BNA',
+    loaded_at     TEXT,
+    UNIQUE(fecha, currency_from, currency_to)
+);
+
 CREATE TABLE IF NOT EXISTS ipc_monthly (
     id         INTEGER PRIMARY KEY,
     year       INTEGER NOT NULL,
@@ -655,6 +667,7 @@ def init_db():
         ('salary_employees',  'estado_civil',          'TEXT'),
         ('salary_details',    'concepts_json',         'TEXT'),
         ('salary_employees',  'account_code',          'TEXT'),
+        ('merlin_sales',      'tc',                    'REAL'),
     ]
     for tbl, col, defn in migrations:
         try:

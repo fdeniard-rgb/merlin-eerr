@@ -1036,6 +1036,83 @@ def _detect_product_type(desc, amount):
 
 _INV_RE = _re.compile(r'(\d{4}-\d{8})')
 
+_bna_rate_cache: dict = {}
+
+def get_bna_rate_for_date(con, fecha: str) -> float:
+    """Return BNA billete vendedor (ARS/USD) for a specific date (YYYY-MM-DD).
+
+    Lookup order:
+    1. In-process cache (_bna_rate_cache)
+    2. exchange_rates_daily table (cached from previous API calls)
+    3. argentinadatos.com public API (BNA oficial venta)
+    4. Monthly rate from exchange_rates table (fallback)
+    5. 1500 (last resort)
+    """
+    if fecha in _bna_rate_cache:
+        return _bna_rate_cache[fecha]
+
+    # 1. Check daily DB table
+    row = con.execute(
+        "SELECT rate_venta FROM exchange_rates_daily"
+        " WHERE fecha=? AND currency_from='ARS' AND currency_to='USD'",
+        (fecha,)
+    ).fetchone()
+    if row:
+        _bna_rate_cache[fecha] = row[0]
+        return row[0]
+
+    # 2. Fetch from argentinadatos.com BNA oficial
+    try:
+        import urllib.request as _ur, json as _json, datetime as _dt2
+        url = f'https://apis.argentinadatos.com/v1/cotizaciones/dolares/oficial'
+        req = _ur.Request(url, headers={'User-Agent': 'Merlin-DQ/1.0', 'Accept': 'application/json'})
+        with _ur.urlopen(req, timeout=8) as resp:
+            data = _json.loads(resp.read())
+
+        # Build a dict fecha→venta
+        rate_map = {d['fecha']: float(d.get('venta') or d.get('compra') or 0)
+                    for d in data if d.get('fecha')}
+
+        # Exact date or closest prior business day
+        rate = rate_map.get(fecha)
+        if not rate:
+            candidates = [(k, v) for k, v in rate_map.items() if k <= fecha and v]
+            if candidates:
+                rate = max(candidates, key=lambda x: x[0])[1]
+
+        if rate:
+            # Persist all fetched rates for future use
+            compra_map = {d['fecha']: float(d.get('compra') or 0) for d in data if d.get('fecha')}
+            con.executemany(
+                "INSERT OR IGNORE INTO exchange_rates_daily"
+                " (fecha, currency_from, currency_to, rate_compra, rate_venta, source)"
+                " VALUES (?,?,?,?,?,?)",
+                [(f, 'ARS', 'USD', compra_map.get(f, 0), v, 'BNA-argentinadatos')
+                 for f, v in rate_map.items() if v]
+            )
+            con.commit()
+            _bna_rate_cache[fecha] = rate
+            return rate
+    except Exception as _e:
+        print(f'[BNA rate] fetch failed for {fecha}: {_e}')
+
+    # 3. Fallback: monthly rate from exchange_rates
+    try:
+        yr, mo = int(fecha[:4]), int(fecha[5:7])
+        row2 = con.execute(
+            "SELECT rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD'"
+            " AND year=? AND month=?", (yr, mo)
+        ).fetchone()
+        if row2:
+            _bna_rate_cache[fecha] = row2[0]
+            return row2[0]
+    except Exception:
+        pass
+
+    _bna_rate_cache[fecha] = 1500.0
+    return 1500.0
+
+
 def sync_sales_from_mayores(year):
     """
     Parse AR Mayores PDFs for income account 4.1.1/01/01 and sync to merlin_sales.
@@ -1546,15 +1623,16 @@ def sync_sales_from_invoices(invoices_dir):
                 best_score, best_id = score, cid
         return best_id if best_score >= 2 else None
 
-    rates_cache = {}
-    def _get_rate(year, month):
+    # Use daily BNA billete vendedor rate; falls back to monthly table or 1500
+    def _get_rate(year, month, fecha=None):
+        if fecha:
+            return get_bna_rate_for_date(con, fecha)
         k = (year, month)
-        if k not in rates_cache:
-            r = con.execute(
-                "SELECT rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD'"
-                " AND year=? AND month=?", (year, month)).fetchone()
-            rates_cache[k] = r['rate'] if r else 1500
-        return rates_cache[k]
+        # Try monthly table as last resort
+        r = con.execute(
+            "SELECT rate FROM exchange_rates WHERE currency_from='ARS' AND currency_to='USD'"
+            " AND year=? AND month=?", (year, month)).fetchone()
+        return r['rate'] if r else 1500.0
 
     pdfs = sorted(_pl.Path(invoices_dir).rglob('*.pdf'))
     inserted, errors = [], []
@@ -1588,14 +1666,16 @@ def sync_sales_from_invoices(invoices_dir):
 
             sign         = -1 if is_credit else 1
             inv_currency = inv.get('invoice_currency', 'ARS')
-            rate         = _get_rate(yr, mo)
+            # Fetch BNA billete vendedor for the exact invoice date
+            tc           = _get_rate(yr, mo, fecha=inv['invoice_date'])
             if inv_currency == 'USD':
-                # FCE billed in USD (e.g. DirecTV, Prisma): net is already USD
+                # Factura en USD: monto original en USD, convertir a ARS con TC del día
                 amount_usd   = round(inv['amount_net'] * sign, 2)
-                amount_local = round(amount_usd * rate, 2)
+                amount_local = round(amount_usd * tc, 2)
             else:
+                # Factura en ARS: convertir a USD usando TC BNA vendedor del día
                 amount_local = round(inv['amount_net'] * sign, 2)
-                amount_usd   = round(amount_local / rate, 2) if rate else 0.0
+                amount_usd   = round(amount_local / tc, 2) if tc else 0.0
             client_id    = _match_client(inv['client_name_raw'])
             desc         = (inv['description'] or f'Licencia Merlin – {inv_num}')[:120]
 
@@ -1630,14 +1710,14 @@ def sync_sales_from_invoices(invoices_dir):
                  '%' + inv_num, '%' + inv_num_us))
             con.execute('''INSERT INTO merlin_sales
                 (year, month, invoice_date, entity, client_id, product_type, description,
-                 currency, amount_local, amount_usd, invoice_number, is_recurring,
+                 currency, amount_local, amount_usd, tc, invoice_number, is_recurring,
                  period_from, period_to, client_name, created_at, updated_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
                 (yr, mo, inv['invoice_date'], 'AR', client_id, 'licencia', desc,
-                 inv_currency, amount_local, amount_usd, inv_num, 1, pf, pt, cn, now, now))
+                 inv_currency, amount_local, amount_usd, tc, inv_num, 1, pf, pt, cn, now, now))
             con.commit()
             inserted.append({'inv': inv_num, 'year': yr, 'month': mo,
-                             'usd': amount_usd, 'client_id': client_id})
+                             'usd': amount_usd, 'tc': tc, 'client_id': client_id})
         except Exception as _e:
             errors.append({'file': fname, 'reason': str(_e)})
 
@@ -4840,7 +4920,7 @@ class Handler(SimpleHTTPRequestHandler):
             sql = '''
                 SELECT ms.id, ms.invoice_number, ms.invoice_date, ms.entity, ms.client_id,
                        ms.product_type, ms.description, ms.currency,
-                       ms.amount_local, ms.amount_usd,
+                       ms.amount_local, ms.amount_usd, ms.tc,
                        ms.year, ms.month, ms.is_recurring,
                        mc.fecha_alta,
                        COALESCE(NULLIF(ms.client_name,''), mc.name, md.client_name_raw, '') AS client_name,
