@@ -1411,20 +1411,23 @@ def parse_invoice_pdf(path):
                     tot_m = _TOTAL_RE.search(text)
                     amount_net = _parse_ars(tot_m.group(1)) / 1.21 if tot_m else 0.0
 
+    # Extract TC printed in FCE USD invoices ("tipo de cambio consignado de 1625.000000")
+    # Always extract when present — used for USD→ARS conversion and stored in merlin_sales.tc
+    tc_pdf = None
+    rate_m = _re.search(r'tipo de cambio[^\d]+([\d.,]+)', text, _re.IGNORECASE)
+    if rate_m:
+        try:
+            rate_val = float(rate_m.group(1).replace(',', '.'))
+            if rate_val > 10:
+                tc_pdf = rate_val
+        except Exception:
+            pass
+
     # Guard: USD amounts from AR FCE never have thousands-dot separators; if parsed value
-    # looks like it came from the ARS-equivalent line (value > 10× typical USD range),
-    # re-parse dividing by the exchange rate embedded in the PDF when possible.
-    if invoice_currency == 'USD' and amount_net > 5_000_000:
-        # Likely captured the ARS total (e.g. 32,645,800) instead of USD net (190,000).
-        # Try to find the exchange rate printed in the PDF ("tipo de cambio consignado de X")
-        rate_m = _re.search(r'tipo de cambio[^\d]+([\d.,]+)', text, _re.IGNORECASE)
-        if rate_m:
-            try:
-                rate_val = float(rate_m.group(1).replace(',', '.'))
-                if rate_val > 10:
-                    amount_net = round(amount_net / rate_val, 2)
-            except Exception:
-                pass
+    # looks like it came from the ARS-equivalent line (e.g. 167,131,250 instead of 85,000),
+    # divide by the PDF TC to recover the original USD net.
+    if invoice_currency == 'USD' and amount_net > 5_000_000 and tc_pdf:
+        amount_net = round(amount_net / tc_pdf, 2)
 
     # Description (first product/service line)
     desc_lines = [l.strip() for l in text.splitlines()
@@ -1443,16 +1446,17 @@ def parse_invoice_pdf(path):
         inv_num = _pad_m.group(1) + '-' + _pad_m.group(2).zfill(8)
 
     return {
-        'invoice_number':  inv_num,
-        'invoice_date':    inv_date,
-        'client_name_raw': client_name_raw,
-        'description':     description,
-        'amount_net':      amount_net,
+        'invoice_number':   inv_num,
+        'invoice_date':     inv_date,
+        'client_name_raw':  client_name_raw,
+        'description':      description,
+        'amount_net':       amount_net,
         'invoice_currency': invoice_currency,
-        'period_from':     period_from,
-        'period_to':       period_to,
-        'cuota_num':       cuota_num,
-        'cuota_total':     cuota_total,
+        'period_from':      period_from,
+        'period_to':        period_to,
+        'cuota_num':        cuota_num,
+        'cuota_total':      cuota_total,
+        'tc_pdf':           tc_pdf,   # TC consignado en FCE USD; None para facturas en ARS
     }
 
 
@@ -1666,14 +1670,16 @@ def sync_sales_from_invoices(invoices_dir):
 
             sign         = -1 if is_credit else 1
             inv_currency = inv.get('invoice_currency', 'ARS')
-            # Fetch BNA billete vendedor for the exact invoice date
-            tc           = _get_rate(yr, mo, fecha=inv['invoice_date'])
+            tc_pdf       = inv.get('tc_pdf')   # TC consignado en FCE USD (ya en el PDF)
+
             if inv_currency == 'USD':
-                # Factura en USD: monto original en USD, convertir a ARS con TC del día
+                # Factura USD (FCE): usar TC del PDF si existe, sino BNA del día
+                tc           = tc_pdf or _get_rate(yr, mo, fecha=inv['invoice_date'])
                 amount_usd   = round(inv['amount_net'] * sign, 2)
                 amount_local = round(amount_usd * tc, 2)
             else:
-                # Factura en ARS: convertir a USD usando TC BNA vendedor del día
+                # Factura ARS: usar BNA billete vendedor del día de emisión
+                tc           = _get_rate(yr, mo, fecha=inv['invoice_date'])
                 amount_local = round(inv['amount_net'] * sign, 2)
                 amount_usd   = round(amount_local / tc, 2) if tc else 0.0
             client_id    = _match_client(inv['client_name_raw'])
