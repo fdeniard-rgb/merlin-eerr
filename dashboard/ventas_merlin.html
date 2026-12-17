@@ -699,11 +699,24 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     </div>
     <div class="form-row"><label>Descripción</label><input type="text" id="ms-desc" placeholder="Ej: Licencia Merlin Cloud"></div>
     <div class="form-grid">
-      <div class="form-row"><label>Monto USD</label><input type="number" id="ms-amt-usd" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-row"><label>Moneda</label>
+        <select id="ms-currency">
+          <option value="USD">USD — Dólares</option>
+          <option value="ARS">ARS — Pesos Argentinos</option>
+          <option value="MXN">MXN — Pesos Mexicanos</option>
+        </select>
+      </div>
       <div class="form-row"><label>Invoice #</label><input type="text" id="ms-invoice" placeholder="0002-00001324"></div>
     </div>
     <div class="form-grid">
+      <div class="form-row"><label>Monto original <span id="ms-amt-cur-lbl" style="color:#94a3b8;font-weight:400">(USD)</span></label><input type="number" id="ms-amt-usd" min="0" step="0.01" placeholder="0.00"></div>
+      <div class="form-row"><label>TC $ARS <span style="color:#94a3b8;font-weight:400;font-size:10px">PDF o BNA</span></label><input type="number" id="ms-tc" min="0" step="0.01" placeholder="Ej: 1625.00"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Monto ARS <span style="color:#94a3b8;font-weight:400;font-size:10px">calculado</span></label><input type="number" id="ms-amt-local" min="0" step="1" placeholder="Se calcula automáticamente" readonly style="background:#f8fafc;color:#94a3b8"></div>
       <div class="form-row"><label>Fecha de factura</label><input type="date" id="ms-date"></div>
+    </div>
+    <div class="form-grid">
       <div class="form-row"><label>¿Es recurrente?</label>
         <select id="ms-recurring"><option value="1">Sí — Recurrente</option><option value="0">No — Venta única</option></select>
       </div>
@@ -1937,12 +1950,29 @@ function openSaleModal(sale){
   $('ms-product').value=sale?.product_type||'license_payg';
   $('ms-entity').value=sale?.entity||'AR';
   $('ms-desc').value=sale?.description||'';
-  $('ms-amt-usd').value=sale?.amount_usd||'';
+  const cur=sale?.currency||'USD';
+  $('ms-currency').value=cur;
+  $('ms-amt-cur-lbl').textContent=`(${cur})`;
+  $('ms-amt-usd').value=cur==='USD'?(sale?.amount_usd||''):(sale?.amount_local||'');
+  $('ms-tc').value=sale?.tc||'';
+  $('ms-amt-local').value=sale?.amount_local?Math.round(sale.amount_local):'';
   $('ms-invoice').value=sale?.invoice_number||'';
   $('ms-date').value=sale?.invoice_date||'';
   $('ms-recurring').value=String(sale?.is_recurring??1);
   $('ms-del-btn').style.display=sale?'':'none';
   $('modal-sale').classList.add('open');
+  // Auto-calculate ARS on TC or amount change
+  const calcARS=()=>{
+    const cur=$('ms-currency').value;
+    const amt=parseFloat($('ms-amt-usd').value||0);
+    const tc=parseFloat($('ms-tc').value||0);
+    if(cur==='USD'&&amt>0&&tc>0) $('ms-amt-local').value=Math.round(amt*tc);
+    else if(cur==='ARS'&&amt>0) $('ms-amt-local').value=Math.round(amt);
+    $('ms-amt-cur-lbl').textContent=`(${$('ms-currency').value})`;
+  };
+  $('ms-amt-usd').oninput=calcARS;
+  $('ms-tc').oninput=calcARS;
+  $('ms-currency').onchange=calcARS;
 }
 function closeSaleModal(){$('modal-sale').classList.remove('open');}
 
@@ -1961,9 +1991,10 @@ async function saveSale(){
     product_type:$('ms-product').value,
     entity:$('ms-entity').value,
     description:$('ms-desc').value.trim(),
-    amount_usd:parseFloat($('ms-amt-usd').value||0),
-    amount_local:parseFloat($('ms-amt-usd').value||0),
-    currency:'USD',
+    currency:$('ms-currency').value,
+    amount_usd:$('ms-currency').value==='USD'?parseFloat($('ms-amt-usd').value||0):parseFloat($('ms-amt-local').value||0)/Math.max(parseFloat($('ms-tc').value||1),1),
+    amount_local:parseFloat($('ms-amt-local').value||0)||parseFloat($('ms-amt-usd').value||0),
+    tc:parseFloat($('ms-tc').value||0)||null,
     invoice_number:$('ms-invoice').value.trim(),
     invoice_date:$('ms-date').value,
     is_recurring:+$('ms-recurring').value,
