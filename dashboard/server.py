@@ -6979,18 +6979,25 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path == '/api/merlin/sales/backfill-tc':
                 if not self._require_auth('admin'): return
                 con = db.connect()
-                # Build invoice_number → pdf_path index from local Ventas folder
-                pdf_index: dict = {}
+                # Build invoice_number → pdf_path index: local first, then GCS
+                pdf_index: dict = {}  # stem.upper() → local_path or 'gcs:KEY'
                 ventas_root = AR_DIR / 'Ventas'
                 if ventas_root.exists():
-                    for pdf_path in ventas_root.rglob('*.pdf'):
-                        stem = pdf_path.stem.upper()
-                        pdf_index[stem] = str(pdf_path)
+                    for lp in ventas_root.rglob('*.pdf'):
+                        pdf_index[lp.stem.upper()] = str(lp)
+                # Also index from GCS (fills in anything not found locally)
+                if gcs.enabled():
+                    for blob in gcs.list_files('AR/Ventas/'):
+                        if blob['name'].lower().endswith('.pdf'):
+                            stem = Path(blob['name']).stem.upper()
+                            if stem not in pdf_index:
+                                pdf_index[stem] = 'gcs:' + blob['name']
                 rows = con.execute(
                     "SELECT id, invoice_number, currency, amount_usd, amount_local, tc, invoice_date, year, month "
                     "FROM merlin_sales WHERE entity='AR' ORDER BY invoice_date"
                 ).fetchall()
                 updated = 0; skipped = 0; from_pdf = 0; from_bna = 0; errors = []
+                _temps = []
                 for r in rows:
                     try:
                         cur = r['currency'] or 'USD'
@@ -6998,17 +7005,24 @@ class Handler(SimpleHTTPRequestHandler):
                         if not fecha:
                             yr = r['year'] or 2026; mo = r['month'] or 1
                             fecha = f'{yr}-{mo:02d}-15'
-                        # Try to get TC from PDF first
                         tc_pdf = None
                         inv_key = (r['invoice_number'] or '').upper().replace('/', '-')
-                        pdf_path = pdf_index.get(inv_key)
-                        if pdf_path:
-                            try:
-                                parsed = parse_invoice_pdf(pdf_path)
-                                if parsed and parsed.get('tc_pdf'):
-                                    tc_pdf = parsed['tc_pdf']
-                            except Exception:
-                                pass
+                        entry = pdf_index.get(inv_key)
+                        if entry:
+                            if entry.startswith('gcs:'):
+                                tmp = gcs.download_to_temp(entry[4:])
+                                if tmp:
+                                    _temps.append(tmp)
+                                    entry = tmp
+                                else:
+                                    entry = None
+                            if entry:
+                                try:
+                                    parsed = parse_invoice_pdf(entry)
+                                    if parsed and parsed.get('tc_pdf'):
+                                        tc_pdf = parsed['tc_pdf']
+                                except Exception:
+                                    pass
                         if tc_pdf:
                             tc = tc_pdf; from_pdf += 1
                         else:
@@ -7016,7 +7030,7 @@ class Handler(SimpleHTTPRequestHandler):
                         if cur == 'USD':
                             amt_usd = r['amount_usd'] or 0
                             amt_local = round(amt_usd * tc, 2)
-                        else:  # ARS
+                        else:
                             amt_local = r['amount_local'] or 0
                             amt_usd = round(amt_local / tc, 2) if tc else 0
                         con.execute(
@@ -7027,6 +7041,10 @@ class Handler(SimpleHTTPRequestHandler):
                     except Exception as e:
                         errors.append(f"id={r['id']}: {e}"); skipped += 1
                 con.commit(); con.close()
+                # Cleanup temp files from GCS downloads
+                for t in _temps:
+                    try: __import__('os').unlink(t)
+                    except Exception: pass
                 self._json({'ok': True, 'updated': updated, 'from_pdf': from_pdf,
                             'from_bna': from_bna, 'skipped': skipped, 'errors': errors[:10]}); return
 

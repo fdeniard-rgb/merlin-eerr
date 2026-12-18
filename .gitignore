@@ -72,3 +72,5 @@ dashboard/out.txt
 .claude/settings.local.json
 !.claude/skills/
 ANTIGRAVITY_UX_SKILL.md
+datos/*.json
+datos/merlin-eerr-*.json
