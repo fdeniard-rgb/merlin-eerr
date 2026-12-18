@@ -13,7 +13,7 @@ except ImportError:
     GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', 'NOT_CONFIGURED')
     GOOGLE_REDIRECT_URI  = os.environ.get('GOOGLE_REDIRECT_URI',  'https://localhost:8765/auth/callback')
     ALLOWED_DOMAIN       = os.environ.get('ALLOWED_DOMAIN',       'merlindataquality.com')
-    SESSION_HOURS        = int(os.environ.get('SESSION_HOURS',    '8'))
+    SESSION_HOURS        = int(os.environ.get('SESSION_HOURS',    '72'))
 
 ROLE_ORDER = {'user': 0, 'admin': 1, 'superadmin': 2}
 
@@ -204,7 +204,27 @@ def create_session(con, user: dict) -> tuple:
     con.commit()
     with _lock:
         _sessions[token] = {**user, 'expires_at': expires_at}
+    # Backup DB to GCS so sessions survive redeploys
+    try:
+        import gcs as _gcs
+        if _gcs.enabled():
+            import threading as _t
+            _t.Thread(target=_backup_db_to_gcs, daemon=True).start()
+    except Exception:
+        pass
     return token, expires_at
+
+
+def _backup_db_to_gcs():
+    try:
+        import gcs as _gcs
+        from pathlib import Path as _P
+        import os as _os
+        db_path = _P(__file__).parent.parent / 'datos' / 'merlin.db'
+        if db_path.exists():
+            _gcs.upload_file(str(db_path), 'backups/merlin-latest.db')
+    except Exception:
+        pass
 
 
 def get_session(cookie_header: str, con=None):

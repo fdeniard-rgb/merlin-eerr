@@ -9601,6 +9601,24 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
 
 if __name__ == '__main__':
+    # ── Restaurar DB desde GCS si el disco está vacío (Cloud Run efímero) ────
+    _db_path = db.DB_PATH
+    _gcs_db_key = 'backups/merlin-latest.db'
+    if gcs.enabled():
+        _db_missing = not _db_path.exists() or _db_path.stat().st_size < 8192
+        if _db_missing:
+            print('[Merlin] DB local ausente — intentando restaurar desde GCS...')
+            _tmp = gcs.download_to_temp(_gcs_db_key)
+            if _tmp:
+                import shutil as _shutil
+                _db_path.parent.mkdir(parents=True, exist_ok=True)
+                _shutil.copy2(_tmp, str(_db_path))
+                try: os.unlink(_tmp)
+                except: pass
+                print('[Merlin] DB restaurada desde GCS.')
+            else:
+                print('[Merlin] Sin backup en GCS — arrancando con DB vacía.')
+
     # ── DB init ───────────────────────────────────────────────────────────────
     db.init_db()
 
