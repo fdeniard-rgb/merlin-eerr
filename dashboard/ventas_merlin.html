@@ -1868,7 +1868,8 @@ function renderVentasTable(rows){
     return;
   }
   const fmtTC=s=>{
-    const tc=s.tc || (s.amount_usd>0&&s.amount_local ? Math.abs(s.amount_local)/Math.abs(s.amount_usd) : null);
+    const ausd=Math.abs(s.amount_usd||0), aars=Math.abs(s.amount_local||0);
+    const tc=s.tc || (ausd>0&&aars>0 ? aars/ausd : null);
     if(!tc) return '<span style="color:#e2e8f0">—</span>';
     return `<span style="font-size:11px;color:#94a3b8;font-weight:600">$${Math.round(tc).toLocaleString('es-AR')}</span>`;
   };
@@ -1879,10 +1880,21 @@ function renderVentasTable(rows){
   };
   const fmtOrig=s=>{
     const cur=(s.currency||'USD');
-    if(cur==='USD') return s.amount_usd>0?`<span style="font-weight:700;color:#4f46e5">$${s.amount_usd.toLocaleString('en-US',{maximumFractionDigits:0})}</span>`:'—';
-    return s.amount_local>0?`<span style="font-weight:600">$${Math.round(s.amount_local).toLocaleString('es-AR')}</span>`:'—';
+    const ausd=Math.abs(s.amount_usd||0), aars=Math.abs(s.amount_local||0);
+    if(cur==='USD') return ausd>0?`<span style="font-weight:700;color:#4f46e5">USD&nbsp;${ausd.toLocaleString('en-US',{maximumFractionDigits:0})}</span>`:'—';
+    return aars>0?`<span style="font-weight:600">$&nbsp;${Math.round(aars).toLocaleString('es-AR')}</span>`:'—';
   };
-  const fmtARS=s=>s.amount_local>0?`$${Math.round(s.amount_local).toLocaleString('es-AR')}`:'—';
+  const fmtARS=s=>{
+    const v=Math.abs(s.amount_local||0);
+    if(!v) return '<span style="color:#e2e8f0">—</span>';
+    const neg=(s.amount_local||0)<0;
+    return `${neg?'<span style="color:#ef4444">':''}$&nbsp;${Math.round(v).toLocaleString('es-AR')}${neg?'</span>':''}`;
+  };
+  const fmtPDF=s=>{
+    if(!s.invoice_number) return '';
+    const inv=encodeURIComponent(s.invoice_number);
+    return `<a href="/api/merlin/sales/pdf?invoice=${inv}" target="_blank" title="Ver PDF" style="color:#94a3b8;text-decoration:none;font-size:14px" onmouseover="this.style.color='#4f46e5'" onmouseout="this.style.color='#94a3b8'">📄</a>`;
+  };
   tbody.innerHTML=rows.map(s=>`<tr>
     <td><span class="month-badge">${MONTHS_S[(s.month||1)-1]}</span></td>
     <td style="font-size:11.5px;color:#64748b;font-weight:600">${s.invoice_number?'#'+s.invoice_number:'—'}</td>
@@ -1896,7 +1908,7 @@ function renderVentasTable(rows){
     <td class="td-r">${fmtTC(s)}</td>
     <td class="td-r" style="color:#475569">${fmtARS(s)}</td>
     <td class="td-c" style="font-size:11px;color:#94a3b8">${(s.invoice_date||'').slice(0,10)||'—'}</td>
-    <td class="td-c">${_isAdmin?`<button class="action-btn btn-e" onclick='openSaleModal(${JSON.stringify(s).replace(/'/g,"&#39;")})' title="Editar">✏</button><button class="action-btn btn-d" onclick="deleteSale(${s.id})" title="Eliminar">✕</button>`:''}</td>
+    <td class="td-c">${fmtPDF(s)}${_isAdmin?` <button class="action-btn btn-e" onclick='openSaleModal(${JSON.stringify(s).replace(/'/g,"&#39;")})' title="Editar">✏</button><button class="action-btn btn-d" onclick="deleteSale(${s.id})" title="Eliminar">✕</button>`:''}</td>
   </tr>`).join('');
   const totUSD=rows.reduce((acc,r)=>acc+(r.amount_usd||0),0);
   const totARS=rows.reduce((acc,r)=>acc+(r.amount_local||0),0);

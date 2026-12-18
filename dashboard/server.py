@@ -4972,7 +4972,7 @@ class Handler(SimpleHTTPRequestHandler):
                 SELECT s.id, s.year, s.month, s.invoice_date, s.entity, s.client_id,
                        s.product_type, s.description, s.currency,
                        s.amount_local, s.invoice_number, s.is_recurring,
-                       s.created_at, s.updated_at,
+                       s.created_at, s.updated_at, s.tc,
                        c.name AS client_name, c.industry, c.country_code AS client_country,
                        CASE
                            WHEN s.currency='ARS' AND e.rate IS NOT NULL AND e.rate > 0
@@ -5036,6 +5036,41 @@ class Handler(SimpleHTTPRequestHandler):
             inv_dir = qs.get('dir', [str(AR_DIR / 'Ventas')])[0]
             result  = sync_sales_from_invoices(inv_dir)
             self._json(result)
+            return True
+
+        if p.startswith('/api/merlin/sales/pdf'):
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs  = parse_qs(urlparse(self.path).query)
+            inv = (qs.get('invoice', [''])[0]).strip().upper().replace('/', '-')
+            if not inv:
+                self.send_response(400); self.end_headers(); return True
+            # Search local first, then GCS
+            pdf_bytes = None
+            pdf_name  = inv + '.pdf'
+            ventas_root = AR_DIR / 'Ventas'
+            if ventas_root.exists():
+                for lp in ventas_root.rglob('*.pdf'):
+                    if lp.stem.upper() == inv:
+                        with open(lp, 'rb') as f: pdf_bytes = f.read()
+                        pdf_name = lp.name; break
+            if pdf_bytes is None and gcs.enabled():
+                for blob in gcs.list_files('AR/Ventas/'):
+                    if Path(blob['name']).stem.upper() == inv:
+                        tmp = gcs.download_to_temp(blob['name'])
+                        if tmp:
+                            with open(tmp, 'rb') as f: pdf_bytes = f.read()
+                            try: os.unlink(tmp)
+                            except: pass
+                        break
+            if pdf_bytes is None:
+                self.send_response(404); self.end_headers(); return True
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/pdf')
+            self.send_header('Content-Disposition', f'inline; filename="{pdf_name}"')
+            self.send_header('Content-Length', str(len(pdf_bytes)))
+            self.end_headers()
+            self.wfile.write(pdf_bytes)
             return True
 
         if p.startswith('/api/merlin/sales/sync'):
