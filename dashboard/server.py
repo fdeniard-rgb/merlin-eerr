@@ -5567,6 +5567,24 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('salary.html')
         elif self.path == '/merlin-eerr/us-ventas':
             self._html('us_ventas.html')
+        elif self.path == '/merlin-eerr/ventas-eeuu':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('ventas', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('ventas_eeuu.html')
+        elif self.path == '/merlin-eerr/ventas-mx':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('ventas', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('ventas_mx.html')
+        elif self.path == '/merlin-eerr/ventas-holding':
+            sess = self._session()
+            if not sess: self._redirect('/login'); return True
+            if not _module_allowed('ventas', sess['role'], sess.get('user_id')):
+                self._redirect('/merlin-eerr/eerr'); return True
+            self._html('ventas_holding.html')
         elif self.path == '/merlin-eerr/ventas-merlin':
             sess = self._session()
             if not sess: self._redirect('/login'); return True
