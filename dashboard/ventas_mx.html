@@ -90,6 +90,9 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #059
     <div class="page-title">🇲🇽 Ventas México<span class="badge">Data Quality México SAPI de CV</span></div>
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
+      <button id="btn-upload" onclick="triggerUpload()" style="display:none;background:#f59e0b;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">📂 Subir CFDIs</button>
+      <button id="btn-new" onclick="openModal(null)" style="display:none;background:#059669;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">+ Nueva venta</button>
+      <input type="file" id="file-input" multiple accept=".pdf" style="display:none" onchange="uploadFiles(this)">
     </div>
   </div>
 
@@ -105,25 +108,52 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #059
       <div class="tbl-wrap">
         <table class="dtbl" style="min-width:500px">
           <thead><tr>
-            <th>Mes</th><th class="td-r">Ingresos MXN</th><th class="td-r">TC MXN/USD</th><th class="td-r">Ingresos USD</th>
+            <th>Mes</th><th class="td-r">Facturas</th><th class="td-r">Ingresos MXN</th><th class="td-r">TC MXN/USD</th><th class="td-r">Ingresos USD</th>
           </tr></thead>
-          <tbody id="tbody"><tr><td colspan="4" class="no-data">Cargando…</td></tr></tbody>
+          <tbody id="tbody"><tr><td colspan="5" class="no-data">Cargando…</td></tr></tbody>
           <tfoot><tr id="tfoot"></tr></tfoot>
         </table>
       </div>
-      <div class="card-hdr" style="border-top:1px solid #f1f5f9"><div class="card-title">Detalle por cuenta contable</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">Registro de ventas MX</div>
+        <span id="inv-count" style="font-size:11px;color:#94a3b8"></span>
+      </div>
       <div class="tbl-wrap">
-        <table class="dtbl" style="min-width:900px">
+        <table class="dtbl" style="min-width:800px">
           <thead><tr>
-            <th style="min-width:180px">Cuenta</th>
-            <th class="td-r">Ene</th><th class="td-r">Feb</th><th class="td-r">Mar</th><th class="td-r">Abr</th>
-            <th class="td-r">May</th><th class="td-r">Jun</th><th class="td-r">Jul</th><th class="td-r">Ago</th>
-            <th class="td-r">Sep</th><th class="td-r">Oct</th><th class="td-r">Nov</th><th class="td-r">Dic</th>
-            <th class="td-r">Total USD</th>
+            <th>Mes</th><th>Fecha</th><th>Invoice #</th><th>Cliente</th><th>Descripción</th>
+            <th class="td-r">Monto MXN</th><th class="td-r">TC</th><th class="td-r">Monto USD</th>
+            <th class="td-c">Acciones</th>
           </tr></thead>
-          <tbody id="acct-tbody"><tr><td colspan="14" class="no-data">—</td></tr></tbody>
+          <tbody id="inv-tbody"><tr><td colspan="9" class="no-data">Cargando…</td></tr></tbody>
         </table>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ABM -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:14px;padding:28px;width:520px;max-width:95vw;box-shadow:0 8px 40px rgba(0,0,0,.18)">
+    <div style="font-size:16px;font-weight:800;margin-bottom:20px" id="modal-title">Nueva venta MX</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">Año</label><input type="number" id="m-year" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px" value="2026"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">Mes</label><select id="m-month" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][i]}</option>`).join('')}</select></div>
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">Fecha factura</label><input type="date" id="m-date" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">Invoice #</label><input type="text" id="m-inv" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px"></div>
+      <div style="grid-column:1/-1"><label style="font-size:11px;font-weight:700;color:#64748b">Cliente</label><input type="text" id="m-client" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px"></div>
+      <div style="grid-column:1/-1"><label style="font-size:11px;font-weight:700;color:#64748b">Descripción</label><input type="text" id="m-desc" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">Monto MXN</label><input type="number" id="m-mxn" oninput="calcUsd()" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px"></div>
+      <div><label style="font-size:11px;font-weight:700;color:#64748b">TC MXN/USD</label><input type="number" id="m-tc" oninput="calcUsd()" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px" placeholder="Ej: 17.5"></div>
+      <div style="grid-column:1/-1"><label style="font-size:11px;font-weight:700;color:#64748b">Monto USD (calculado)</label><input type="number" id="m-usd" readonly style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:13px;margin-top:4px;background:#f8fafc;color:#94a3b8"></div>
+    </div>
+    <input type="hidden" id="m-id">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button onclick="closeModal()" style="padding:8px 18px;border:1px solid #e2e8f0;border-radius:7px;background:#fff;font-family:inherit;font-size:13px;cursor:pointer">Cancelar</button>
+      <button onclick="saveSale()" style="padding:8px 18px;border:none;border-radius:7px;background:#059669;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Guardar</button>
     </div>
   </div>
 </div>
@@ -131,23 +161,24 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #059
 <div class="toast" id="toast"></div>
 
 <script>
-const MONTHS   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const MONTHS_S = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MONTHS_S=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const $=id=>document.getElementById(id);
 const fmtM=n=>Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:0});
-const fmtU=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const fmtU=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 
-let _year=2026, _data=null;
+let _year=2026, _sales=null, _isAdmin=false, _editId=null;
 
-function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
 function logout(){fetch('/logout').then(()=>{window.location.href='/login';});}
+function calcUsd(){const mxn=parseFloat($('m-mxn').value)||0,tc=parseFloat($('m-tc').value)||0;$('m-usd').value=tc?+(mxn/tc).toFixed(2):0;}
 
 async function init(){
   const r=await fetch('/api/users/me');
   if(!r.ok){window.location.href='/login';return;}
   const me=await r.json();
   if(!me.email){window.location.href='/login';return;}
-  if(me.role==='admin'||me.role==='superadmin') $('sb-admin-link').style.display='';
+  _isAdmin=me.role==='admin'||me.role==='superadmin';
+  if(_isAdmin){$('sb-admin-link').style.display='';$('btn-upload').style.display='';$('btn-new').style.display='';}
   const ini=(me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('sb-user').innerHTML=`<div class="sb-avatar">${me.picture?`<img src="${me.picture}">`:`${ini}`}</div><div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div><button class="sb-logout" onclick="logout()">Salir</button>`;
   $('year-btns').innerHTML=[2025,2026].map(y=>`<button class="year-btn${y===_year?' active':''}" onclick="setYear(${y})">${y}</button>`).join('');
@@ -155,70 +186,103 @@ async function init(){
 }
 
 async function setYear(y){
-  _year=y;
+  _year=y;_sales=null;
   document.querySelectorAll('#year-btns .year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
-  renderAll();
+  loadData();
 }
 
 async function loadData(){
-  if(!_data){
-    const r=await fetch(`/dashboard/data.json?t=${Date.now()}`);
-    _data=await r.json();
-  }
+  const r=await fetch(`/api/mx/sales?year=${_year}`);
+  if(!r.ok){$('tbody').innerHTML='<tr><td colspan="5" class="no-data">Error cargando datos</td></tr>';return;}
+  _sales=await r.json();
   renderAll();
 }
 
 function renderAll(){
-  if(!_data) return;
-  const key=`mx${_year}`;
-  const d=_data[key];
-  if(!d){
-    $('tbody').innerHTML=`<tr><td colspan="4" class="no-data">Sin datos para ${_year}</td></tr>`;
-    $('acct-tbody').innerHTML=`<tr><td colspan="14" class="no-data">—</td></tr>`;
-    return;
-  }
-  const ing_mxn=d.ingresos?.real_ars||[];
-  const ing_usd=d.ingresos?.real||[];
-  const rates=(_data.rates_mxn||{})[String(_year)]||[];
-  const totalMxn=ing_mxn.reduce((s,v)=>s+v,0);
-  const totalUsd=ing_usd.reduce((s,v)=>s+v,0);
-  const mthsWD=ing_usd.filter(v=>v>0).length;
-  const avgUsd=mthsWD?Math.round(totalUsd/mthsWD):0;
-  const ratesOk=rates.filter(r=>r>0);
-  const avgTc=ratesOk.length?Math.round(ratesOk.reduce((s,v)=>s+v,0)/ratesOk.length):0;
+  if(!_sales) return;
+  const mon=_sales.monthly||{};
+  const totalMxn=_sales.year_total_mxn||0, totalUsd=_sales.year_total_usd||0;
+  const mthsWD=Object.keys(mon).length;
+  const avgUsd=mthsWD?totalUsd/mthsWD:0;
+  const tcs=Object.values(mon).filter(m=>m.tot_mxn>0&&m.tot_usd>0).map(m=>m.tot_mxn/m.tot_usd);
+  const avgTc=tcs.length?tcs.reduce((s,v)=>s+v,0)/tcs.length:0;
 
   $('kpi-mxn').innerHTML=`${fmtM(totalMxn)}<small>MXN</small>`;
   $('kpi-mxn-sub').textContent='Licencias y servicios';
   $('kpi-usd').innerHTML=`$${fmtU(totalUsd)}<small>USD</small>`;
-  $('kpi-usd-sub').textContent=`TC promedio: $${avgTc} MXN/USD`;
+  $('kpi-usd-sub').textContent=`TC promedio: $${avgTc.toFixed(1)} MXN/USD`;
   $('kpi-months').innerHTML=`${mthsWD}<small>/ 12</small>`;
   $('kpi-avg').textContent=`$${fmtU(avgUsd)}`;
 
-  $('tbody').innerHTML=MONTHS.map((n,i)=>{
-    const mxn=ing_mxn[i]||0, usd=ing_usd[i]||0, tc=rates[i]||0;
-    if(!mxn&&!usd) return `<tr><td><span class="month-badge">${MONTHS_S[i]}</span></td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td></tr>`;
-    return `<tr>
-      <td><span class="month-badge">${MONTHS_S[i]}</span></td>
-      <td class="td-r" style="font-weight:700">${fmtM(mxn)} MXN</td>
-      <td class="td-r" style="color:#64748b">${tc?`$${tc.toLocaleString('en-US')}`:'—'}</td>
-      <td class="td-r" style="font-weight:700;color:#059669">$${fmtU(usd)}</td>
-    </tr>`;
+  $('tbody').innerHTML=MONTHS_S.map((s,i)=>{
+    const m=mon[i+1]; if(!m) return `<tr><td><span class="month-badge">${s}</span></td><td class="td-c" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td><td class="td-r" style="color:#cbd5e1">—</td></tr>`;
+    const tc=m.tot_mxn&&m.tot_usd?m.tot_mxn/m.tot_usd:0;
+    return `<tr><td><span class="month-badge">${s}</span></td><td class="td-c" style="color:#64748b;font-size:12px">${m.count}</td><td class="td-r" style="font-weight:700">${fmtM(m.tot_mxn)} MXN</td><td class="td-r" style="color:#64748b">${tc?tc.toFixed(1):'—'}</td><td class="td-r" style="font-weight:700;color:#059669">$${fmtU(m.tot_usd)}</td></tr>`;
   }).join('');
-  $('tfoot').innerHTML=`<td><strong>TOTAL</strong></td><td class="td-r"><strong>${fmtM(totalMxn)} MXN</strong></td><td></td><td class="td-r" style="color:#059669"><strong>$${fmtU(totalUsd)}</strong></td>`;
+  $('tfoot').innerHTML=`<td><strong>TOTAL</strong></td><td></td><td class="td-r"><strong>${fmtM(totalMxn)} MXN</strong></td><td></td><td class="td-r" style="color:#059669"><strong>$${fmtU(totalUsd)}</strong></td>`;
 
-  const det=d.details||{};
-  const incAccts=Object.keys(det).flatMap(sec=>Object.entries(det[sec]||{}).map(([code,info])=>({code,info})));
-  if(!incAccts.length){$('acct-tbody').innerHTML=`<tr><td colspan="14" class="no-data">Sin detalle de cuentas</td></tr>`;return;}
-  $('acct-tbody').innerHTML=incAccts.map(({code,info})=>{
-    const vals=info.vals||[];
-    const total=vals.reduce((s,v)=>s+v,0);
-    if(!total) return '';
-    return `<tr>
-      <td><strong>${info.name}</strong><br><span style="font-size:10px;color:#94a3b8">${code}</span></td>
-      ${vals.map(v=>v>0?`<td class="td-r" style="font-size:11.5px">$${fmtU(v)}</td>`:`<td class="td-r" style="color:#e2e8f0">—</td>`).join('')}
-      <td class="td-r" style="font-weight:800;color:#059669">$${fmtU(total)}</td>
-    </tr>`;
-  }).join('');
+  const entries=_sales.entries||[];
+  $('inv-count').textContent=`${entries.length} factura${entries.length!==1?'s':''}`;
+  $('inv-tbody').innerHTML=entries.length?entries.map(e=>`<tr>
+    <td><span class="month-badge">${MONTHS_S[(e.month||1)-1]}</span></td>
+    <td style="font-size:11px;color:#64748b">${e.invoice_date||'—'}</td>
+    <td style="font-size:11.5px;color:#64748b;font-weight:600">${e.invoice_number?'#'+e.invoice_number:'—'}</td>
+    <td><strong>${e.client||'—'}</strong></td>
+    <td style="font-size:12px;color:#64748b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(e.description||'').replace(/"/g,'&quot;')}">${e.description||'—'}</td>
+    <td class="td-r" style="font-weight:700">${fmtM(e.amount_mxn)} MXN</td>
+    <td class="td-r" style="font-size:11px;color:#94a3b8">${e.tc_mxn_usd?e.tc_mxn_usd.toFixed(1):'—'}</td>
+    <td class="td-r" style="font-weight:700;color:#059669">$${fmtU(e.amount_usd)}</td>
+    <td class="td-c">${_isAdmin?`<button onclick='openModal(${JSON.stringify(e)})' style="background:#ede9fe;color:#4f46e5;border:none;border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px">✏</button> <button onclick="deleteSale(${e.id})" style="background:#fee2e2;color:#ef4444;border:none;border-radius:5px;padding:3px 8px;cursor:pointer;font-size:11px">✕</button>`:''}</td>
+  </tr>`).join(''):`<tr><td colspan="9" class="no-data">Sin facturas cargadas para ${_year}. Usá "Subir CFDIs" para cargar.</td></tr>`;
+}
+
+function triggerUpload(){$('file-input').click();}
+
+async function uploadFiles(input){
+  const files=Array.from(input.files); if(!files.length) return;
+  showToast(`Subiendo ${files.length} PDF${files.length!==1?'s':''}…`);
+  const fd=new FormData();
+  files.forEach(f=>fd.append('files',f));
+  const r=await fetch('/api/mx/sales/upload-cfdi',{method:'POST',body:fd});
+  const d=await r.json();
+  input.value='';
+  if(d.inserted>0){showToast(`✅ ${d.inserted} factura${d.inserted!==1?'s':''} cargada${d.inserted!==1?'s':''}`);loadData();}
+  else showToast(`⚠ ${d.errors?.join(' | ')||'Sin facturas nuevas'}`);
+}
+
+function openModal(e){
+  _editId=e?.id||null;
+  $('modal-title').textContent=e?'Editar venta MX':'Nueva venta MX';
+  $('m-id').value=e?.id||'';
+  $('m-year').value=e?.year||_year;
+  $('m-month').value=e?.month||1;
+  $('m-date').value=e?.invoice_date||'';
+  $('m-inv').value=e?.invoice_number||'';
+  $('m-client').value=e?.client||'';
+  $('m-desc').value=e?.description||'';
+  $('m-mxn').value=e?.amount_mxn||'';
+  $('m-tc').value=e?.tc_mxn_usd||'';
+  $('m-usd').value=e?.amount_usd||'';
+  $('modal').style.display='flex';
+}
+function closeModal(){$('modal').style.display='none';}
+
+async function saveSale(){
+  const payload={id:$('m-id').value||null,year:+$('m-year').value,month:+$('m-month').value,
+    invoice_date:$('m-date').value,invoice_number:$('m-inv').value,client:$('m-client').value,
+    description:$('m-desc').value,amount_mxn:+$('m-mxn').value,tc_mxn_usd:+$('m-tc').value,amount_usd:+$('m-usd').value};
+  const r=await fetch('/api/mx/sales/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(d.ok){closeModal();showToast('✅ Guardado');loadData();}
+  else showToast('❌ Error: '+d.error);
+}
+
+async function deleteSale(id){
+  if(!confirm('¿Eliminar esta factura?')) return;
+  const r=await fetch('/api/mx/sales/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  const d=await r.json();
+  if(d.ok){showToast('Eliminado');loadData();}
+  else showToast('❌ Error: '+d.error);
 }
 
 init();

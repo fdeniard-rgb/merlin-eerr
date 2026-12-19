@@ -2077,6 +2077,93 @@ _AREA_ACCOUNT = {
     'COM': '4.2.1/04/01', 'MKT': '4.2.1/04/01', 'SAL': '4.2.1/04/01',
 }
 
+def _parse_cfdi_mx(path):
+    """Parse Mexican CFDI invoice PDF. Returns dict or None."""
+    try:
+        import pdfplumber, re as _re
+        with pdfplumber.open(path) as pdf:
+            text = '\n'.join(p.extract_text() or '' for p in pdf.pages)
+        # Date — e.g. "2026-08-27" in datetime field
+        m_date = _re.search(r'(\d{4}-\d{2}-\d{2})\d{2}:\d{2}:\d{2}', text.replace(' ',''))
+        if not m_date:
+            m_date = _re.search(r'(\d{4}-\d{2}-\d{2})', text)
+        inv_date = m_date.group(1) if m_date else '2026-01-01'
+        yr, mo = int(inv_date[:4]), int(inv_date[5:7])
+        # Amount — largest number after removing spaces, e.g. "54,000.000000" or "54,000"
+        amounts = [float(x.replace(',','')) for x in _re.findall(r'[\d,]+\.\d+', text.replace(' ','')) if float(x.replace(',','')) > 100]
+        amount_mxn = max(amounts) if amounts else 0
+        # Client name
+        m_client = _re.search(r'Nombrereceptor[:\s]*([A-Z][A-Z\s]+?)(?:\n|RFCreceptor|C.digopostal)', text.replace(' ',''))
+        client = m_client.group(1).strip() if m_client else 'CLIENTE MX'
+        # RFC receptor
+        m_rfc = _re.search(r'RFCreceptor[:\s]*([A-Z0-9]{10,13})', text.replace(' ',''))
+        rfc = m_rfc.group(1) if m_rfc else ''
+        # Folio fiscal (UUID)
+        m_folio = _re.search(r'([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})', text, _re.I)
+        folio = m_folio.group(1).upper() if m_folio else ''
+        # Folio/Serie invoice number
+        m_inv = _re.search(r'(?:Folio|Serie)[:\s]*(\w+)', text, _re.I)
+        inv_num = m_inv.group(1) if m_inv else Path(path).stem
+        # Description
+        m_desc = _re.search(r'Descripci.n\s+(.+?)(?:Facto|Impuesto|$)', text, _re.I | _re.S)
+        desc = m_desc.group(1).strip()[:200] if m_desc else ''
+        # TC MXN/USD — use Banxico rate for the month (~17-21 MXN/USD range)
+        tc = 17.5  # default fallback; will be overridden by real data
+        try:
+            import sqlite3 as _sq3
+            con_r = _sq3.connect(str(db.DB_PATH)); con_r.row_factory = _sq3.Row
+            rate = con_r.execute(
+                'SELECT rate FROM exchange_rates WHERE currency_from=? AND currency_to=? AND year=? AND month=?',
+                ('MXN','USD', yr, mo)
+            ).fetchone()
+            con_r.close()
+            if rate and rate['rate'] > 0: tc = rate['rate']
+        except Exception: pass
+        amount_usd = round(amount_mxn / tc, 2) if tc else 0
+        return {'year': yr, 'month': mo, 'invoice_date': inv_date, 'client': client,
+                'rfc_receptor': rfc, 'description': desc, 'amount_mxn': amount_mxn,
+                'tc_mxn_usd': tc, 'amount_usd': amount_usd,
+                'invoice_number': inv_num, 'folio_fiscal': folio}
+    except Exception as e:
+        print(f'[CFDI MX parser] {path}: {e}')
+        return None
+
+
+def _parse_invoice_us(path):
+    """Parse Data Quality USA LLC invoice PDF. Returns dict or None."""
+    try:
+        import pdfplumber, re as _re
+        with pdfplumber.open(path) as pdf:
+            text = '\n'.join(p.extract_text() or '' for p in pdf.pages)
+        # Invoice number
+        m_inv = _re.search(r'Invoice\s*#\s*(\d+)', text, _re.I)
+        inv_num = m_inv.group(1) if m_inv else Path(path).stem
+        # Date of issue
+        m_date = _re.search(r'Date of Issue\s*[:\s]*(\d{1,2}/\d{1,2}/\d{4})', text, _re.I)
+        if m_date:
+            parts = m_date.group(1).split('/')
+            inv_date = f'{parts[2]}-{int(parts[1]):02d}-{int(parts[0]):02d}'
+        else:
+            inv_date = '2026-01-01'
+        yr, mo = int(inv_date[:4]), int(inv_date[5:7])
+        # Billed To — client name
+        m_client = _re.search(r'Billed To\s*\n(.+)', text, _re.I)
+        client = m_client.group(1).strip() if m_client else 'CLIENT US'
+        # Amount USD — last USD total
+        amounts = [float(x.replace(',','').replace('usd','')) for x in _re.findall(r'usd[\s]?[\d,]+\.?\d*', text.lower())]
+        amount_usd = max(amounts) if amounts else 0
+        # Description
+        m_desc = _re.search(r'Descripci.n\s+Cantidad.+?\n(.+?)\n', text, _re.I | _re.S)
+        if not m_desc:
+            m_desc = _re.search(r'(Licencia Merlin[^\n]+)', text, _re.I)
+        desc = m_desc.group(1).strip()[:200] if m_desc else ''
+        return {'year': yr, 'month': mo, 'invoice_date': inv_date, 'client': client,
+                'description': desc, 'amount_usd': amount_usd, 'invoice_number': inv_num}
+    except Exception as e:
+        print(f'[US Invoice parser] {path}: {e}')
+        return None
+
+
 def parse_sueldos_pdf(pdf_path):
     """Parse ASES salary PDF. Returns list of employee dicts with full concept detail."""
     try:
@@ -4669,7 +4756,6 @@ class Handler(SimpleHTTPRequestHandler):
                 ' FROM us_license_sales WHERE year=? ORDER BY month, id',
                 (year,)
             ).fetchall()
-            # Monthly totals
             totals_rows = con.execute(
                 'SELECT month, SUM(amount_usd) AS total, COUNT(*) AS count'
                 ' FROM us_license_sales WHERE year=? GROUP BY month',
@@ -4681,6 +4767,32 @@ class Handler(SimpleHTTPRequestHandler):
                 'entries': [dict(r) for r in rows],
                 'monthly': monthly,
                 'year_total': sum(m['total'] for m in monthly.values()),
+                'months_with_data': len(monthly),
+            })
+            return True
+
+        if p == '/api/mx/sales':
+            sess = self._require_auth('user')
+            if not sess: return True
+            qs   = parse_qs(urlparse(self.path).query)
+            year = int(qs.get('year', [2026])[0])
+            con  = db.connect()
+            rows = con.execute(
+                'SELECT id, year, month, invoice_date, client, rfc_receptor, description,'
+                ' amount_mxn, tc_mxn_usd, amount_usd, invoice_number, folio_fiscal, created_at'
+                ' FROM mx_license_sales WHERE year=? ORDER BY month, id', (year,)
+            ).fetchall()
+            totals_rows = con.execute(
+                'SELECT month, SUM(amount_mxn) AS tot_mxn, SUM(amount_usd) AS tot_usd, COUNT(*) AS count'
+                ' FROM mx_license_sales WHERE year=? GROUP BY month', (year,)
+            ).fetchall()
+            con.close()
+            monthly = {r['month']: {'tot_mxn': r['tot_mxn'] or 0, 'tot_usd': r['tot_usd'] or 0, 'count': r['count']} for r in totals_rows}
+            self._json({
+                'entries': [dict(r) for r in rows],
+                'monthly': monthly,
+                'year_total_mxn': sum(m['tot_mxn'] for m in monthly.values()),
+                'year_total_usd': sum(m['tot_usd'] for m in monthly.values()),
                 'months_with_data': len(monthly),
             })
             return True
@@ -6914,6 +7026,143 @@ class Handler(SimpleHTTPRequestHandler):
                 con.execute('DELETE FROM us_license_sales WHERE id=?', (row_id,))
                 con.commit(); con.close()
                 self._json({'ok': True})
+                return
+
+            if self.path == '/api/mx/sales/save':
+                if not self._require_auth('admin'): return
+                row_id  = body.get('id')
+                year    = int(body.get('year', 2026))
+                month   = int(body.get('month', 1))
+                client  = (body.get('client') or '').strip()
+                rfc     = (body.get('rfc_receptor') or '').strip()
+                desc    = (body.get('description') or '').strip()
+                amt_mxn = float(body.get('amount_mxn') or 0)
+                tc      = float(body.get('tc_mxn_usd') or 0)
+                amt_usd = round(amt_mxn / tc, 2) if tc else float(body.get('amount_usd') or 0)
+                inv_num = (body.get('invoice_number') or '').strip()
+                folio   = (body.get('folio_fiscal') or '').strip()
+                inv_date= (body.get('invoice_date') or f'{year}-{month:02d}-01').strip()
+                con = db.connect()
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                if row_id:
+                    con.execute(
+                        'UPDATE mx_license_sales SET year=?,month=?,invoice_date=?,client=?,rfc_receptor=?,'
+                        'description=?,amount_mxn=?,tc_mxn_usd=?,amount_usd=?,invoice_number=?,folio_fiscal=?,updated_at=? WHERE id=?',
+                        (year, month, inv_date, client, rfc, desc, amt_mxn, tc, amt_usd, inv_num, folio, now, row_id)
+                    )
+                else:
+                    con.execute(
+                        'INSERT INTO mx_license_sales(year,month,invoice_date,client,rfc_receptor,description,'
+                        'amount_mxn,tc_mxn_usd,amount_usd,invoice_number,folio_fiscal,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (year, month, inv_date, client, rfc, desc, amt_mxn, tc, amt_usd, inv_num, folio, now)
+                    )
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            if self.path == '/api/mx/sales/delete':
+                if not self._require_auth('admin'): return
+                row_id = body.get('id')
+                if not row_id:
+                    self._json({'error': 'id requerido'}, 400); return
+                con = db.connect()
+                con.execute('DELETE FROM mx_license_sales WHERE id=?', (row_id,))
+                con.commit(); con.close()
+                self._json({'ok': True})
+                return
+
+            if self.path == '/api/us/sales/upload-pdf':
+                if not self._require_auth('admin'): return
+                import cgi as _cgi
+                ctype = self.headers.get('Content-Type', '')
+                fs = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                    environ={'REQUEST_METHOD': 'POST', 'CONTENT_TYPE': ctype,
+                             'CONTENT_LENGTH': self.headers.get('Content-Length', '0')})
+                files_field = fs['files'] if 'files' in fs else (fs['file'] if 'file' in fs else None)
+                if not files_field:
+                    self._json({'ok': False, 'error': 'No files received'}); return
+                if not isinstance(files_field, list): files_field = [files_field]
+                inserted = 0; errors = []
+                con = db.connect()
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                for f in files_field:
+                    try:
+                        fname = getattr(f, 'filename', 'invoice.pdf')
+                        pdf_bytes = f.file.read() if hasattr(f, 'file') else f
+                        tmp_path = os.path.join(os.environ.get('TEMP', '/tmp'), fname)
+                        with open(tmp_path, 'wb') as fout: fout.write(pdf_bytes)
+                        if gcs.enabled():
+                            gcs.upload_bytes(pdf_bytes, f'EEUU/Ventas/{fname}')
+                        inv = _parse_invoice_us(tmp_path)
+                        try: os.unlink(tmp_path)
+                        except: pass
+                        if not inv:
+                            errors.append(f'{fname}: no se pudo parsear'); continue
+                        exists = con.execute('SELECT id FROM us_license_sales WHERE invoice_number=?',
+                                            (inv['invoice_number'],)).fetchone()
+                        if exists:
+                            errors.append(f'{fname}: duplicado'); continue
+                        con.execute(
+                            'INSERT INTO us_license_sales(year,month,client,description,amount_usd,invoice_number,updated_at) VALUES(?,?,?,?,?,?,?)',
+                            (inv['year'], inv['month'], inv['client'], inv['description'], inv['amount_usd'], inv['invoice_number'], now)
+                        )
+                        inserted += 1
+                    except Exception as e:
+                        errors.append(f'{fname}: {e}')
+                con.commit(); con.close()
+                self._json({'ok': True, 'inserted': inserted, 'errors': errors})
+                return
+
+            if self.path == '/api/mx/sales/upload-cfdi':
+                if not self._require_auth('admin'): return
+                # Parse uploaded CFDI PDFs (multipart)
+                import cgi as _cgi
+                ctype = self.headers.get('Content-Type', '')
+                fs = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
+                    environ={'REQUEST_METHOD': 'POST', 'CONTENT_TYPE': ctype,
+                             'CONTENT_LENGTH': self.headers.get('Content-Length', '0')})
+                field = fs.getvalue('files') or fs.getvalue('file')
+                files_field = fs['files'] if 'files' in fs else (fs['file'] if 'file' in fs else None)
+                if not files_field:
+                    self._json({'ok': False, 'error': 'No files received'}); return
+                if not isinstance(files_field, list): files_field = [files_field]
+                inserted = 0; errors = []
+                con = db.connect()
+                now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+                for f in files_field:
+                    try:
+                        fname = getattr(f, 'filename', 'invoice.pdf')
+                        pdf_bytes = f.file.read() if hasattr(f, 'file') else f
+                        tmp_path = os.path.join(os.environ.get('TEMP', '/tmp'), fname)
+                        with open(tmp_path, 'wb') as fout: fout.write(pdf_bytes)
+                        # Upload to GCS
+                        if gcs.enabled():
+                            gcs_key = f'MX/Ventas/{fname}'
+                            gcs.upload_bytes(pdf_bytes, gcs_key)
+                        inv = _parse_cfdi_mx(tmp_path)
+                        try: os.unlink(tmp_path)
+                        except: pass
+                        if not inv:
+                            errors.append(f'{fname}: no se pudo parsear'); continue
+                        yr, mo = inv['year'], inv['month']
+                        # Skip duplicates by folio_fiscal
+                        if inv.get('folio_fiscal'):
+                            exists = con.execute('SELECT id FROM mx_license_sales WHERE folio_fiscal=?',
+                                               (inv['folio_fiscal'],)).fetchone()
+                            if exists:
+                                errors.append(f'{fname}: duplicado (folio ya cargado)'); continue
+                        con.execute(
+                            'INSERT INTO mx_license_sales(year,month,invoice_date,client,rfc_receptor,'
+                            'description,amount_mxn,tc_mxn_usd,amount_usd,invoice_number,folio_fiscal,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                            (yr, mo, inv['invoice_date'], inv['client'], inv['rfc_receptor'],
+                             inv['description'], inv['amount_mxn'], inv['tc_mxn_usd'], inv['amount_usd'],
+                             inv['invoice_number'], inv['folio_fiscal'], now)
+                        )
+                        inserted += 1
+                    except Exception as e:
+                        errors.append(f'{fname}: {e}')
+                con.commit(); con.close()
+                self._json({'ok': True, 'inserted': inserted, 'errors': errors})
                 return
 
             # ── Merlin Sales ABM ──────────────────────────────────────────

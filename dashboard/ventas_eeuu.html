@@ -122,6 +122,8 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #3b8
     <div class="page-title">🇺🇸 Ventas EE.UU.<span class="badge">Data Quality USA LLC</span></div>
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
+      <button id="btn-upload" onclick="$('file-input').click()" style="display:none;background:#3b82f6;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer">📂 Subir PDFs</button>
+      <input type="file" id="file-input" multiple accept=".pdf" style="display:none" onchange="uploadFiles(this)">
       <button class="btn-new" id="btn-new" onclick="openModal()" style="display:none">＋ Nueva venta</button>
     </div>
   </div>
@@ -207,7 +209,7 @@ async function init(){
   const me=await r.json();
   if(!me.email){window.location.href='/login';return;}
   _isAdmin=me.role==='admin'||me.role==='superadmin';
-  if(_isAdmin){$('btn-new').style.display='';$('sb-admin-link').style.display='';}
+  if(_isAdmin){$('btn-new').style.display='';$('sb-admin-link').style.display='';$('btn-upload').style.display='';}
   const ini=(me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('sb-user').innerHTML=`<div class="sb-avatar">${me.picture?`<img src="${me.picture}">`:`${ini}`}</div><div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div><button class="sb-logout" onclick="logout()">Salir</button>`;
   const cy=new Date().getFullYear();
@@ -278,6 +280,18 @@ function applyFilters(){
   const tot=rows.reduce((s,e)=>s+(e.amount_usd||0),0);
   $('tfoot').innerHTML=`<td colspan="4"><strong>TOTAL (${rows.length} registro${rows.length!==1?'s':''})</strong></td><td class="td-r"><strong>$${fmtU(tot)}</strong></td><td colspan="2"></td>`;
   $('entry-count').textContent=`${rows.length} registro${rows.length!==1?'s':''}`;
+}
+
+async function uploadFiles(input){
+  const files=Array.from(input.files); if(!files.length) return;
+  showToast(`Subiendo ${files.length} PDF${files.length!==1?'s':''}…`);
+  const fd=new FormData();
+  files.forEach(f=>fd.append('files',f));
+  const r=await fetch('/api/us/sales/upload-pdf',{method:'POST',body:fd});
+  const d=await r.json();
+  input.value='';
+  if(d.inserted>0){showToast(`✅ ${d.inserted} factura${d.inserted!==1?'s':''} cargada${d.inserted!==1?'s':''}`);loadData();}
+  else showToast(`⚠ ${d.errors?.join(' | ')||'Sin facturas nuevas'}`);
 }
 
 function openModal(entry){

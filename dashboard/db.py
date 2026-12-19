@@ -315,6 +315,25 @@ CREATE TABLE IF NOT EXISTS us_license_sales (
 );
 CREATE INDEX IF NOT EXISTS idx_us_sales_period ON us_license_sales(year, month);
 
+-- ── Mexico License Sales ─────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS mx_license_sales (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    year           INTEGER NOT NULL,
+    month          INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    invoice_date   TEXT    NOT NULL DEFAULT '',
+    client         TEXT    NOT NULL DEFAULT '',
+    rfc_receptor   TEXT    NOT NULL DEFAULT '',
+    description    TEXT    NOT NULL DEFAULT '',
+    amount_mxn     REAL    NOT NULL DEFAULT 0,
+    tc_mxn_usd     REAL    NOT NULL DEFAULT 0,
+    amount_usd     REAL    NOT NULL DEFAULT 0,
+    invoice_number TEXT    NOT NULL DEFAULT '',
+    folio_fiscal   TEXT    NOT NULL DEFAULT '',
+    created_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    updated_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mx_sales_period ON mx_license_sales(year, month);
+
 -- ── Merlin Industries ────────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS merlin_industries (
