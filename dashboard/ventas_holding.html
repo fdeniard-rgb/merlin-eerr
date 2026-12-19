@@ -178,7 +178,7 @@ function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('sh
 function logout(){fetch('/logout').then(()=>{window.location.href='/login';});}
 
 async function init(){
-  const r=await fetch('/api/session');
+  const r=await fetch('/api/users/me');
   if(!r.ok){window.location.href='/login';return;}
   const me=await r.json();
   if(!me.email){window.location.href='/login';return;}
