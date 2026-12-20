@@ -1698,6 +1698,29 @@ def sync_sales_from_invoices(invoices_dir):
         return r['rate'] if r else 1500.0
 
     pdfs = sorted(_pl.Path(invoices_dir).rglob('*.pdf'))
+
+    # If no local PDFs found, download from GCS (Cloud Run scenario)
+    _gcs_tmpdir = None
+    if not pdfs and gcs.enabled():
+        import tempfile as _tempfile
+        gcs_prefix = 'AR/Ventas/'
+        blobs = gcs.list_files(gcs_prefix)
+        if blobs:
+            _gcs_tmpdir = _tempfile.mkdtemp()
+            for blob in blobs:
+                blob_name = blob['name'] if isinstance(blob, dict) else blob
+                if not blob_name.lower().endswith('.pdf'):
+                    continue
+                try:
+                    data = gcs.download_bytes(blob_name)
+                    if data:
+                        fname_b = blob_name.split('/')[-1]
+                        dest = _pl.Path(_gcs_tmpdir) / fname_b
+                        dest.write_bytes(data)
+                except Exception:
+                    pass
+            pdfs = sorted(_pl.Path(_gcs_tmpdir).rglob('*.pdf'))
+
     inserted, errors = [], []
     now = _dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
 
@@ -1787,6 +1810,11 @@ def sync_sales_from_invoices(invoices_dir):
             errors.append({'file': fname, 'reason': str(_e)})
 
     con.close()
+    # Cleanup GCS temp dir if used
+    if _gcs_tmpdir:
+        import shutil as _shutil
+        try: _shutil.rmtree(_gcs_tmpdir)
+        except Exception: pass
     return {'inserted': len(inserted), 'errors': errors, 'rows': inserted}
 
 

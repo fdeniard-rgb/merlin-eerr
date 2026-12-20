@@ -71,6 +71,21 @@ def download_to_temp(gcs_path: str) -> 'str | None':
         return None
 
 
+def download_bytes(gcs_path: str) -> 'bytes | None':
+    """Download GCS object and return raw bytes, or None on error."""
+    c = _get()
+    if not c:
+        return None
+    try:
+        blob = c.bucket(BUCKET).blob(gcs_path)
+        if not blob.exists():
+            return None
+        return blob.download_as_bytes()
+    except Exception as e:
+        logging.warning(f'[GCS] download_bytes failed {gcs_path}: {e}')
+        return None
+
+
 def list_files(prefix: str) -> list:
     """List all blobs under prefix. Returns list of dicts: {name, size, updated}."""
     c = _get()
