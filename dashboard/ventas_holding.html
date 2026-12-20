@@ -199,10 +199,10 @@ async function setYear(y){
 async function loadAll(){
   $('tbody').innerHTML='<tr><td colspan="6" class="no-data">Cargando…</td></tr>';
   try{
-    const [arR, usR, dR] = await Promise.all([
+    const [arR, usR, mxR] = await Promise.all([
       fetch(`/api/merlin/sales?year=${_year}`).then(r=>r.json()),
       fetch(`/api/us/sales?year=${_year}`).then(r=>r.json()),
-      fetch(`/dashboard/data.json?t=${Date.now()}`).then(r=>r.json())
+      fetch(`/api/mx/sales?year=${_year}`).then(r=>r.json())
     ]);
 
     const arRows=(arR.sales||[]).map(s=>({
@@ -217,13 +217,11 @@ async function loadAll(){
       date:(e.updated_at||e.created_at||'').slice(0,10)
     }));
 
-    // MX from data.json
-    const mxRows=[];
-    const mxD=dR[`mx${_year}`];
-    if(mxD){
-      const ing_usd=mxD.ingresos?.real||[];
-      ing_usd.forEach((v,i)=>{if(v>0) mxRows.push({month:i+1,country:'MX',client:'Data Quality México SAPI de CV',description:'Ingresos MXN (consolidado mensual)',amount_usd:v,date:`${_year}-${String(i+1).padStart(2,'0')}-01`});});
-    }
+    const mxRows=(mxR.entries||[]).map(e=>({
+      month:e.month, country:'MX', client:e.client||'—',
+      description:e.description||'—', amount_usd:e.amount_usd||0,
+      date:(e.invoice_date||'').slice(0,10)
+    }));
 
     _allRows=[...arRows,...usRows,...mxRows].sort((a,b)=>a.month-b.month||(a.country<b.country?-1:1));
     renderAll();
