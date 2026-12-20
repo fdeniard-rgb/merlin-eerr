@@ -2083,43 +2083,94 @@ def _parse_cfdi_mx(path):
         import pdfplumber, re as _re
         with pdfplumber.open(path) as pdf:
             text = '\n'.join(p.extract_text() or '' for p in pdf.pages)
-        # Date — e.g. "2026-08-27" in datetime field
-        m_date = _re.search(r'(\d{4}-\d{2}-\d{2})\d{2}:\d{2}:\d{2}', text.replace(' ',''))
+
+        # Date — "YYYY-MM-DD HH:MM:SS" emission field
+        m_date = _re.search(r'(\d{4}-\d{2}-\d{2})\s+\d{2}:\d{2}:\d{2}', text)
         if not m_date:
             m_date = _re.search(r'(\d{4}-\d{2}-\d{2})', text)
         inv_date = m_date.group(1) if m_date else '2026-01-01'
         yr, mo = int(inv_date[:4]), int(inv_date[5:7])
-        # Amount — largest number after removing spaces, e.g. "54,000.000000" or "54,000"
-        amounts = [float(x.replace(',','')) for x in _re.findall(r'[\d,]+\.\d+', text.replace(' ','')) if float(x.replace(',','')) > 100]
-        amount_mxn = max(amounts) if amounts else 0
-        # Client name
-        m_client = _re.search(r'Nombrereceptor[:\s]*([A-Z][A-Z\s]+?)(?:\n|RFCreceptor|C.digopostal)', text.replace(' ',''))
-        client = m_client.group(1).strip() if m_client else 'CLIENTE MX'
+
+        # pdfplumber sometimes strips spaces from compound words — normalize
+        text_ns = text.replace(' ', '')  # no-space version for field lookups
+
+        # Currency — "Moneda: Dólar americano" (may appear as "D?laramericano")
+        m_currency = _re.search(r'Moneda[:\s]*(.+?)(?:Subtotal|Forma|$)', text_ns, _re.I)
+        currency_raw = m_currency.group(1).strip().lower() if m_currency else ''
+        is_usd = 'd' in currency_raw and ('lar' in currency_raw or 'llar' in currency_raw or 'usd' in currency_raw)
+
+        # TC from PDF — "Tipodecambio: 16.9660" or "Tipo de cambio: 16.9660"
+        m_tc_pdf = _re.search(r'Tipodecambio[:\s]*([\d]+[.,][\d]+)', text_ns, _re.I)
+        if not m_tc_pdf:
+            m_tc_pdf = _re.search(r'Tipo\s+de\s+cambio[:\s]*([\d]+[.,][\d]+)', text, _re.I)
+        tc_pdf = float(m_tc_pdf.group(1).replace(',', '.')) if m_tc_pdf else 0
+
+        # Subtotal — "Subtotal $23,000.00" (may be "Subtotal$23,000.00" in no-space)
+        m_subtotal = _re.search(r'Subtotal\s*\$?\s*([\d,]+\.?\d*)', text, _re.I)
+        subtotal = float(m_subtotal.group(1).replace(',', '')) if m_subtotal else 0
+
+        # Fallback: Total line
+        if subtotal == 0:
+            m_total = _re.search(r'\bTotal\b\s*\$?\s*([\d,]+\.?\d*)', text, _re.I)
+            subtotal = float(m_total.group(1).replace(',', '')) if m_total else 0
+
+        # Compute amounts based on currency
+        if is_usd:
+            amount_usd = subtotal
+            tc = tc_pdf if tc_pdf > 0 else 17.5
+            amount_mxn = round(amount_usd * tc, 2)
+        else:
+            amount_mxn = subtotal
+            tc = tc_pdf if tc_pdf > 0 else 17.5
+            amount_usd = round(amount_mxn / tc, 2) if tc else 0
+
+        # Fallback TC from DB exchange_rates
+        if tc_pdf == 0:
+            try:
+                import sqlite3 as _sq3
+                con_r = _sq3.connect(str(db.DB_PATH)); con_r.row_factory = _sq3.Row
+                rate = con_r.execute(
+                    'SELECT rate FROM exchange_rates WHERE currency_from=? AND currency_to=? AND year=? AND month=?',
+                    ('MXN','USD', yr, mo)
+                ).fetchone()
+                con_r.close()
+                if rate and rate['rate'] > 0:
+                    tc = rate['rate']
+                    if is_usd: amount_mxn = round(amount_usd * tc, 2)
+                    else: amount_usd = round(amount_mxn / tc, 2)
+            except Exception: pass
+
+        # Client name — look for "Nombre receptor:" in original text first, then no-space version
+        m_client2 = _re.search(r'Nombre\s+receptor\s*:\s*([A-Z][A-Z0-9\s&,\.]+?)(?:\n|C.digo|emisi)', text, _re.I)
+        if m_client2:
+            client = m_client2.group(1).strip()
+        else:
+            # Fallback: no-space text — extract up to next field marker
+            m_client = _re.search(r'Nombrereceptor\s*:\s*([A-Z][A-Z0-9&]+?)(?:emisi|C.digo|RFC)', text_ns, _re.I)
+            client = m_client.group(1).strip() if m_client else 'CLIENTE MX'
+
         # RFC receptor
-        m_rfc = _re.search(r'RFCreceptor[:\s]*([A-Z0-9]{10,13})', text.replace(' ',''))
-        rfc = m_rfc.group(1) if m_rfc else ''
-        # Folio fiscal (UUID)
-        m_folio = _re.search(r'([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})', text, _re.I)
+        m_rfc = _re.search(r'RFCreceptor[:\s]*([A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{2,3})', text_ns, _re.I)
+        if not m_rfc:
+            m_rfc = _re.search(r'RFC\s+receptor[:\s]+([A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{2,3})', text, _re.I)
+        rfc = m_rfc.group(1).strip() if m_rfc else ''
+
+        # Folio fiscal (UUID) — always present in CFDI
+        m_folio = _re.search(r'Folio\s+fiscal[:\s]+([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})', text, _re.I)
+        if not m_folio:
+            m_folio = _re.search(r'([0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12})', text, _re.I)
         folio = m_folio.group(1).upper() if m_folio else ''
-        # Folio/Serie invoice number
-        m_inv = _re.search(r'(?:Folio|Serie)[:\s]*(\w+)', text, _re.I)
-        inv_num = m_inv.group(1) if m_inv else Path(path).stem
-        # Description
-        m_desc = _re.search(r'Descripci.n\s+(.+?)(?:Facto|Impuesto|$)', text, _re.I | _re.S)
-        desc = m_desc.group(1).strip()[:200] if m_desc else ''
-        # TC MXN/USD — use Banxico rate for the month (~17-21 MXN/USD range)
-        tc = 17.5  # default fallback; will be overridden by real data
-        try:
-            import sqlite3 as _sq3
-            con_r = _sq3.connect(str(db.DB_PATH)); con_r.row_factory = _sq3.Row
-            rate = con_r.execute(
-                'SELECT rate FROM exchange_rates WHERE currency_from=? AND currency_to=? AND year=? AND month=?',
-                ('MXN','USD', yr, mo)
-            ).fetchone()
-            con_r.close()
-            if rate and rate['rate'] > 0: tc = rate['rate']
-        except Exception: pass
-        amount_usd = round(amount_mxn / tc, 2) if tc else 0
+
+        # Invoice number — "Folio: 2" or "Serie: A Folio: 2"
+        m_inv_num = _re.search(r'\bFolio[:\s]+(\d+)', text, _re.I)
+        serie_m = _re.search(r'\bSerie[:\s]+([A-Z])\b', text, _re.I)
+        serie = serie_m.group(1) if serie_m else ''
+        inv_num = f'{serie}{m_inv_num.group(1)}' if m_inv_num else Path(path).stem
+
+        # Description — text after "Descripción" label before Impuesto/Número
+        m_desc = _re.search(r'Descripci[oó]n\s+(.+?)(?:Impuesto|N[uú]mero|$)', text, _re.I | _re.S)
+        desc = ' '.join(m_desc.group(1).split())[:200] if m_desc else ''
+
         return {'year': yr, 'month': mo, 'invoice_date': inv_date, 'client': client,
                 'rfc_receptor': rfc, 'description': desc, 'amount_mxn': amount_mxn,
                 'tc_mxn_usd': tc, 'amount_usd': amount_usd,
