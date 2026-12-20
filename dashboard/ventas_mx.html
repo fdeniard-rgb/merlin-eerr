@@ -241,9 +241,9 @@ function triggerUpload(){$('file-input').click();}
 async function uploadFiles(input){
   const files=Array.from(input.files); if(!files.length) return;
   showToast(`Subiendo ${files.length} PDF${files.length!==1?'s':''}…`);
-  const fd=new FormData();
-  files.forEach(f=>fd.append('files',f));
-  const r=await fetch('/api/mx/sales/upload-cfdi',{method:'POST',body:fd});
+  const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res({filename:f.name,pdf_base64:e.target.result.split(',')[1]});r.onerror=rej;r.readAsDataURL(f);});
+  const filesB64=await Promise.all(files.map(toB64));
+  const r=await fetch('/api/mx/sales/upload-cfdi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:filesB64})});
   const d=await r.json();
   input.value='';
   if(d.inserted>0){showToast(`✅ ${d.inserted} factura${d.inserted!==1?'s':''} cargada${d.inserted!==1?'s':''}`);loadData();}

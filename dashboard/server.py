@@ -7073,24 +7073,20 @@ class Handler(SimpleHTTPRequestHandler):
 
             if self.path == '/api/us/sales/upload-pdf':
                 if not self._require_auth('admin'): return
-                import cgi as _cgi
-                ctype = self.headers.get('Content-Type', '')
-                fs = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                    environ={'REQUEST_METHOD': 'POST', 'CONTENT_TYPE': ctype,
-                             'CONTENT_LENGTH': self.headers.get('Content-Length', '0')})
-                files_field = fs['files'] if 'files' in fs else (fs['file'] if 'file' in fs else None)
-                if not files_field:
+                import base64 as _b64
+                files_list = body.get('files', [])
+                if not files_list:
                     self._json({'ok': False, 'error': 'No files received'}); return
-                if not isinstance(files_field, list): files_field = [files_field]
                 inserted = 0; errors = []
                 con = db.connect()
                 now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
-                for f in files_field:
+                import tempfile as _tempfile
+                for f in files_list:
+                    fname = f.get('filename', 'invoice.pdf')
                     try:
-                        fname = getattr(f, 'filename', 'invoice.pdf')
-                        pdf_bytes = f.file.read() if hasattr(f, 'file') else f
-                        tmp_path = os.path.join(os.environ.get('TEMP', '/tmp'), fname)
-                        with open(tmp_path, 'wb') as fout: fout.write(pdf_bytes)
+                        pdf_bytes = _b64.b64decode(f['pdf_base64'])
+                        with _tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tmp:
+                            tmp.write(pdf_bytes); tmp_path = tmp.name
                         if gcs.enabled():
                             gcs.upload_bytes(pdf_bytes, f'EEUU/Ventas/{fname}')
                         inv = _parse_invoice_us(tmp_path)
@@ -7115,37 +7111,28 @@ class Handler(SimpleHTTPRequestHandler):
 
             if self.path == '/api/mx/sales/upload-cfdi':
                 if not self._require_auth('admin'): return
-                # Parse uploaded CFDI PDFs (multipart)
-                import cgi as _cgi
-                ctype = self.headers.get('Content-Type', '')
-                fs = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                    environ={'REQUEST_METHOD': 'POST', 'CONTENT_TYPE': ctype,
-                             'CONTENT_LENGTH': self.headers.get('Content-Length', '0')})
-                field = fs.getvalue('files') or fs.getvalue('file')
-                files_field = fs['files'] if 'files' in fs else (fs['file'] if 'file' in fs else None)
-                if not files_field:
+                import base64 as _b64
+                import tempfile as _tempfile
+                files_list = body.get('files', [])
+                if not files_list:
                     self._json({'ok': False, 'error': 'No files received'}); return
-                if not isinstance(files_field, list): files_field = [files_field]
                 inserted = 0; errors = []
                 con = db.connect()
                 now = __import__('datetime').datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
-                for f in files_field:
+                for f in files_list:
+                    fname = f.get('filename', 'cfdi.pdf')
                     try:
-                        fname = getattr(f, 'filename', 'invoice.pdf')
-                        pdf_bytes = f.file.read() if hasattr(f, 'file') else f
-                        tmp_path = os.path.join(os.environ.get('TEMP', '/tmp'), fname)
-                        with open(tmp_path, 'wb') as fout: fout.write(pdf_bytes)
-                        # Upload to GCS
+                        pdf_bytes = _b64.b64decode(f['pdf_base64'])
+                        with _tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as tmp:
+                            tmp.write(pdf_bytes); tmp_path = tmp.name
                         if gcs.enabled():
-                            gcs_key = f'MX/Ventas/{fname}'
-                            gcs.upload_bytes(pdf_bytes, gcs_key)
+                            gcs.upload_bytes(pdf_bytes, f'MX/Ventas/{fname}')
                         inv = _parse_cfdi_mx(tmp_path)
                         try: os.unlink(tmp_path)
                         except: pass
                         if not inv:
                             errors.append(f'{fname}: no se pudo parsear'); continue
                         yr, mo = inv['year'], inv['month']
-                        # Skip duplicates by folio_fiscal
                         if inv.get('folio_fiscal'):
                             exists = con.execute('SELECT id FROM mx_license_sales WHERE folio_fiscal=?',
                                                (inv['folio_fiscal'],)).fetchone()
@@ -9065,18 +9052,13 @@ class Handler(SimpleHTTPRequestHandler):
             # ── GCS endpoints ─────────────────────────────────────────────
             if self.path == '/api/gcs/upload':
                 if not self._require_auth('admin'): return
-                ct = self.headers.get('Content-Type', '')
-                if 'multipart/form-data' not in ct:
-                    self._json({'ok': False, 'error': 'multipart required'}, 400); return
-                import cgi as _cgi
-                form = _cgi.FieldStorage(fp=self.rfile, headers=self.headers,
-                                         environ={'REQUEST_METHOD':'POST','CONTENT_TYPE':ct})
-                f = form['file'] if 'file' in form else None
-                gcs_path = (form.getvalue('path') or '').strip().lstrip('/')
-                if not f or not gcs_path:
-                    self._json({'ok': False, 'error': 'file and path required'}, 400); return
-                raw = f.file.read()
-                mime = f.type or 'application/octet-stream'
+                import base64 as _b64
+                file_b64 = body.get('file_base64') or body.get('pdf_base64')
+                gcs_path = (body.get('path') or '').strip().lstrip('/')
+                mime = body.get('mime', 'application/octet-stream')
+                if not file_b64 or not gcs_path:
+                    self._json({'ok': False, 'error': 'file_base64 and path required'}, 400); return
+                raw = _b64.b64decode(file_b64)
                 ok = gcs.upload_bytes(raw, gcs_path, content_type=mime)
                 self._json({'ok': ok, 'path': gcs_path, 'size': len(raw)})
                 return
