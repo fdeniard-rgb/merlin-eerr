@@ -4210,6 +4210,15 @@ class Handler(SimpleHTTPRequestHandler):
                     con2 = db.connect()
                     token, _ = auth.create_session(con2, user)
                     con2.close()
+                    # Backup DB to GCS after every login (keeps Cloud Run restores current)
+                    if gcs.enabled():
+                        def _bg_backup():
+                            try:
+                                gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
+                                print('[Merlin] DB backup → GCS ok')
+                            except Exception as _be:
+                                print(f'[Merlin] DB backup error: {_be}')
+                        threading.Thread(target=_bg_backup, daemon=True).start()
                     dest = next_dest or '/merlin-eerr'
                     self.send_response(302)
                     self.send_header('Location', dest)
@@ -10017,6 +10026,21 @@ if __name__ == '__main__':
                 print(f'[Merlin] Auto-sync error: {_e}')
         threading.Thread(target=_auto_sync_sales, daemon=True).start()
         print('[Merlin] Auto-sync ventas AR programado en background.')
+
+    # Backup periódico: cada 30 minutos sube la DB a GCS (Cloud Run efímero)
+    if gcs.enabled():
+        def _periodic_backup():
+            import time as _time
+            _time.sleep(60)  # primer backup a 1 minuto de arranque
+            while True:
+                try:
+                    gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
+                    print('[Merlin] Backup periódico DB → GCS ok')
+                except Exception as _be:
+                    print(f'[Merlin] Backup periódico error: {_be}')
+                _time.sleep(1800)  # cada 30 minutos
+        threading.Thread(target=_periodic_backup, daemon=True).start()
+        print('[Merlin] Backup periódico GCS habilitado (cada 30 min).')
 
     server_dir = str(BASE.parent)
 
