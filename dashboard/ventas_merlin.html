@@ -1006,6 +1006,12 @@ async function init(){
 
   await Promise.all([loadAnalytics(),loadSales(),loadIndustries(),loadMultiYearData()]);
   loadArrRanking(); // pre-fetch so Recurrencia tab renders instantly
+
+  // Auto-sync: si no hay ventas cargadas, disparar sync desde GCS automáticamente
+  if(_isAdmin && (!_data || !_data.kpis || (_data.kpis.total_sales||0) === 0)){
+    showToast('⟳ Sin datos — sincronizando facturas desde GCS…', 8000);
+    setTimeout(()=>syncSalesFromPDFs(), 1500);
+  }
 }
 
 function renderSidebar(me){

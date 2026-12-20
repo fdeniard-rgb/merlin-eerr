@@ -10000,7 +10000,23 @@ if __name__ == '__main__':
 
     _con = db.connect()
     auth.warmup(_con)
+    _sales_count = _con.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
     _con.close()
+
+    # Auto-sync ventas AR desde GCS si la DB no tiene facturas (Cloud Run vacío)
+    if _sales_count == 0 and gcs.enabled():
+        def _auto_sync_sales():
+            import time as _time
+            _time.sleep(5)  # esperar que el server esté listo
+            print('[Merlin] Auto-sync ventas AR desde GCS (DB vacía)...')
+            try:
+                _inv_dir = str(AR_DIR / 'Ventas')
+                _res = sync_sales_from_invoices(_inv_dir)
+                print(f'[Merlin] Auto-sync completado: {_res.get("inserted",0)} facturas cargadas')
+            except Exception as _e:
+                print(f'[Merlin] Auto-sync error: {_e}')
+        threading.Thread(target=_auto_sync_sales, daemon=True).start()
+        print('[Merlin] Auto-sync ventas AR programado en background.')
 
     server_dir = str(BASE.parent)
 
