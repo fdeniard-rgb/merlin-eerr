@@ -2180,6 +2180,32 @@ def _parse_cfdi_mx(path):
         return None
 
 
+def _parse_usd_amount(s):
+    """Parse USD string with European or US number format.
+    usd87.785,00 → 87785.00  (European: dot=thousands, comma=decimal)
+    usd208,41    → 208.41    (European: comma=decimal only)
+    usd87,785.00 → 87785.00  (US: comma=thousands, dot=decimal)
+    """
+    import re as _re
+    s = s.lower().replace('usd', '').strip()
+    if _re.match(r'^\d{1,3}(\.\d{3})+,\d{2}$', s):
+        # European thousands.decimal format: 87.785,00
+        s = s.replace('.', '').replace(',', '.')
+    elif _re.match(r'^\d+,\d{1,2}$', s):
+        # European comma-decimal only: 208,41
+        s = s.replace(',', '.')
+    elif ',' in s and '.' in s and s.rindex('.') > s.rindex(','):
+        # US: 87,785.00
+        s = s.replace(',', '')
+    else:
+        # Remove any remaining commas (thousands)
+        s = s.replace(',', '')
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
 def _parse_invoice_us(path):
     """Parse Data Quality USA LLC invoice PDF. Returns dict or None."""
     try:
@@ -2189,7 +2215,7 @@ def _parse_invoice_us(path):
         # Invoice number
         m_inv = _re.search(r'Invoice\s*#\s*(\d+)', text, _re.I)
         inv_num = m_inv.group(1) if m_inv else Path(path).stem
-        # Date of issue
+        # Date of issue — DD/MM/YYYY format
         m_date = _re.search(r'Date of Issue\s*[:\s]*(\d{1,2}/\d{1,2}/\d{4})', text, _re.I)
         if m_date:
             parts = m_date.group(1).split('/')
@@ -2197,16 +2223,17 @@ def _parse_invoice_us(path):
         else:
             inv_date = '2026-01-01'
         yr, mo = int(inv_date[:4]), int(inv_date[5:7])
-        # Billed To — client name
+        # Billed To — client name (next line after "Billed To")
         m_client = _re.search(r'Billed To\s*\n(.+)', text, _re.I)
         client = m_client.group(1).strip() if m_client else 'CLIENT US'
-        # Amount USD — last USD total
-        amounts = [float(x.replace(',','').replace('usd','')) for x in _re.findall(r'usd[\s]?[\d,]+\.?\d*', text.lower())]
+        # Amount USD — parse all usd amounts and take the max (Subtotal/Total)
+        raw_amounts = _re.findall(r'usd[\s]?[\d\.,]+', text.lower())
+        amounts = [_parse_usd_amount(x) for x in raw_amounts]
         amount_usd = max(amounts) if amounts else 0
-        # Description
-        m_desc = _re.search(r'Descripci.n\s+Cantidad.+?\n(.+?)\n', text, _re.I | _re.S)
+        # Description — "Licencia Merlin..." line
+        m_desc = _re.search(r'(Licencia Merlin[^\n]+)', text, _re.I)
         if not m_desc:
-            m_desc = _re.search(r'(Licencia Merlin[^\n]+)', text, _re.I)
+            m_desc = _re.search(r'Descripci.n\s*\n(.+?)\n', text, _re.I)
         desc = m_desc.group(1).strip()[:200] if m_desc else ''
         return {'year': yr, 'month': mo, 'invoice_date': inv_date, 'client': client,
                 'description': desc, 'amount_usd': amount_usd, 'invoice_number': inv_num}
