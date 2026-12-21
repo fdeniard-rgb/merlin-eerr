@@ -42,6 +42,7 @@ import auth_config
 import salary_parser
 import backup
 import gcs
+import audit_agent
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
@@ -1656,6 +1657,76 @@ _SALE_INV_RE    = _re.compile(r'(?:FCE?\s?[A-Z]?|FB|FA)\d{5}', _re.IGNORECASE)
 _CREDIT_NOTE_RE = _re.compile(r'(?:NC|NOTA.DE.CR)\d{5}|NOTA.DE.CR', _re.IGNORECASE)
 _DEBIT_NOTE_RE  = _re.compile(r'(?:ND|NOTA.DE.DE)\d{5}|NOTA.DE.DE', _re.IGNORECASE)
 
+
+GCS_SALES_SNAPSHOT = 'backups/sales_snapshot.json'
+
+def export_sales_snapshot():
+    """Export all merlin_sales to GCS as a JSON snapshot for fast restore."""
+    if not gcs.enabled():
+        return False
+    con = db.connect()
+    rows = con.execute(
+        'SELECT * FROM merlin_sales ORDER BY year, month, id'
+    ).fetchall()
+    clients = con.execute('SELECT id, name FROM merlin_clients').fetchall()
+    con.close()
+    data = {
+        'sales': [dict(r) for r in rows],
+        'clients': [dict(r) for r in clients],
+        'exported_at': _dt.datetime.now().isoformat(),
+    }
+    raw = json.dumps(data, ensure_ascii=False, default=str).encode('utf-8')
+    ok = gcs.upload_bytes(raw, GCS_SALES_SNAPSHOT, 'application/json')
+    print(f'[Merlin] Sales snapshot → GCS: {len(rows)} ventas, ok={ok}')
+    return ok
+
+def import_sales_snapshot():
+    """Import merlin_sales from GCS snapshot — fast path for Cloud Run cold start."""
+    if not gcs.enabled():
+        return 0
+    data_bytes = gcs.download_bytes(GCS_SALES_SNAPSHOT)
+    if not data_bytes:
+        return 0
+    data = json.loads(data_bytes.decode('utf-8'))
+    sales = data.get('sales', [])
+    clients = data.get('clients', [])
+    if not sales:
+        return 0
+    con = db.connect()
+    db.init_db()
+    # Restore clients first
+    for c in clients:
+        try:
+            con.execute(
+                'INSERT OR IGNORE INTO merlin_clients(id,name,industry_id,country,notes,created_at,fecha_alta)'
+                ' VALUES(?,?,?,?,?,?,?)',
+                (c['id'], c['name'], c.get('industry_id'), c.get('country','AR'),
+                 c.get('notes'), c.get('created_at'), c.get('fecha_alta'))
+            )
+        except Exception:
+            pass
+    # Restore sales
+    inserted = 0
+    for s in sales:
+        try:
+            con.execute('DELETE FROM merlin_sales WHERE invoice_number=?', (s['invoice_number'],))
+            con.execute(
+                'INSERT INTO merlin_sales(invoice_number,invoice_date,year,month,client_id,client_name,'
+                'amount_local,amount_usd,currency,tc,description,entity,pdf_path,created_at,updated_at)'
+                ' VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (s['invoice_number'], s['invoice_date'], s['year'], s['month'],
+                 s.get('client_id'), s.get('client_name'), s.get('amount_local',0),
+                 s.get('amount_usd',0), s.get('currency','ARS'), s.get('tc',0),
+                 s.get('description'), s.get('entity','AR'), s.get('pdf_path'),
+                 s.get('created_at'), s.get('updated_at'))
+            )
+            inserted += 1
+        except Exception:
+            pass
+    con.commit()
+    con.close()
+    print(f'[Merlin] Sales snapshot importado: {inserted}/{len(sales)} ventas')
+    return inserted
 
 def sync_sales_from_invoices(invoices_dir):
     """Parse invoice PDFs from invoices_dir (recursively) and populate merlin_sales.
@@ -5730,6 +5801,40 @@ class Handler(SimpleHTTPRequestHandler):
             if not self._require_auth('superadmin'): return True
             self._json({'backups': backup.list_backups()})
             return True
+        elif self.path == '/api/audit/summary':
+            if not self._require_auth('user'): return True
+            try:
+                self._json({'ok': True, **audit_agent.get_summary()})
+            except Exception as e:
+                self._json({'ok': False, 'error': str(e)}, 500)
+            return True
+        elif self.path.startswith('/api/audit/runs/'):
+            if not self._require_auth('user'): return True
+            try:
+                run_id = int(urlparse(self.path).path.rsplit('/', 1)[-1])
+                det = audit_agent.get_run_detail(run_id)
+                if not det:
+                    self._json({'ok': False, 'error': 'Corrida no encontrada'}, 404)
+                else:
+                    self._json({'ok': True, 'run': det})
+            except Exception as e:
+                self._json({'ok': False, 'error': str(e)}, 400)
+            return True
+        elif self.path.startswith('/api/audit/runs'):
+            if not self._require_auth('user'): return True
+            try:
+                p = parse_qs(urlparse(self.path).query)
+                runs = audit_agent.get_runs(
+                    country=p.get('country', [None])[0] or None,
+                    year=int(p['year'][0]) if p.get('year', [''])[0].isdigit() else None,
+                    status=p.get('status', [None])[0] or None,
+                    trigger=p.get('trigger', [None])[0] or None,
+                    limit=int(p['limit'][0]) if p.get('limit', [''])[0].isdigit() else 50,
+                )
+                self._json({'ok': True, 'runs': runs})
+            except Exception as e:
+                self._json({'ok': False, 'error': str(e)}, 500)
+            return True
         elif self.path == '/api/admin/tables':
             if not self._require_auth('superadmin'): return True
             con = db.connect()
@@ -7021,6 +7126,22 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     pass
 
+                # ── Agente Auditor Contable ────────────────────────────────
+                _audit_res = None
+                try:
+                    _audit_res = audit_agent.audit_salary_upload(
+                        country='AR',
+                        year=pdf_year,
+                        month=pdf_month,
+                        filepath=str(save_path),
+                        file_bytes=pdf_bytes,
+                        parsed_emps=emps,
+                        triggered_by=sess.get('email', 'user') if isinstance(sess, dict) else 'user',
+                    )
+                    print(f"[AuditAgent] Salary AR {pdf_year}/{pdf_month:02d} → {_audit_res['overall_status']} ({_audit_res['ok_count']}/{_audit_res['total_checks']} OK)")
+                except Exception as _ae:
+                    print(f"[AuditAgent] WARN error auditando sueldos: {_ae}")
+
                 self._json({
                     'ok': True,
                     'loaded': loaded,
@@ -7029,6 +7150,7 @@ class Handler(SimpleHTTPRequestHandler):
                     'filename': save_name,
                     'total_parsed': len(emps),
                     'errors': errors[:5],
+                    'audit': _audit_res,
                 }); return
 
             # ── CCT save-tope ─────────────────────────────────────────────
@@ -8803,7 +8925,9 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Subida de BP PDF por mes (EERR) ───────────────────────────
             if self.path == '/api/eerr/upload-bp':
-                if not self._require_auth('admin'): return
+                sess = self._require_auth('admin')
+                if not sess: return
+                _user_email = sess.get('email', 'admin') if isinstance(sess, dict) else 'admin'
                 try:
                     country = body.get('country','AR').upper()
                     year    = int(body.get('year', 2026))
@@ -8857,7 +8981,18 @@ class Handler(SimpleHTTPRequestHandler):
                         with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
                         months_loaded = sum(1 for v in mx_data['ing_mxn'] if v != 0) or sum(1 for v in mx_data['gas_mxn'] if v != 0)
                         print(f'[Upload MX Balanza] {year} M{mm} — {n} registros, {months_loaded} meses actualizados')
-                        self._json({'ok':True,'accounts':n,'months_updated':months_loaded})
+                        _audit_res = None
+                        try:
+                            _audit_res = audit_agent.audit_bp_upload(
+                                country='MX', year=year, month=month,
+                                filepath=str(dest_mx), file_bytes=pdf_bytes,
+                                accounts_loaded=n, mx_months_updated=months_loaded,
+                                triggered_by=_user_email,
+                            )
+                            print(f"[AuditAgent] BP MX {year}/{mm} → {_audit_res['overall_status']} ({_audit_res['ok_count']}/{_audit_res['total_checks']} OK)")
+                        except Exception as _ae:
+                            print(f"[AuditAgent] WARN error auditando Balanza MX: {_ae}")
+                        self._json({'ok':True,'accounts':n,'months_updated':months_loaded,'audit':_audit_res})
                         return
 
                     # ── AR / US: Balance Patrimonial mensual ──────────────────
@@ -8941,6 +9076,17 @@ class Handler(SimpleHTTPRequestHandler):
                         d2 = build_data_from_db()
                         with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
                         print(f'[Upload BP] {country} {year}/{month:02d} — {n} cuentas cargadas')
+                        _audit_res = None
+                        try:
+                            _audit_res = audit_agent.audit_bp_upload(
+                                country=country, year=year, month=month,
+                                filepath=str(_bp_dest), file_bytes=pdf_bytes,
+                                parsed_pdf=result, accounts_loaded=n,
+                                triggered_by=_user_email,
+                            )
+                            print(f"[AuditAgent] BP {country} {year}/{month:02d} → {_audit_res['overall_status']} ({_audit_res['ok_count']}/{_audit_res['total_checks']} OK)")
+                        except Exception as _ae:
+                            print(f"[AuditAgent] WARN error auditando BP: {_ae}")
                         if n == 0:
                             try:
                                 import PyPDF2 as _p2
@@ -8951,9 +9097,10 @@ class Handler(SimpleHTTPRequestHandler):
                             print(f'[Upload BP] WARN 0 cuentas — primeras líneas del PDF:\n{_txt}')
                             self._json({'ok':True,'accounts':0,
                                         'warning':'El PDF no contiene cuentas reconocibles (formato inesperado o PDF escaneado)',
-                                        'pdf_preview': _txt[:300]})
+                                        'pdf_preview': _txt[:300],
+                                        'audit': _audit_res})
                         else:
-                            self._json({'ok':True,'accounts':n})
+                            self._json({'ok':True,'accounts':n,'audit':_audit_res})
                     finally:
                         _os.unlink(tmp_path)
                 except Exception as e:
@@ -8963,7 +9110,9 @@ class Handler(SimpleHTTPRequestHandler):
 
             # ── Subida de Mayores PDF por mes ─────────────────────────────
             if self.path == '/api/eerr/upload-mayores':
-                if not self._require_auth('admin'): return
+                sess = self._require_auth('admin')
+                if not sess: return
+                _user_email = sess.get('email', 'admin') if isinstance(sess, dict) else 'admin'
                 try:
                     country = body.get('country','AR').upper()
                     year    = int(body.get('year', 2026))
@@ -9042,10 +9191,42 @@ class Handler(SimpleHTTPRequestHandler):
                     d2 = build_data_from_db()
                     with open(DATA_JSON,'w',encoding='utf-8') as f: json.dump(d2, f, ensure_ascii=False, indent=2)
                     print(f'[Upload Mayores] {country} {year}/{mm} — adj={adj} transactions={n_txns}')
-                    self._json({'ok':True,'income_adj':adj,'transactions':n_txns})
+                    _audit_res = None
+                    try:
+                        _audit_res = audit_agent.audit_mayores_upload(
+                            country=country, year=year, month=month,
+                            filepath=str(dest), file_bytes=pdf_bytes,
+                            income_adj=adj, txns_inserted=n_txns,
+                            triggered_by=_user_email,
+                        )
+                        print(f"[AuditAgent] Mayores {country} {year}/{mm} → {_audit_res['overall_status']} ({_audit_res['ok_count']}/{_audit_res['total_checks']} OK)")
+                    except Exception as _ae:
+                        print(f"[AuditAgent] WARN error auditando Mayores: {_ae}")
+                    self._json({'ok':True,'income_adj':adj,'transactions':n_txns,'audit':_audit_res})
                 except Exception as e:
                     import traceback; print(f'[Upload Mayores] ERROR: {traceback.format_exc()}')
                     self._json({'ok':False,'error':str(e)},500)
+                return
+
+            # ── Auditoría contable manual bajo demanda ───────────────────
+            if self.path == '/api/audit/run-period':
+                sess = self._require_auth('admin')
+                if not sess: return
+                try:
+                    country = str(body.get('country', 'AR')).upper()
+                    year    = int(body.get('year', 2026))
+                    month   = int(body.get('month', 1))
+                    email   = sess.get('email', 'admin') if isinstance(sess, dict) else 'admin'
+                    results = audit_agent.audit_period_manual(
+                        country, year, month,
+                        extract_pdf_fn=extract_pdf,
+                        parse_sueldos_fn=parse_sueldos_pdf,
+                        parse_mayores_fn=parse_mayores_account,
+                        triggered_by=email,
+                    )
+                    self._json({'ok': True, 'runs': results, 'count': len(results)})
+                except Exception as e:
+                    self._json({'ok': False, 'error': str(e)}, 500)
                 return
 
             # ── Reset: borrar todo AR y re-sincronizar desde PDFs ────────────
@@ -9213,8 +9394,25 @@ class Handler(SimpleHTTPRequestHandler):
                 if not self._require_auth('superadmin'): return
                 try:
                     path = backup.run('manual')
+                    # Also export sales snapshot to GCS for fast cold-start restore
+                    if gcs.enabled():
+                        threading.Thread(target=export_sales_snapshot, daemon=True).start()
+                        gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
                     self._json({'ok': True, 'file': path.name,
                                 'backups': backup.list_backups()})
+                except Exception as e:
+                    self._json({'ok': False, 'error': str(e)})
+                return
+
+            if self.path == '/api/admin/gcs-snapshot':
+                if not self._require_auth('superadmin'): return
+                try:
+                    ok = export_sales_snapshot()
+                    gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
+                    con_snap = db.connect()
+                    n = con_snap.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
+                    con_snap.close()
+                    self._json({'ok': ok, 'sales_exported': n})
                 except Exception as e:
                     self._json({'ok': False, 'error': str(e)})
                 return
@@ -10012,20 +10210,33 @@ if __name__ == '__main__':
     _sales_count = _con.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
     _con.close()
 
-    # Auto-sync ventas AR desde GCS si la DB no tiene facturas (Cloud Run vacío)
+    # Auto-restore ventas AR desde GCS si la DB no tiene facturas (Cloud Run vacío)
     if _sales_count == 0 and gcs.enabled():
-        def _auto_sync_sales():
+        def _auto_restore_sales():
             import time as _time
-            _time.sleep(5)  # esperar que el server esté listo
-            print('[Merlin] Auto-sync ventas AR desde GCS (DB vacía)...')
+            _time.sleep(3)  # esperar que el server esté listo
+            # 1) Intentar importar snapshot JSON (rápido: segundos)
+            print('[Merlin] Intentando importar snapshot de ventas desde GCS...')
+            try:
+                n = import_sales_snapshot()
+                if n > 0:
+                    print(f'[Merlin] Snapshot importado: {n} ventas cargadas en segundos.')
+                    return
+            except Exception as _e:
+                print(f'[Merlin] Snapshot import error: {_e}')
+            # 2) Fallback: parsear PDFs desde GCS (lento: 5-7 min)
+            print('[Merlin] Sin snapshot — parseando PDFs desde GCS (puede tardar minutos)...')
             try:
                 _inv_dir = str(AR_DIR / 'Ventas')
                 _res = sync_sales_from_invoices(_inv_dir)
-                print(f'[Merlin] Auto-sync completado: {_res.get("inserted",0)} facturas cargadas')
+                n2 = _res.get('inserted', 0)
+                print(f'[Merlin] Parseo completado: {n2} facturas cargadas.')
+                if n2 > 0:
+                    export_sales_snapshot()
             except Exception as _e:
                 print(f'[Merlin] Auto-sync error: {_e}')
-        threading.Thread(target=_auto_sync_sales, daemon=True).start()
-        print('[Merlin] Auto-sync ventas AR programado en background.')
+        threading.Thread(target=_auto_restore_sales, daemon=True).start()
+        print('[Merlin] Auto-restore ventas AR programado en background.')
 
     # Backup periódico: cada 30 minutos sube la DB a GCS (Cloud Run efímero)
     if gcs.enabled():
