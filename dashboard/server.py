@@ -10259,10 +10259,16 @@ if __name__ == '__main__':
             import traceback as _tb
             _tb.print_exc()
 
-    # ── Inicialización mínima síncrona (rápida) ───────────────────────────────
-    # Solo lo estrictamente necesario antes de bindear el puerto:
+    # ── Inicialización síncrona MÍNIMA — rápida, necesaria antes del primer request ──
     db.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    db.init_db()          # crea todas las tablas — sin esto las primeras requests explotan
+    # warmup de sesiones (carga la caché en memoria para que el login funcione de inmediato)
+    _wcon = db.connect()
+    auth.warmup(_wcon)
+    _wcon.close()
+    # data.json vacío como placeholder; el background_init lo reemplaza con datos reales
     with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump({}, f)
+    print('[Merlin] Init básico OK — arrancando servidor...')
 
     # ── Cloud Run mode (K_SERVICE env var is always set by Cloud Run) ─────────
     CLOUD_RUN = bool(os.environ.get('K_SERVICE'))
