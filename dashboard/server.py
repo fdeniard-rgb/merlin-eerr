@@ -10190,6 +10190,16 @@ if __name__ == '__main__':
     finally:
         _bcon2.close()
 
+    # Sincronizar roles desde ALLOWED_USERS (garantiza que el superadmin siempre tenga su rol correcto)
+    _rcon = db.connect()
+    for _email, _role in auth.ALLOWED_USERS.items():
+        _existing = _rcon.execute('SELECT id, role FROM users WHERE email=?', (_email,)).fetchone()
+        if _existing and _existing['role'] != _role:
+            _rcon.execute('UPDATE users SET role=? WHERE email=?', (_role, _email))
+            print(f'[Merlin] Rol actualizado: {_email} → {_role}')
+    _rcon.commit()
+    _rcon.close()
+
     # Fast startup: rebuild data from DB if we have P&L rows; skip PDF parsing
     _con = db.connect()
     _pl_count = _con.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]

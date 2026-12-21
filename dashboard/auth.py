@@ -101,9 +101,11 @@ def get_or_create_user(con, email: str, name: str, picture: str, google_sub: str
     if row:
         if not row['is_active']:
             return None  # deactivated
+        # Always sync role from ALLOWED_USERS (protects against GCS backup with stale role)
+        canonical_role = ALLOWED_USERS.get(email, row['role'])
         con.execute(
-            "UPDATE users SET name=?,picture=?,google_sub=?,last_login=strftime('%Y-%m-%dT%H:%M:%S','now') WHERE id=?",
-            (name, picture, google_sub, row['id']),
+            "UPDATE users SET name=?,picture=?,google_sub=?,role=?,last_login=strftime('%Y-%m-%dT%H:%M:%S','now') WHERE id=?",
+            (name, picture, google_sub, canonical_role, row['id']),
         )
         con.commit()
         return dict(con.execute('SELECT * FROM users WHERE id=?', (row['id'],)).fetchone())
