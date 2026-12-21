@@ -10145,125 +10145,123 @@ class Handler(SimpleHTTPRequestHandler):
             con.close()
 
 if __name__ == '__main__':
-    # ── Restaurar DB desde GCS si el disco está vacío (Cloud Run efímero) ────
-    _db_path = db.DB_PATH
-    _gcs_db_key = 'backups/merlin-latest.db'
-    if gcs.enabled():
-        _db_missing = not _db_path.exists() or _db_path.stat().st_size < 8192
-        if _db_missing:
-            print('[Merlin] DB local ausente — intentando restaurar desde GCS...')
-            _tmp = gcs.download_to_temp(_gcs_db_key)
-            if _tmp:
-                import shutil as _shutil
-                _db_path.parent.mkdir(parents=True, exist_ok=True)
-                _shutil.copy2(_tmp, str(_db_path))
-                try: os.unlink(_tmp)
-                except: pass
-                print('[Merlin] DB restaurada desde GCS.')
-            else:
-                print('[Merlin] Sin backup en GCS — arrancando con DB vacía.')
-
-    # ── DB init ───────────────────────────────────────────────────────────────
-    db.init_db()
-
-    # target_companies.decision_makers_json — holds ALL decision-makers found via
-    # crawling (Perplexity/Proxycurl), not just the single "primary" contact.
     import sqlite3 as _sqlite3_boot
-    _bcon = db.connect()
-    try:
-        _bcon.execute('ALTER TABLE target_companies ADD COLUMN decision_makers_json TEXT')
-        _bcon.commit()
-        print('[Merlin] target_companies.decision_makers_json agregada')
-    except _sqlite3_boot.OperationalError:
-        pass
-    finally:
-        _bcon.close()
+    import shutil as _shutil
 
-    # merlin_clients.fecha_alta — manual client start date for seniority tracking
-    _bcon2 = db.connect()
-    try:
-        _bcon2.execute('ALTER TABLE merlin_clients ADD COLUMN fecha_alta DATE')
-        _bcon2.commit()
-        print('[Merlin] merlin_clients.fecha_alta agregada')
-    except _sqlite3_boot.OperationalError:
-        pass
-    finally:
-        _bcon2.close()
-
-    # Sincronizar roles desde ALLOWED_USERS (garantiza que el superadmin siempre tenga su rol correcto)
-    _rcon = db.connect()
-    for _email, _role in auth.ALLOWED_USERS.items():
-        _existing = _rcon.execute('SELECT id, role FROM users WHERE email=?', (_email,)).fetchone()
-        if _existing and _existing['role'] != _role:
-            _rcon.execute('UPDATE users SET role=? WHERE email=?', (_role, _email))
-            print(f'[Merlin] Rol actualizado: {_email} → {_role}')
-    _rcon.commit()
-    _rcon.close()
-
-    # Fast startup: rebuild data from DB if we have P&L rows; skip PDF parsing
-    _con = db.connect()
-    _pl_count = _con.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
-    _con.close()
-
-    if _pl_count > 0:
-        print(f'[Merlin] Cargando datos desde DB ({_pl_count} filas)...')
-        _d = build_data_from_db()
-        with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(_d, f, ensure_ascii=False, indent=2)
-        print('[Merlin] data.json OK')
-    else:
-        print('[Merlin] DB sin datos EERR — iniciando con datos vacíos.')
-        print('[Merlin] Ir a Configuración General → Migrar PDFs para cargar datos históricos.')
-        with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump({}, f)
-
-    _con = db.connect()
-    auth.warmup(_con)
-    _sales_count = _con.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
-    _con.close()
-
-    # Auto-restore ventas AR desde GCS si la DB no tiene facturas (Cloud Run vacío)
-    if _sales_count == 0 and gcs.enabled():
-        def _auto_restore_sales():
-            import time as _time
-            _time.sleep(3)  # esperar que el server esté listo
-            # 1) Intentar importar snapshot JSON (rápido: segundos)
-            print('[Merlin] Intentando importar snapshot de ventas desde GCS...')
-            try:
-                n = import_sales_snapshot()
-                if n > 0:
-                    print(f'[Merlin] Snapshot importado: {n} ventas cargadas en segundos.')
-                    return
-            except Exception as _e:
-                print(f'[Merlin] Snapshot import error: {_e}')
-            # 2) Fallback: parsear PDFs desde GCS (lento: 5-7 min)
-            print('[Merlin] Sin snapshot — parseando PDFs desde GCS (puede tardar minutos)...')
-            try:
-                _inv_dir = str(AR_DIR / 'Ventas')
-                _res = sync_sales_from_invoices(_inv_dir)
-                n2 = _res.get('inserted', 0)
-                print(f'[Merlin] Parseo completado: {n2} facturas cargadas.')
-                if n2 > 0:
-                    export_sales_snapshot()
-            except Exception as _e:
-                print(f'[Merlin] Auto-sync error: {_e}')
-        threading.Thread(target=_auto_restore_sales, daemon=True).start()
-        print('[Merlin] Auto-restore ventas AR programado en background.')
-
-    # Backup periódico: cada 30 minutos sube la DB a GCS (Cloud Run efímero)
-    if gcs.enabled():
-        def _periodic_backup():
-            import time as _time
-            _time.sleep(60)  # primer backup a 1 minuto de arranque
-            while True:
-                try:
-                    gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
-                    print('[Merlin] Backup periódico DB → GCS ok')
-                except Exception as _be:
-                    print(f'[Merlin] Backup periódico error: {_be}')
-                _time.sleep(1800)  # cada 30 minutos
-        threading.Thread(target=_periodic_backup, daemon=True).start()
-        print('[Merlin] Backup periódico GCS habilitado (cada 30 min).')
-
+    CLOUD_RUN = bool(os.environ.get('K_SERVICE'))
     server_dir = str(BASE.parent)
+
+    def _background_init():
+        """All heavy initialization runs here — AFTER the HTTP server is already listening."""
+        import time as _time
+        try:
+            # ── Restaurar DB desde GCS si el disco está vacío ───────────────
+            _db_path = db.DB_PATH
+            _gcs_db_key = 'backups/merlin-latest.db'
+            try:
+                if gcs.enabled():
+                    _db_missing = not _db_path.exists() or _db_path.stat().st_size < 8192
+                    if _db_missing:
+                        print('[Merlin] DB local ausente — intentando restaurar desde GCS...')
+                        _tmp = gcs.download_to_temp(_gcs_db_key)
+                        if _tmp:
+                            _db_path.parent.mkdir(parents=True, exist_ok=True)
+                            _shutil.copy2(_tmp, str(_db_path))
+                            try: os.unlink(_tmp)
+                            except: pass
+                            print('[Merlin] DB restaurada desde GCS.')
+                        else:
+                            print('[Merlin] Sin backup en GCS — DB vacía.')
+            except Exception as _ge:
+                print(f'[Merlin] GCS restore error (ignorado): {_ge}')
+
+            # ── DB init ──────────────────────────────────────────────────────
+            db.init_db()
+
+            # Migraciones de columnas (idempotentes)
+            for _tbl, _col, _type in [
+                ('target_companies', 'decision_makers_json', 'TEXT'),
+                ('merlin_clients',   'fecha_alta',           'DATE'),
+            ]:
+                _mc = db.connect()
+                try:
+                    _mc.execute(f'ALTER TABLE {_tbl} ADD COLUMN {_col} {_type}')
+                    _mc.commit()
+                    print(f'[Merlin] {_tbl}.{_col} agregada')
+                except _sqlite3_boot.OperationalError:
+                    pass
+                finally:
+                    _mc.close()
+
+            # Sincronizar roles desde ALLOWED_USERS
+            _rcon = db.connect()
+            try:
+                for _email, _role in auth.ALLOWED_USERS.items():
+                    _existing = _rcon.execute('SELECT id, role FROM users WHERE email=?', (_email,)).fetchone()
+                    if _existing and _existing['role'] != _role:
+                        _rcon.execute('UPDATE users SET role=? WHERE email=?', (_role, _email))
+                        print(f'[Merlin] Rol actualizado: {_email} → {_role}')
+                _rcon.commit()
+            finally:
+                _rcon.close()
+
+            # Rebuild data.json desde DB
+            _con = db.connect()
+            try:
+                _pl_count = _con.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
+                _sales_count = _con.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
+            finally:
+                auth.warmup(_con)
+                _con.close()
+
+            if _pl_count > 0:
+                print(f'[Merlin] Cargando datos desde DB ({_pl_count} filas)...')
+                _d = build_data_from_db()
+                with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump(_d, f, ensure_ascii=False, indent=2)
+                print('[Merlin] data.json OK')
+            else:
+                print('[Merlin] DB sin datos EERR — iniciando vacío.')
+                with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump({}, f)
+
+            # Auto-restore ventas AR
+            if _sales_count == 0 and gcs.enabled():
+                try:
+                    n = import_sales_snapshot()
+                    if n > 0:
+                        print(f'[Merlin] Snapshot importado: {n} ventas.')
+                    else:
+                        print('[Merlin] Sin snapshot — parseando PDFs desde GCS...')
+                        _res = sync_sales_from_invoices(str(AR_DIR / 'Ventas'))
+                        n2 = _res.get('inserted', 0)
+                        print(f'[Merlin] Parseo completado: {n2} facturas.')
+                        if n2 > 0:
+                            export_sales_snapshot()
+                except Exception as _se:
+                    print(f'[Merlin] Auto-restore ventas error: {_se}')
+
+            # Backup periódico cada 30 min
+            if gcs.enabled():
+                def _periodic_backup():
+                    _time.sleep(120)
+                    while True:
+                        try:
+                            gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
+                            print('[Merlin] Backup periódico DB → GCS ok')
+                        except Exception as _be:
+                            print(f'[Merlin] Backup periódico error: {_be}')
+                        _time.sleep(1800)
+                threading.Thread(target=_periodic_backup, daemon=True).start()
+                print('[Merlin] Backup periódico GCS habilitado.')
+
+        except Exception as _init_err:
+            print(f'[Merlin] ERROR en background_init: {_init_err}')
+            import traceback as _tb
+            _tb.print_exc()
+
+    # ── Inicialización mínima síncrona (rápida) ───────────────────────────────
+    # Solo lo estrictamente necesario antes de bindear el puerto:
+    db.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(DATA_JSON, 'w', encoding='utf-8') as f: json.dump({}, f)
 
     # ── Cloud Run mode (K_SERVICE env var is always set by Cloud Run) ─────────
     CLOUD_RUN = bool(os.environ.get('K_SERVICE'))
@@ -10274,6 +10272,8 @@ if __name__ == '__main__':
             ('0.0.0.0', port),
             lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
         )
+        # Lanzar init pesado en background DESPUÉS de bindear el puerto
+        threading.Thread(target=_background_init, daemon=True).start()
         sep = '-' * 58
         print()
         print(sep)
@@ -10300,6 +10300,9 @@ if __name__ == '__main__':
             lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
         )
         server.socket = ctx.wrap_socket(server.socket, server_side=True)
+
+        # Init en background (no bloquea el server)
+        threading.Thread(target=_background_init, daemon=True).start()
 
         fp = crypto.cert_fingerprint()
         sep = '-' * 58
