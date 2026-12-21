@@ -5636,7 +5636,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        import audit_agent  # lazy — evita crash de módulo en Cloud Run
+        # ── Health check (Cloud Run probe — sin auth, sin DB) ─────────────────
+        if self.path in ('/healthz', '/_ah/health', '/health'):
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain')
+            self.end_headers()
+            self.wfile.write(b'ok')
+            return
         # ── Public static assets (images used on login/MFA pages) ─────────────
         p = self.path.split('?')[0]
         if p.lower().endswith(('.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp', '.gif')):
@@ -5804,6 +5810,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == '/api/audit/summary':
             if not self._require_auth('user'): return True
             try:
+                import audit_agent
                 self._json({'ok': True, **audit_agent.get_summary()})
             except Exception as e:
                 self._json({'ok': False, 'error': str(e)}, 500)
@@ -5811,6 +5818,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path.startswith('/api/audit/runs/'):
             if not self._require_auth('user'): return True
             try:
+                import audit_agent
                 run_id = int(urlparse(self.path).path.rsplit('/', 1)[-1])
                 det = audit_agent.get_run_detail(run_id)
                 if not det:
@@ -5823,6 +5831,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path.startswith('/api/audit/runs'):
             if not self._require_auth('user'): return True
             try:
+                import audit_agent
                 p = parse_qs(urlparse(self.path).query)
                 runs = audit_agent.get_runs(
                     country=p.get('country', [None])[0] or None,
@@ -6946,7 +6955,6 @@ class Handler(SimpleHTTPRequestHandler):
         else: super().do_GET()
 
     def do_POST(self):
-        import audit_agent  # lazy — evita crash de módulo en Cloud Run
         try:
             n    = int(self.headers.get('Content-Length',0))
             body = json.loads(self.rfile.read(n))
@@ -7130,6 +7138,7 @@ class Handler(SimpleHTTPRequestHandler):
                 # ── Agente Auditor Contable ────────────────────────────────
                 _audit_res = None
                 try:
+                    import audit_agent
                     _audit_res = audit_agent.audit_salary_upload(
                         country='AR',
                         year=pdf_year,
@@ -8984,6 +8993,7 @@ class Handler(SimpleHTTPRequestHandler):
                         print(f'[Upload MX Balanza] {year} M{mm} — {n} registros, {months_loaded} meses actualizados')
                         _audit_res = None
                         try:
+                            import audit_agent
                             _audit_res = audit_agent.audit_bp_upload(
                                 country='MX', year=year, month=month,
                                 filepath=str(dest_mx), file_bytes=pdf_bytes,
@@ -9079,6 +9089,7 @@ class Handler(SimpleHTTPRequestHandler):
                         print(f'[Upload BP] {country} {year}/{month:02d} — {n} cuentas cargadas')
                         _audit_res = None
                         try:
+                            import audit_agent
                             _audit_res = audit_agent.audit_bp_upload(
                                 country=country, year=year, month=month,
                                 filepath=str(_bp_dest), file_bytes=pdf_bytes,
@@ -9194,6 +9205,7 @@ class Handler(SimpleHTTPRequestHandler):
                     print(f'[Upload Mayores] {country} {year}/{mm} — adj={adj} transactions={n_txns}')
                     _audit_res = None
                     try:
+                        import audit_agent
                         _audit_res = audit_agent.audit_mayores_upload(
                             country=country, year=year, month=month,
                             filepath=str(dest), file_bytes=pdf_bytes,
@@ -9218,6 +9230,7 @@ class Handler(SimpleHTTPRequestHandler):
                     year    = int(body.get('year', 2026))
                     month   = int(body.get('month', 1))
                     email   = sess.get('email', 'admin') if isinstance(sess, dict) else 'admin'
+                    import audit_agent
                     results = audit_agent.audit_period_manual(
                         country, year, month,
                         extract_pdf_fn=extract_pdf,

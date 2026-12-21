@@ -13,6 +13,10 @@ steps:
   - merlin-eerr
   - --image=gcr.io/$PROJECT_ID/merlin-eerr
   - --region=us-central1
+  - --platform=managed
+  - --allow-unauthenticated
+  - --traffic=LATEST
+  - --cpu-boost
   - --quiet
 
 images: ['gcr.io/$PROJECT_ID/merlin-eerr']
