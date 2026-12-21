@@ -42,7 +42,6 @@ import auth_config
 import salary_parser
 import backup
 import gcs
-import audit_agent
 
 # ── Dev mode: set True to bypass login (re-enable before production) ──────────
 DEV_MODE = os.environ.get('DEV_MODE', '').lower() in ('1', 'true', 'yes')
@@ -5637,6 +5636,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        import audit_agent  # lazy — evita crash de módulo en Cloud Run
         # ── Public static assets (images used on login/MFA pages) ─────────────
         p = self.path.split('?')[0]
         if p.lower().endswith(('.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp', '.gif')):
@@ -6946,6 +6946,7 @@ class Handler(SimpleHTTPRequestHandler):
         else: super().do_GET()
 
     def do_POST(self):
+        import audit_agent  # lazy — evita crash de módulo en Cloud Run
         try:
             n    = int(self.headers.get('Content-Length',0))
             body = json.loads(self.rfile.read(n))
