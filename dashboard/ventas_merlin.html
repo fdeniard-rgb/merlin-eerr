@@ -217,7 +217,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
 
 <div id="main">
   <div class="page-hdr">
-    <div class="page-title">📈 Ventas Merlin<span class="badge">Licencias &amp; Servicios</span></div>
+    <div class="page-title">📋 Facturas Argentina<span class="badge">Licencias &amp; Servicios AR</span></div>
     <div class="hdr-right">
       <div id="year-btns" style="display:flex;gap:6px"></div>
       <button class="btn-refresh" id="btn-refresh" onclick="refreshData()" title="Reconstruir data.json y recargar ventas" style="display:none">↻ Actualizar</button>
@@ -231,42 +231,9 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     </div>
   </div>
 
-  <div class="tab-bar">
-    <button class="tab-btn active" onclick="setTab('resumen')">📊 Resumen</button>
-    <button class="tab-btn" onclick="setTab('clientes')">👥 Clientes</button>
-    <button class="tab-btn" onclick="setTab('recurrencia')">🔄 Recurrencia</button>
-    <button class="tab-btn" onclick="setTab('ventas')">📋 Ventas</button>
-    <button class="tab-btn" onclick="setTab('industrias')">🏭 Industrias</button>
-  </div>
 
-  <!-- TAB RESUMEN -->
-  <div class="tab-content active" id="tab-resumen">
-    <div id="alert-box"></div>
-    <div class="kpi-row" id="kpi-row"></div>
-    <div class="two-col">
-      <div class="card">
-        <div class="card-hdr"><div><div class="card-title">Ingresos mensuales</div><div class="card-sub">Real vs año anterior — USD</div></div></div>
-        <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-hdr">
-          <div><div class="card-title">Ranking de clientes</div><div class="card-sub">Top 15 por ingresos — participación sobre total del año</div></div>
-          <span style="font-size:11px;color:#94a3b8" id="ranking-year-lbl"></span>
-        </div>
-        <div id="client-ranking" style="padding:4px 0;overflow-y:auto;max-height:280px"></div>
-      </div>
-    </div>
-    <div class="three-col">
-      <div class="card"><div class="card-hdr"><div class="card-title">Por industria</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-industry"></canvas></div></div>
-      <div class="card"><div class="card-hdr"><div class="card-title">Por tipo de producto</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-product"></canvas></div></div>
-      <div class="card"><div class="card-hdr"><div class="card-title">Por entidad</div></div><div class="chart-wrap" style="height:220px"><canvas id="chart-entity"></canvas></div></div>
-    </div>
-  </div>
-
-  <!-- TAB CLIENTES -->
-  <div class="tab-content" id="tab-clientes">
-
-    <!-- ABM Maestro de Clientes -->
+  <!-- TAB CLIENTES (movido a Holding) -->
+  <div style="display:none" id="tab-clientes">
     <div class="card" id="card-clients-abm">
       <div class="card-hdr">
         <div>
@@ -423,8 +390,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     </div>
   </div>
 
-  <!-- TAB RECURRENCIA -->
-  <div class="tab-content" id="tab-recurrencia">
+  <!-- TAB RECURRENCIA (movido a Holding) -->
+  <div style="display:none" id="tab-recurrencia">
     <div class="rec-row" id="rec-kpis"></div>
     <div class="two-col">
       <div class="card"><div class="card-hdr"><div><div class="card-title">Evolución MRR</div><div class="card-sub">Monthly Recurring Revenue — USD</div></div></div><div class="chart-wrap"><canvas id="chart-mrr"></canvas></div></div>
@@ -500,8 +467,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
     </div>
   </div>
 
-  <!-- TAB VENTAS -->
-  <div class="tab-content" id="tab-ventas">
+  <!-- FACTURAS ARGENTINA -->
+  <div style="padding:24px 28px;flex:1;flex-direction:column;gap:20px;display:flex" id="tab-ventas">
     <div class="card">
       <div class="card-hdr"><div class="card-title">Registro de ventas</div></div>
       <div class="filter-bar">
@@ -514,10 +481,7 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
         </select>
         <select class="f-select" id="f-client-filter" onchange="applyVentasFilter()"><option value="">Todos los clientes</option></select>
         <select class="f-select" id="f-product-filter" onchange="applyVentasFilter()"><option value="">Todos los productos</option></select>
-        <select class="f-select" id="f-entity-filter" onchange="onEntityFilterChange()">
-          <option value="">Todas las entidades</option>
-          <option value="AR" selected>Argentina</option><option value="MX">México</option><option value="US">EE.UU.</option>
-        </select>
+        <input type="hidden" id="f-entity-filter" value="AR">
         <div class="curr-toggle" id="curr-toggle">
           <button class="curr-btn active" id="curr-usd" onclick="setCurrency('USD')">USD</button>
           <button class="curr-btn" id="curr-local" onclick="setCurrency('LOCAL')">ARS</button>
@@ -553,8 +517,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
 
   </div>
 
-  <!-- TAB INDUSTRIAS -->
-  <div class="tab-content" id="tab-industrias">
+  <!-- TAB INDUSTRIAS (movido a Holding) -->
+  <div style="display:none" id="tab-industrias">
     <div class="card">
       <div class="card-hdr">
         <div><div class="card-title">Industrias</div><div class="card-sub">Segmentación de clientes por sector</div></div>
@@ -1007,15 +971,13 @@ async function init(){
   $('ms-year').innerHTML=years.map(y=>`<option value="${y}"${y===_year?' selected':''}>${y}</option>`).join('');
 
   // Init sort indicators
-  updateSortTH('clients-thead','total',-1);
   updateSortTH('ventas-thead','month',1);
   updateCurrToggle();
 
-  await Promise.all([loadAnalytics(),loadSales(),loadIndustries(),loadMultiYearData()]);
-  loadArrRanking(); // pre-fetch so Recurrencia tab renders instantly
+  await Promise.all([loadSales(), loadAnalytics(), loadIndustries()]);
 
   // Auto-sync: si no hay ventas cargadas, disparar sync desde GCS automáticamente
-  if(_isAdmin && (!_data || !_data.kpis || (_data.kpis.total_sales||0) === 0)){
+  if(_isAdmin && _salesRows && _salesRows.length === 0){
     showToast('⟳ Sin datos — sincronizando facturas desde GCS…', 8000);
     setTimeout(()=>syncSalesFromPDFs(), 1500);
   }
@@ -1033,53 +995,25 @@ async function setYear(y){
   _year = y==='all' ? 'all' : +y;
   _devData=null;
   document.querySelectorAll('.year-btn').forEach(b=>b.classList.toggle('active', b.dataset.year===String(_year)));
-  if(_year==='all'){
-    await loadAnalyticsAllYears();
-  } else {
-    $('ms-year').value=_year;
-    await Promise.all([loadAnalytics(),loadSales()]);
-  }
+  if($('ms-year')) $('ms-year').value=_year;
+  await loadSales();
 }
 
-function setTab(name){
-  const names=['resumen','clientes','recurrencia','ventas','industrias'];
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',names[i]===name));
-  document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+name));
-  const sbReal=$('sb-vtas-reales');
-  if(sbReal) sbReal.classList.toggle('active', name==='ventas');
-  if(name==='recurrencia'){
-    if(_data) renderRecurrence(_data);
-    loadArrRanking();
-  }
-  if(name==='clientes'){ loadClientsPerYear(); loadClientsAbm(); }
-  if(name==='industrias') loadIndustries();
-}
+function setTab(name){} // tabs movidos a Holding
 
 // ─── Load ─────────────────────────────────────────────────────────────────────
 function reloadAnalytics(){ return _year==='all' ? loadAnalyticsAllYears() : loadAnalytics(); }
+// Analytics movidos a Ventas Holding
 async function loadAnalytics(){
-  const ent=$('f-entity-filter')?.value||'';
-  const qs=ent?`&entity=${ent}`:'';
-  const r=await fetch(`/api/merlin/analytics?year=${_year}${qs}`);
-  _data=await r.json();
-  _clients=_data.clients_list||[];
-  populateClientSelects();
-  renderAll(_data);
+  _clients=[];
+  try{
+    const r=await fetch(`/api/merlin/analytics?year=${_year}&entity=AR`);
+    const d=await r.json();
+    _clients=d.clients_list||[];
+    populateClientSelects();
+  }catch(e){}
 }
-async function loadAnalyticsAllYears(){
-  const ent=$('f-entity-filter')?.value||'';
-  const qs=ent?`&entity=${ent}`:'';
-  const cy=new Date().getFullYear();
-  const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
-  $('kpi-row').innerHTML='<div style="color:#94a3b8;padding:12px">Cargando todos los años…</div>';
-  const results=await Promise.all(years.map(y=>fetch(`/api/merlin/analytics?year=${y}${qs}`).then(r=>r.json())));
-  const dataMap={};
-  years.forEach((y,i)=>dataMap[y]=results[i]);
-  _data=results[results.length-1]; // last year for client selects
-  _clients=_data.clients_list||[];
-  populateClientSelects();
-  renderAllYears(dataMap,years);
-}
+async function loadAnalyticsAllYears(){}
 
 function renderAllYears(dataMap,years){
   // ── KPIs ────────────────────────────────────────────────────────────────────
@@ -2179,19 +2113,8 @@ function initAbmColResize(){
   });
 }
 
-// ─── Multi-year data & grid ───────────────────────────────────────────────────
-async function loadMultiYearData(){
-  const ent=$('f-entity-filter')?.value||'';
-  const entQs=ent?`&entity=${ent}`:'';
-  const resps=await Promise.all(_MY_YEARS.map(y=>fetch(`/api/merlin/analytics?year=${y}${entQs}`).then(r=>r.json())));
-  _myData={};
-  _MY_YEARS.forEach((y,i)=>{
-    const m={};
-    (resps[i].by_client||[]).forEach(c=>{m[c.client_id]=c.total;});
-    _myData[y]={map:m, total:resps[i].kpis?.total_ytd||0};
-  });
-  renderMultiYearGrid();
-}
+// ─── Multi-year data & grid (movido a Holding) ───────────────────────────────
+async function loadMultiYearData(){}
 
 function _sortMyRows(rows){
   const {key,dir}=_mySort;
@@ -2479,9 +2402,8 @@ $('modal-client').addEventListener('click',e=>{if(e.target===e.currentTarget)clo
 $('modal-industry').addEventListener('click',e=>{if(e.target===e.currentTarget)closeIndustryModal();});
 $('modal-us').addEventListener('click',e=>{if(e.target===e.currentTarget)closeUsModal();});
 
-// ─── Industries ───────────────────────────────────────────────────────────────
+// ─── Industries (movido a Holding) ───────────────────────────────────────────
 let _industries=[], _indSort={col:'name_es',dir:1};
-
 const _IND_TO_VERT = {
   banking:'Banking', fintech:'Fintech', health:'Health', insurance:'Insurance',
   insurtech:'Insurtech', logistics:'Logistics', retail:'Retail', telecom:'Telecom',
@@ -2489,16 +2411,21 @@ const _IND_TO_VERT = {
 };
 
 async function loadIndustries(){
-  const [ri,rc,rmi,rms]=await Promise.all([
-    fetch('/api/merlin/industries'),
-    fetch('/api/merlin/clients'),
-    fetch('/api/latam/market-intelligence'),
-    fetch('/api/latam/merlin-share')
-  ]);
-  const [di,dc,dmi,dms]=await Promise.all([ri.json(),rc.json(),rmi.json(),rms.json()]);
+  // Carga las industrias solo para populateIndustrySelects (dropdowns en modales)
+  try{
+    const r=await fetch('/api/merlin/industries');
+    const di=await r.json();
+    _industries=(di.industries||[]);
+    _industries.forEach(i=>{IND_LABEL[i.code]=i.name_es; IND_COLOR[i.code]=i.color;});
+    populateIndustrySelects();
+  }catch(e){}
+}
 
+// stub — el detalle completo de industrias va en Holding
+// kept for compatibility only
+function _loadIndustriesFull_unused(){
   const cc={};
-  (dc.clients||[]).forEach(c=>{cc[c.industry]=(cc[c.industry]||0)+1;});
+  /* removed — moved to Holding */;
 
   // SAM per vertical summed across all countries
   const samByVert={};
@@ -2507,33 +2434,9 @@ async function loadIndustries(){
     samByVert[r.industry_vertical]=(samByVert[r.industry_vertical]||0)+sam;
   });
 
-  // Merlin ARR per vertical (last 12m, all countries)
-  const msVert={};
-  (dms.data||[]).forEach(r=>{
-    if(!msVert[r.industry_vertical]) msVert[r.industry_vertical]={arr:0,clients:0};
-    msVert[r.industry_vertical].arr+=r.arr_usd;
-    msVert[r.industry_vertical].clients+=r.clients;
-  });
-
-  _industries=(di.industries||[]).map(i=>{
-    const vert=_IND_TO_VERT[i.code]||'';
-    return {...i, client_count:cc[i.code]||0, _vert:vert,
-      _sam:samByVert[vert]||0,
-      _merlin_arr:msVert[vert]?.arr||0, _merlin_clients:msVert[vert]?.clients||0};
-  });
-  _industries.forEach(i=>{IND_LABEL[i.code]=i.name_es; IND_COLOR[i.code]=i.color;});
-  if(_isAdmin) $('ind-add-btn').style.display='';
-  applyIndustryFilter();
-  populateIndustrySelects();
 }
 
-function showIndustryClients(code){
-  setTab('clientes');
-  setTimeout(()=>{
-    const cf=$('cf-industry');
-    if(cf){cf.value=code; applyClientFilter();}
-  },80);
-}
+function showIndustryClients(code){}
 
 function populateIndustrySelects(){
   const active=_industries.filter(i=>i.is_active).sort((a,b)=>a.name_es.localeCompare(b.name_es));
@@ -2553,38 +2456,9 @@ function populateIndustrySelects(){
   }
 }
 
-function setIndSort(col){
-  if(_indSort.col===col) _indSort.dir*=-1; else {_indSort.col=col;_indSort.dir=1;}
-  applyIndustryFilter();
-}
-
-function applyIndustryFilter(){
-  const q=($('if-search')?.value||'').toLowerCase();
-  const st=$('if-active')?.value;
-  let rows=_industries.filter(i=>{
-    if(q&&!i.name_es.toLowerCase().includes(q)&&!i.name_en.toLowerCase().includes(q)&&!i.code.toLowerCase().includes(q)) return false;
-    if(st!==''&&st!==undefined&&String(i.is_active)!==st) return false;
-    return true;
-  });
-  rows.sort((a,b)=>{
-    const va=a[_indSort.col], vb=b[_indSort.col];
-    if(typeof va==='string') return _indSort.dir*(va||'').localeCompare(vb||'');
-    return _indSort.dir*((va||0)-(vb||0));
-  });
-  // Sync sort icons
-  document.querySelectorAll('#tbl-industries th.sth').forEach(th=>{
-    th.classList.remove('asc','desc');
-    const c=th.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
-    if(c===_indSort.col) th.classList.add(_indSort.dir===1?'asc':'desc');
-  });
-  renderIndTable(rows);
-  $('ind-count').textContent=`${rows.length} industria${rows.length!==1?'s':''}`;
-}
-
-function clearIndustryFilter(){
-  $('if-search').value=''; $('if-active').value='';
-  applyIndustryFilter();
-}
+function setIndSort(col){}
+function applyIndustryFilter(){}
+function clearIndustryFilter(){}
 
 function _fmtK(v){
   if(!v) return '<span style="color:#cbd5e1">—</span>';

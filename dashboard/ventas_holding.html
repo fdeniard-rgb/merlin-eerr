@@ -76,6 +76,13 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3
 .ctry-bar-fill{height:100%;border-radius:4px;transition:width .4s}
 .ctry-amt{font-size:13px;font-weight:800;color:#1e293b;width:120px;text-align:right}
 .ctry-pct{font-size:11px;font-weight:700;width:40px;text-align:right}
+.tab-bar{background:#fff;border-bottom:2px solid #e2e8f0;padding:0 28px;display:flex;gap:4px;flex-shrink:0}
+.tab-btn{padding:12px 20px;font-size:13px;font-weight:700;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit}
+.tab-btn:hover{color:#4f46e5}
+.tab-btn.active{color:#4f46e5;border-bottom-color:#4f46e5}
+.tab-content{display:none;flex-direction:column}
+.tab-content.active{display:flex}
+.f-input{padding:6px 10px;border:1.5px solid #e2e8f0;border-radius:7px;font-family:inherit;font-size:12px;outline:none}
 </style>
 </head>
 <body>
@@ -127,7 +134,15 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3
     </div>
   </div>
 
-  <div class="content">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="setTab('resumen')">📊 Resumen</button>
+    <button class="tab-btn" onclick="setTab('clientes')">👥 Clientes</button>
+    <button class="tab-btn" onclick="setTab('recurrencia')">🔄 Recurrencia</button>
+    <button class="tab-btn" onclick="setTab('industrias')">🏭 Industrias</button>
+  </div>
+
+  <!-- TAB RESUMEN -->
+  <div class="tab-content active content" id="tab-resumen">
     <div class="kpi-row">
       <div class="kpi-card" style="--kc:#7c3aed"><div class="kpi-label">Total Holding</div><div class="kpi-val" id="kpi-total">—<small>USD</small></div><div class="kpi-sub" id="kpi-regs">—</div></div>
       <div class="kpi-card" style="--kc:#10b981"><div class="kpi-label">🇦🇷 Argentina</div><div class="kpi-val" id="kpi-ar">—<small>USD</small></div><div class="kpi-sub" id="kpi-ar-pct">—</div></div>
@@ -163,6 +178,55 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3
       </div>
     </div>
   </div>
+
+  <!-- TAB CLIENTES -->
+  <div class="tab-content content" id="tab-clientes">
+    <div class="card">
+      <div class="card-hdr">
+        <div><div class="card-title">Clientes consolidados — Holding</div><div class="card-sub" style="font-size:11px;color:#94a3b8;margin-top:3px">Todos los países · ordenado por total facturado USD</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input class="f-input" id="cl-search" placeholder="Buscar cliente…" oninput="filterClients()" style="width:180px">
+          <select class="f-select-sm" id="cl-country" onchange="filterClients()">
+            <option value="">Todos los países</option>
+            <option value="AR">🇦🇷 Argentina</option>
+            <option value="US">🇺🇸 EE.UU.</option>
+            <option value="MX">🇲🇽 México</option>
+          </select>
+          <span class="tbl-count" id="cl-count"></span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="dtbl" style="min-width:600px">
+          <thead><tr>
+            <th>Cliente</th><th class="td-c">País</th><th class="td-r"># Facturas</th>
+            <th class="td-r">Total USD</th><th class="td-c">Última venta</th>
+          </tr></thead>
+          <tbody id="cl-tbody"><tr><td colspan="5" class="no-data">Cargando…</td></tr></tbody>
+          <tfoot><tr id="cl-tfoot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB RECURRENCIA -->
+  <div class="tab-content content" id="tab-recurrencia">
+    <div class="card" style="padding:40px 28px;text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🔄</div>
+      <div class="card-title" style="font-size:16px;margin-bottom:8px">Análisis de Recurrencia</div>
+      <div style="color:#94a3b8;font-size:13px">MRR, NRR, churn y ARR ranking por cliente.<br>Próximamente disponible en esta vista consolidada.</div>
+      <div style="margin-top:16px"><a href="/merlin-eerr/ventas-merlin" style="color:#4f46e5;font-size:12px;font-weight:700">Ver análisis de Argentina →</a></div>
+    </div>
+  </div>
+
+  <!-- TAB INDUSTRIAS -->
+  <div class="tab-content content" id="tab-industrias">
+    <div class="card" style="padding:40px 28px;text-align:center">
+      <div style="font-size:36px;margin-bottom:12px">🏭</div>
+      <div class="card-title" style="font-size:16px;margin-bottom:8px">Segmentación por Industria</div>
+      <div style="color:#94a3b8;font-size:13px">Distribución de ingresos por vertical de industria y país.<br>Próximamente disponible en esta vista consolidada.</div>
+    </div>
+  </div>
+
 </div>
 
 <div class="toast" id="toast"></div>
@@ -179,6 +243,65 @@ const CTRY_BADGE={AR:'background:#d1fae5;color:#065f46',US:'background:#dbeafe;c
 
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function logout(){fetch('/logout').then(()=>{window.location.href='/login';});}
+
+function setTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    const tabs=['resumen','clientes','recurrencia','industrias'];
+    b.classList.toggle('active',tabs[i]===name);
+  });
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.toggle('active',el.id==='tab-'+name));
+  if(name==='clientes') loadClientsTab();
+}
+
+let _clRows=[], _clLoaded=false;
+async function loadClientsTab(){
+  if(_clLoaded) return;
+  $('cl-tbody').innerHTML='<tr><td colspan="5" class="no-data">Cargando…</td></tr>';
+  try{
+    const rows=_allRows;
+    if(!rows.length){$('cl-tbody').innerHTML='<tr><td colspan="5" class="no-data">Sin datos — cargá primero el año en Resumen</td></tr>';return;}
+    const map={};
+    rows.forEach(r=>{
+      const k=r.client+'|'+r.country;
+      if(!map[k]) map[k]={client:r.client,country:r.country,total:0,count:0,last:''};
+      map[k].total+=r.amount_usd||0;
+      map[k].count++;
+      if((r.date||'')>(map[k].last)) map[k].last=r.date;
+    });
+    _clRows=Object.values(map).sort((a,b)=>b.total-a.total);
+    _clLoaded=true;
+    renderClientsTab();
+  }catch(e){$('cl-tbody').innerHTML=`<tr><td colspan="5" class="no-data" style="color:#ef4444">Error: ${e.message}</td></tr>`;}
+}
+
+function filterClients(){
+  const q=($('cl-search')?.value||'').toLowerCase();
+  const ctry=$('cl-country')?.value||'';
+  const rows=_clRows.filter(r=>{
+    if(q&&!r.client.toLowerCase().includes(q)) return false;
+    if(ctry&&r.country!==ctry) return false;
+    return true;
+  });
+  renderClientsTab(rows);
+}
+
+function renderClientsTab(rows){
+  if(!rows) rows=_clRows;
+  const fU=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
+  const CBADGE={AR:'background:#d1fae5;color:#065f46',US:'background:#dbeafe;color:#1d4ed8',MX:'background:#fef3c7;color:#92400e'};
+  const CFLAG={AR:'🇦🇷',US:'🇺🇸',MX:'🇲🇽'};
+  if(!rows.length){$('cl-tbody').innerHTML='<tr><td colspan="5" class="no-data">Sin resultados</td></tr>';$('cl-tfoot').innerHTML='';$('cl-count').textContent='0 clientes';return;}
+  $('cl-tbody').innerHTML=rows.map((r,i)=>`<tr>
+    <td><strong>${i+1}. ${r.client}</strong></td>
+    <td class="td-c"><span class="country-badge" style="${CBADGE[r.country]||''}">${CFLAG[r.country]||''} ${r.country}</span></td>
+    <td class="td-r">${r.count}</td>
+    <td class="td-r" style="font-weight:700;color:#7c3aed">$${fU(r.total)}</td>
+    <td class="td-c" style="font-size:11px;color:#94a3b8">${r.last||'—'}</td>
+  </tr>`).join('');
+  const grandTotal=rows.reduce((s,r)=>s+r.total,0);
+  $('cl-tfoot').innerHTML=`<td colspan="2"><strong>TOTAL (${rows.length} clientes)</strong></td><td class="td-r"><strong>${rows.reduce((s,r)=>s+r.count,0)}</strong></td><td class="td-r" style="color:#7c3aed"><strong>$${fU(grandTotal)}</strong></td><td></td>`;
+  $('cl-count').textContent=`${rows.length} cliente${rows.length!==1?'s':''}`;
+}
 
 async function init(){
   const r=await fetch('/api/users/me');
@@ -198,6 +321,7 @@ async function init(){
 
 async function setYear(y){
   _year=y;
+  _clLoaded=false;
   document.querySelectorAll('#year-btns .year-btn').forEach(b=>b.classList.toggle('active',+b.textContent===y));
   loadAll();
 }
