@@ -15,7 +15,6 @@ steps:
   - --region=us-central1
   - --platform=managed
   - --allow-unauthenticated
-  - --traffic=LATEST
   - --cpu-boost
   - --quiet
 
