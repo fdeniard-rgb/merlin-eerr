@@ -9432,6 +9432,51 @@ class Handler(SimpleHTTPRequestHandler):
                 return
 
             # ── Restaurar backup ──────────────────────────────────────────
+            if self.path == '/api/admin/db-restore':
+                if not self._require_auth('superadmin'): return
+                try:
+                    import base64 as _b64, sqlite3 as _sqlite3, shutil as _shutil, tempfile as _tmpmod
+                    db_b64 = body.get('db_base64', '')
+                    if not db_b64:
+                        self._json({'ok': False, 'error': 'Falta db_base64'}); return
+                    db_bytes = _b64.b64decode(db_b64)
+                    if db_bytes[:6] != b'SQLite':
+                        self._json({'ok': False, 'error': 'Archivo no es un SQLite válido'}); return
+                    # Write to temp file, then copy to DB_PATH atomically
+                    _tmp = _tmpmod.NamedTemporaryFile(delete=False, suffix='.db')
+                    _tmp.write(db_bytes); _tmp.close()
+                    db.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+                    _shutil.copy2(_tmp.name, str(db.DB_PATH))
+                    try: os.unlink(_tmp.name)
+                    except: pass
+                    # Run migrations
+                    db.init_db()
+                    # Reload auth sessions
+                    _rcon = db.connect()
+                    # Sync roles from ALLOWED_USERS
+                    for _email, _role in auth.ALLOWED_USERS.items():
+                        _rcon.execute("UPDATE users SET role=? WHERE email=?", (_role, _email))
+                    _rcon.commit()
+                    auth.warmup(_rcon)
+                    _sales = _rcon.execute('SELECT COUNT(*) FROM merlin_sales').fetchone()[0]
+                    _pl = _rcon.execute('SELECT COUNT(*) FROM pl_monthly').fetchone()[0]
+                    _rcon.close()
+                    # Rebuild data.json
+                    if _pl > 0:
+                        _d2 = build_data_from_db()
+                        with open(DATA_JSON, 'w', encoding='utf-8') as _f:
+                            json.dump(_d2, _f, ensure_ascii=False, indent=2)
+                    # Upload to GCS as backup
+                    if gcs.enabled():
+                        gcs.upload_file(str(db.DB_PATH), 'backups/merlin-latest.db')
+                        print(f'[DB-Restore] Subido a GCS — {_sales} ventas, {_pl} filas EERR')
+                    print(f'[DB-Restore] BD restaurada desde browser — {_sales} ventas, {_pl} filas EERR')
+                    self._json({'ok': True, 'sales': _sales, 'pl': _pl})
+                except Exception as e:
+                    import traceback; print(f'[DB-Restore] ERROR: {traceback.format_exc()}')
+                    self._json({'ok': False, 'error': str(e)})
+                return
+
             if self.path == '/api/admin/restore':
                 if not self._require_auth('superadmin'): return
                 try:

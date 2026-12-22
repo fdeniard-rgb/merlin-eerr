@@ -220,6 +220,8 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
       <button class="btn-client" id="btn-upload-pdfs" onclick="document.getElementById('bulk-pdf-input').click()" title="Subir múltiples PDFs de facturas" style="display:none;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)">📂 Subir PDFs</button>
       <input type="file" id="bulk-pdf-input" accept=".pdf" multiple style="display:none" onchange="bulkUploadPdfs(this.files)">
       <button class="btn-client" id="btn-backfill-tc" onclick="backfillTC()" title="Recalcular TC histórico para todas las facturas AR" style="display:none;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)">⟳ Recalcular TC</button>
+      <button class="btn-client" id="btn-upload-db" onclick="document.getElementById('db-file-input').click()" title="Subir merlin.db local → restaurar todos los datos en Cloud Run" style="display:none;background:rgba(255,165,0,.35);border-color:rgba(255,165,0,.6)">⬆ Subir BD</button>
+      <input type="file" id="db-file-input" accept=".db" style="display:none" onchange="uploadLocalDB(this.files[0])">
       <button class="btn-client" onclick="openClientModal()" id="btn-client" style="display:none">+ Cliente</button>
       <button class="btn-new" onclick="openSaleModal()" id="btn-new" style="display:none">＋ Nueva venta</button>
     </div>
@@ -988,6 +990,7 @@ async function init(){
       $('btn-refresh').style.display='';
       $('btn-upload-pdfs').style.display='';
       $('btn-backfill-tc').style.display='';
+      $('btn-upload-db').style.display='';
       $('btn-nuevo-cliente-abm').style.display='';
     }
   }catch(e){console.error(e);}
@@ -2931,6 +2934,30 @@ async function syncSalesFromPDFs(){
   }finally{
     btn.disabled=false;
     btn.innerHTML='↻ Actualizar';
+  }
+}
+
+async function uploadLocalDB(file){
+  if(!file) return;
+  if(!confirm(`Subir "${file.name}" (${(file.size/1024/1024).toFixed(1)} MB) como BD de respaldo en Cloud Run?\nEsto va a reemplazar TODOS los datos actuales del servidor.`)) return;
+  showToast('⬆ Subiendo BD… puede tardar 20-30 segundos', 30000);
+  try{
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    const r = await fetch('/api/admin/db-restore', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({db_base64: b64})});
+    const d = await r.json();
+    if(d.ok){
+      showToast(`✓ BD restaurada — ${d.sales} ventas, ${d.pl} filas EERR. Recargando…`, 4000);
+      setTimeout(()=>location.reload(), 2000);
+    } else {
+      showToast('Error al restaurar BD: ' + (d.error||'desconocido'));
+    }
+  }catch(e){
+    showToast('Error: ' + e.message);
+    console.error(e);
   }
 }
 
