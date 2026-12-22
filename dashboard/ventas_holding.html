@@ -99,7 +99,11 @@ table.dtbl tfoot td{background:#f1f5f9;font-weight:700;border-top:3px solid #7c3
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
-  <div class="sb-user" id="sb-user"></div>
+  <div class="sb-user" id="sb-user">
+    <div class="sb-avatar" id="sb-avatar-static">👤</div>
+    <div class="sb-uinfo"><div class="sb-uname" id="sb-uname-static">Usuario</div><div class="sb-urole" id="sb-urole-static"></div></div>
+    <button class="sb-logout" onclick="logout()">Salir</button>
+  </div>
 </div>
 
 <div id="main">
@@ -183,7 +187,9 @@ async function init(){
   if(!me.email){window.location.href='/login';return;}
   if(me.role==='admin'||me.role==='superadmin') $('sb-admin-link').style.display='';
   const ini=(me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  $('sb-user').innerHTML=`<div class="sb-avatar">${me.picture?`<img src="${me.picture}">`:`${ini}`}</div><div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div><button class="sb-logout" onclick="logout()">Salir</button>`;
+  const av=$('sb-avatar-static');if(av)av.innerHTML=me.picture?`<img src="${me.picture}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`${ini}`;
+  const un=$('sb-uname-static');if(un)un.textContent=me.name||me.email;
+  const ur=$('sb-urole-static');if(ur)ur.textContent=me.role;
   const cy=new Date().getFullYear();
   const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);
   $('year-btns').innerHTML=years.map(y=>`<button class="year-btn${y===_year?' active':''}" onclick="setYear(${y})">${y}</button>`).join('');

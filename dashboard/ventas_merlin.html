@@ -208,7 +208,11 @@ table.htbl td.client-name{text-align:left;font-weight:700;color:#1e293b;backgrou
   <a class="sb-item" href="/merlin-eerr/admin" id="sb-admin-link" style="display:none">⚙ Configuración General</a>
   <div class="sb-spacer"></div>
   <div class="sb-footer">Merlin Data Quality © 2026</div>
-  <div class="sb-user" id="sb-user"></div>
+  <div class="sb-user" id="sb-user">
+    <div class="sb-avatar" id="sb-avatar-static">👤</div>
+    <div class="sb-uinfo"><div class="sb-uname" id="sb-uname-static">Usuario</div><div class="sb-urole" id="sb-urole-static"></div></div>
+    <button class="sb-logout" onclick="logout()">Salir</button>
+  </div>
 </div>
 
 <div id="main">
@@ -1019,10 +1023,10 @@ async function init(){
 
 function renderSidebar(me){
   const ini=(me.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  $('sb-user').innerHTML=`
-    <div class="sb-avatar">${me.picture?`<img src="${me.picture}">`:`${ini}`}</div>
-    <div class="sb-uinfo"><div class="sb-uname">${me.name||me.email}</div><div class="sb-urole">${me.role}</div></div>
-    <button class="sb-logout" onclick="logout()">Salir</button>`;
+  const av=$('sb-avatar-static');
+  if(av) av.innerHTML=me.picture?`<img src="${me.picture}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`${ini}`;
+  const un=$('sb-uname-static'); if(un) un.textContent=me.name||me.email;
+  const ur=$('sb-urole-static'); if(ur) ur.textContent=me.role;
 }
 
 async function setYear(y){
@@ -2468,7 +2472,7 @@ async function exportClientsPDF(){
   }
 }
 
-async function logout(){await fetch('/logout',{method:'POST'});location.href='/login';}
+async function logout(){try{await fetch('/logout');}catch(e){}location.href='/login';}
 
 $('modal-sale').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSaleModal();});
 $('modal-client').addEventListener('click',e=>{if(e.target===e.currentTarget)closeClientModal();});
