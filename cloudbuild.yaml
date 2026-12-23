@@ -16,6 +16,7 @@ steps:
   - --platform=managed
   - --allow-unauthenticated
   - --cpu-boost
+  - --update-env-vars=MFA_REQUIRED=false
   - --quiet
 
 images: ['gcr.io/$PROJECT_ID/merlin-eerr']

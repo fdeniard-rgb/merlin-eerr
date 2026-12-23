@@ -946,11 +946,16 @@ async function init(){
   try{
     const r=await fetch('/api/users/me');
     if(r.status===401){location.href='/login?next=/merlin-eerr/ventas-merlin';return;}
+    const ct=r.headers.get('content-type')||'';
+    if(!ct.includes('application/json')){location.href='/login?next=/merlin-eerr/ventas-merlin';return;}
     const me=await r.json();
+    if(!me||!me.email){location.href='/login?next=/merlin-eerr/ventas-merlin';return;}
     const _perms=me.permissions||{};
     if(_perms.ventas?.view===false&&me.role!=='superadmin'){location.href='/merlin-eerr';return;}
     renderSidebar(me);
     _isAdmin=(me.role==='superadmin'||me.role==='admin');
+    // Subir BD visible para cualquier usuario logueado (resolver chicken-and-egg: sin DB no hay admin)
+    $('btn-upload-db').style.display='';
     if(_isAdmin){
       $('sb-admin-link').style.display='';
       $('btn-new').style.display='';
@@ -958,7 +963,6 @@ async function init(){
       $('btn-refresh').style.display='';
       $('btn-upload-pdfs').style.display='';
       $('btn-backfill-tc').style.display='';
-      $('btn-upload-db').style.display='';
       $('btn-nuevo-cliente-abm').style.display='';
     }
   }catch(e){console.error(e);}
