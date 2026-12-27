@@ -74,3 +74,6 @@ dashboard/out.txt
 ANTIGRAVITY_UX_SKILL.md
 datos/*.json
 datos/merlin-eerr-*.json
+
+# --- DAY TRADER SKILLS (cartera, órdenes y estado local) ---
+trader/
