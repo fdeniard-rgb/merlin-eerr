@@ -112,6 +112,20 @@ td.act{width:108px;text-align:center}
   </div>
   <a class="sb-back" href="/merlin-eerr/eerr">← Volver al Dashboard</a>
   <div class="sb-scroll" id="tbl-list"></div>
+
+  <!-- Base de Datos -->
+  <div style="border-top:1px solid #334155;padding:12px 14px 16px">
+    <div style="font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Base de Datos</div>
+    <button onclick="document.getElementById('db-file-input-admin').click()"
+      style="width:100%;display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:7px;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.15);color:#fb923c;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:7px">
+      ⬆ Subir BD a Cloud
+    </button>
+    <input type="file" id="db-file-input-admin" accept=".db" style="display:none" onchange="uploadLocalDB(this.files[0])">
+    <button onclick="backupToGCS()"
+      style="width:100%;display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:7px;border:1px solid rgba(100,116,139,.4);background:rgba(100,116,139,.12);color:#94a3b8;font-size:12px;font-weight:600;cursor:pointer">
+      ☁ Backup → GCS
+    </button>
+  </div>
 </nav>
 
 <main id="main">
@@ -446,6 +460,51 @@ document.getElementById('q').addEventListener('keydown', e=>{
 });
 
 init();
+
+// ── Subir BD a Cloud Run ──────────────────────────────────────────────────────
+async function uploadLocalDB(file){
+  if(!file) return;
+  if(!confirm(`Subir "${file.name}" (${(file.size/1024/1024).toFixed(1)} MB) como base de datos en Cloud Run?\n\nEsto va a reemplazar TODOS los datos actuales del servidor.`)) return;
+  showToast('⬆ Subiendo BD… puede tardar 20-30 segundos', 30000);
+  try{
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin);
+    const r = await fetch('/api/admin/db-restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({db_base64:b64})});
+    const d = await r.json();
+    if(d.ok){
+      showToast(`✓ BD restaurada — ${d.sales||0} ventas, ${d.pl||0} filas EERR. Recargando…`, 4000);
+      setTimeout(()=>location.reload(), 2500);
+    } else {
+      showToast('Error: ' + (d.error||'desconocido'), 5000, true);
+    }
+  }catch(e){
+    showToast('Error: '+e.message, 5000, true);
+  }
+}
+
+// ── Backup a GCS ─────────────────────────────────────────────────────────────
+async function backupToGCS(){
+  if(!confirm('¿Generar backup de la BD actual en Google Cloud Storage?')) return;
+  showToast('☁ Generando backup…', 15000);
+  try{
+    const r = await fetch('/api/gcs/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'backups/merlin-latest.db'})});
+    const d = await r.json();
+    showToast(d.ok ? '✓ Backup generado en GCS' : 'Error: '+(d.error||'?'), 4000, !d.ok);
+  }catch(e){
+    showToast('Error: '+e.message, 5000, true);
+  }
+}
+
+function showToast(msg, ms=3000, isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='show'+(isErr?' err':'');
+  clearTimeout(showToast._t);
+  showToast._t=setTimeout(()=>t.className='',ms);
+}
 </script>
 </body>
 </html>
