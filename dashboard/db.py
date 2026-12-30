@@ -104,6 +104,18 @@ CREATE TABLE IF NOT EXISTS pl_budget_history (
     UNIQUE(version_id, country_id, account_code, year, month)
 );
 
+CREATE TABLE IF NOT EXISTS macro_assumptions (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    country_code  TEXT    NOT NULL,
+    year          INTEGER NOT NULL,
+    month         INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
+    inflation_pct REAL    NOT NULL DEFAULT 0,
+    tc_ars_usd    REAL    NOT NULL DEFAULT 0,
+    notes         TEXT,
+    updated_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now')),
+    UNIQUE(country_code, year, month)
+);
+
 CREATE INDEX IF NOT EXISTS idx_ppto_hist_ver ON pl_budget_history(version_id, country_id, year);
 
 -- ── Macro data ─────────────────────────────────────────────────────────────────
@@ -299,6 +311,45 @@ CREATE TABLE IF NOT EXISTS file_integrity (
     verified_ok      INTEGER,
     encrypted        INTEGER NOT NULL DEFAULT 0
 );
+
+-- ── Accounting Auditor Agent runs & checks ───────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS audit_runs (
+    id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+    trigger_source         TEXT    NOT NULL,  -- 'upload_bp','upload_mayores','upload_salary','manual'
+    country_code           TEXT    NOT NULL DEFAULT 'AR',
+    year                   INTEGER,
+    month                  INTEGER,
+    filename               TEXT    NOT NULL DEFAULT '',
+    file_hash              TEXT,
+    overall_status         TEXT    NOT NULL CHECK(overall_status IN ('OK','WARN','ERROR')),
+    total_checks           INTEGER NOT NULL DEFAULT 0,
+    ok_count               INTEGER NOT NULL DEFAULT 0,
+    warn_count             INTEGER NOT NULL DEFAULT 0,
+    error_count            INTEGER NOT NULL DEFAULT 0,
+    missing_count          INTEGER NOT NULL DEFAULT 0,
+    requires_manual_review INTEGER NOT NULL DEFAULT 0,
+    summary_text           TEXT    NOT NULL DEFAULT '',
+    triggered_by           TEXT    NOT NULL DEFAULT 'system',
+    created_at             TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%S','now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_runs_period ON audit_runs(country_code, year, month);
+CREATE INDEX IF NOT EXISTS idx_audit_runs_status ON audit_runs(overall_status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS audit_checks (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id       INTEGER NOT NULL REFERENCES audit_runs(id) ON DELETE CASCADE,
+    period       TEXT    NOT NULL,
+    check_type   TEXT    NOT NULL,
+    status       TEXT    NOT NULL CHECK(status IN ('OK','WARN','ERROR','MISSING')),
+    source_value REAL,
+    db_value     REAL,
+    diff_pct     REAL,
+    detail       TEXT    NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_checks_run ON audit_checks(run_id);
 
 -- ── USA License Sales (manual monthly income entry) ─────────────────────────
 
