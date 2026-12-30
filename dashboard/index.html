@@ -6230,6 +6230,7 @@ async function submitUploadBP(){
   btn.disabled=true;
   try{
     const msgs=[];
+    const audits=[];
     if(bpFile){
       status.textContent='Procesando BP...';
       const pdf_base64 = await _readFileB64(bpFile);
@@ -6238,6 +6239,7 @@ async function submitUploadBP(){
         body:JSON.stringify({country,year,month,pdf_base64})
       });
       const d = await r.json();
+      if(d.audit) audits.push({label:'BP', audit:d.audit});
       if(d.ok && d.accounts > 0){
         if(d.months_updated) msgs.push(`Balanza MX: ${d.months_updated} meses actualizados (${d.accounts} registros)`);
         else msgs.push(`BP: ${d.accounts} cuentas`);
@@ -6252,14 +6254,36 @@ async function submitUploadBP(){
         body:JSON.stringify({country,year,month,pdf_base64})
       });
       const d = await r.json();
+      if(d.audit) audits.push({label:'Mayores', audit:d.audit});
       if(d.ok) msgs.push(`Mayores: ${d.transactions} transacciones`);
       else throw new Error('Mayores: '+(d.error||'error'));
     }
     status.textContent='✔ '+msgs.join(' · ')+' — Reconstruyendo EERR...'; status.style.color='#166534';
     await fetch('/refresh');
     await loadData();
-    status.textContent='✔ '+msgs.join(' · ')+' — Datos actualizados.';
-    setTimeout(closeUploadModal,2000);
+    const hasIssues = audits.some(a => a.audit && a.audit.overall_status !== 'OK');
+    const hasErrors = audits.some(a => a.audit && a.audit.overall_status === 'ERROR');
+    if(audits.length){
+      const auditHtml = audits.map(({label, audit}) => {
+        const st = audit.overall_status;
+        const bg = st==='ERROR' ? '#fef2f2' : (st==='WARN' ? '#fffbeb' : '#f0fdf4');
+        const bd = st==='ERROR' ? '#fca5a5' : (st==='WARN' ? '#fde68a' : '#86efac');
+        const fg = st==='ERROR' ? '#991b1b' : (st==='WARN' ? '#92400e' : '#166534');
+        const ico = st==='ERROR' ? '✗' : (st==='WARN' ? '⚠' : '✓');
+        const issues = (audit.checks||[]).filter(c => c.status==='ERROR' || c.status==='WARN')
+          .map(c => `<div style="margin-top:3px;font-size:11px">• <b>${c.check_type}</b>: ${c.detail}</div>`).join('');
+        return `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:${bg};border:1px solid ${bd};color:${fg};font-size:11.5px;text-align:left">
+          <div><b>${ico} Auditor ${label}: ${st}</b> (${audit.ok_count}/${audit.total_checks} OK)</div>
+          ${issues}
+        </div>`;
+      }).join('');
+      status.innerHTML = `<div>✔ ${msgs.join(' · ')} — Datos actualizados.</div>${auditHtml}`
+        + `<div style="margin-top:6px;font-size:11px"><a href="/merlin-eerr/audit-eerr" target="_blank" style="color:#1d4ed8;font-weight:700;text-decoration:none">🔍 Ver historial del auditor →</a></div>`;
+      status.style.color = hasErrors ? '#991b1b' : (hasIssues ? '#92400e' : '#166534');
+    } else {
+      status.textContent='✔ '+msgs.join(' · ')+' — Datos actualizados.';
+    }
+    if(!hasIssues) setTimeout(closeUploadModal, 2200);
   }catch(e){
     status.textContent='Error: '+e.message; status.style.color='#dc2626';
   }finally{
@@ -6551,6 +6575,7 @@ function chatToggle(){} function chatSend(){} function chatChangeModel(){}
         <!-- IPC INDEC -->
         <div class="macro-upd-section">
           <div class="macro-upd-section-title">📊 IPC INDEC — Var. mensual %</div>
+          <div style="font-size:11px;color:#6b7280;margin-bottom:6px">Fuente oficial: <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31" target="_blank" style="color:#2563eb;text-decoration:none">indec.gob.ar → Precios → IPC</a> — Variación mensual del nivel general.</div>
           <div id="macro-upd-ipc"></div>
         </div>
         <!-- TC MXN/USD -->
@@ -6712,7 +6737,7 @@ function loadMacroUpdateData(){
   const ipc=(DATA.ipc||{})[yr]||new Array(12).fill(0);
   const mxn=(DATA.rates_mxn||{})[yr]||new Array(12).fill(0);
   _buildMacroSection('macro-upd-tc', tc, '0.01', 'ej: 1073.50');
-  _buildMacroSection('macro-upd-ipc', ipc, '0.01', 'ej: 3.3');
+  _buildMacroSection('macro-upd-ipc', ipc, '0.01', 'indec.gob.ar');
   _buildMacroSection('macro-upd-mxn', mxn, '0.01', 'ej: 17.50');
   document.getElementById('macro-upd-status').textContent='';
   const btn=document.getElementById('macro-upd-save-btn');

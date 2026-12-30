@@ -757,7 +757,7 @@ IPC_2022 = [3.9,  4.7,  6.7,  6.0, 5.1, 5.3, 7.4, 7.0, 6.2, 6.3, 4.9, 5.1]
 IPC_2023 = [6.0,  6.6,  7.7,  8.4, 7.8, 6.0, 6.3, 12.4, 12.7, 8.3, 12.8, 25.5]
 IPC_2024 = [20.6, 13.2, 11.0, 8.8, 4.2, 4.6, 4.0, 4.2, 3.5, 2.4, 2.4, 2.7]
 IPC_2025 = [2.3,  2.4,  3.7,  3.3, 3.3, 3.7, 2.7, 2.5, 3.5, 2.9, 2.4, 2.7]
-IPC_2026 = [2.2,  2.4,  3.7,  2.6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # actualizar mensualmente
+IPC_2026 = [2.2,  2.4,  3.7,  2.6, 3.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # Jun-Dic: cargar manualmente desde indec.gob.ar
 
 # Riesgo País — EMBI+ (puntos básicos, fin de mes) — actualizar mensualmente
 # Fuente: JP Morgan EMBI+ via ambito.com / BCRA / investing.com
@@ -6199,6 +6199,21 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as e:
                 import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
 
+        elif self.path.startswith('/api/budget/assumptions'):
+            sess = self._require_auth('user')
+            if not sess: return
+            p = parse_qs(urlparse(self.path).query)
+            year    = int(p.get('year',[2027])[0])
+            country = (p.get('country',['AR'])[0]).upper()
+            con = db.connect()
+            rows = con.execute(
+                'SELECT month, inflation_pct, tc_ars_usd, notes FROM macro_assumptions WHERE year=? AND country_code=? ORDER BY month',
+                (year, country)
+            ).fetchall()
+            con.close()
+            self._json({'year': year, 'country': country, 'assumptions': [dict(r) for r in rows]})
+            return
+
         elif self.path.startswith('/api/budget/versions'):
             p = parse_qs(urlparse(self.path).query)
             country = (p.get('country',['AR'])[0]).upper()
@@ -8201,6 +8216,59 @@ class Handler(SimpleHTTPRequestHandler):
                 db_hash = security.compute_db_hash(con)
                 con.close()
                 self._json({'results': results, 'db_hash': db_hash, 'ok': all(r['ok'] for r in results)})
+                return
+
+            # ── Macro assumptions: guardar inflación y TC ─────────────────
+            if self.path == '/api/budget/assumptions':
+                sess = self._require_auth('admin')
+                if not sess: return
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                year    = int(body.get('year', 2027))
+                country = body.get('country', 'AR').upper()
+                rows    = body.get('assumptions', [])  # [{month,inflation_pct,tc_ars_usd}]
+                now_ts  = datetime.now().isoformat()
+                con = db.connect()
+                tc_2026 = 1500  # base year TC for factor calculation
+                for r in rows:
+                    m   = int(r['month'])
+                    inf = float(r['inflation_pct'])
+                    tc  = float(r['tc_ars_usd'])
+                    con.execute('''INSERT OR REPLACE INTO macro_assumptions
+                        (year, month, country_code, inflation_pct, tc_ars_usd, notes, updated_by, updated_at)
+                        VALUES (?,?,?,?,?,?,?,?)
+                    ''', (year, m, country, inf, tc, r.get('notes',''), sess.get('name',''), now_ts))
+                # Recalculate cost budgets with new factors
+                assumptions = {r['month']: r for r in rows}
+                if len(assumptions) == 12:
+                    cumulative = 1.0
+                    factors = {}
+                    for m in range(1, 13):
+                        a = assumptions.get(m, {})
+                        cumulative *= (1 + float(a.get('inflation_pct', 0)) / 100)
+                        tc_m = float(a.get('tc_ars_usd', tc_2026))
+                        factors[m] = cumulative * (tc_2026 / tc_m)
+                    # Get all cost accounts (leaf level only)
+                    parent_codes = ('4.2.0/00/00','4.2.1/01/00','4.2.1/02/00','4.2.1/03/00',
+                                    '4.2.1/04/00','4.2.1/05/00','4.2.1/07/00')
+                    # Get 2026 monthly values as base
+                    base_rows = con.execute('''
+                        SELECT account_code, month, amount_usd FROM pl_budget
+                        WHERE country_id=(SELECT id FROM countries WHERE code=?)
+                        AND year=? AND account_code LIKE '4.2%'
+                        AND account_code NOT IN ({})
+                    '''.format(','.join('?'*len(parent_codes))),
+                    (country, year-1) + parent_codes).fetchall()
+                    rows_updated = 0
+                    for br in base_rows:
+                        m = br['month']
+                        new_amt = (br['amount_usd'] or 0) * factors[m]
+                        con.execute('''UPDATE pl_budget SET amount_usd=?, updated_by=?, updated_at=?
+                            WHERE country_id=(SELECT id FROM countries WHERE code=?) AND year=?
+                            AND account_code=? AND month=?
+                        ''', (new_amt, sess.get('name',''), now_ts, country, year, br['account_code'], m))
+                        rows_updated += 1
+                con.commit(); con.close()
+                self._json({'ok': True, 'recalculated': len(assumptions) == 12})
                 return
 
             # ── Presupuesto: guardar celdas en batch ──────────────────────
@@ -10347,39 +10415,58 @@ if __name__ == '__main__':
         print()
         server.serve_forever()
     else:
-        # ── Local: TLS self-signed ────────────────────────────────────────────
-        cert_path, key_path = crypto.ensure_tls_cert()
+        USE_HTTP = os.environ.get('MERLIN_HTTP', '').lower() in ('1', 'true', 'yes') or DEV_MODE
 
-        if not crypto.install_cert_windows():
-            print('[TLS] Para evitar advertencias del browser, ejecutá UNA VEZ como administrador:')
-            print(f'      certutil -addstore -f "Root" "{cert_path}"')
+        if USE_HTTP:
+            # ── Local HTTP (dev mode) ─────────────────────────────────────────
+            server = ThreadedHTTPServer(
+                ('127.0.0.1', 8765),
+                lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
+            )
+            threading.Thread(target=_background_init, daemon=True).start()
+            sep = '-' * 58
+            print()
+            print(sep)
+            print('  Merlin DQ -- HTTP (modo dev)')
+            print(sep)
+            print(f'  URL:  http://127.0.0.1:8765/merlin-eerr')
+            print(sep)
+            print()
+            threading.Timer(1.5, lambda: webbrowser.open('http://127.0.0.1:8765/merlin-eerr')).start()
+            server.serve_forever()
+        else:
+            # ── Local: TLS self-signed ────────────────────────────────────────────
+            cert_path, key_path = crypto.ensure_tls_cert()
 
-        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-        ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+            if not crypto.install_cert_windows():
+                print('[TLS] Para evitar advertencias del browser, ejecutá UNA VEZ como administrador:')
+                print(f'      certutil -addstore -f "Root" "{cert_path}"')
 
-        crypto.harden_data_dir(BASE.parent / 'datos')
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
 
-        server = ThreadedHTTPServer(
-            ('127.0.0.1', 8765),
-            lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
-        )
-        server.socket = ctx.wrap_socket(server.socket, server_side=True)
+            crypto.harden_data_dir(BASE.parent / 'datos')
 
-        # Init en background (no bloquea el server)
-        threading.Thread(target=_background_init, daemon=True).start()
+            server = ThreadedHTTPServer(
+                ('127.0.0.1', 8765),
+                lambda *a, **kw: Handler(*a, directory=server_dir, **kw)
+            )
+            server.socket = ctx.wrap_socket(server.socket, server_side=True)
 
-        fp = crypto.cert_fingerprint()
-        sep = '-' * 58
-        print()
-        print(sep)
-        print('  Merlin DQ -- HTTPS activo')
-        print(sep)
-        print(f'  URL:         https://127.0.0.1:8765/merlin-eerr')
-        print(f'  Cert SHA256: {fp[:29]}')
-        print(f'               {fp[30:]}')
-        print(sep)
-        print()
+            threading.Thread(target=_background_init, daemon=True).start()
 
-        threading.Timer(1.5, lambda: webbrowser.open('https://127.0.0.1:8765/merlin-eerr')).start()
-        server.serve_forever()
+            fp = crypto.cert_fingerprint()
+            sep = '-' * 58
+            print()
+            print(sep)
+            print('  Merlin DQ -- HTTPS activo')
+            print(sep)
+            print(f'  URL:         https://127.0.0.1:8765/merlin-eerr')
+            print(f'  Cert SHA256: {fp[:29]}')
+            print(f'               {fp[30:]}')
+            print(sep)
+            print()
+
+            threading.Timer(1.5, lambda: webbrowser.open('https://127.0.0.1:8765/merlin-eerr')).start()
+            server.serve_forever()
