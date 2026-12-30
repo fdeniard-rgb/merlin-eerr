@@ -4025,8 +4025,8 @@ loadData();
 
 /* ── Variables Macro Modal ── */
 async function openMacroModal() {
-  const year    = document.getElementById('sel-year')?.value || 2027;
-  const country = document.getElementById('sel-country')?.value || 'AR';
+  const year    = S.budgetYear || 2027;
+  const country = (S.country === 'CON' ? 'AR' : S.country) || 'AR';
   const modal   = document.getElementById('macro-modal');
   const tbody   = document.getElementById('macro-tbody');
   if (!modal) return;
@@ -4037,7 +4037,14 @@ async function openMacroModal() {
     const r = await fetch(`/api/budget/assumptions?year=${year}&country=${country}`);
     const d = await r.json();
     const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-    tbody.innerHTML = (d.assumptions || []).map(a => `
+    // Si no hay datos, generar defaults: inflacion 2.5%->1.7%, TC 1600->1820
+    let assumptions = d.assumptions || [];
+    if (!assumptions.length) {
+      const defInf = [2.5,2.4,2.3,2.2,2.1,2.0,1.9,1.9,1.8,1.8,1.7,1.7];
+      const defTC  = [1600,1620,1640,1660,1680,1700,1720,1740,1760,1780,1800,1820];
+      assumptions = Array.from({length:12}, (_,i) => ({month:i+1, inflation_pct:defInf[i], tc_ars_usd:defTC[i]}));
+    }
+    tbody.innerHTML = assumptions.map(a => `
       <tr>
         <td style="padding:6px 10px;font-weight:600;color:#374151">${months[a.month-1]}</td>
         <td style="padding:6px 8px;text-align:center">
