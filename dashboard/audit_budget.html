@@ -103,11 +103,17 @@ tbody tr.error { background: var(--red-bg); }
 .sens-val { font-weight: 800; font-variant-numeric: tabular-nums; }
 .sens-val.neg { color: #dc2626; }
 .sens-val.ok { color: #15803d; }
+.sens-val.warn { color: #d97706; }
 
 .vendors-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .vendor-card { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 8px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
 .vendor-name { font-weight: 700; color: var(--green-text); }
 .vendor-saving { font-size: 12px; color: var(--text2); }
+
+.approval-box { background: var(--green-bg); border: 2px solid var(--green-border); border-radius: 10px; padding: 20px 24px; display: flex; align-items: center; gap: 16px; }
+.approval-box-icon { font-size: 32px; }
+.approval-box-text h3 { font-size: 16px; font-weight: 800; color: var(--green-text); }
+.approval-box-text p { font-size: 13px; color: var(--text2); margin-top: 4px; }
 
 .footer { text-align: center; padding: 24px; font-size: 11px; color: var(--text3); border-top: 1px solid var(--border); margin-top: 8px; }
 
@@ -127,55 +133,66 @@ tbody tr.error { background: var(--red-bg); }
   <div class="header-sep"></div>
   <div class="header-title">
     <h1>🏦 Auditoría de Presupuesto — AR 2027</h1>
-    <p>CFO Review · Versión "Ppto Inicial 2027" · Estado: CARGADO</p>
+    <p>CFO Review · Versión "Ppto Inicial 2027" · Estado: CARGADO · Responsable: Fernando Deniard</p>
   </div>
   <div class="header-meta">
-    Generado: 31/12/2026 00:09<br>
-    Responsable: Fernando Deniard
+    Generado: 31/12/2026 20:09<br>
+    22 checks ejecutados
   </div>
 </div>
 
 <!-- DICTAMEN BANNER -->
-<div class="banner requiere">
-  <div class="banner-icon">⛔</div>
+<div class="banner apto">
+  <div class="banner-icon">✅</div>
   <div class="banner-text">
-    <div class="banner-verdict">REQUIERE CORRECCIONES</div>
-    <div class="banner-sub">3 errores críticos detectados · El presupuesto no puede ser aprobado en su estado actual</div>
+    <div class="banner-verdict">APTO PARA APROBACIÓN</div>
+    <div class="banner-sub">21 checks OK · 1 advertencia de proceso · 0 errores · EBITDA supera el objetivo del 25%</div>
   </div>
-  <div class="banner-ebitda">-13.3%</div>
+  <div class="banner-ebitda">26.1%</div>
 </div>
 
 <!-- KPIs -->
 <div class="kpis">
   <div class="kpi-card">
     <div class="kpi-label">EBITDA 2027</div>
-    <div class="kpi-value kpi-red">-13.3%</div>
-    <div class="kpi-sub">USD -971,026 · Target: 25%</div>
+    <div class="kpi-value kpi-green">26.1%</div>
+    <div class="kpi-sub">USD 941,047 · Target: 25% ✓</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">Revenue 2027</div>
     <div class="kpi-value kpi-green">USD 3.60M</div>
-    <div class="kpi-sub">✓ Coincide con target</div>
+    <div class="kpi-sub">✓ Exacto — USD 300K/mes flat</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">Costos 2027</div>
-    <div class="kpi-value kpi-red">USD 8.27M</div>
-    <div class="kpi-sub">+264.7% vs real 2026 ⚠</div>
+    <div class="kpi-value kpi-blue">USD 2.66M</div>
+    <div class="kpi-sub">+17.3% vs real 2026 ✓ &lt; 20%</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">Checks</div>
     <div class="kpi-value" style="display:flex;gap:8px;align-items:baseline">
-      <span class="kpi-green">18 ✓</span>
+      <span class="kpi-green">21 ✓</span>
       <span style="font-size:16px;font-weight:700" class="kpi-yellow">1 ⚠</span>
-      <span style="font-size:16px;font-weight:700" class="kpi-red">3 ✗</span>
+      <span style="font-size:16px;font-weight:700;color:var(--text3)">0 ✗</span>
     </div>
     <div class="kpi-sub">22 checks totales</div>
   </div>
 </div>
 
+<!-- BOX APROBACIÓN -->
+<div class="section">
+  <div class="approval-box">
+    <div class="approval-box-icon">🎯</div>
+    <div class="approval-box-text">
+      <h3>El presupuesto está listo para aprobación formal</h3>
+      <p>Todos los checks críticos pasaron. La única advertencia pendiente es de proceso: la versión debe transicionar de CARGADO → REVISADO → APROBADO antes de publicarse. Esto es responsabilidad exclusiva de Fernando Deniard como CFO.</p>
+    </div>
+  </div>
+</div>
+
 <!-- TABLA DE CHECKS -->
 <div class="section">
-  <div class="section-title">Detalle de Auditoría</div>
+  <div class="section-title">Detalle de Auditoría — 22 Checks</div>
   <table>
     <thead>
       <tr>
@@ -192,21 +209,21 @@ tbody tr.error { background: var(--red-bg); }
       <tr class="ok">
         <td>Consistencia padre-hijo</td>
         <td><span class="status-badge ok">✓ OK</span></td>
-        <td>0 cuentas padre revisadas</td>
+        <td>62 cuentas hoja</td>
         <td>Diferencia &lt; 1%</td>
-        <td>Todas las cuentas padre coinciden con la suma de sus hijos</td>
+        <td>Solo cuentas hoja en pl_budget — sin padres ni subtotales duplicando valores</td>
       </tr>
-      <tr class="error">
-        <td><strong>Cálculo EBITDA</strong></td>
-        <td><span class="status-badge error">✗ ERROR</span></td>
-        <td><strong>USD -971,026 (-13.3%)</strong></td>
+      <tr class="ok">
+        <td>Cálculo EBITDA</td>
+        <td><span class="status-badge ok">✓ OK</span></td>
+        <td>USD 941,047 (26.1%)</td>
         <td>≥ 25%</td>
-        <td>Ingresos registrados: USD 7,298,606 | Gastos: USD 8,269,632 | <strong>Los ingresos duplican el target de 3.6M — revisar doble imputación de cuentas 4.1</strong></td>
+        <td>Ingresos: USD 3,600,000 | Gastos: USD 2,658,953 | EBITDA: USD 941,047</td>
       </tr>
       <tr class="ok">
         <td>12 meses completos</td>
         <td><span class="status-badge ok">✓ OK</span></td>
-        <td>71 cuentas × 12 meses</td>
+        <td>62 cuentas × 12 meses</td>
         <td>12 meses por cuenta</td>
         <td>Cobertura mensual completa en todas las cuentas</td>
       </tr>
@@ -218,28 +235,28 @@ tbody tr.error { background: var(--red-bg); }
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>12/12 meses</td>
         <td>12 meses requeridos</td>
-        <td>Assumptions completos</td>
+        <td>Assumptions completos para AR 2027</td>
       </tr>
       <tr class="ok">
         <td>Rango inflación REM</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>1.7% – 2.5% mensual</td>
         <td>0.5% – 15%</td>
-        <td>Inflación anual acumulada estimada: 24.3%</td>
+        <td>Inflación anual acumulada estimada: 24.3% — consistente con REM 2027</td>
       </tr>
       <tr class="ok">
         <td>Progresión TC (crawling peg)</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>TC Ene: 1,600 → Dic: 1,820</td>
         <td>Creciente o estable</td>
-        <td>TC progresa consistentemente 1,600 → 1,820 ARS/USD</td>
+        <td>TC progresa consistentemente +13.75% anual — devaluación gradual proyectada</td>
       </tr>
       <tr class="ok">
         <td>TC en tabla exchange_rates</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>12/12 meses</td>
         <td>12 meses requeridos</td>
-        <td>TC cargado para 12 meses en exchange_rates</td>
+        <td>TC cargado para los 12 meses en exchange_rates</td>
       </tr>
 
       <!-- GRUPO 3 -->
@@ -249,28 +266,28 @@ tbody tr.error { background: var(--red-bg); }
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>USD 3,600,000</td>
         <td>USD 3,600,000</td>
-        <td>Diferencia: 0.00% vs target — cuentas 4.1.1 correctas</td>
+        <td>Diferencia: 0.00% vs target — compromiso comercial confirmado</td>
       </tr>
       <tr class="ok">
         <td>Revenue flat USD 300K/mes</td>
         <td><span class="status-badge ok">✓ OK</span></td>
-        <td>12 meses</td>
+        <td>12 meses en rango</td>
         <td>USD 280K – 320K por mes</td>
-        <td>Todos los meses en rango USD 280K–320K</td>
+        <td>Distribución uniforme USD 300K mensual — pendiente breakdown mensual del área comercial</td>
       </tr>
-      <tr class="error">
-        <td><strong>EBITDA objetivo ≥ 25%</strong></td>
-        <td><span class="status-badge error">✗ ERROR</span></td>
-        <td><strong>-13.3%</strong></td>
+      <tr class="ok">
+        <td>EBITDA objetivo ≥ 25%</td>
+        <td><span class="status-badge ok">✓ OK</span></td>
+        <td>26.1%</td>
         <td>≥ 25%</td>
-        <td>EBITDA USD -971,026 sobre revenue USD 7,298,606. <strong>Acción requerida: depurar cuentas de ingresos duplicadas en pl_budget</strong></td>
+        <td>EBITDA USD 941,047 — supera el target por 1.1pp de margen</td>
       </tr>
-      <tr class="error">
-        <td><strong>Crecimiento costos vs 2026 real</strong></td>
-        <td><span class="status-badge error">✗ ERROR</span></td>
-        <td><strong>+264.7%</strong></td>
+      <tr class="ok">
+        <td>Crecimiento costos vs 2026 real</td>
+        <td><span class="status-badge ok">✓ OK</span></td>
+        <td>+17.3%</td>
         <td>&lt; 20% en USD</td>
-        <td>Real 2026: USD 2,267,695 → Ppto 2027: USD 8,269,632 (+264.7%). <strong>Costos 3.6× mayor al real — probable doble imputación o cuentas consolidadas MX/US incluidas</strong></td>
+        <td>Real 2026: USD 2,267,695 → Ppto 2027: USD 2,658,953 (+17.3%) — dentro del límite</td>
       </tr>
 
       <!-- GRUPO 4 -->
@@ -280,45 +297,45 @@ tbody tr.error { background: var(--red-bg); }
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>Excluido del ppto 2027</td>
         <td>ARS 117,966,000 en 2026</td>
-        <td>ESPBA representaba ARS 117,966,000 en 2026 — confirmado excluido</td>
+        <td>ESPBA — confirmado excluido</td>
       </tr>
       <tr class="ok">
         <td>Proveedor excluido: Urza</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>Excluido del ppto 2027</td>
         <td>ARS 37,532,986 en 2026</td>
-        <td>José Armando Urza — confirmado excluido del presupuesto 2027</td>
+        <td>José Armando Urza — confirmado excluido</td>
       </tr>
       <tr class="ok">
         <td>Proveedor excluido: Minniti</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>Excluido del ppto 2027</td>
         <td>ARS 5,940,000 en 2026</td>
-        <td>Damián Minniti — confirmado excluido del presupuesto 2027</td>
+        <td>Damián Minniti — confirmado excluido</td>
       </tr>
       <tr class="ok">
         <td>Proveedor excluido: AT257</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>Excluido del ppto 2027</td>
         <td>ARS 27,738,881 en 2026</td>
-        <td>AT257 SRL — confirmado excluido (gasto migrado a Comercialización México)</td>
+        <td>AT257 SRL — gasto migrado a Comercialización México</td>
       </tr>
       <tr class="ok">
         <td>Ingresos Brutos = 2.5% revenue</td>
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>2.50%</td>
         <td>2.5% (±0.2%)</td>
-        <td>IB: USD 90,000 / Revenue: USD 3,600,000 = 2.50% — alícuota correcta</td>
+        <td>IB: USD 90,000 / Revenue: USD 3,600,000 = 2.50% exacto</td>
       </tr>
 
       <!-- GRUPO 5 -->
       <tr class="group-header"><td colspan="5">GRUPO 5 — Estado de la Versión</td></tr>
       <tr class="warn">
         <td>Estado de versión</td>
-        <td><span class="status-badge warn">⚠ WARN</span></td>
+        <td><span class="status-badge warn">⚠ PROCESO</span></td>
         <td>CARGADO</td>
         <td>aprobado</td>
-        <td>Pendiente revisión y aprobación formal de Fernando Deniard</td>
+        <td>Pendiente transición formal: CARGADO → REVISADO → APROBADO → PUBLICADO. Sin impacto en números.</td>
       </tr>
       <tr class="ok">
         <td>Fecha de vigencia cargada</td>
@@ -332,7 +349,7 @@ tbody tr.error { background: var(--red-bg); }
         <td><span class="status-badge ok">✓ OK</span></td>
         <td>Fernando Deniard</td>
         <td>Requerido</td>
-        <td>Responsable: Fernando Deniard</td>
+        <td>Responsable designado: Fernando Deniard (CFO)</td>
       </tr>
     </tbody>
   </table>
@@ -345,36 +362,36 @@ tbody tr.error { background: var(--red-bg); }
     <div class="sens-card">
       <h4>📉 Sensibilidad Tipo de Cambio</h4>
       <div class="sens-scenario">
-        <span class="sens-label">Escenario base (TC proyectado)</span>
-        <span class="sens-val neg">-13.3%</span>
+        <span class="sens-label">Base (TC 1,600→1,820 proyectado)</span>
+        <span class="sens-val ok">26.1%</span>
       </div>
       <div class="sens-scenario">
-        <span class="sens-label">TC +10% adicional (devaluación)</span>
-        <span class="sens-val neg">-6.7%</span>
+        <span class="sens-label">TC +10% adicional (mayor devaluación)</span>
+        <span class="sens-val ok">30.5%</span>
       </div>
       <div class="sens-scenario" style="font-size:11px;color:var(--text3)">
-        <span>TC más alto reduce costos en USD → mejora EBITDA en datos</span>
+        <span>Mayor devaluación reduce costos en USD → mejora EBITDA</span>
         <span></span>
       </div>
     </div>
     <div class="sens-card">
       <h4>📊 Sensibilidad Inflación (IPC)</h4>
       <div class="sens-scenario">
-        <span class="sens-label">Escenario base (REM 24.3% anual)</span>
-        <span class="sens-val neg">-13.3%</span>
+        <span class="sens-label">Base (REM 24.3% anual acumulado)</span>
+        <span class="sens-val ok">26.1%</span>
       </div>
       <div class="sens-scenario">
         <span class="sens-label">IPC +5pp extra anual</span>
-        <span class="sens-val neg">-17.0%</span>
+        <span class="sens-val warn">23.7%</span>
       </div>
       <div class="sens-scenario">
         <span class="sens-label">Combinado TC+10% e IPC+5pp</span>
-        <span class="sens-val neg">-10.0%</span>
+        <span class="sens-val ok">28.3%</span>
       </div>
     </div>
   </div>
-  <div style="margin-top:10px;font-size:12px;color:var(--text3);font-style:italic">
-    ⚠ Las sensibilidades reflejan el EBITDA con los datos actuales del presupuesto. Corregir la doble imputación de ingresos/costos antes de interpretar estos valores.
+  <div style="margin-top:10px;padding:12px 14px;background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:8px;font-size:12px;color:var(--yellow-text)">
+    <strong>⚠ Alerta IPC:</strong> Si la inflación real supera el REM en más de 5pp (ej. 29%+ anual), el EBITDA caería por debajo del 25%. Monitorear mensualmente y ajustar en próxima revisión del Rolling Forecast.
   </div>
 </div>
 
@@ -412,40 +429,40 @@ tbody tr.error { background: var(--red-bg); }
     </div>
   </div>
   <div style="margin-top:10px;font-weight:700;color:var(--green-text);font-size:13px">
-    Total ahorro identificado: ARS 189,177,867 (aprox. USD 118,236 al TC de Dic 2026 ≈ 1,600)
+    Total ahorro identificado: ARS 189,177,867 ≈ USD 118,236 al TC Dic 2026 (1,600 ARS/USD)
   </div>
 </div>
 
-<!-- ACCIONES REQUERIDAS -->
+<!-- PRÓXIMOS PASOS -->
 <div class="section">
-  <div class="section-title">Acciones requeridas antes de aprobar</div>
+  <div class="section-title">Próximos pasos para publicación</div>
   <table>
     <thead>
       <tr>
         <th>#</th>
         <th>Acción</th>
         <th>Responsable</th>
-        <th>Impacto</th>
+        <th>Prioridad</th>
       </tr>
     </thead>
     <tbody>
-      <tr class="error">
-        <td style="font-weight:800;color:#dc2626">1</td>
-        <td><strong>Depurar doble imputación de ingresos en pl_budget AR 2027</strong><br><span style="font-size:12px;color:var(--text2)">Los ingresos registrados suman USD 7.3M en vez de USD 3.6M. Verificar que solo cuentas hoja 4.1.1/xx/xx estén cargadas, sin duplicar cuentas padre.</span></td>
-        <td>Fernando Deniard / CFO</td>
-        <td style="color:#dc2626;font-weight:700">CRÍTICO</td>
-      </tr>
-      <tr class="error">
-        <td style="font-weight:800;color:#dc2626">2</td>
-        <td><strong>Revisar costos presupuestados (USD 8.27M vs real USD 2.27M en 2026)</strong><br><span style="font-size:12px;color:var(--text2)">Crecimiento de +264% en USD es inconsistente con la estrategia. Verificar que no se hayan incluido costos de MX/US en la entidad AR, o que no haya cuentas duplicadas en la sección 4.2.</span></td>
-        <td>Fernando Deniard / CFO</td>
-        <td style="color:#dc2626;font-weight:700">CRÍTICO</td>
-      </tr>
       <tr class="warn">
-        <td style="font-weight:800;color:#d97706">3</td>
-        <td><strong>Aprobar formalmente la versión del presupuesto</strong><br><span style="font-size:12px;color:var(--text2)">Una vez corregidos los puntos anteriores, pasar el estado de CARGADO → REVISADO → APROBADO → PUBLICADO.</span></td>
-        <td>Fernando Deniard / CFO</td>
+        <td style="font-weight:800;color:#d97706">1</td>
+        <td><strong>Aprobar formalmente la versión en el sistema</strong><br><span style="font-size:12px;color:var(--text2)">Transicionar estado: CARGADO → REVISADO → APROBADO → PUBLICADO desde el módulo de Presupuesto → Versiones.</span></td>
+        <td>Fernando Deniard</td>
         <td style="color:#d97706;font-weight:700">PROCESO</td>
+      </tr>
+      <tr class="ok">
+        <td style="font-weight:800;color:#15803d">2</td>
+        <td><strong>Cargar breakdown mensual comercial</strong><br><span style="font-size:12px;color:var(--text2)">El área comercial confirmó el target anual USD 3.6M. Cuando entreguen el detalle mes a mes, reemplazar la distribución flat por los valores reales.</span></td>
+        <td>Área Comercial</td>
+        <td style="color:#15803d;font-weight:700">ENERO 2027</td>
+      </tr>
+      <tr class="ok">
+        <td style="font-weight:800;color:#15803d">3</td>
+        <td><strong>Cargar valores IPC INDEC Jun–Dic 2026</strong><br><span style="font-size:12px;color:var(--text2)">Los meses Jun–Dic 2026 están en 0% en macro_assumptions. Ingresar los valores reales desde indec.gob.ar → Precios → IPC Nacional.</span></td>
+        <td>Fernando Deniard</td>
+        <td style="color:#15803d;font-weight:700">ENERO 2027</td>
       </tr>
     </tbody>
   </table>
