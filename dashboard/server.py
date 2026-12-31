@@ -5968,6 +5968,8 @@ class Handler(SimpleHTTPRequestHandler):
             self._html('modules.html')
         elif self.path == '/merlin-eerr/audit-eerr':
             self._html('audit_eerr.html')
+        elif self.path == '/merlin-eerr/audit-budget':
+            self._html('audit_budget.html')
         elif self.path == '/merlin-eerr/audit-ventas-2026':
             self._html('audit_ventas_2026.html')
         elif self.path == '/merlin-eerr/audit-ventas-historico':
