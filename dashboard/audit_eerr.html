@@ -95,6 +95,46 @@ footer strong{color:#475569}
   </div>
 </div>
 
+<!-- Monitor en vivo del Agente Auditor Contable -->
+<div class="card" id="live-agent-card" style="margin-top:20px;border:1.5px solid #cbd5e1">
+  <div class="card-hdr" style="background:linear-gradient(90deg,#eff6ff 0%,#f8fafc 100%);flex-wrap:wrap;gap:10px">
+    <div>
+      <div class="card-title" style="color:#1e3a8a;font-size:14px">🤖 Monitor del Agente Auditor Contable (en tiempo real)</div>
+      <div style="font-size:11px;color:#64748b;margin-top:2px" id="agent-subtitle">Se ejecuta automáticamente en cada subida de BP / Balanza, Mayores o Sueldos.</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <select id="ag-country" style="padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+        <option value="AR">AR</option><option value="MX">MX</option><option value="US">US</option>
+      </select>
+      <input id="ag-year" type="number" value="2026" min="2020" max="2035" style="width:70px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+      <input id="ag-month" type="number" value="10" min="1" max="12" style="width:52px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+      <button id="ag-run-btn" onclick="runManualAudit()" style="padding:5px 12px;border:none;border-radius:6px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:700;cursor:pointer">▶ Auditar período</button>
+      <button onclick="loadLiveAudit()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer">↻</button>
+    </div>
+  </div>
+  <div id="agent-kpis" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px 18px;border-bottom:1px solid #f1f5f9">
+    <div style="background:#f8fafc;border-radius:8px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">Corridas</div><div id="ag-total" style="font-size:20px;font-weight:900">—</div></div>
+    <div style="background:#f0fdf4;border-radius:8px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase">✓ OK</div><div id="ag-ok" style="font-size:20px;font-weight:900;color:#166534">—</div></div>
+    <div style="background:#fffbeb;border-radius:8px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#92400e;text-transform:uppercase">⚠ WARN</div><div id="ag-warn" style="font-size:20px;font-weight:900;color:#92400e">—</div></div>
+    <div style="background:#fef2f2;border-radius:8px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#991b1b;text-transform:uppercase">✗ ERROR</div><div id="ag-err" style="font-size:20px;font-weight:900;color:#991b1b">—</div></div>
+    <div style="background:#eff6ff;border-radius:8px;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#1e3a8a;text-transform:uppercase">Archivos SHA-256</div><div id="ag-files" style="font-size:20px;font-weight:900;color:#1e3a8a">—</div></div>
+  </div>
+  <div id="agent-msg" style="display:none;margin:10px 18px 0;padding:8px 12px;border-radius:7px;font-size:12px"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th><th>Origen</th><th>País</th><th>Período</th><th>Archivo</th><th>Checks</th><th>Estado</th><th>Resumen</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="agent-runs-body">
+        <tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:18px">Cargando corridas del agente auditor…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="agent-detail-box" style="display:none;border-top:2px solid #e2e8f0;padding:14px 18px;background:#f8fafc"></div>
+</div>
+
 <!-- KPIs -->
 <div class="kpi-row">
   <div class="kpi" style="--kc:#64748b">
@@ -2999,6 +3039,132 @@ function filterYear(y) {
   event.target.classList.add('active');
   applyFilters();
 }
+
+// ── Monitor del Agente Auditor Contable (API en vivo) ───────────────────────
+const TRIGGER_LABELS = {
+  upload_bp: 'Upload BP',
+  upload_mayores: 'Upload Mayores',
+  upload_salary: 'Upload Sueldos',
+  manual: 'Manual',
+};
+
+function _badge(st) {
+  const cls = st==='OK' ? 'badge-ok' : (st==='WARN' ? 'badge-warn' : (st==='ERROR' ? 'badge-error' : 'badge-missing'));
+  const ico = st==='OK' ? '✓' : (st==='WARN' ? '⚠' : (st==='ERROR' ? '✗' : '○'));
+  return `<span class="badge ${cls}">${ico} ${st}</span>`;
+}
+
+async function loadLiveAudit() {
+  const tbody = document.getElementById('agent-runs-body');
+  if (!tbody) return;
+  try {
+    const r = await fetch('/api/audit/summary');
+    if (r.status === 401 || r.status === 403) {
+      document.getElementById('agent-subtitle').textContent = 'Iniciá sesión en la plataforma para ver el historial en tiempo real.';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:16px">Sesión requerida para consultar /api/audit/summary</td></tr>';
+      return;
+    }
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Error cargando auditoría');
+    document.getElementById('ag-total').textContent = d.total_runs;
+    document.getElementById('ag-ok').textContent    = d.ok_runs;
+    document.getElementById('ag-warn').textContent  = d.warn_runs;
+    document.getElementById('ag-err').textContent   = d.error_runs;
+    document.getElementById('ag-files').textContent = d.files_tracked;
+    if (d.last_run_at) {
+      document.getElementById('agent-subtitle').textContent = `Última ejecución: ${d.last_run_at.replace('T',' ')} · Monitoreo activo en BP, Mayores y Sueldos.`;
+    }
+    const runs = d.latest_runs || [];
+    if (!runs.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:16px">Aún no hay ejecuciones registradas. Subí un PDF mensual o usá "Auditar período".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = runs.map(run => {
+      const period = run.year && run.month ? `${run.year}-${String(run.month).padStart(2,'0')}` : '—';
+      return `<tr>
+        <td style="white-space:nowrap;font-family:monospace;font-size:11px">${(run.created_at||'').replace('T',' ')}</td>
+        <td style="white-space:nowrap">${TRIGGER_LABELS[run.trigger_source]||run.trigger_source}</td>
+        <td><b>${run.country_code}</b></td>
+        <td class="td-period">${period}</td>
+        <td style="font-size:11px;color:#475569">${run.filename||'—'}</td>
+        <td style="white-space:nowrap;font-size:11px">${run.ok_count}/${run.total_checks} OK</td>
+        <td>${_badge(run.overall_status)}</td>
+        <td class="td-detail">${run.summary_text||''}</td>
+        <td><button onclick="showRunDetail(${run.id})" style="padding:3px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;font-size:11px;font-weight:700;color:#1d4ed8">Ver</button></td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#dc2626;padding:16px">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function showRunDetail(id) {
+  const box = document.getElementById('agent-detail-box');
+  box.style.display = 'block';
+  box.innerHTML = 'Cargando detalle…';
+  try {
+    const r = await fetch(`/api/audit/runs/${id}`);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'No encontrado');
+    const run = d.run;
+    const rows = (run.checks||[]).map(c => `<tr class="row-${c.status.toLowerCase()}">
+      <td><b>${c.check_type}</b></td>
+      <td class="td-period">${c.period}</td>
+      <td class="td-num">${c.source_value!=null?Number(c.source_value).toLocaleString('es-AR',{maximumFractionDigits:2}):'—'}</td>
+      <td class="td-num">${c.db_value!=null?Number(c.db_value).toLocaleString('es-AR',{maximumFractionDigits:2}):'—'}</td>
+      <td class="td-num">${c.diff_pct!=null?c.diff_pct.toFixed(2)+'%':'—'}</td>
+      <td>${_badge(c.status)}</td>
+      <td class="td-detail">${c.detail||''}</td>
+    </tr>`).join('');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div><b>Corrida #${run.id}</b> — ${run.country_code} ${run.year}-${String(run.month).padStart(2,'0')} · ${run.filename} · por <i>${run.triggered_by}</i> ${run.requires_manual_review?'<span class="review-flag">⚡ REVISIÓN MANUAL</span>':''}</div>
+      <button onclick="document.getElementById('agent-detail-box').style.display='none'" style="border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:3px 10px;cursor:pointer;font-size:11px">Cerrar</button>
+    </div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:8px;font-family:monospace">SHA-256: ${run.file_hash||'—'}</div>
+    <table style="background:#fff;border-radius:8px;overflow:hidden">
+      <thead><tr><th>Check</th><th>Período</th><th>Fuente</th><th>DB</th><th>Δ%</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  } catch(e) {
+    box.innerHTML = `<div style="color:#dc2626">Error: ${e.message}</div>`;
+  }
+}
+
+async function runManualAudit() {
+  const country = document.getElementById('ag-country').value;
+  const year = parseInt(document.getElementById('ag-year').value);
+  const month = parseInt(document.getElementById('ag-month').value);
+  const btn = document.getElementById('ag-run-btn');
+  const msg = document.getElementById('agent-msg');
+  btn.disabled = true; btn.textContent = 'Auditando…';
+  msg.style.display = 'none';
+  try {
+    const r = await fetch('/api/audit/run-period', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({country, year, month}),
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Error');
+    msg.style.display = 'block';
+    if (!d.count) {
+      msg.style.background = '#fffbeb'; msg.style.color = '#92400e'; msg.style.border = '1px solid #fde68a';
+      msg.textContent = `No se encontraron archivos PDF locales para ${country} ${year}-${String(month).padStart(2,'0')}.`;
+    } else {
+      msg.style.background = '#f0fdf4'; msg.style.color = '#166534'; msg.style.border = '1px solid #86efac';
+      msg.textContent = `Auditoría completada: ${d.count} corrida(s) registrada(s) para ${country} ${year}-${String(month).padStart(2,'0')}.`;
+    }
+    await loadLiveAudit();
+    if (d.runs && d.runs.length) showRunDetail(d.runs[0].run_id);
+  } catch(e) {
+    msg.style.display = 'block';
+    msg.style.background = '#fef2f2'; msg.style.color = '#991b1b'; msg.style.border = '1px solid #fca5a5';
+    msg.textContent = 'Error: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '▶ Auditar período';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadLiveAudit);
 </script>
 </body>
 </html>

@@ -3401,6 +3401,21 @@ async function uploadSalaryPDF() {
       resultDiv.style.color = '#166534';
       resultDiv.style.padding = '20px 18px';
       resultDiv.style.textAlign = 'center';
+      const aud = d.audit;
+      const audHtml = aud ? (() => {
+        const st = aud.overall_status;
+        const bg = st==='ERROR' ? '#fef2f2' : (st==='WARN' ? '#fffbeb' : '#f0fdf4');
+        const bd = st==='ERROR' ? '#fca5a5' : (st==='WARN' ? '#fde68a' : '#86efac');
+        const fg = st==='ERROR' ? '#991b1b' : (st==='WARN' ? '#92400e' : '#166534');
+        const ico = st==='ERROR' ? '✗' : (st==='WARN' ? '⚠' : '✓');
+        const issues = (aud.checks||[]).filter(c => c.status==='ERROR' || c.status==='WARN')
+          .map(c => `<div style="margin-top:3px;font-size:11px">• <b>${c.check_type}</b>: ${c.detail}</div>`).join('');
+        return `<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:${bg};border:1px solid ${bd};color:${fg};text-align:left;font-size:12px">
+          <div><b>${ico} Agente Auditor: ${st}</b> (${aud.ok_count}/${aud.total_checks} checks OK)</div>
+          ${issues}
+          <div style="margin-top:6px"><a href="/merlin-eerr/audit-eerr" target="_blank" style="color:#1d4ed8;font-weight:700;text-decoration:none;font-size:11.5px">🔍 Ver historial de auditoría →</a></div>
+        </div>`;
+      })() : '';
       resultDiv.innerHTML = `
         <div style="font-size:42px;margin-bottom:10px">✅</div>
         <div style="font-weight:700;font-size:16px;margin-bottom:12px;color:#166534">Carga finalizada</div>
@@ -3408,6 +3423,7 @@ async function uploadSalaryPDF() {
         <div style="font-size:13px;margin-bottom:4px">👥 Empleados cargados: <b>${d.loaded}</b> de <b>${d.total_parsed}</b> parseados</div>
         <div style="font-size:13px;margin-bottom:${d.errors && d.errors.length ? '8px' : '0'}">📝 Colaboradores actualizados: <b>${d.updated_emps}</b></div>
         ${d.errors && d.errors.length ? `<div style="font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-top:6px">⚠ Advertencias: ${d.errors.join(', ')}</div>` : ''}
+        ${audHtml}
       `;
       // Replace footer buttons with single "Cerrar" button
       const footer = document.querySelector('#salary-pdf-modal .em-footer');

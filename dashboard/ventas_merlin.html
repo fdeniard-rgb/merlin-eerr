@@ -965,7 +965,12 @@ async function init(){
       $('btn-backfill-tc').style.display='';
       $('btn-nuevo-cliente-abm').style.display='';
     }
-  }catch(e){console.error(e);}
+  }catch(e){
+    console.error(e);
+    // Mostrar error visible en la tabla para debug
+    const tb=$('ventas-tbody');
+    if(tb) tb.innerHTML=`<tr><td colspan="13" style="padding:20px;text-align:center;color:#ef4444;font-size:13px">⚠ Error de conexión: ${e.message}<br><small style="color:#94a3b8">Revisá que el server corra en http:// (no https://). Abrí http://127.0.0.1:8765/merlin-eerr/ventas-merlin</small></td></tr>`;
+  }
 
   const cy=new Date().getFullYear();
   const years=[2022,2023,2024,2025,2026].filter(y=>y<=cy+1);

@@ -537,6 +537,41 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
 .sbd-th-real{background:#f0fdf4!important;color:#166534!important;text-align:right;border-left:2px solid #86efac!important;border-right:none!important}
 .sbd-th-real-sub{background:#f0fdf4!important;color:#166534!important;text-align:right;font-weight:600;border-right:1px solid #86efac!important}
 
+/* ─── Direction breakdown panel ─────────────────────────────── */
+#dir-breakdown{flex-shrink:0;padding:0 22px 20px;background:#f8fafc;border-top:2px solid #e8edf6}
+.dir-panel-hdr{display:flex;align-items:center;gap:10px;padding:14px 0 12px;cursor:pointer;user-select:none}
+.dir-panel-hdr-title{font-size:13px;font-weight:800;color:#1e3a8a;flex:1}
+.dir-panel-hdr-toggle{font-size:11px;color:#64748b;background:#e8edf6;border:none;padding:3px 9px;border-radius:6px;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:700}
+.dir-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.dir-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.dir-card-hdr{padding:10px 14px;display:flex;align-items:center;gap:8px}
+.dir-card-hdr.biz{background:#eff6ff;border-bottom:2px solid #3b82f6}
+.dir-card-hdr.tech{background:#fdf4ff;border-bottom:2px solid #a855f7}
+.dir-card-hdr.op{background:#f0fdf4;border-bottom:2px solid #22c55e}
+.dir-card-icon{font-size:18px}
+.dir-card-name{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;flex:1}
+.dir-card-hdr.biz .dir-card-name{color:#1d4ed8}
+.dir-card-hdr.tech .dir-card-name{color:#7e22ce}
+.dir-card-hdr.op .dir-card-name{color:#15803d}
+.dir-card-total{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+.dir-card-hdr.biz .dir-card-total{color:#1d4ed8}
+.dir-card-hdr.tech .dir-card-total{color:#7e22ce}
+.dir-card-hdr.op .dir-card-total{color:#15803d}
+.dir-card-body{padding:8px 14px 10px}
+.dir-sec-row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;border-bottom:1px solid #f1f5f9;font-size:11.5px}
+.dir-sec-row:last-child{border-bottom:none}
+.dir-sec-name{color:#374151;font-weight:500}
+.dir-sec-amt{color:#374151;font-weight:700;font-variant-numeric:tabular-nums}
+.dir-sec-pct{font-size:10px;color:#94a3b8;font-weight:600;margin-left:4px}
+.dir-bar-wrap{height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.dir-bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.dir-card-footer{display:flex;justify-content:space-between;padding:6px 14px 10px;font-size:10.5px;color:#64748b;background:#fafafa;border-top:1px solid #f1f5f9}
+.dir-pct-total{font-weight:700;font-size:12px}
+.dir-card-hdr.biz + .dir-card-body .dir-bar-fill{background:#3b82f6}
+.dir-card-hdr.tech + .dir-card-body .dir-bar-fill,.dir-bar-fill.tech{background:#a855f7}
+.dir-bar-fill.biz{background:#3b82f6}
+.dir-bar-fill.op{background:#22c55e}
+
 /* ─── Upload panel (Versiones tab) ──────────────────────────── */
 #upload-panel{background:#fff;border:2px dashed #e2e8f0;border-radius:12px;padding:16px 22px;margin:14px 16px;flex-shrink:0}
 .up-hdr{font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:12px}
@@ -835,6 +870,20 @@ tr.row-grand.grand-res td.col-total,tr.row-grand.grand-mar td.col-total{border-l
       <div class="sbd-title" data-i18n="sbd_title">Análisis por Sección del Período</div>
       <div id="sbd-content"><p style="color:#94a3b8;font-size:13px">Cargando datos...</p></div>
     </div>
+
+  <!-- Panel: Vista por Dirección -->
+  <div id="dir-breakdown">
+    <div class="dir-panel-hdr" onclick="toggleDirPanel()">
+      <div class="dir-panel-hdr-title">🏢 Gastos por Dirección</div>
+      <button class="dir-panel-hdr-toggle" id="dir-toggle-btn">▲ Ocultar</button>
+    </div>
+    <div id="dir-panel-body">
+      <div class="dir-cards" id="dir-cards">
+        <p style="color:#94a3b8;font-size:13px">Cargando...</p>
+      </div>
+    </div>
+  </div>
+
   </div><!-- /tab-resumen -->
 
   <!-- ══ Tab: Detalle ════════════════════════════════════════════ -->
@@ -1300,7 +1349,7 @@ function setLang(lang) {
   document.querySelectorAll('.sb-sec[data-i18n]').forEach(el => { el.textContent = L(el.dataset.i18n); });
   // Re-render if data loaded
   if (S.data) render();
-  if (S.data && S.activeTab === 'resumen') renderSectionBreakdown();
+  if (S.data && S.activeTab === 'resumen') { renderSectionBreakdown(); renderDirectionBreakdown(); }
 }
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -1557,7 +1606,7 @@ function updateKPIs() {
     const el = document.getElementById(id);
     if (el) el.style.display = showR ? '' : 'none';
   });
-  if (S.activeTab === 'resumen') renderSectionBreakdown();
+  if (S.activeTab === 'resumen') { renderSectionBreakdown(); renderDirectionBreakdown(); }
 }
 
 // ─── Render ───────────────────────────────────────────────────────────────────
@@ -3190,7 +3239,7 @@ function setTab(tab) {
   if (sharedBar) sharedBar.style.display = isSpecial ? 'none' : '';
 
   if (tab === 'detalle')   setView(S.view);
-  if (tab === 'resumen')   renderSectionBreakdown();
+  if (tab === 'resumen')   { renderSectionBreakdown(); renderDirectionBreakdown(); }
   if (tab === 'versiones') loadVersions();
   if (tab === 'tc-abm')    renderTCABM();
   if (tab === 'cons-map')  renderConsMap();
@@ -3370,6 +3419,89 @@ function renderSectionBreakdown() {
 
 function destroyPPCharts() {
   ['bar','donut','line'].forEach(k=>{if(ppCharts[k]){ppCharts[k].destroy();delete ppCharts[k];}});
+}
+
+/* ── Direction breakdown panel ─────────────────────────────── */
+let _dirCollapsed = false;
+function toggleDirPanel() {
+  _dirCollapsed = !_dirCollapsed;
+  const body = document.getElementById('dir-panel-body');
+  const btn  = document.getElementById('dir-toggle-btn');
+  if (body) body.style.display = _dirCollapsed ? 'none' : '';
+  if (btn)  btn.textContent = _dirCollapsed ? '▼ Mostrar' : '▲ Ocultar';
+}
+
+function renderDirectionBreakdown() {
+  const el = document.getElementById('dir-cards');
+  if (!el) return;
+  const data = S.data;
+  if (!data || !data.sections || !data.divisions || !data.divisions.length || S.country === 'CON') {
+    document.getElementById('dir-breakdown').style.display = 'none';
+    return;
+  }
+  document.getElementById('dir-breakdown').style.display = '';
+
+  const pm   = S.periodMonths;
+  const inARS = isARS() && data.rates_budget;
+  const dfB  = m => inARS ? (data.rates_budget[m] || 1) : 1;
+  const cur  = S.currency === 'ARS' ? 'ARS' : 'USD';
+
+  // Aggregate expense totals by division
+  const divTotals = {};   // divCode -> {total, sections:[{name,amt}]}
+  for (const sec of data.sections) {
+    if (sec.type !== 'expense') continue;
+    const dc = sec.division_code || 'OTHER';
+    if (!divTotals[dc]) divTotals[dc] = {total: 0, sections: []};
+    let secAmt = 0;
+    for (const a of sec.accounts) {
+      for (const m of pm) secAmt += getBgt(a.code, m) * dfB(m);
+    }
+    divTotals[dc].total += secAmt;
+    divTotals[dc].sections.push({name: sec.name, amt: secAmt});
+  }
+
+  const grandTotal = Object.values(divTotals).reduce((s, d) => s + d.total, 0);
+  const fmtAmt = v => Math.round(v).toLocaleString('es-AR');
+  const pctOf  = (v, t) => t > 0 ? (v / t * 100).toFixed(1) : '0.0';
+
+  const iconMap = {NEG: '💼', IT: '💻', FIN: '⚙️'};
+  const labelMap = {NEG: 'Negocio', IT: 'Technology', FIN: 'Administración'};
+
+  const cards = data.divisions.map(div => {
+    const d = divTotals[div.code] || {total: 0, sections: []};
+    const pct = pctOf(d.total, grandTotal);
+    const cls = div.color_class || 'op';
+    const icon = iconMap[div.code] || '🏢';
+    const label = labelMap[div.code] || div.name;
+
+    const secRows = d.sections
+      .sort((a, b) => b.amt - a.amt)
+      .map(s => {
+        const sp = pctOf(s.amt, d.total);
+        return `<div class="dir-sec-row">
+          <span class="dir-sec-name">${s.name}</span>
+          <span class="dir-sec-amt">${fmtAmt(s.amt)}<span class="dir-sec-pct">${sp}%</span></span>
+        </div>`;
+      }).join('');
+
+    return `<div class="dir-card">
+      <div class="dir-card-hdr ${cls}">
+        <span class="dir-card-icon">${icon}</span>
+        <span class="dir-card-name">${label}</span>
+        <span class="dir-card-total">${cur === 'ARS' ? '$' : 'USD'} ${fmtAmt(d.total)}</span>
+      </div>
+      <div class="dir-card-body">
+        <div class="dir-bar-wrap"><div class="dir-bar-fill ${cls}" style="width:${pct}%"></div></div>
+        ${secRows}
+      </div>
+      <div class="dir-card-footer">
+        <span>${pct}% del total de gastos</span>
+        <span class="dir-pct-total">${d.sections.length} sección${d.sections.length !== 1 ? 'es' : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = cards || '<p style="color:#94a3b8;font-size:13px">Sin datos de direcciones disponibles.</p>';
 }
 
 function buildPPCharts() {
@@ -3621,7 +3753,7 @@ async function loadData(){
         if(S.view==='charts')      buildPPCharts();
         if(S.view==='indicadores') renderIndicadores();
         if(S.view==='tc-abm')      renderTCABM();
-        if(S.activeTab==='resumen') renderSectionBreakdown();
+        if(S.activeTab==='resumen') { renderSectionBreakdown(); renderDirectionBreakdown(); }
       }
     }catch(e){showToast('❌ Error cargando datos: '+e.message);}
   }
@@ -3670,7 +3802,7 @@ function setCurrency(c){
   document.getElementById('btn-ars').classList.toggle('on',c==='ARS');
   document.getElementById('btn-dual').classList.toggle('on',c==='DUAL');
   if(S.country!=='CON') renderGrid();
-  if(S.activeTab==='resumen') renderSectionBreakdown();
+  if(S.activeTab==='resumen') { renderSectionBreakdown(); renderDirectionBreakdown(); }
 }
 function setShowReal(v){
   S.showReal=v;

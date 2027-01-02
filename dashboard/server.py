@@ -6004,7 +6004,8 @@ class Handler(SimpleHTTPRequestHandler):
                 real_year   = int(p.get('real_year',   [2025])[0])
                 con = db.connect()
                 sections_rows = con.execute('''
-                    SELECT s.id, s.section_code, s.name_es, s.acct_type, s.sort_order
+                    SELECT s.id, s.section_code, s.name_es, s.acct_type, s.sort_order,
+                           COALESCE(s.division_code, '') AS division_code
                     FROM account_sections s JOIN countries c ON c.id=s.country_id
                     WHERE c.code=? ORDER BY s.sort_order
                 ''', (country,)).fetchall()
@@ -6080,6 +6081,11 @@ class Handler(SimpleHTTPRequestHandler):
                             'id': pv['id'], 'num': pv['version_num'], 'label': pv['label'],
                             'sections': {r['section_code']: r['total'] for r in prev_sec}
                         }
+                # org_divisions for direction panel (fetch before close)
+                divisions_rows = con.execute(
+                    'SELECT code, name, color_class, sort_order FROM org_divisions WHERE country_code=? AND is_active=1 ORDER BY sort_order, code',
+                    (country,)
+                ).fetchall() if country != 'CON' else []
                 con.close()
                 real_map   = {}
                 for r in real_rows:
@@ -6100,11 +6106,14 @@ class Handler(SimpleHTTPRequestHandler):
                             'budget':  [budget_map.get(a['code'], {}).get(m, 0) for m in range(1, 13)],
                         })
                     sections.append({'code': sec['section_code'], 'name': sec['name_es'],
-                                     'type': sec['acct_type'], 'accounts': accts})
+                                     'type': sec['acct_type'], 'division_code': sec['division_code'],
+                                     'accounts': accts})
+                divisions = [{'code': r['code'], 'name': r['name'], 'color_class': r['color_class']} for r in divisions_rows]
                 self._json({'country': country, 'budget_year': budget_year, 'real_year': real_year,
                             'sections': sections, 'rates_real': rates_real, 'rates_budget': rates_budget,
                             'ipc_real': ipc_real, 'ipc_budget': ipc_budget,
-                            'current_version': current_version, 'prev_version': prev_version})
+                            'current_version': current_version, 'prev_version': prev_version,
+                            'divisions': divisions})
             except Exception as e:
                 import traceback; self._json({'error': str(e), 'trace': traceback.format_exc()}, 500)
 
