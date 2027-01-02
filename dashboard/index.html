@@ -5618,6 +5618,11 @@ async function loadData(){
     const res=await fetch('/dashboard/data.json?t='+Date.now());
     if(!res.ok) throw new Error(res.status);
     DATA=await res.json();
+    // Year rollover fix: if current year has no data, fall back to latest available
+    if(!DATA['arg'+_initYear]){
+      const avail=Object.keys(DATA).filter(k=>/^arg\d{4}$/.test(k)).map(k=>+k.slice(3)).sort();
+      if(avail.length){const ly=avail[avail.length-1];activeTab='yr'+ly;activeSub='arg'+ly;activeSub25='arg'+(ly-1);}
+    }
     render();
   }catch(e){
     console.error(e);
